@@ -14,6 +14,7 @@
     "manufacturerIdHex": "41",
     "model": "DR-5",
     "modelIdHex": "42",
+    "familyIdHex": "3B 00",
     "autoDetectSysEx": "F0 7E 7F 06 01 F7",
     "portNameMatches": ["DR-5", "DR5"]
   },

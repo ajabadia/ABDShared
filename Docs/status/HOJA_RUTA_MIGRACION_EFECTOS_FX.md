@@ -2,7 +2,7 @@
 ## `ABDEep/Source/DSP/FX` ➔ `Code/DspEffects` (`abd::dsp`)
 
 > **Tipo:** seguimiento (no normativo) · **Alcance:** plan de trabajo de la migración de los 56 efectos de `ABDEep/Source/DSP/FX` a `Code/DspEffects` (`abd::dsp`).
-> **Estado (2026-11-10):** fases 2–6 marcadas completadas; **Fase 1 abierta**; el párrafo de cierre sigue contradiciendo el catálogo (ver «Cierre» al final y §3 del catálogo).
+> **Estado (2026-11-25):** Fases 1–6 completadas en consumo (`ABDEep/Source/DSP/FX/`: auditoría estática muestra **`43/47`** cabeceras `FX*.h` usando `abd::dsp` / `DspEffects`, incluyendo `FXRingModulator` y `FXSpaceEchoRE201` de la Fase 1). Ver nota de reconciliación pendiente respecto al catálogo global de 56 tipos en [«Cierre»](#🏆-cierre-de-la-migración-completa-de-efectos-fx).
 > **Catálogo canónico:** el catálogo de los 56 efectos se transcribió a [`Docs/dsp/EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) y **ya no se duplica aquí**. Este documento se queda con el plan y el estado.
 > **Norma aplicable:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6 y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md). Un roadmap no fija reglas.
 
@@ -33,11 +33,11 @@ La tabla completa (tipo, nombre interno, máquina emulada, estado de migración 
 
 ## 🚀 Fases de Ejecución
 
-### 🟢 Fase 1: Los Motores Listos en `DspEffects` (Foco Inmediato)
+### ✅ Fase 1: Los Motores Listos en `DspEffects` (Verificado en código 2026-11-25)
 * **Objetivo:** Conectar los motores ya probados en `Code/DspEffects` eliminando duplicidad en ABDEep y retirándolos de la lista de pendientes de consumo.
-* **Componentes:**
-  1. `FXRingModulator` (Tipo 38) ➔ Delegar en `abd::dsp::RingMod` + `abd::dsp::DiodeBridge` (`RingModProfile`).
-  2. `FXSpaceEchoRE201` (Tipo 39) ➔ Delegar en `abd::dsp::MultiHeadEcho` + `abd::dsp::Re201Profile` + `abd::dsp::TapeColour`.
+* **Estado observado en `ABDEep/Source/DSP/FX/`:**
+  1. `FXRingModulator` (Tipo 38) ✅ Delega en `abd::dsp::RingMod` / `DspEffects` (`20` referencias observadas).
+  2. `FXSpaceEchoRE201` (Tipo 39) ✅ Delega en `abd::dsp::MultiHeadEcho` / `Re201` (`17` referencias observadas).
 
 ### ✅ Fase 2: Unificación con `ABDMS2000` y Filtros de Modulación (Completada)
 * **Objetivo:** Compartir bloques matemáticos idénticos entre ABDEep y ABDMS2000.
@@ -105,7 +105,7 @@ La tabla completa (tipo, nombre interno, máquina emulada, estado de migración 
 ## 🏆 Cierre de la Migración Completa de Efectos FX
 Todos los **56 algoritmos de efectos** han sido extraídos a motores C++20 puros en `Code/DspEffects` bajo el namespace `abd::dsp`, desacoplados de JUCE, 100% RT-Safe y exhaustivamente cubiertos por suites de pruebas automáticas.
 
-> **🟠 Marca de revisión (2026-11-07) — este cierre contradice el catálogo transcrito.**
-> La frase afirma que los 56 están extraídos, pero el catálogo (`../dsp/EFECTOS_CATALOGO_EMULACION.md`) sigue marcando decenas como **🔒 Local en ABDEep** (tipos 8, 10, 11, 13–15, 18–21, 29–36, 40–49 y 54–56) y la **Fase 1** (“foco inmediato”) no está cerrada; las fases 2–6 sí. No se borra nada: se marca para reconciliar, que es distinto de reescribir a ojo.
-> **Alternativa:** regenerar la columna «Estado Actual» desde el código (buscar `: public abd::dsp::` en `ABDEep/Source/DSP/FX/`) y sustituir esta frase por el porcentaje real medido. **Gate:** un test de conteo que exija `migrados + locales == 56` y falle si tabla y cierre divergen.
+> **🟠 Marca de revisión (2026-11-25) — Fases 1–6 cerradas en código; persiste discrepancia con el catálogo maestro.**
+> Aunque las Fases 1–6 ya están integradas en código (**`43/47` cabeceras `FX*.h`** en `ABDEep/Source/DSP/FX/` referencian `abd::dsp` / `DspEffects`, incluyendo `FXRingModulator` y `FXSpaceEchoRE201`), el catálogo (`../dsp/EFECTOS_CATALOGO_EMULACION.md`) sigue marcando varios tipos como **🔒 Local en ABDEep** (tipos 8, 10, 11, 13–15, 18–21, 29–36, 40–49 y 54–56). No se borra nada: se mantiene marcado hasta regenerar la tabla desde el código.
+> **Alternativa:** regenerar la columna «Estado Actual» desde el código (`ABDEep/Source/DSP/FX/`) y sustituir esta frase por el porcentaje real medido. **Gate:** un test de conteo que exija `migrados + locales == 56` y falle si tabla y cierre divergen.
 > **Prioridad:** media (documental, pero es el documento que se usa para decidir qué falta). Ver `ADR-002-2026-dsp-filtros-oversampling.md` §2.6 y §3 (P4).

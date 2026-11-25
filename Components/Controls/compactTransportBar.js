@@ -36,10 +36,11 @@ export class CompactTransportBar {
       recordMode: options.initialRecordMode === 'replace' ? 'replace' : 'overdub',
       quantizeSteps: Number(options.initialQuantizeSteps ?? 16),
       swingPct: Math.max(50, Math.min(75, Math.round(options.initialSwingPct ?? 50))),
-      tick: 0,
-      bpm: Math.max(this.minBpm, Math.min(this.maxBpm, options.initialBpm ?? 120.0)),
+      syncMode: options.initialSyncMode === 'internal' ? 'internal' : 'host',
+      tick: 0, bpm: Math.max(this.minBpm, Math.min(this.maxBpm, options.initialBpm ?? 120.0)),
     };
     this.tapHistory = [];
+    this._tapTimer = null;
     this.enableAudioMetro = options.enableAudioMetronome !== false;
     this.clicker = this.enableAudioMetro ? new MetronomeClicker({
       onTick: (b, isDown) => this.opts.onMetroClick?.(b, isDown),
@@ -133,6 +134,11 @@ export class CompactTransportBar {
     onAll('dec', () => this.stepTempo(-1));
     onAll('inc', () => this.stepTempo(+1));
     onAll('tap-btn', () => this.handleTap());
+    onAll('sync-mode', () => {
+      this.setSyncMode(this.state.syncMode === 'host' ? 'internal' : 'host');
+      this.opts.onSyncModeChange?.(this.state.syncMode);
+      this.opts.onNotice?.(`SYNC: ${this.state.syncMode === 'host' ? 'HOST' : 'INTERNAL'}`);
+    });
 
     const display = this.container.querySelector('.abd-transport__tempo-display');
     display?.addEventListener('click', (e) => { if (!e.target?.classList?.contains('abd-transport__tempo-input')) this.handleTap(); });
@@ -145,6 +151,9 @@ export class CompactTransportBar {
 
   handleTap() {
     const now = performance.now();
+    this.container.querySelectorAll('[data-act="tap-btn"]').forEach((b) => b.classList.add('is-tapping'));
+    if (this._tapTimer) clearTimeout(this._tapTimer);
+    this._tapTimer = setTimeout(() => this.container.querySelectorAll('[data-act="tap-btn"]').forEach((b) => b.classList.remove('is-tapping')), 160);
     if (this.tapHistory.length > 0 && now - this.tapHistory[this.tapHistory.length - 1] > 2000) this.tapHistory = [];
     this.tapHistory.push(now);
     if (this.tapHistory.length > 4) this.tapHistory.shift();
@@ -158,23 +167,16 @@ export class CompactTransportBar {
 
   stepTempo(delta) { this.setTempo(Math.round(this.state.bpm + delta)); }
   updateTempoDisplay() { const el = this.container.querySelector('.abd-transport__tempo-num'); if (el) el.textContent = this.state.bpm.toFixed(1); }
-  setTempo(val) {
-    this.state.bpm = Math.max(this.minBpm, Math.min(this.maxBpm, Math.round(val * 10) / 10));
-    this.clicker?.setBpm(this.state.bpm); this.updateTempoDisplay();
-    this.opts.onTempoChange?.(this.state.bpm); this.emitChange();
-  }
+  setTempo(val) { this.state.bpm = Math.max(this.minBpm, Math.min(this.maxBpm, Math.round(val * 10) / 10)); this.clicker?.setBpm(this.state.bpm); this.updateTempoDisplay(); this.opts.onTempoChange?.(this.state.bpm); this.emitChange(); }
   setPosition(tick, ppq = 96) {
     this.state.tick = Math.max(0, Math.floor(tick));
-    const pos = formatBarBeatTick(this.state.tick, ppq);
-    const barEl = this.container.querySelector('[data-role="clock-bar"]');
-    const beatEl = this.container.querySelector('[data-role="clock-beat"]');
-    const tickEl = this.container.querySelector('[data-role="clock-tick"]');
-    if (barEl) barEl.textContent = pos.bar;
-    if (beatEl) beatEl.textContent = pos.beat;
-    if (tickEl) tickEl.textContent = pos.tick;
+    const pos = formatBarBeatTick(this.state.tick, ppq), q = (s) => this.container.querySelector(s);
+    const barEl = q('[data-role="clock-bar"]'), beatEl = q('[data-role="clock-beat"]'), tickEl = q('[data-role="clock-tick"]');
+    if (barEl) barEl.textContent = pos.bar; if (beatEl) beatEl.textContent = pos.beat; if (tickEl) tickEl.textContent = pos.tick;
   }
   setQuantizeSteps(steps) { this.state.quantizeSteps = Number(steps ?? 0); this.updateButtons(); }
   setSwingPct(pct) { this.state.swingPct = Math.max(50, Math.min(75, Math.round(Number(pct ?? 50)))); this.updateButtons(); }
+  setSyncMode(mode) { this.state.syncMode = mode === 'internal' ? 'internal' : 'host'; this.updateButtons(); this.emitChange(); }
   setPlaying(p) { this.state.playing = Boolean(p); if (this.state.playing) this.state.paused = false; this.syncMetroAudio(); this.updateButtons(); this.emitChange(); }
   setPaused(p) { this.state.paused = Boolean(p); if (this.state.paused) this.state.playing = false; this.syncMetroAudio(); this.updateButtons(); this.emitChange(); }
   setRecording(r) { this.state.recording = Boolean(r); this.syncMetroAudio(); this.updateButtons(); this.emitChange(); }
@@ -184,11 +186,8 @@ export class CompactTransportBar {
   setMetro(m) { this.setMetroMode(m ? 'both' : 'off'); }
   setMetroMode(mode) { this.state.metroMode = (mode === 'rec' || mode === 'both') ? mode : 'off'; this.state.metro = this.state.metroMode !== 'off'; this.syncMetroAudio(); this.updateButtons(); this.emitChange(); }
   playMetroClick(isDownbeat = false) { this.clicker?.playClick(isDownbeat); }
-
-  updateButtons() {
-    syncTransportButtons(this.container, this.state, this.getMetroTitle());
-  }
+  updateButtons() { syncTransportButtons(this.container, this.state, this.getMetroTitle()); }
   emitChange() { this.opts.onTransportChange?.({ ...this.state }); }
   getState() { return { ...this.state }; }
-  destroy() { this.clicker?.destroy(); this.container.innerHTML = ''; }
+  destroy() { if (this._tapTimer) clearTimeout(this._tapTimer); this.clicker?.destroy(); this.container.innerHTML = ''; }
 }

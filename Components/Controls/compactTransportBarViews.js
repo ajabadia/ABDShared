@@ -108,6 +108,7 @@ function buildNavbarTransportHtml(state, opts, metroTitle) {
         </div>
         <button type="button" class="abd-transport__step-btn" data-act="inc" title="+1 BPM">+</button>
         <button type="button" class="abd-transport__tap-btn" data-act="tap-btn" title="Tap Tempo">TAP</button>
+        ${opts.showSyncToggle ? `<button type="button" class="abd-transport__chip ${state.syncMode === 'host' ? 'is-active' : ''}" data-act="sync-mode" title="Clock Sync: Host DAW (HOST) / Internal (INT)"><span class="abd-transport__chip-key">SYNC</span><span class="abd-transport__chip-val" data-role="sync-val">${state.syncMode === 'internal' ? 'INT' : 'HOST'}</span></button>` : ''}
       </div>
       <div class="abd-transport__group abd-transport__group--main">
         ${buildMainTransportButtons(state, opts, l, Boolean(opts.showExtendedControls))}
@@ -153,6 +154,8 @@ export function buildTransportHtml(state, opts, metroTitle) {
           <span class="abd-transport__tempo-unit">BPM</span>
         </div>
         <button type="button" class="abd-transport__step-btn" data-act="inc" title="+1 BPM">+</button>
+        <button type="button" class="abd-transport__tap-btn" data-act="tap-btn" title="Tap Tempo">TAP</button>
+        ${opts.showSyncToggle ? `<button type="button" class="abd-transport__toggle ${state.syncMode === 'host' ? 'is-active' : ''}" data-act="sync-mode" title="Clock Sync: HOST / INT"><span data-role="sync-val">${state.syncMode === 'internal' ? 'INT' : 'HOST'}</span></button>` : ''}
       </div>
     </div>`;
 }
@@ -184,4 +187,8 @@ export function syncTransportButtons(container, state, metroTitle) {
   rBtn?.classList.toggle('is-rec-only', state.recordMode === 'replace');
   const rTag = q('[data-role="recmode-tag"]');
   if (rTag) rTag.textContent = state.recordMode === 'replace' ? 'RPL' : 'OVR';
+  const sBtn = q('[data-act="sync-mode"]');
+  sBtn?.classList.toggle('is-active', state.syncMode === 'host');
+  const sVal = q('[data-role="sync-val"]');
+  if (sVal) sVal.textContent = state.syncMode === 'internal' ? 'INT' : 'HOST';
 }

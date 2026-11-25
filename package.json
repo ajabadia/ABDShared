@@ -16,6 +16,10 @@
       "types": "./Contracts/parameterSpecCatalog.d.ts",
       "default": "./Contracts/parameterSpecCatalog.js"
     },
+    "./contracts/hardware-identity-catalog": {
+      "types": "./Contracts/hardwareIdentityCatalog.d.ts",
+      "default": "./Contracts/hardwareIdentityCatalog.js"
+    },
     "./contracts/*": "./Contracts/*",
     "./components": {
       "types": "./Components/index.d.ts",
@@ -132,7 +136,12 @@
     "./components/performance-map": {
       "types": "./Components/PerformanceDeck/performanceMapStore.d.ts",
       "default": "./Components/PerformanceDeck/performanceMapStore.js"
-    }
+    },
+    "./components/live-sysex-inspector": {
+      "types": "./Components/LiveSysExInspector/index.d.ts",
+      "default": "./Components/LiveSysExInspector/index.js"
+    },
+    "./components/live-sysex-inspector/*": "./Components/LiveSysExInspector/*"
   },
   "files": [
     "Code",

@@ -1,8 +1,8 @@
 # Roadmap de componentes transversales — Ecosistema ABDSynths
 
-> **Tipo:** seguimiento (no normativo) · **Alcance:** estado y adopción de los componentes compartidos de `ABDShared` (`Scope`, `AutoUpdater`, `BankManager`, `MidiKeyboard`, `FitStage`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`).
+> **Tipo:** seguimiento (no normativo) · **Alcance:** estado y adopción de los componentes compartidos de `ABDShared` (`Scope`, `AutoUpdater`, `BankManager`, `MidiKeyboard`, `FitStage`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`, `PerformanceDeck`, `CompactTransportBar`).
 > **Qué NO es:** la norma de cada componente. El contrato de `Scope` está en [`SCOPE_INTEGRATION_GUIDE.md`](../integration/SCOPE_INTEGRATION_GUIDE.md), el de los componentes de interfaz en [`ui-ux/`](../ui-ux/) y el inventario C++ en [`MODULE_CATALOG.md`](../architecture/MODULE_CATALOG.md).
-> **Estado (2026-11-10):** la matriz de adopción y los «siguientes pasos» son una foto sin reverificar contra cada repositorio de producto; trátese como estado a confirmar, no como hecho.
+> **Estado (2026-11-25):** Matriz actualizada con la adopción verificada en `ABDMCX0X` y `ABDAxionikVS` (`PerformanceDeck`, `CompactTransportBar`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`, `BankManager`); el resto de filas (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`) conservan su estado histórico pendiente de auditoría contra cada repo.
 > **Propósito original:** definir el estado, plan de adopción y especificación de los componentes compartidos reutilizables en `ABDShared`, para que los sintetizadores no reinicien la rueda.
 
 ---
@@ -166,14 +166,16 @@ Es fundamental no confundir dos herramientas con objetivos y momentos de uso rad
 
 ## 5. Matriz de Adopción por Sintetizador
 
-| Sintetizador | `Scope` | `AutoUpdater` | `BankManager` | `LiveSysExInspector` | `SynthNavBar` | `AboutDialog` | `ModMatrixGrid` |
-|---|---|---|---|---|---|---|---|
-| **`ABDCZ101`** | 📋 Fase 4 | ✅ Integrado | 🟡 En unificación | ✅ Integrado (Floating) | ✅ Implementado | ✅ Integrado | 📋 Modo Moderno |
-| **`ABDMS2000`** | 🟡 Migrar a Scope | 📋 Planificado | ✅ Integrado | 📋 Migrar a Floating | 📋 Migrar a SynthNavBar | 📋 Integrar compartido | ✅ 4/8 Slots |
-| **`ABDEep`** | 🟡 Migrar a Scope | 📋 Planificado | 🟡 En unificación | 🟡 Migrar a compartido | 📋 Migrar a SynthNavBar | 📋 Integrar compartido | ✅ 8 Slots (100% ABDShared) |
-| **`ABDAudioLab`** | ✅ Integrado (ScopeView) | 📋 Planificado | ❌ No aplica | 📋 Planificado | ❌ No aplica | 📋 Planificado | ❌ No aplica (100% ABDShared) |
-| **`ABDJUNiO601`** | 📋 Planificado | 📋 Planificado | 🟡 En unificación | 📋 Migrar a Floating | 📋 Planificado | 📋 Planificado | ❌ No aplica |
-| **`ABDNeural`** | 📋 Planificado | 📋 Planificado | 📋 Planificado | 📋 Integrar Floating | 📋 Planificado | 📋 Planificado | 📋 Matriz Completa |
+| Sintetizador | `Scope` | `AutoUpdater` | `BankManager` | `LiveSysExInspector` | `SynthNavBar` | `AboutDialog` | `ModMatrixGrid` | `PerformanceDeck` | `CompactTransportBar` |
+|---|---|---|---|---|---|---|---|---|---|
+| **`ABDMCX0X`** | 🟡 Pendiente ScopeView | 📋 Planificado | 🟡 Slice 1 OK (Slice 2 pendiente) | 📋 Integrar en `H1–H4` | ✅ Integrado | ✅ Integrado | ❌ No aplica | ✅ Integrado (Nuke + Picker) | ✅ Integrado (`navbar` + `Tap` + `HostSync`) |
+| **`ABDAxionikVS`** | ✅ Integrado | 📋 Planificado | 🟡 En unificación | 📋 Planificado | ✅ Integrado | ✅ Integrado | 📋 Planificado | ✅ Origen Nuke Vectorial | ✅ Integrado |
+| **`ABDCZ101`** | 📋 Fase 4 | ✅ Integrado | 🟡 En unificación | ✅ Integrado (Floating) | ✅ Implementado | ✅ Integrado | 📋 Modo Moderno | 📋 Evaluar | ❌ No aplica |
+| **`ABDMS2000`** | 🟡 Migrar a Scope | 📋 Planificado | ✅ Integrado | 📋 Migrar a Floating | 📋 Migrar a SynthNavBar | 📋 Integrar compartido | ✅ 4/8 Slots | 📋 Evaluar | ❌ No aplica |
+| **`ABDEep`** | 🟡 Migrar a Scope | 📋 Planificado | 🟡 En unificación | 🟡 Migrar a compartido | 📋 Migrar a SynthNavBar | 📋 Integrar compartido | ✅ 8 Slots (100% ABDShared) | 📋 Evaluar | ❌ No aplica |
+| **`ABDAudioLab`** | ✅ Integrado (ScopeView) | 📋 Planificado | ❌ No aplica | 📋 Planificado | ❌ No aplica | 📋 Planificado | ❌ No aplica (100% ABDShared) | ❌ No aplica | ❌ No aplica |
+| **`ABDJUNiO601`** | 📋 Planificado | 📋 Planificado | 🟡 En unificación | 📋 Migrar a Floating | 📋 Planificado | 📋 Planificado | ❌ No aplica | 📋 Evaluar | ❌ No aplica |
+| **`ABDNeural`** | 📋 Planificado | 📋 Planificado | 📋 Planificado | 📋 Integrar Floating | 📋 Planificado | 📋 Planificado | 📋 Matriz Completa | 📋 Evaluar | ❌ No aplica |
 
 ---
 

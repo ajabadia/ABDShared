@@ -5,6 +5,7 @@
 
 export type MetronomeMode = 'off' | 'both' | 'rec';
 export type TransportRecordMode = 'overdub' | 'replace';
+export type TransportSyncMode = 'host' | 'internal';
 
 export interface CompactTransportBarState {
   playing: boolean;
@@ -17,6 +18,7 @@ export interface CompactTransportBarState {
   recordMode: TransportRecordMode;
   quantizeSteps: number;
   swingPct: number;
+  syncMode: TransportSyncMode;
   tick: number;
   bpm: number;
 }
@@ -48,7 +50,9 @@ export interface CompactTransportBarOptions {
   initialRecordMode?: TransportRecordMode;
   initialQuantizeSteps?: number;
   initialSwingPct?: number;
+  initialSyncMode?: TransportSyncMode;
   showExtendedControls?: boolean;
+  showSyncToggle?: boolean;
   orientation?: 'vertical' | 'horizontal' | 'navbar';
   labels?: CompactTransportBarLabels;
   onReturnToZero?: () => void;
@@ -70,6 +74,7 @@ export interface CompactTransportBarOptions {
   enableAudioMetronome?: boolean;
   onTempoChange?: (bpm: number) => void;
   onTapTempo?: (bpm: number) => void;
+  onSyncModeChange?: (mode: TransportSyncMode) => void;
   onNotice?: (text: string) => void;
   onTransportChange?: (state: CompactTransportBarState) => void;
 }
@@ -86,6 +91,7 @@ export declare class CompactTransportBar {
   setRecordMode(mode: TransportRecordMode): void;
   setQuantizeSteps(steps: number): void;
   setSwingPct(pct: number): void;
+  setSyncMode(mode: TransportSyncMode): void;
   setPosition(tick: number, ppq?: number): void;
   setMetro(metro: boolean): void;
   setMetroMode(mode: MetronomeMode): void;

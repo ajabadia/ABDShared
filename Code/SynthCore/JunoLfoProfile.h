@@ -14,7 +14,7 @@
     build 60/6.
 
     Este fichero es el PERFIL, no el motor: los numeros del circuito como datos,
-    igual que OscVcoCa72Profile.h o DspEffects/profiles/JunoBbdProfile.h. El
+    igual que OscVcoMinMgProfile.h o DspEffects/profiles/JunoBbdProfile.h. El
     generador que los consume es LfoAnalog (Code/SynthCore/LfoAnalog.h), que ya
     existe y es agnostico. Este fichero aporta el banco de numeros del aparato.
 

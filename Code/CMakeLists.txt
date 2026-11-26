@@ -77,7 +77,10 @@ add_library(ABDShared_SynthCore STATIC
     SynthCore/ADSREnvelope.cpp
     SynthCore/PortamentoGlide.cpp
     SynthCore/LFO.cpp
-    SynthCore/OscVcoCa72.cpp
+    SynthCore/OscVcoMinMg.cpp
+    SynthCore/OscVcoMinMgTiming.cpp
+    SynthCore/OscVcoMinMgShaper.cpp
+    SynthCore/OscVcoMinMgRender.cpp
     SynthCore/Arpeggiator.cpp
     SynthCore/GrooveArpeggiator.cpp
     SynthCore/GrooveArpeggiatorPatterns.cpp

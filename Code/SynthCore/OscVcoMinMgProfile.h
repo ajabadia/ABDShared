@@ -1,14 +1,14 @@
 /*
   ==============================================================================
 
-    OscVcoCa72Profile.h
+    OscVcoMinMgProfile.h
     EL PERFIL DEL VCO DE RANPA: los numeros del circuito, como DATOS
     (namespace abd::synth).
 
     QUE ES UN PERFIL, EN ESTE REPO. Es la pieza que hace que el motor no sepa de
     que hardware esta hecho: el motor es el mismo para todos y el hardware entra
     como una tabla de numeros inyectada (asi lo hacen DspEffects con
-    profiles/Re201Profile.h y compania). Aqui el motor es OscVcoCa72 y este
+    profiles/Re201Profile.h y compania). Aqui el motor es OscVcoMinMg y este
     fichero es el banco de pruebas del instrumento: capacidades, umbrales,
     retardos y las constantes de cada conformador de onda.
 
@@ -17,14 +17,14 @@
     estudio del que salio el instrumento. Son DATOS del hardware (como la VAF de
     un transistor o la capacidad de un condensador), no codigo: la referencia de
     la que se tomaron esta bajo GPL y de ella NO se ha copiado ni una linea: el
-    algoritmo de OscVcoCa72 esta escrito de nuevo desde la idea (integracion de
+    algoritmo de OscVcoMinMg esta escrito de nuevo desde la idea (integracion de
     una rampa con reinicio por comparador y conformadores en tension), y lo unico
     que viaja son los numeros medidos del aparato, que sin ellos la pieza no
     seria el aparato sino un oscilador generico.
 
     QUE NO TRAE, Y ES A PROPOSITO. La tabla MEDIDA de la transferencia del
     triangulo (la curva de Q2/Q1, 891 puntos en la referencia) no se incrusta:
-    se INYECTA (OscVcoCa72::setTriangleTable). Lo que trae el perfil por defecto
+    se INYECTA (OscVcoMinMg::setTriangleTable). Lo que trae el perfil por defecto
     son TRES puntos que son el resultado de esa curva en el barrido real del
     nucleo: su pliegue y sus dos extremos. Con tres puntos el triangulo sale
     asimetrico (lo es en el aparato) y la diferencia con la curva completa es la
@@ -46,7 +46,7 @@ namespace abd::synth
 /** El nucleo: el condensador que integra la corriente de temporizacion, el umbral
     del disparador de Schmitt, el reinicio y su espera, y el retardo del
     comparador. Todo a 25 C y sin carga (tensiones de circuito abierto). */
-struct OscVcoCa72Core
+struct OscVcoMinMgCore
 {
     /** El condensador de temporizacion (0.01 uF de poliestireno), F. Los
         condensadores de union de la rampa van aparte. */
@@ -80,18 +80,18 @@ struct OscVcoCa72Core
         casi se dobla hacia arriba. Aqui es UNA constante, la del centro del
         recorrido, y por eso la curvatura de la rampa se queda corta en la parte
         alta (centesimas de su excursion: ver la nota de fidelidad en
-        OscVcoCa72.h). */
+        OscVcoMinMg.h). */
     double earlySlope = 0.0158;
     /** La corriente de temporizacion mas alta que el modelo da, A: el tope del
         recorrido del aparato, muy por encima de la nota mas aguda que toca (ver
-        OscVcoCa72::maxFrequencyHz). */
+        OscVcoMinMg::maxFrequencyHz). */
     double timingMax = 5e-3;
 };
 
 /** El retardo del comparador para una pendiente, s. Interpola en el logaritmo de
     la pendiente y recorta en los dos extremos de la tabla: es el propio ajuste
     del banco de pruebas, y por eso vive con los numeros y no en el motor. */
-inline double oscVcoCa72DelayAt(const OscVcoCa72Core& core, double slope) noexcept
+inline double oscVcoMinMgDelayAt(const OscVcoMinMgCore& core, double slope) noexcept
 {
     const auto x = std::log(slope > 1.0e-9 ? slope : 1.0e-9);
 
@@ -116,7 +116,7 @@ inline double oscVcoCa72DelayAt(const OscVcoCa72Core& core, double slope) noexce
     sierra, el comparador del rectangulo con su histeresis y su retardo, y las
     dos areas que el reinicio anade (el rizo del triangulo y el retraso del
     separador). */
-struct OscVcoCa72Shaper
+struct OscVcoMinMgShaper
 {
     /** El separador: Vsep = ganancia * Vrampa + desviacion (un barrido de continua). */
     double bufGain   = 2.0346;
@@ -147,7 +147,7 @@ struct OscVcoCa72Shaper
 //==============================================================================
 /** Un punto de la transferencia del triangulo: de la tension del separador a la
     tension de salida (V -> V). */
-struct OscVcoCa72TrianglePoint
+struct OscVcoMinMgTrianglePoint
 {
     double buffer;
     double out;
@@ -159,7 +159,7 @@ struct OscVcoCa72TrianglePoint
     rampa. Con estos tres puntos el triangulo del aparato sale como es: cae
     durante algo menos de la mitad del ciclo y sube durante algo mas, y sus dos
     picos no valen lo mismo. */
-inline constexpr OscVcoCa72TrianglePoint oscVcoCa72DefaultTriangle[3] = {
+inline constexpr OscVcoMinMgTrianglePoint oscVcoMinMgDefaultTriangle[3] = {
     {-4.169214, 1.703494},  // el barrido en el umbral (el fondo del diente de sierra)
     {-0.038000, -1.985911}, // el pliegue: donde la curva medida tiene su minimo
     {3.935784, 1.502639},   // el barrido en el techo del diente de sierra
@@ -167,28 +167,28 @@ inline constexpr OscVcoCa72TrianglePoint oscVcoCa72DefaultTriangle[3] = {
 
 //==============================================================================
 /** El perfil completo: el nucleo y el conformador, y la tabla del triangulo. */
-struct OscVcoCa72Profile
+struct OscVcoMinMgProfile
 {
-    OscVcoCa72Core core;
-    OscVcoCa72Shaper shaper;
+    OscVcoMinMgCore core;
+    OscVcoMinMgShaper shaper;
 
     /** La transferencia del triangulo, en tensiones de separador CRECIENTES. Los
         puntos tienen que vivir mas que el oscilador que los usa: no se copian (un
         consumidor que quiera la curva medida completa la inyecta con
-        OscVcoCa72::setTriangleTable y responde de su vida). */
-    const OscVcoCa72TrianglePoint* triangleTable = oscVcoCa72DefaultTriangle;
+        OscVcoMinMg::setTriangleTable y responde de su vida). */
+    const OscVcoMinMgTrianglePoint* triangleTable = oscVcoMinMgDefaultTriangle;
     int triangleTableSize                        = 3;
 };
 
 /** El VCO del aparato como era en el banco de pruebas: los numeros de arriba y
     nada mas. */
-inline constexpr OscVcoCa72Profile oscVcoCa72ReferenceProfile() noexcept
+inline constexpr OscVcoMinMgProfile oscVcoMinMgReferenceProfile() noexcept
 {
-    return OscVcoCa72Profile{};
+    return OscVcoMinMgProfile{};
 }
 
 /** Cuantos puntos admite la tabla del triangulo. Es un tope de cordura para el
     que la inyecta, no una limitacion del motor (no reserva nada). */
-inline constexpr int oscVcoCa72MaxTrianglePoints = 8192;
+inline constexpr int oscVcoMinMgMaxTrianglePoints = 8192;
 
 } // namespace abd::synth

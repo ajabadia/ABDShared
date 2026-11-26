@@ -132,16 +132,16 @@ static void testOscillatorFamilyContract()
 
     // El contrato, comprobado al COMPILAR. Es la mitad del valor de la familia: un
     // miembro nuevo no se queda a medias sin que nadie se entere.
-    static_assert(IsOscillator<OscVcoCa72>::value, "el VCO de rampa tiene que ser de la familia");
+    static_assert(IsOscillator<OscVcoMinMg>::value, "el VCO de rampa tiene que ser de la familia");
     static_assert(IsOscillator<OscPolyBlep>::value, "el oscilador de fase tiene que ser de la familia");
     static_assert(!IsOscillator<oscTestDetail::NotAnOscillator>::value, "el rasgo no puede decir que si a cualquier cosa");
     static_assert(!IsOscillator<oscTestDetail::HalfOscillator>::value, "un oscilador sin getPhase() no es de la familia");
 
-    check(IsOscillator<OscVcoCa72>::value && IsOscillator<OscPolyBlep>::value, "both members are of the family");
+    check(IsOscillator<OscVcoMinMg>::value && IsOscillator<OscPolyBlep>::value, "both members are of the family");
     check(!IsOscillator<oscTestDetail::HalfOscillator>::value, "a half-done member is not (in the trait or in the family)");
     check(!IsOscillator<int>::value, "and neither is a type that has nothing to do with it");
 
-    check(OscVcoCa72::kind == OscKind::Circuit, "the ramp VCO declares itself a circuit piece");
+    check(OscVcoMinMg::kind == OscKind::Circuit, "the ramp VCO declares itself a circuit piece");
     check(OscPolyBlep::kind == OscKind::Phase, "the phase oscillator declares itself a phase piece");
 
     // El idioma: bits de forma, curvas y recortes.
@@ -264,11 +264,11 @@ static void testOscHalfbandDecimator()
 }
 
 //==============================================================================
-static void testOscVcoCa72Frequency()
+static void testOscVcoMinMgFrequency()
 {
-    printf("=== OscVcoCa72: frequency ===\n");
+    printf("=== OscVcoMinMg: frequency ===\n");
 
-    OscVcoCa72 osc;
+    OscVcoMinMg osc;
     osc.prepare(44100.0);
     osc.setWaveform(OscWaveform::Sawtooth);
 
@@ -362,16 +362,16 @@ static void testOscVcoCa72Frequency()
 }
 
 //==============================================================================
-static void testOscVcoCa72Waveforms()
+static void testOscVcoMinMgWaveforms()
 {
-    printf("=== OscVcoCa72: waveforms ===\n");
+    printf("=== OscVcoMinMg: waveforms ===\n");
 
-    OscVcoCa72 osc;
+    OscVcoMinMg osc;
     osc.prepare(44100.0);
 
-    check(OscVcoCa72::supportsWaveform(OscWaveform::Sawtooth) && OscVcoCa72::supportsWaveform(OscWaveform::Triangle) && OscVcoCa72::supportsWaveform(OscWaveform::Rectangle),
+    check(OscVcoMinMg::supportsWaveform(OscWaveform::Sawtooth) && OscVcoMinMg::supportsWaveform(OscWaveform::Triangle) && OscVcoMinMg::supportsWaveform(OscWaveform::Rectangle),
           "the ramp core gives sawtooth, triangle and rectangle");
-    check(!OscVcoCa72::supportsWaveform(OscWaveform::Sine), "and it does NOT have a sine, and says so");
+    check(!OscVcoMinMg::supportsWaveform(OscWaveform::Sine), "and it does NOT have a sine, and says so");
 
     const OscWaveform before = osc.getWaveform();
     check(!osc.setWaveform(OscWaveform::Sine) && osc.getWaveform() == before,
@@ -447,7 +447,7 @@ static void testOscVcoCa72Waveforms()
     {
         // El barrido del separador va de 3,936 a -4,169 V; el pliegue se pone en la
         // fase 0,86 (rampa -3,413 V, separador -3,035 V).
-        static const OscVcoCa72TrianglePoint moved[3] = {
+        static const OscVcoMinMgTrianglePoint moved[3] = {
             {-4.169214, 1.0},
             {-3.035000, -1.0},
             {3.935784, 1.0}};
@@ -554,9 +554,9 @@ static void testOscVcoCa72Waveforms()
 }
 
 //==============================================================================
-static void testOscVcoCa72BandLimiting()
+static void testOscVcoMinMgBandLimiting()
 {
-    printf("=== OscVcoCa72: band limiting ===\n");
+    printf("=== OscVcoMinMg: band limiting ===\n");
 
     // Un diente de sierra de 7 kHz tiene su cuarto armonico en 28 kHz, que sin
     // limitar se pliega a 16,1 kHz — que no es armonico de 7 kHz, o sea basura.
@@ -571,7 +571,7 @@ static void testOscVcoCa72BandLimiting()
 
     for (int k = 0; k < 2; ++k)
     {
-        OscVcoCa72 osc;
+        OscVcoMinMg osc;
         osc.prepare(44100.0);
         osc.setWaveform(OscWaveform::Sawtooth);
         osc.setOversampling(factors[k]);
@@ -688,7 +688,7 @@ static void testOscillatorFamilyLanguage()
     // La promesa de la familia, medida: la misma frecuencia es la misma
     // frecuencia, y el mismo ancho de pulso el mismo ancho, en las dos piezas.
     {
-        OscVcoCa72 ramp;
+        OscVcoMinMg ramp;
         OscPolyBlep phase;
 
         ramp.prepare(44100.0);
@@ -746,8 +746,8 @@ static void testOscillatorFamilyLanguage()
     // Determinismo: dos piezas iguales, del reset en adelante, dan lo MISMO. Sin
     // esto, un render no se puede comparar con otro.
     {
-        OscVcoCa72 one;
-        OscVcoCa72 two;
+        OscVcoMinMg one;
+        OscVcoMinMg two;
 
         one.prepare(48000.0);
         two.prepare(48000.0);
@@ -772,7 +772,7 @@ static void testOscillatorFamilyLanguage()
     // El retardo declarado: a 1x la linea de escalon entrega la muestra anterior,
     // y el sobremuestreo anade el suyo. Un host que alinea voces lo necesita.
     {
-        OscVcoCa72 osc;
+        OscVcoMinMg osc;
         osc.prepare(44100.0);
 
         osc.setOversampling(1);
@@ -790,14 +790,14 @@ static void testOscillatorFamilyLanguage()
     // capacidad de temporizacion, el periodo se dobla: la pieza no tiene una
     // afinacion propia escondida, la tiene su perfil.
     {
-        OscVcoCa72 base;
+        OscVcoMinMg base;
         base.prepare(44100.0);
         base.setTimingCurrent(1.0e-4);
 
-        OscVcoCa72Profile heavy = oscVcoCa72ReferenceProfile();
+        OscVcoMinMgProfile heavy = oscVcoMinMgReferenceProfile();
         heavy.core.c1           = 2.0 * heavy.core.c1;
 
-        OscVcoCa72 heavier(heavy);
+        OscVcoMinMg heavier(heavy);
         heavier.prepare(44100.0);
         heavier.setTimingCurrent(1.0e-4);
 
@@ -811,7 +811,7 @@ static void testOscillatorFamilyLanguage()
     // Los numeros del perfil del banco de pruebas, como canario: si alguien los
     // toca sin querer, esto lo dice.
     {
-        const OscVcoCa72Profile& reference = oscVcoCa72ReferenceProfile();
+        const OscVcoMinMgProfile& reference = oscVcoMinMgReferenceProfile();
 
         check(reference.core.c1 == 0.01e-6 && reference.core.vThreshold == -3.970812,
               "the reference profile is the measured core (C1 and the comparator's threshold)");

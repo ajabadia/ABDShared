@@ -56,8 +56,8 @@ void operator delete(void* ptr, std::size_t) noexcept
 #include "OscHalfbandDecimator.h"
 #include "OscPolyBlep.h"
 #include "OscReference.h"
-#include "OscVcoCa72.h"
-#include "OscVcoCa72Profile.h"
+#include "OscVcoMinMg.h"
+#include "OscVcoMinMgProfile.h"
 #include "OscillatorFamily.h"
 #include "PolyBLEP.h"
 #include "PortamentoGlide.h"
@@ -1289,7 +1289,7 @@ static const char* kUsage =
 // ─────────────────────────── OscReference (prototipo de referencia de la familia) ───────────────────────────
 //
 // Este bloque se incluye DESPUES del de la familia porque el contrato usa
-// OscVcoCa72 y OscPolyBlep como miembros de referencia. El .inc es
+// OscVcoMinMg y OscPolyBlep como miembros de referencia. El .inc es
 // autocontenido: abre y cierra su propio namespace abd::synth::tests e incluye
 // su cabecera a nivel de fichero, asi que va FUERA del namespace de este archivo
 // y antes de main(), donde se le llama.
@@ -1361,9 +1361,9 @@ int main(int argc, char* argv[])
     RUN_TEST(testOscillatorFamilyContract);
 
     RUN_TEST(testOscHalfbandDecimator);
-    RUN_TEST(testOscVcoCa72Frequency);
-    RUN_TEST(testOscVcoCa72Waveforms);
-    RUN_TEST(testOscVcoCa72BandLimiting);
+    RUN_TEST(testOscVcoMinMgFrequency);
+    RUN_TEST(testOscVcoMinMgWaveforms);
+    RUN_TEST(testOscVcoMinMgBandLimiting);
     RUN_TEST(testOscPolyBlep);
     RUN_TEST(testOscillatorFamilyLanguage);
 

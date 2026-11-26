@@ -2,10 +2,10 @@
   ==============================================================================
 
     CvToControl.cpp
-    Implementacion del convertidor exponencial del CA-72
+    Implementacion del convertidor exponencial del MinMg
     (namespace abd::synth).
 
-    QUE ES. La mitad computable del convertidor exponencial del CA-72: el perfil
+    QUE ES. La mitad computable del convertidor exponencial del MinMg: el perfil
     entra como datos, la temperatura como estado del chip, y las dos entradas del
     arnes (VTUNE y semitonos del teclado) salen como corriente de temporizacion.
 
@@ -28,7 +28,7 @@ namespace abd::synth
 // constructores
 
 CvToControl::CvToControl() noexcept
-    : CvToControl(cvToControlCa72ReferenceProfile())
+    : CvToControl(cvToControlMinMgReferenceProfile())
 {
 }
 
@@ -111,7 +111,7 @@ double CvToControl::computeCurrent() const noexcept
     if (!(vt > 0.0))
         return 0.0;
 
-    // El CA-72 lleva al teclado y a VTUNE al mismo nodo del convertidor.
+    // El MinMg lleva al teclado y a VTUNE al mismo nodo del convertidor.
     // La corriente del nucleo es Ic = I0 * exp((Vbe - Vbe0) / (vt / r)) con beta,
     // y el convertidor aplica el trimpot de escala de VTUNE a esa diferencia.
 

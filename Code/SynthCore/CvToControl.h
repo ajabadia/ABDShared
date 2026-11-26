@@ -2,10 +2,10 @@
   ==============================================================================
 
     CvToControl.h
-    EL CONVERTIDOR EXPONENCIAL DEL CA-72: voltios de teclado y VTUNE a corriente
+    EL CONVERTIDOR EXPONENCIAL DEL MinMg: voltios de teclado y VTUNE a corriente
     de temporizacion (namespace abd::synth).
 
-    QUE ES. El trozo que el VCO del CA-72 reconoce como su propio comienzo: el
+    QUE ES. El trozo que el VCO del MinMg reconoce como su propio comienzo: el
     que convierte voltios de teclado y VTUNE en corriente del condensador de
     temporizacion, con el par de transistores complementario (la referencia usa
     CA3046), los dos trimpots de escala y del centro, y la deriva termica del
@@ -20,7 +20,7 @@
 
     PARA QUE SIRVE. Para que un consumidor pueda modular el VCO en corriente o en
     voltios SEGUN EL APARATO, no segun lo que el motor de frecuencia de la familia
-    pida. El VCO de rampa del CA-72 tiene esa puerta abierta (setTimingCurrent /
+    pida. El VCO de rampa del MinMg tiene esa puerta abierta (setTimingCurrent /
     getTimingCurrent), y este convertidor es quien la cierra con la ley del
     aparato, no con una recta arbitraria:
 
@@ -57,7 +57,7 @@ namespace abd::synth
     a 25 C de referencia y sin carga (corriente de polarizacion por Vbe, trimpots
     de escala y del centro, beta del par y temperatura del chip).
 
-    Es el equivalente, para el convertidor, de lo que OscVcoCa72Profile.h es para
+    Es el equivalente, para el convertidor, de lo que OscVcoMinMgProfile.h es para
     el VCO: la pieza que hace que el motor no sepa de que hardware esta hecho. */
 struct CvToControlProfile
 {
@@ -74,10 +74,10 @@ struct CvToControlProfile
 
     /** Semitonos del teclado por voltio del arnes, positivo = hacia arriba.
 
-        El CA-72 maneja teclado en octavas; esto fija cuantos semitonos sube la
+        El MinMg maneja teclado en octavas; esto fija cuantos semitonos sube la
         entrada de teclado por voltio en el arnes del convertidor, para que un
         consumidor pueda expresar esa relacion sin meterla en el motor. El valor
-        tipico del CA-72 tipico es 12 semitonos / voltio. */
+        tipico del MinMg tipico es 12 semitonos / voltio. */
     double semitonesPerVolt = 12.0;
 
     /** Beta del par (ganancia de corriente) a la referencia. El exponente depende
@@ -98,7 +98,7 @@ struct CvToControlProfile
 
     /** El trimpot de CENTRO (coarse + fine) del convertidor. Coarse y fine juntos
         ponen la corriente base del teclado; aqui se expresan como corrientes en el
-        convertidor (unas cuantas nanoamperios para un piano). El CA-72 tiene dos
+        convertidor (unas cuantas nanoamperios para un piano). El MinMg tiene dos
         trimpots aqui, y el consumidor que quiera los dos los inyecta. */
     double coarseTrimCurrent = 1.0e-6;
     double fineTrimCurrent   = 0.0;
@@ -108,7 +108,7 @@ struct CvToControlProfile
         I0 exp((Vbe - Vbe0) / (kT/q))). Esto es el parametro de temperatura del
         chip, y lo que viaja es el numero medida del banco de pruebas.
 
-        En el CA-72 la temperatura del chip es el que mueve el exponente; aqui se
+        En el MinMg la temperatura del chip es el que mueve el exponente; aqui se
         pone como razon del coeficiente termico, con temperatureC_ = temperatura
         real del par. */
     double temperatureRatio = 1.0;
@@ -123,10 +123,10 @@ struct CvToControlProfile
     double timingMin = 0.0;
 };
 
-/** El perfil del CA-72 como tabla de numeros. Es el banco de pruebas del
-    convertidor: los valores de arriba con los que el convertidor del CA-72 se
+/** El perfil del MinMg como tabla de numeros. Es el banco de pruebas del
+    convertidor: los valores de arriba con los que el convertidor del MinMg se
     comporta como el del aparato. */
-inline constexpr CvToControlProfile cvToControlCa72ReferenceProfile() noexcept
+inline constexpr CvToControlProfile cvToControlMinMgReferenceProfile() noexcept
 {
     CvToControlProfile p;
     p.vbe0 = 0.600;
@@ -144,7 +144,7 @@ inline constexpr CvToControlProfile cvToControlCa72ReferenceProfile() noexcept
 }
 
 //==============================================================================
-/** El convertidor exponencial del CA-72.
+/** El convertidor exponencial del MinMg.
 
     Recibe los voltios del teclado y VTUNE, los trimpots de escala y centro, y la
     temperatura del par, y sale con la corriente de temporizacion del VCO.
@@ -161,7 +161,7 @@ public:
     //==========================================================================
     CvToControl() noexcept;
 
-    /** Con el perfil que le den: el convertidor del CA-72 como los parametros del
+    /** Con el perfil que le den: el convertidor del MinMg como los parametros del
         banco de pruebas. */
     explicit CvToControl(const CvToControlProfile& profile) noexcept;
 
@@ -183,7 +183,7 @@ public:
     double getTemperature() const noexcept;
 
     //==========================================================================
-    /** VTUNE que entra al convertidor, V. El CA-72 maneja VTUNE como entrada del
+    /** VTUNE que entra al convertidor, V. El MinMg maneja VTUNE como entrada del
         convertidor; aqui entra como parte de la diferencia de Vbe del par. */
     void setTuneVoltage(double v) noexcept;
 
@@ -200,7 +200,7 @@ public:
 
     //==========================================================================
     /** La corriente de temporizacion que el convertidor sale, A. Esta es la
-        entrada del VCO del CA-72 (la que setTimingCurrent del nucleo espera), y
+        entrada del VCO del MinMg (la que setTimingCurrent del nucleo espera), y
         por eso la pieza se puede inyectar en un VCO que recibe corriente directa. */
     double timingCurrent() const noexcept;
 

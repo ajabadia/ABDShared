@@ -35,7 +35,7 @@ static void testOscReferenceContract()
 
     // El miembro nuevo entra en el rasgo; el existente tambien.
     static_assert(IsOscillator<OscReference>::value, "el miembro de referencia tiene que ser de la familia");
-    static_assert(IsOscillator<OscVcoCa72>::value, "el VCO de rampa sigue siendo de la familia");
+    static_assert(IsOscillator<OscVcoMinMg>::value, "el VCO de rampa sigue siendo de la familia");
     static_assert(IsOscillator<OscPolyBlep>::value, "el oscilador de fase sigue siendo de la familia");
 
     // Un miembro a medias NO entra, aunque tenga todo menos getPhase().
@@ -49,7 +49,7 @@ static void testOscReferenceContract()
     check(IsOscillator<OscReference>::value == true, "the reference member is of the family");
     check(IsOscillator<OscReference>::value == true, "the reference member is of the family");
     check(IsOscillator<OscReference>::value == true, "the reference member is of the family");
-    check((bool)(IsOscillator<OscReference>::value) && (bool)(IsOscillator<OscVcoCa72>::value) && (bool)(IsOscillator<OscPolyBlep>::value),
+    check((bool)(IsOscillator<OscReference>::value) && (bool)(IsOscillator<OscVcoMinMg>::value) && (bool)(IsOscillator<OscPolyBlep>::value),
           "the new member joins the existing two");
     check(IsOscillator<::oscTestDetail::HalfOscillatorWithWidth>::value == false,
           "a member that lacks getPhase() does not pass, even with everything else");

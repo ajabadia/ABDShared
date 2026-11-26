@@ -1,91 +1,13 @@
 /*
-  ==============================================================================
-
-    OscVcoCa72.h
-    EL VCO DE RANPA: el miembro de CIRCUITO de la familia de osciladores
-    (namespace abd::synth).
-
-    QUE ES. Un oscilador que no cuenta fase: un condensador que integra una
-    corriente, un disparador de Schmitt que lo reinicia cuando la rampa cruza su
-    umbral (con el retardo del comparador y la espera del transistor) y tres
-    conformadores de onda que salen del mismo nodo: el separador, su diente de
-    sierra y el comparador del rectangulo con su histeresis. La frecuencia no sale
-    de un incremento de fase sino de la CORRIENTE que carga el condensador, y por
-    eso el nucleo tiene su propio tiempo dentro: el retardo del reinicio crece
-    cuando la rampa se hace lenta, el techo baja un poco cuando corre, y el
-    rectangulo conmuta tarde a proposito.
-
-    DE DONDE VIENE. De la idea del VCO de un sinte analogico de los anos 70 tal
-    como esta medido en el banco de pruebas del estudio: los numeros estan en
-    OscVcoCa72Profile.h y el algoritmo esta escrito aqui de nuevo, sin copiar
-    codigo de la referencia (que esta bajo GPL). Ver la nota de fidelidad de
-    abajo, que es lo que se gana y lo que se deja fuera.
-
-    EL IDIOMA DE LA FAMILIA, Y QUE CUESTA HABLARLO. La familia habla en Hz, y el
-    aparato habla en corriente. Lo que la pieza hace es RESOLVER la corriente que
-    su propio nucleo necesita para dar la frecuencia pedida: el modelo de periodo
-    del nucleo es monotono en la corriente y `setFrequency` lo invierte por
-    biseccion (cuarenta pasos, fuera del lazo de audio). El periodo que sale es el
-    del modelo, que es el del nucleo: la resolucion no es una recta, es la ley del
-    aparato. Y la puerta del circuito sigue abierta para quien la quiera:
-    `setTimingCurrent` es la entrada del aparato (la corriente de temporizacion) y
-    `getTimingCurrent` lo que esta usando.
-
-    QUE SE QUEDA DEL CONVERTIDOR EXPONENCIAL, Y QUE NO. El convertidor (el que
-    convierte voltios de teclado en corriente, con el par de transistores, los
-    trimpots de escala y las derivas de temperatura) es lo que hace que un VCO
-    analogico desafine de una manera concreta. Pero es exactamente el trozo que la
-    familia SUSTITUYE: si se pide en Hz, el camino voltios -> corriente -> Hz ya lo
-    ha recorrido quien pide, y volver a modelarlo seria meter una calibracion que
-    nadie usa. Lo que si se queda, porque no es calibracion sino CARACTER, es lo
-    que el convertidor le hace a la rampa: la corriente de temporizacion cae al
-    caer la rampa (el efecto Early), y por eso la rampa es un poco concava y el
-    diente de sierra no es una recta. Eso esta en `core.earlySlope`. Fuera quedan,
-    dichos en voz alta: la cadena voltios->corriente (trimpots, R42, el par
-    CA3046 y su temperatura), la deriva termica y el ruido.
-
-    FIDELIDAD DE LA LEY DE DOS PUNTOS. `earlySlope` es UNA constante, la del
-    centro del recorrido. En el banco de pruebas la pendiente crece hacia el tope
-    (la relacion I(-4 V)/I(0 V) baja de ~0,94 a 0,881), asi que arriba del
-    recorrido la curvatura de esta pieza se queda corta. No mueve la afinacion
-    (setFrequency resuelve la corriente con la MISMA ley que usa el nucleo, y por
-    eso el periodo sale clavado) y su peso en el reparto del ciclo es de
-    centesimas: el retardo del comparador y la espera son tiempos ABSOLUTOS
-    (microsegundos) y a 100 Hz son el 0,01% del periodo, a 4 kHz el 1%.
-
-    LOS TRES CONFORMADORES CORREN SIEMPRE. Aunque la familia pida UNA salida
-    (`processSample` devuelve la forma puesta), los tres conformadores y sus tres
-    diezmadores corren en cada muestra. Es a proposito: cambiar de forma a mitad
-    de nota no hace click ni reinicia el limitado de banda, que es lo que hace el
-    aparato (los tres jacks estan vivos a la vez). El precio es el de tres
-    diezmadores cuando hay sobremuestreo; a 1x no cuesta nada.
-
-    LA TABLA DEL TRIANGULO. El pliegue del triangulo es una transferencia MEDIDA
-    del aparato (un plegador de onda, no un generador de triangulo), y por eso
-    puede inyectarse entera con `setTriangleTable`. Sin inyectar nada, el perfil
-    trae los tres puntos de esa curva en el barrido del nucleo: su pliegue y sus
-    dos extremos. Con esos tres puntos el triangulo sale asimetrico (sus dos picos
-    no valen lo mismo y el pliegue no cae en la mitad del ciclo), que es como es.
-    La interpolacion es LINEAL; la referencia interpola en cubica su tabla de 891
-    puntos, y con la tabla completa inyectada la diferencia es la curvatura entre
-    punto y punto.
-
-    LO QUE LA PIEZA NO HACE, DICHO EN VOZ ALTA. No tiene SENO: `supportsWaveform`
-    dice que no y `setWaveform` lo rechaza sin cambiar nada. No sobremuestrea a
-    otro factor que 1, 2, 4 u 8. No compensa su propio retardo: lo declara en
-    `getLatencySamples` y el host decide si lo resta (el comparador y el
-    diezmador retrasan la salida y el modelo lo dice, en vez de mentir con un
-    oscilador que suena medio periodo antes). Y no lleva su propio suavizado de
-    parametros: `setFrequency` y `setPulseWidth` son instantaneos, como el panel
-    del aparato; el glide y la modulacion los pone la voz.
-
-  ==============================================================================
+  OscVcoMinMg.h: VCO de rampa, miembro de CIRCUITO de la familia de osciladores.
+  Algoritmo propio; los números medidos están en OscVcoMinMgProfile.h (referencia
+  externa GPL, sin copiar código). Habla Hz y también corriente; sin seno.
 */
-
 #pragma once
 
 #include "OscHalfbandDecimator.h"
-#include "OscVcoCa72Profile.h"
+#include "OscVcoMinMgDetail.h"
+#include "OscVcoMinMgProfile.h"
 #include "OscillatorFamily.h"
 
 #include <algorithm>
@@ -95,16 +17,9 @@ namespace abd::synth
 {
 
 //==============================================================================
-/** El VCO de rampa: miembro de CIRCUITO de la familia de osciladores.
-
-    Da diente de sierra, triangulo y rectangulo (el seno no lo tiene), con el
-    ancho de pulso del rectangulo en el idioma de la familia (0..1, 0.5 cuadrada)
-    y una salida bipolar y nominalmente +-1, normalizada a partir de su PROPIO
-    perfil (la nota de normalizacion esta en la cabecera del .cpp).
-
-    @tags{Audio}
-*/
-class OscVcoCa72
+/** VCO de rampa: sierra, triangulo y rectangulo (sin seno), normalizado por su
+    propio perfil. @tags{Audio} */
+class OscVcoMinMg
 {
 public:
     //==========================================================================
@@ -117,22 +32,22 @@ public:
 
     //==========================================================================
     /** El VCO del banco de pruebas a 44,1 kHz. */
-    OscVcoCa72() noexcept;
+    OscVcoMinMg() noexcept;
 
     /** El VCO hecho del perfil que le den: el hardware entra como datos. */
-    explicit OscVcoCa72(const OscVcoCa72Profile& profile) noexcept;
+    explicit OscVcoMinMg(const OscVcoMinMgProfile& profile) noexcept;
 
     //==========================================================================
     /** Cambia el perfil (se COPIA: el oscilador no guarda un puntero a el). */
-    void setProfile(const OscVcoCa72Profile& profile) noexcept;
+    void setProfile(const OscVcoMinMgProfile& profile) noexcept;
 
     /** El perfil que esta usando. */
-    const OscVcoCa72Profile& getProfile() const noexcept;
+    const OscVcoMinMgProfile& getProfile() const noexcept;
 
     /** La transferencia del triangulo, medida o como sea, en tensiones de
         separador CRECIENTES. Los puntos NO se copian: tienen que vivir mas que el
         oscilador. `count <= 0` o `points == nullptr` vuelve a la del perfil. */
-    void setTriangleTable(const OscVcoCa72TrianglePoint* points, int count) noexcept;
+    void setTriangleTable(const OscVcoMinMgTrianglePoint* points, int count) noexcept;
 
     //==========================================================================
     /** La frecuencia de muestreo. Como cambiar de fs no cambia ni una constante
@@ -263,64 +178,6 @@ private:
 
     TimingLaw timingLawFor(double amps) const noexcept;
 
-    /** La linea de escalon limitado en banda: la misma correccion cuadratica del
-        polyBLEP del modulo (ver PolyBLEP.h), en la forma que necesita un suceso
-        que cae en un instante fraccionario dentro de una muestra. PolyBLEP.h esta
-        escrito contra una FASE y devuelve un residuo que se resta; aqui el suceso
-        trae su propio tamano y su fraccion, y los dos tramos se acumulan. Los
-        valores salen UNA muestra tarde a proposito: el escalon entre las muestras
-        n-1 y n corrige las dos, y por eso la n-1 se guarda hasta conocer la n. */
-    struct BlepLine
-    {
-        double held    = 0.0; // la muestra anterior, corregida
-        double pending = 0.0; // lo que le toca a la que viene
-
-        void reset() noexcept
-        {
-            held    = 0.0;
-            pending = 0.0;
-        }
-
-        /** Un escalon de `delta` a `frac` del camino entre la muestra anterior y
-            la que viene (0 < frac <= 1). El reparto es el cuadratico del
-            polyBLEP: `d` es lo que le queda por correr a la muestra que viene
-            hasta el escalon, y las dos correcciones suman delta*(2d-1)/2, que es
-            lo que el limitado de banda mueve alrededor del instante. En los dos
-            extremos (el escalon clavado en una de las dos muestras) la que cae
-            justo encima del escalon se lleva el medio escalon, que es el valor
-            del limite en su propio instante. */
-        void step(double delta, double frac) noexcept
-        {
-            const double d = std::min(std::max(1.0 - frac, 0.0), 1.0);
-
-            held += delta * d * d * 0.5;
-            pending -= delta * (1.0 - d) * (1.0 - d) * 0.5;
-        }
-
-        /** Un impulso de area `area` (valor por muestras) en el mismo instante:
-            el limite de dos escalones opuestos que se cierran, repartido por su
-            distancia, y con su area conservada exacta (held + pending == area). */
-        void impulse(double area, double frac) noexcept
-        {
-            const double d = std::min(std::max(1.0 - frac, 0.0), 1.0);
-
-            held += area * d;
-            pending += area * (1.0 - d);
-        }
-
-        /** Empuja el valor ingenuo de la muestra nueva; devuelve la anterior
-            corregida. */
-        double push(double naive) noexcept
-        {
-            const double out = held;
-
-            held    = naive + pending;
-            pending = 0.0;
-
-            return out;
-        }
-    };
-
     //==========================================================================
     /** Rehace lo que depende del perfil y del ancho de pulso: el barrido del
         separador y las tres normalizaciones del idioma de la familia. */
@@ -393,7 +250,7 @@ private:
     }
 
     //==========================================================================
-    OscVcoCa72Profile profile = oscVcoCa72ReferenceProfile();
+    OscVcoMinMgProfile profile = oscVcoMinMgReferenceProfile();
 
     double sampleRateHz = 44100.0;
     double dt           = 1.0 / 44100.0;
@@ -416,9 +273,9 @@ private:
     bool rectIsLow    = false;
     int sub           = 0; // que paso sobre-muestreado va dentro de la muestra
 
-    BlepLine sawLine;
-    BlepLine triLine;
-    BlepLine rectLine;
+    OscVcoMinMgBlepLine sawLine;
+    OscVcoMinMgBlepLine triLine;
+    OscVcoMinMgBlepLine rectLine;
 
     OscHalfbandDecimator sawDecimator;
     OscHalfbandDecimator triDecimator;

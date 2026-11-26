@@ -78,11 +78,11 @@
     ningun consumidor lo pide.
 
     COMO SE ENGANCHA UNO, Y COMO SE CAMBIA. Un producto que quiere el nucleo
-    analogico de rampa escribe `abd::synth::OscVcoCa72`; uno que quiere un
+    analogico de rampa escribe `abd::synth::OscVcoMinMg`; uno que quiere un
     acumulador de fase con polyBLEP, `abd::synth::OscPolyBlep`. Y el que quiera
     poder cambiarlo con un renglon:
 
-        using VoiceOsc = abd::synth::OscVcoCa72;   // y ya
+        using VoiceOsc = abd::synth::OscVcoMinMg;   // y ya
 
     porque los dos honran el mismo contrato y el mismo idioma.
 

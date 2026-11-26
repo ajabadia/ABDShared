@@ -126,6 +126,7 @@ void RomplerBankIndex::clear() noexcept
     bankId_.clear();
     bankName_.clear();
     author_.clear();
+    manifestJson_.clear();
     entries_.clear();
     waveDescriptors_.clear();
     tones_.clear();
@@ -168,6 +169,7 @@ bool RomplerBankIndex::parseIndexedArchive(const void* manifestPtr, std::size_t 
     abd::synth::json::Parser parser(std::string_view(static_cast<const char*>(manifestPtr), manifestSize));
     if (!parser.parse(root) || !root.isObject()) { clear(); return false; }
 
+    manifestJson_.assign(static_cast<const char*>(manifestPtr), manifestSize);
     bankName_ = root.getString("bankName", "Unknown Bank");
     author_ = root.getString("author", "ABDSynths");
     const std::string manifestBankId = root.getString("bankId");

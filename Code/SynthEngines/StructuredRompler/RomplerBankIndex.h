@@ -60,6 +60,8 @@ public:
     [[nodiscard]] const std::string& getBankId() const noexcept { return bankId_; }
     [[nodiscard]] const std::string& getBankName() const noexcept { return bankName_; }
     [[nodiscard]] const std::string& getAuthor() const noexcept { return author_; }
+    /** Manifiesto original sin decodificar PCM; el port Akai lee su bloque opcional aquí. */
+    [[nodiscard]] const std::string& getManifestJson() const noexcept { return manifestJson_; }
     [[nodiscard]] int getWaveDescriptorCount() const noexcept { return static_cast<int>(waveDescriptors_.size()); }
     [[nodiscard]] int getToneCount() const noexcept { return static_cast<int>(tones_.size()); }
     [[nodiscard]] int getDrumKitCount() const noexcept { return static_cast<int>(drumKits_.size()); }
@@ -100,6 +102,7 @@ private:
     std::string bankId_ {};
     std::string bankName_ {};
     std::string author_ {};
+    std::string manifestJson_ {};
     std::vector<IndexedZipEntry> entries_ {};
     std::vector<IndexedWaveDescriptor> waveDescriptors_ {};
     std::vector<LoadedTone> tones_ {};

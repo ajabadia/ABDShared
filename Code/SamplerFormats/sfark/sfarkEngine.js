@@ -1,5 +1,11 @@
 import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
+// Node-only: in the browser `node:module` is shimmed to {} and calling
+// createRequire there aborts the whole module graph at import time.
+// Every `require` below sits in a Node-only branch, so `undefined` is enough.
+const require =
+  typeof globalThis.process?.versions?.node === 'string'
+    ? createRequire(import.meta.url)
+    : undefined;
 export function createSfArkModule(Module = {}) {
 
 

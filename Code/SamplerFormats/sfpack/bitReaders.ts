@@ -40,16 +40,20 @@ export class WordBitReader {
   }
 
   bits(count: number): number {
+    // No SFPack field is wider than 32 bits; a wider one is a corrupt stream
+    // that would otherwise keep the reader looping on the same bytes.
+    if (count > 32) throw new Error('SFPack: bit field wider than 32 bits');
     let value = 0;
-    for (let i = 0; i < count; i++) value = (value << 1) | this.bit();
+    for (let i = 0; i < count; i++) value = value * 2 + this.bit();
     return value;
   }
 
   /** Unary quotient (zeros until a one) followed by `k` remainder bits. */
   rice(k: number): number {
+    if (k > 32) throw new Error('SFPack: Rice parameter out of range');
     let quotient = 0;
     while (this.bit() === 0) quotient += 1;
-    return k === 0 ? quotient : quotient * 2 ** k + this.bits(k);
+    return quotient * 2 ** k + this.bits(k);
   }
 
   /** Signed residual: `rice(k + 1)` with the lowest bit as the sign. */

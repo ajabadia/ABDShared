@@ -23,6 +23,7 @@
 import { WordBitReader } from './bitReaders.ts';
 
 const MAX_BLOCK = 0x800;
+const MAX_COEFFICIENTS = 16;
 const BIAS_OFFSET = 33000;
 
 export class AvcDecoder {
@@ -32,8 +33,13 @@ export class AvcDecoder {
     this.br = new WordBitReader(data);
   }
 
-  decode(): Int16Array {
+  /**
+   * `maxFrames` is the caller's budget: a silent block costs a few bits and
+   * adds `blockLen` frames, so without it a small stream grows without bound.
+   */
+  decode(maxFrames: number): Int16Array {
     const br = this.br;
+    const frameLimit = Math.max(0, Math.floor(maxFrames));
     let blockLen = br.varint();
     const order = br.varint();
     let bias = br.varint() - BIAS_OFFSET;
@@ -46,7 +52,9 @@ export class AvcDecoder {
 
     const historyLength = Math.max(3, order);
     let history = new Int32Array(historyLength);
-    const out: number[] = [];
+    // Int16 from the start: a number[] costs four times the PCM it holds.
+    let out = new Int16Array(Math.min(frameLimit, 4096));
+    let outLen = 0;
     let shift = 0;
     let integration = 0;
 
@@ -67,6 +75,9 @@ export class AvcDecoder {
         continue;
       }
 
+      if (outLen + blockLen > frameLimit) {
+        throw new Error('SFPack: decoded audio exceeds the size budget');
+      }
       let block: number[];
       if (op === 7) {
         block = new Array<number>(blockLen).fill(0);
@@ -75,16 +86,17 @@ export class AvcDecoder {
         const coefficients: number[] = [];
         if (op === 4) {
           const count = br.rice(3);
+          if (count > MAX_COEFFICIENTS) throw new Error('SFPack: too many predictor coefficients');
           for (let i = 0; i < count; i++) coefficients.push(br.srice(5));
         }
         block = this.decodeBlock(op, k, blockLen, history, coefficients);
       }
 
       // Predictor history is kept in the pre-integration domain.
-      const joined = new Int32Array(history.length + block.length);
+      const joined = new Int32Array(historyLength + block.length);
       joined.set(history, 0);
-      joined.set(block, history.length);
-      history = joined.slice(joined.length - historyLength);
+      joined.set(block, historyLength);
+      history = joined.slice(block.length);
 
       if (shift !== 0) {
         for (let i = 0; i < block.length; i++) block[i] = block[i] << shift;
@@ -103,13 +115,17 @@ export class AvcDecoder {
       } else {
         throw new Error(`SFPack: unknown integrator ${integration}`);
       }
-      for (let i = 0; i < block.length; i++) out.push(block[i]);
+      if (outLen + block.length > out.length) {
+        const grown = new Int16Array(Math.min(frameLimit, Math.max(outLen + block.length, out.length * 2)));
+        grown.set(out.subarray(0, outLen));
+        out = grown;
+      }
+      // The original writes int16 samples; Int16Array applies the same wrap.
+      for (let i = 0; i < block.length; i++) out[outLen + i] = block[i];
+      outLen += block.length;
     }
 
-    // The original writes int16 samples; Int16Array applies the same wrap.
-    const pcm = new Int16Array(out.length);
-    for (let i = 0; i < out.length; i++) pcm[i] = out[i];
-    return pcm;
+    return out.slice(0, outLen);
   }
 
   private decodeBlock(

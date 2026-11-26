@@ -22,6 +22,16 @@ import { SymbolDecoder } from './symbolDecoder.ts';
 import { AvcDecoder } from './avcDecoder.ts';
 import { buildSf2 } from './sf2Builder.ts';
 
+/**
+ * Ceiling on how far a coded byte may expand. Both coders are run-length
+ * friendly — a repeated symbol costs 0 bits and a silent AVC block spends
+ * ~5 bits on 2 048 frames (~6.5k:1) — so every declared size must still be
+ * backed by coded bytes. Without this a 30-byte block could ask for GiB.
+ */
+const MAX_EXPANSION = 8192;
+/** INFO/pdta are small even in the largest real archive (709 KB). */
+const MAX_METADATA_BYTES = 64 * 1024 * 1024;
+
 export const FLAG_TEXT = 0x0001;
 export const FLAG_LICENSE = 0x0002;
 export const FLAG_PASSWORD = 0x0004;
@@ -92,6 +102,10 @@ export function isSfPackWrongPassword(error: unknown): boolean {
 export function decodeSfPack(buffer: ArrayBufferLike, password?: string): DecodedSfPack {
   const header = parseSfPackHeader(buffer);
   let data = new Uint8Array(buffer);
+  const expansionBudget = data.length * MAX_EXPANSION;
+  if (header.originalSize > expansionBudget) {
+    throw new Error('SFPack: declared original size exceeds the expansion budget');
+  }
 
   let key = 0;
   if ((header.flags & FLAG_PASSWORD) !== 0) {
@@ -116,7 +130,11 @@ export function decodeSfPack(buffer: ArrayBufferLike, password?: string): Decode
     const size = readUint32(data, pos);
     const id = String.fromCharCode(data[pos + 4], data[pos + 5], data[pos + 6], data[pos + 7]);
     if (id !== 'INFO' && id !== 'pdta') break;
+    if (size < 8) throw new Error('SFPack: invalid block size');
     const rawSize = readUint32(data, pos + 8);
+    if (rawSize > MAX_METADATA_BYTES || rawSize > (size - 8) * MAX_EXPANSION) {
+      throw new Error('SFPack: metadata size exceeds the expansion budget');
+    }
     const end = pos + 4 + size;
     requireBytes(data, end, 'block payload');
     const payload = new SymbolDecoder(data.subarray(pos + 12, end)).readBytes(rawSize);
@@ -139,14 +157,25 @@ export function decodeSfPack(buffer: ArrayBufferLike, password?: string): Decode
   for (let i = 0; i < count; i++) offsets.push(readUint32(data, tableOffset + 4 + i * 4));
   offsets.push(tableOffset);
 
+  // The header's originalSize is the total unpacked size, so it also bounds
+  // the PCM; the per-stream ratio keeps the slices honest on their own.
+  const pcmBudget = Math.min(header.originalSize, expansionBudget);
   const samples: Int16Array[] = [];
+  let pcmBytes = 0;
   for (let i = 0; i < count; i++) {
     const start = offsets[i];
     const end = offsets[i + 1];
     if (start < areaStart || end < start || end > tableOffset) {
       throw new Error('SFPack: sample offset out of range');
     }
-    samples.push(new AvcDecoder(data.subarray(start, end)).decode());
+    const stream = data.subarray(start, end);
+    const maxFrames = Math.min(
+      Math.floor((pcmBudget - pcmBytes) / 2),
+      Math.floor((stream.length * MAX_EXPANSION) / 2),
+    );
+    const pcm = new AvcDecoder(stream).decode(maxFrames);
+    pcmBytes += pcm.length * 2;
+    samples.push(pcm);
   }
   return { header, info, pdta, samples };
 }

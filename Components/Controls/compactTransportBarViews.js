@@ -186,11 +186,13 @@ export function syncTransportButtons(container, state, metroTitle) {
   q('[data-act="countin"]')?.classList.toggle('is-active', state.countInBars > 0);
   const cTag = q('[data-role="cnt-tag"]');
   if (cTag) cTag.textContent = state.countInBars > 0 ? `${state.countInBars}B` : 'OFF';
+  const isRep = state.recordMode === 'replace';
   const rBtn = q('[data-act="recmode"]');
-  rBtn?.classList.toggle('is-active', state.recordMode === 'replace');
-  rBtn?.classList.toggle('is-rec-only', state.recordMode === 'replace');
+  rBtn?.classList.toggle('is-active', isRep);
+  rBtn?.classList.toggle('is-replace', isRep);
+  rBtn?.classList.toggle('is-overdub', !isRep);
   const rTag = q('[data-role="recmode-tag"]');
-  if (rTag) rTag.textContent = state.recordMode === 'replace' ? 'RPL' : 'OVR';
+  if (rTag) rTag.textContent = isRep ? 'REP' : 'OVR';
   const sBtn = q('[data-act="sync-mode"]');
   sBtn?.classList.toggle('is-active', state.syncMode === 'host');
   const sVal = q('[data-role="sync-val"]');

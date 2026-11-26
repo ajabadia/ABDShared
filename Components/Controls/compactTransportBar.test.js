@@ -178,6 +178,46 @@ describe('CompactTransportBar (ABDShared)', () => {
     expect(transport.getState().bpm).toBe(136.5);
   });
 
+  it.each([
+    ['vertical', {}],
+    ['navbar', { orientation: 'navbar' }],
+  ])('keeps the rec-mode badge in sync with the template (%s)', (_orientation, opts) => {
+    ({ container, transport } = mount({ showExtendedControls: true, ...opts }));
+    const btn = container.querySelector('[data-act="recmode"]');
+    const tag = container.querySelector('[data-role="recmode-tag"]');
+    const badge = () => ({
+      replace: btn.classList.contains('is-replace'),
+      overdub: btn.classList.contains('is-overdub'),
+      recOnly: btn.classList.contains('is-rec-only'),
+      active: btn.classList.contains('is-active'),
+      tag: tag.textContent,
+    });
+
+    expect(badge()).toEqual({ replace: false, overdub: true, recOnly: false, active: false, tag: 'OVR' });
+
+    btn.click();
+    expect(transport.getState().recordMode).toBe('replace');
+    expect(badge()).toEqual({ replace: true, overdub: false, recOnly: false, active: true, tag: 'REP' });
+
+    btn.click();
+    expect(transport.getState().recordMode).toBe('overdub');
+    expect(badge()).toEqual({ replace: false, overdub: true, recOnly: false, active: false, tag: 'OVR' });
+  });
+
+  it('paints the same rec-mode badge on first render as after a sync', () => {
+    ({ container, transport } = mount({ showExtendedControls: true, initialRecordMode: 'replace' }));
+    const read = () => ({
+      className: container.querySelector('[data-act="recmode"]').className,
+      tag: container.querySelector('[data-role="recmode-tag"]').textContent,
+    });
+    const painted = read();
+    expect(painted.className).toContain('is-replace');
+    expect(painted.tag).toBe('REP');
+
+    transport.updateButtons();
+    expect(read()).toEqual(painted);
+  });
+
   it('renders navbar orientation with BAR:BEAT:TICK clock, TC quantize cycle, SWG and TAP button', () => {
     const onQuantizeChange = vi.fn();
     const onSwingChange = vi.fn();

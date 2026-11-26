@@ -1,3 +1,199 @@
-/*\n  ==============================================================================\n\n    CvToControl.cpp\n    Implementacion del convertidor exponencial del CA-72\n    (namespace abd::synth).\n\n    QUE ES. La mitad computable del convertidor exponencial del CA-72: el perfil\n    entra como datos, la temperatura como estado del chip, y las dos entradas del\n    arnes (VTUNE y semitonos del teclado) salen como corriente de temporizacion.\n\n    QUE NO ES. No es el VCO, ni el limitado de banda, ni la tabla del triangulo.\n    Es la PUERTA del aparato: lo que el teclado y el trimpot hacen con la\n    corriente antes de que el condensador la integre.\n\n  ==============================================================================\n*/\n\n#include \"CvToControl.h\"\n\n#include <algorithm>\n#include <cmath>\n\nnamespace abd::synth\n{\n\n// =============================================================================\n// constructores\n\nCvToControl::CvToControl() noexcept\n    : CvToControl(cvToControlCa72ReferenceProfile())\n{\n}\n\nCvToControl::CvToControl(const CvToControlProfile& profile) noexcept\n    : profile_(profile)\n    , temperatureC_(profile.t0)\n    , tuneVoltage_(0.0)\n    , keySemitones_(0.0)\n{\n}\n\n// =============================================================================\n// perfil\n\nvoid CvToControl::setProfile(const CvToControlProfile& profile) noexcept\n{\n    profile_ = profile;\n}\n\nconst CvToControlProfile& CvToControl::getProfile() const noexcept\n{\n    return profile_;\n}\n\n// =============================================================================\n// temperatura del par\n\nvoid CvToControl::setTemperature(double celsius) noexcept\n{\n    temperatureC_ = celsius;\n}\n\ndouble CvToControl::getTemperature() const noexcept\n{\n    return temperatureC_;\n}\n\n// =============================================================================\n// entradas del arnes\n\nvoid CvToControl::setTuneVoltage(double v) noexcept\n{\n    tuneVoltage_ = v;\n}\n\ndouble CvToControl::getTuneVoltage() const noexcept\n{\n    return tuneVoltage_;\n}\n\nvoid CvToControl::setKeyboardSemitones(double semitones) noexcept\n{\n    keySemitones_ = semitones;\n}\n\ndouble CvToControl::getKeyboardSemitones() const noexcept\n{\n    return keySemitones_;\n}\n\n// =============================================================================\n// corriente de salida\n\ndouble CvToControl::timingCurrent() const noexcept\n{\n    return computeCurrent();\n}\n\n// =============================================================================\n// modelo del convertidor\n\ndouble CvToControl::computeCurrent() const noexcept\n{\n    const auto& p = getProfile();\n\n    if (p.i0 <= 0.0 || p.vbe0 <= 0.0)\n        return 0.0;\n\n    const double vt = thermalVoltage();\n    if (!(vt > 0.0))\n        return 0.0;\n\n    // El CA-72 lleva al teclado y a VTUNE al mismo nodo del convertidor.\n    // La corriente del nucleo es Ic = I0 * exp((Vbe - Vbe0) / (vt / r)) con beta,\n    // y el convertidor aplica el trimpot de escala de VTUNE a esa diferencia.\n\n    // La entrada de teclado en voltios del par: semitonos -> voltios del arnes.\n    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);\n    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;\n\n    const double vbe = p.vbe0\n                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());\n\n    // Corriente del nucleo: Ic = I0 exp((Vbe - Vbe0) / (vt / r)) con beta,\n    // y la temperatura del par como T/T0 del exponente.\n    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;\n    const double exponent = (vbe - p.vbe0) / (vt / r);\n\n    double ic = p.i0 * std::exp(exponent);\n\n    // beta del par y los trimpots de centro (corriente base del teclado).\n    ic *= p.beta;\n    ic *= 1.0 + p.coarseTrimCurrent / p.i0;\n    ic *= 1.0 + p.fineTrimCurrent / p.i0;\n\n    // Recorte: la corriente es positiva y dentro de los limites del VCO.\n    const double clipped = ic < p.timingMin ? p.timingMin\n                           : (ic > p.timingMax ? p.timingMax : ic);\n\n    return std::isfinite(clipped) ? clipped : 0.0;\n}\n\n// =============================================================================\n// inversas\n\ndouble CvToControl::keyboardSemitonesForCurrent(double current) const noexcept\n{\n    const auto& p = getProfile();\n    if (current <= 0.0)\n        return -std::numeric_limits<double>::infinity();\n\n    const double vt = thermalVoltage();\n    if (!(vt > 0.0))\n        return 0.0;\n\n    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);\n    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;\n\n    const double vbe = p.vbe0\n                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());\n    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;\n\n    const double exponent = std::log(current / (p.i0 * p.beta\n                                            * (1.0 + p.coarseTrimCurrent / p.i0)\n                                            * (1.0 + p.fineTrimCurrent / p.i0))) * (vt / r);\n    const double corrected = exponent - (vbe - p.vbe0);\n\n    return corrected / keyVPerSemitone;\n}\n\ndouble CvToControl::tuneVoltageForCurrent(double current) const noexcept\n{\n    const auto& p = getProfile();\n    if (current <= 0.0)\n        return -std::numeric_limits<double>::infinity();\n\n    const double vt = thermalVoltage();\n    if (!(vt > 0.0))\n        return 0.0;\n\n    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);\n    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;\n\n    const double vbe = p.vbe0\n                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());\n    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;\n\n    const double exponent = std::log(current / (p.i0 * p.beta\n                                            * (1.0 + p.coarseTrimCurrent / p.i0)\n                                            * (1.0 + p.fineTrimCurrent / p.i0))) * (vt / r);\n    const double corrected = exponent - (vbe - p.vbe0);\n\n    return corrected / p.tuneScale;\n}\n\n} // namespace abd::synth
+/*
+  ==============================================================================
+
+    CvToControl.cpp
+    Implementacion del convertidor exponencial del CA-72
+    (namespace abd::synth).
+
+    QUE ES. La mitad computable del convertidor exponencial del CA-72: el perfil
+    entra como datos, la temperatura como estado del chip, y las dos entradas del
+    arnes (VTUNE y semitonos del teclado) salen como corriente de temporizacion.
+
+    QUE NO ES. No es el VCO, ni el limitado de banda, ni la tabla del triangulo.
+    Es la PUERTA del aparato: lo que el teclado y el trimpot hacen con la
+    corriente antes de que el condensador la integre.
+
+  ==============================================================================
+*/
+
+#include "CvToControl.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace abd::synth
+{
+
+// =============================================================================
+// constructores
+
+CvToControl::CvToControl() noexcept
+    : CvToControl(cvToControlCa72ReferenceProfile())
+{
+}
+
+CvToControl::CvToControl(const CvToControlProfile& profile) noexcept
+    : profile_(profile)
+    , temperatureC_(profile.t0)
+    , tuneVoltage_(0.0)
+    , keySemitones_(0.0)
+{
+}
+
+// =============================================================================
+// perfil
+
+void CvToControl::setProfile(const CvToControlProfile& profile) noexcept
+{
+    profile_ = profile;
+}
+
+const CvToControlProfile& CvToControl::getProfile() const noexcept
+{
+    return profile_;
+}
+
+// =============================================================================
+// temperatura del par
+
+void CvToControl::setTemperature(double celsius) noexcept
+{
+    temperatureC_ = celsius;
+}
+
+double CvToControl::getTemperature() const noexcept
+{
+    return temperatureC_;
+}
+
+// =============================================================================
+// entradas del arnes
+
+void CvToControl::setTuneVoltage(double v) noexcept
+{
+    tuneVoltage_ = v;
+}
+
+double CvToControl::getTuneVoltage() const noexcept
+{
+    return tuneVoltage_;
+}
+
+void CvToControl::setKeyboardSemitones(double semitones) noexcept
+{
+    keySemitones_ = semitones;
+}
+
+double CvToControl::getKeyboardSemitones() const noexcept
+{
+    return keySemitones_;
+}
+
+// =============================================================================
+// corriente de salida
+
+double CvToControl::timingCurrent() const noexcept
+{
+    return computeCurrent();
+}
+
+// =============================================================================
+// modelo del convertidor
+
+double CvToControl::computeCurrent() const noexcept
+{
+    const auto& p = getProfile();
+
+    if (p.i0 <= 0.0 || p.vbe0 <= 0.0)
+        return 0.0;
+
+    const double vt = thermalVoltage();
+    if (!(vt > 0.0))
+        return 0.0;
+
+    // El CA-72 lleva al teclado y a VTUNE al mismo nodo del convertidor.
+    // La corriente del nucleo es Ic = I0 * exp((Vbe - Vbe0) / (vt / r)) con beta,
+    // y el convertidor aplica el trimpot de escala de VTUNE a esa diferencia.
+
+    // La entrada de teclado en voltios del par: semitonos -> voltios del arnes.
+    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);
+    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;
+
+    const double vbe = p.vbe0
+                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());
+
+    // Corriente del nucleo: Ic = I0 exp((Vbe - Vbe0) / (vt / r)) con beta,
+    // y la temperatura del par como T/T0 del exponente.
+    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;
+    const double exponent = (vbe - p.vbe0) / (vt / r);
+
+    double ic = p.i0 * std::exp(exponent);
+
+    // beta del par y los trimpots de centro (corriente base del teclado).
+    ic *= p.beta;
+    ic *= 1.0 + p.coarseTrimCurrent / p.i0;
+    ic *= 1.0 + p.fineTrimCurrent / p.i0;
+
+    // Recorte: la corriente es positiva y dentro de los limites del VCO.
+    const double clipped = ic < p.timingMin ? p.timingMin
+                           : (ic > p.timingMax ? p.timingMax : ic);
+
+    return std::isfinite(clipped) ? clipped : 0.0;
+}
+
+// =============================================================================
+// inversas
+
+double CvToControl::keyboardSemitonesForCurrent(double current) const noexcept
+{
+    const auto& p = getProfile();
+    if (current <= 0.0)
+        return -std::numeric_limits<double>::infinity();
+
+    const double vt = thermalVoltage();
+    if (!(vt > 0.0))
+        return 0.0;
+
+    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);
+    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;
+
+    const double vbe = p.vbe0
+                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());
+    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;
+
+    const double exponent = std::log(current / (p.i0 * p.beta
+                                            * (1.0 + p.coarseTrimCurrent / p.i0)
+                                            * (1.0 + p.fineTrimCurrent / p.i0))) * (vt / r);
+    const double corrected = exponent - (vbe - p.vbe0);
+
+    return corrected / keyVPerSemitone;
+}
+
+double CvToControl::tuneVoltageForCurrent(double current) const noexcept
+{
+    const auto& p = getProfile();
+    if (current <= 0.0)
+        return -std::numeric_limits<double>::infinity();
+
+    const double vt = thermalVoltage();
+    if (!(vt > 0.0))
+        return 0.0;
+
+    const double lnRatio = std::log(p.semitoneRatio > 1.0 ? p.semitoneRatio : 2.0);
+    const double keyVPerSemitone = (lnRatio / std::log(2.0)) * p.semitonesPerVolt;
+
+    const double vbe = p.vbe0
+                       + p.tuneScale * (getTuneVoltage() + keyVPerSemitone * getKeyboardSemitones());
+    const double r = p.temperatureRatio > 0.0 ? p.temperatureRatio : 1.0;
+
+    const double exponent = std::log(current / (p.i0 * p.beta
+                                            * (1.0 + p.coarseTrimCurrent / p.i0)
+                                            * (1.0 + p.fineTrimCurrent / p.i0))) * (vt / r);
+    const double corrected = exponent - (vbe - p.vbe0);
+
+    return corrected / p.tuneScale;
+}
+
+} // namespace abd::synth
 
 

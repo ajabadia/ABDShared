@@ -110,7 +110,6 @@ public:
 private:
     [[nodiscard]] int snapToScale(int note) const noexcept
     {
-        const int oct = note / 12;
         const int pc = ((note - rootNote_) % 12 + 12) % 12;
         const uint16_t mask = kScaleMasks[static_cast<std::size_t>(scale_)];
 

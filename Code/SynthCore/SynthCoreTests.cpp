@@ -550,9 +550,9 @@ static void testLFO()
     lfo3.prepare(44100.0);
     lfo3.setWaveformLFO1(LFOWaveform::SampleAndHold);
     lfo3.setFrequencyHz(1.0f);
-    float s1 = lfo3.getNextSample();
-    float s2 = lfo3.getNextSample();
-    check(s1 == s2, "S&H holds within a cycle");
+    float shFirst = lfo3.getNextSample();
+    float shSecond = lfo3.getNextSample();
+    check(shFirst == shSecond, "S&H holds within a cycle");
 
     // Key sync Voice mode resets phase
     LFO lfo4;

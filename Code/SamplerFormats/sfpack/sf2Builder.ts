@@ -76,11 +76,12 @@ export function buildSf2(info: Uint8Array, pdtaPayload: Uint8Array, samples: rea
   if (shdrOffset < 0) throw new Error('SFPack: pdta payload without shdr');
 
   const smplParts: Uint8Array[] = [];
+  const pad = new Uint8Array(SAMPLE_PAD);
   let cursor = 0;
   for (let index = 0; index < samples.length; index++) {
     const pcm = samples[index];
     const start = cursor;
-    smplParts.push(pcmBytes(pcm), new Uint8Array(SAMPLE_PAD));
+    smplParts.push(pcmBytes(pcm), pad);
     cursor += pcm.length + SAMPLE_PAD_FRAMES;
 
     const record = shdrOffset + index * SHDR_SIZE + 20; // skip the 20 byte name

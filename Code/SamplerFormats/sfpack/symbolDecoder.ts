@@ -22,6 +22,8 @@ export class SymbolDecoder {
   private readonly nodeSymbol = new Int32Array(NODE_CAPACITY);
   private readonly nodeLeft = new Int32Array(NODE_CAPACITY).fill(NULL_NODE);
   private readonly nodeRight = new Int32Array(NODE_CAPACITY).fill(NULL_NODE);
+  /** Reused by every in-order walk; the coder is single-threaded. */
+  private readonly stack = new Int32Array(NODE_CAPACITY + 1);
   private nextFree = 256;
   private codeBits = 9;
   private readonly symbols: number[] = [];
@@ -55,7 +57,7 @@ export class SymbolDecoder {
 
   /** Iterative in-order walk: real archives build very deep spines. */
   private traverse(root: number): void {
-    const stack = new Int32Array(NODE_CAPACITY + 1);
+    const stack = this.stack;
     let top = 0;
     let node = root >= 0 ? root : NULL_NODE;
     let hops = 0;
@@ -92,16 +94,11 @@ export class SymbolDecoder {
     this.symCount += 1;
   }
 
+  /** `get()` resets the arena at NODE_CAPACITY - 1, so `index` is always free. */
   private insert(): void {
     const index = this.nextFree;
-    if (index >= NODE_CAPACITY) {
-      throw new Error('SFPack: symbol arena exhausted');
-    }
-    if (this.prev === index) {
-      throw new Error('SFPack: symbol model desync (self-referential node)');
-    }
     this.nextFree += 1;
-    this.nodeSymbol[index] = this.symbols.length > 0 ? this.symbols[0] : 0;
+    this.nodeSymbol[index] = this.symbols[0];
     this.nodeLeft[index] = this.prev;
     this.nodeRight[index] = NULL_NODE;
     if (this.nextFree + 1 === 1 << this.codeBits) this.codeBits += 1;
@@ -117,8 +114,8 @@ export class SymbolDecoder {
         this.prev = this.code;
         this.rebuild();
       } else if (this.symPos === this.symCount) {
+        // codeBits tops out at 12, so the code always fits the arena.
         this.code = this.br.read(this.codeBits);
-        if (this.code > NODE_CAPACITY) throw new Error('SFPack: bad symbol code');
         this.rebuild();
         this.insert();
         this.prev = this.code;

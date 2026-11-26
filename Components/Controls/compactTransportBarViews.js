@@ -76,7 +76,9 @@ function buildNavbarTransportHtml(state, opts, metroTitle) {
   const l = opts.labels || {};
   const tag = state.metroMode === 'rec' ? 'REC' : (state.metroMode === 'both' ? 'ON' : '');
   const cntTag = state.countInBars > 0 ? `${state.countInBars}B` : 'OFF';
-  const recModeLabel = state.recordMode === 'replace' ? 'RPL' : 'OVR';
+  const isRep = state.recordMode === 'replace';
+  const recModeLabel = isRep ? 'REP' : 'OVR';
+  const recModeClass = isRep ? 'is-replace is-active' : 'is-overdub';
   const tcLabel = formatQuantizeLabel(state.quantizeSteps);
   const pos = formatBarBeatTick(state.tick, 96);
 
@@ -112,7 +114,7 @@ function buildNavbarTransportHtml(state, opts, metroTitle) {
       </div>
       <div class="abd-transport__group abd-transport__group--main">
         ${buildMainTransportButtons(state, opts, l, Boolean(opts.showExtendedControls))}
-        <button type="button" class="abd-transport__toggle ${state.recordMode === 'replace' ? 'is-active is-rec-only' : ''}" data-act="recmode" title="Record Mode: Overdub (OVR) / Replace (RPL)">
+        <button type="button" class="abd-transport__toggle ${recModeClass}" data-act="recmode" title="Record Mode: Overdub (OVR) / Replace (REP)">
           <span class="abd-transport__icon">${SVG_OVR}</span><span data-role="recmode-tag">${recModeLabel}</span>
         </button>
         <button type="button" class="abd-transport__toggle ${state.countInBars > 0 ? 'is-active' : ''}" data-act="countin" title="Count-in Bars (OFF / 1B / 2B)">
@@ -131,10 +133,12 @@ export function buildTransportHtml(state, opts, metroTitle) {
   const ext = Boolean(opts.showExtendedControls);
   const tag = state.metroMode === 'rec' ? 'REC' : (state.metroMode === 'both' ? 'ON' : '');
   const cntTag = state.countInBars > 0 ? `${state.countInBars}B` : 'OFF';
-  const recModeLabel = state.recordMode === 'replace' ? 'RPL' : 'OVR';
+  const isRep = state.recordMode === 'replace';
+  const recModeLabel = isRep ? 'REP' : 'OVR';
+  const recModeClass = isRep ? 'is-replace is-active' : 'is-overdub';
   const extToggles = ext
     ? `<button type="button" class="abd-transport__toggle ${state.countInBars > 0 ? 'is-active' : ''}" data-act="countin" title="Count-in Bars (OFF / 1B / 2B)"><span class="abd-transport__led"></span><span>CNT</span><span class="abd-transport__tag" data-role="cnt-tag">${cntTag}</span></button>
-       <button type="button" class="abd-transport__toggle ${state.recordMode === 'replace' ? 'is-active is-rec-only' : ''}" data-act="recmode" title="Record Mode: Overdub (OVR) / Replace (RPL)"><span class="abd-transport__led"></span><span data-role="recmode-tag">${recModeLabel}</span></button>`
+       <button type="button" class="abd-transport__toggle ${recModeClass}" data-act="recmode" title="Record Mode: Overdub (OVR) / Replace (REP)"><span class="abd-transport__led"></span><span data-role="recmode-tag">${recModeLabel}</span></button>`
     : '';
 
   return `

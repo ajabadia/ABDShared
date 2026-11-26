@@ -63,8 +63,21 @@
 }
 .abd-cover-close-btn:hover { color: var(--color-accent); border-color: var(--color-accent); }
 .abd-cover-modal-stage {
-  display: flex; justify-content: center; padding: var(--space-2); background: var(--color-panel-bg);
+  display: flex; justify-content: center; align-items: center; padding: var(--space-2); background: var(--color-panel-bg);
   border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md);
+  min-height: 180px; max-height: 240px; width: 100%; box-sizing: border-box; overflow: hidden;
+}
+.abd-cover-modal-stage .abd-cover-art-box,
+.abd-cover-modal-stage .abd-engine-cover-box {
+  width: 100% !important; max-width: 100% !important; height: 180px !important;
+  border: none !important; background: transparent !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+}
+.abd-cover-modal-stage img,
+.abd-cover-modal-stage .abd-cover-art-img,
+.abd-cover-modal-stage .abd-engine-cover-img {
+  width: 100% !important; height: 100% !important; max-height: 180px !important;
+  object-fit: contain !important; display: block !important;
 }
 .abd-cover-secondary-card {
   display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2);

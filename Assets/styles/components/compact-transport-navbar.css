@@ -44,7 +44,8 @@
 .abd-transport__chip {
   appearance: none;
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  justify-content: center;
   gap: 3px;
   height: 24px;
   padding: 0 6px;
@@ -55,6 +56,7 @@
   font-family: var(--font-mono);
   font-size: 8.5px;
   font-weight: 800;
+  line-height: 1;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color var(--transition-fast, 0.15s ease), color var(--transition-fast, 0.15s ease);
@@ -65,8 +67,20 @@
   color: var(--color-text-main);
   background: color-mix(in srgb, var(--color-accent) 16%, var(--color-panel-surface));
 }
-.abd-transport__chip-key { font-size: 7.5px; color: var(--color-accent); letter-spacing: 0.04em; }
-.abd-transport__chip-val { font-variant-numeric: tabular-nums; }
+.abd-transport__chip-key {
+  font-size: 7.5px;
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.abd-transport__chip-val {
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
 
 .abd-transport__clock {
   appearance: none;
@@ -117,3 +131,16 @@
   min-width: 26px;
   height: 24px;
 }
+.abd-transport__toggle[data-act="recmode"].is-replace {
+  background: color-mix(in srgb, var(--color-danger) 22%, var(--color-panel-surface));
+  border-color: var(--color-danger); color: var(--color-danger);
+}
+.abd-transport__toggle[data-act="recmode"].is-overdub {
+  background: color-mix(in srgb, var(--color-warning) 16%, var(--color-panel-surface));
+  border-color: var(--color-warning); color: var(--color-warning);
+}
+[data-theme-scheme="light"] .abd-transport__clock { background: var(--color-panel-surface); }
+[data-theme-scheme="light"] .abd-transport__clock-cell small,
+[data-theme-scheme="light"] .abd-transport__clock-sep { color: var(--color-text-muted); }
+[data-theme-scheme="light"] .abd-transport__btn--stop.is-stopped { box-shadow: none; }
+.abd-transport.abd-transport--navbar button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }

@@ -1033,25 +1033,6 @@ static void testVoiceAllocator()
     }
 }
 
-} // namespace abd::synth::tests
-
-// ─────────────────────────── OscReference (prototipo de referencia de la familia) ───────────────────────────
-//
-// Este bloque se incluye DESPUES del de la familia porque el contrato usa
-// OscVcoCa72 y OscPolyBlep como miembros de referencia. El .inc es
-// autocontenido: abre y cierra su propio namespace abd::synth::tests e incluye
-// su cabecera a nivel de fichero, asi que va FUERA del namespace de este archivo
-// y antes de main(), donde se le llama.
-#include "tests/OscReferenceTests.inc"
-
-// Ejecuta la funcion de prueba solo si el filtro --only= la acepta.
-#define RUN_TEST(fn)                            \
-    do                                          \
-    {                                           \
-        if (abd::synth::tests::shouldRun(#fn))  \
-            abd::synth::tests::fn();            \
-    } while (false)
-
 static void testMusicalScaleTransposer()
 {
     printf("Testing MusicalScaleTransposer...\n");
@@ -1303,6 +1284,25 @@ static const char* kUsage =
     "                      (ej. --only=EnvelopeAnalog).\n"
     "  Sin argumentos ejecuta todas.\n";
 
+} // namespace abd::synth::tests
+
+// ─────────────────────────── OscReference (prototipo de referencia de la familia) ───────────────────────────
+//
+// Este bloque se incluye DESPUES del de la familia porque el contrato usa
+// OscVcoCa72 y OscPolyBlep como miembros de referencia. El .inc es
+// autocontenido: abre y cierra su propio namespace abd::synth::tests e incluye
+// su cabecera a nivel de fichero, asi que va FUERA del namespace de este archivo
+// y antes de main(), donde se le llama.
+#include "tests/OscReferenceTests.inc"
+
+// Ejecuta la funcion de prueba solo si el filtro --only= la acepta.
+#define RUN_TEST(fn)                            \
+    do                                          \
+    {                                           \
+        if (abd::synth::tests::shouldRun(#fn))  \
+            abd::synth::tests::fn();            \
+    } while (false)
+
 int main(int argc, char* argv[])
 {
     // El filtro se lee antes de imprimir nada: un argumento mal escrito tiene
@@ -1323,13 +1323,13 @@ int main(int argc, char* argv[])
         }
         else
         {
-            printf("Argumento no reconocido: %s\n%s", arg, kUsage);
+            printf("Argumento no reconocido: %s\n%s", arg, abd::synth::tests::kUsage);
             return 2;
         }
 
         if (! abd::synth::tests::setOnlyFilter(value))
         {
-            printf("--only necesita un nombre (ej. --only=EnvelopeAnalog)\n%s", kUsage);
+            printf("--only necesita un nombre (ej. --only=EnvelopeAnalog)\n%s", abd::synth::tests::kUsage);
             return 2;
         }
     }

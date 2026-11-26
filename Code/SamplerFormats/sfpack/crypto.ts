@@ -18,7 +18,7 @@ export function passwordKey(password: string): number {
   let key = 0;
   for (let i = 0; i < password.length; i++) {
     const code = password.charCodeAt(i) & 0xff;
-    key = (key ^ (((~code) & 0xff) << ((i & 3) * 8))) >>> 0;
+    key ^= ((~code) & 0xff) << ((i & 3) * 8);
   }
   return key >>> 0;
 }
@@ -35,7 +35,7 @@ export function passwordCheck(password: string): number {
   for (let i = 0; i < 20; i++) {
     state = (Math.imul(state, 0x343fd) + 0x269ec3) >>> 0;
     const draw = (state >>> 16) & 0x7fff;
-    value = (value ^ (draw << (16 * (i & 1)))) >>> 0;
+    value ^= draw << (16 * (i & 1));
   }
   return value >>> 0;
 }
@@ -47,12 +47,7 @@ export function passwordCheck(password: string): number {
  * the INFO/pdta symbol streams and the offset table stay in the clear. A
  * trailing partial word is left untouched. Returns a new buffer.
  */
-export function xorWords(
-  data: Uint8Array,
-  key: number,
-  start: number = 0,
-  size: number = data.length - start
-): Uint8Array {
+export function xorWords(data: Uint8Array, key: number, start: number, size: number): Uint8Array {
   const out = new Uint8Array(data);
   const k0 = key & 0xff;
   const k1 = (key >>> 8) & 0xff;

@@ -122,4 +122,5 @@ export function createMidiLearnDrawerContent(options: {
   focusParamIndex?: number;
   synthName?: string;
   onClose?: () => void;
+  locale?: 'en' | 'es';
 }): HTMLElement & { _destroyMidiLearnDrawer?: () => void };

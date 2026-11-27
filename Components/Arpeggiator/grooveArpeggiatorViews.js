@@ -22,11 +22,14 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
             <span>${state.enabled ? (isEs ? 'ACTIVO' : 'ACTIVE') : (isEs ? 'APAGADO' : 'BYPASS')}</span>
           </button>
         </div>
-        <button type="button" class="abd-arp-close-btn" data-act="close" aria-label="Cerrar">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
-        </button>
+        <div class="abd-arp-head-right">
+          <button type="button" class="abd-arp-print-btn" data-act="print-seq" title="Print -> SEQ">Print -&gt; SEQ</button>
+          <button type="button" class="abd-arp-close-btn" data-act="close" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <div class="abd-arp-body">

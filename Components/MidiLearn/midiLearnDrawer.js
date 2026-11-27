@@ -50,7 +50,31 @@ export function createMidiLearnDrawerContent(options = {}) {
     focusParamIndex = -1,
     synthName = 'ABDSynths',
     onClose = null,
+    locale = 'es',
   } = options;
+  const isEs = locale === 'es';
+
+  const txt = {
+    title: isEs ? 'MATRIZ DE ASIGNACIÓN MIDI LEARN & CC / NRPN' : 'MIDI LEARN & CC / NRPN MAPPING MATRIX',
+    mappings: (n) => isEs ? `${n} ${n === 1 ? 'ASIGNACIÓN' : 'ASIGNACIONES'}` : `${n} ${n === 1 ? 'MAPPING' : 'MAPPINGS'}`,
+    panelBadges: isEs ? 'Insignias' : 'Panel Badges',
+    import: isEs ? 'Importar' : 'Import',
+    export: isEs ? 'Exportar' : 'Export',
+    clearAll: isEs ? 'Limpiar Todo' : 'Clear All',
+    lastMidiIn: isEs ? 'ÚLTIMA ENTRADA MIDI:' : 'LAST MIDI IN:',
+    moveHardware: isEs ? 'Mueve cualquier potenciómetro, rueda o fader físico...' : 'Move any hardware knob, wheel or slider...',
+    waitingHw: isEs ? 'Esperando movimiento del controlador físico...' : 'Waiting for hardware controller...',
+    cancel: isEs ? 'Cancelar' : 'Cancel',
+    learnHwMove: isEs ? 'Aprender Movimiento' : 'Learn Hardware Move',
+    addManualRow: isEs ? '+ Fila Manual' : 'Add Manual Row',
+    filterPlaceholder: isEs ? 'Filtrar mapeos...' : 'Filter mappings...',
+    noActiveAssignments: isEs ? 'Sin Asignaciones MIDI Learn Activas' : 'No Active MIDI Learn Assignments',
+    noFilterMatch: isEs ? 'Ningún mapeo coincide con el filtro' : 'No Mappings Match Your Filter',
+    hintEmpty: isEs
+      ? 'Haz clic derecho en cualquier potenciómetro, rueda, fader o stick 2D del sintetizador y selecciona <strong>Aprender Asignación MIDI</strong>, o elige un parámetro arriba y pulsa <strong>Aprender Movimiento</strong>. Soporta enrutamiento N:M completo.'
+      : 'Right-click any Knob, Wheel, Slider or 2D Vector Stick on the synthesizer panel and choose <strong>Learn MIDI Assignment</strong>, or select a parameter above and click <strong>Learn Hardware Move</strong>. Many-to-many (N:M) routing is supported.',
+    paramFallback: (idx) => isEs ? `Parámetro [${idx}]` : `Parameter [${idx}]`,
+  };
 
   const root = document.createElement('div');
   root.className = 'drawer-view-content abd-midi-drawer';
@@ -72,12 +96,12 @@ export function createMidiLearnDrawerContent(options = {}) {
       const grp = found.group ? `${found.group} · ` : '';
       return `${grp}${found.name} [${idx}]`;
     }
-    return keyFallback ? `${keyFallback} [${idx}]` : `Parameter [${idx}]`;
+    return keyFallback ? `${keyFallback} [${idx}]` : txt.paramFallback(idx);
   }
 
   function renderParamOptionsHtml(selectedIdx) {
     if (!parameters.length) {
-      return `<option value="${selectedIdx}">Parameter [${selectedIdx}]</option>`;
+      return `<option value="${selectedIdx}">${txt.paramFallback(selectedIdx)}</option>`;
     }
     return parameters
       .map((p) => {
@@ -92,21 +116,21 @@ export function createMidiLearnDrawerContent(options = {}) {
     <div class="drawer-header ndb-modal-header">
       <div class="drawer-title ndb-header-title" style="display: flex; align-items: center; gap: var(--space-2);">
         <span class="drawer-icon">${CONTROL_ICONS.midiDin}</span>
-        <span class="ndb-title-text">MIDI LEARN &amp; CC / NRPN MAPPING MATRIX</span>
-        <span class="hud-pill stat-num" id="ml-drawer-count-badge">0 MAPPINGS</span>
+        <span class="ndb-title-text">${txt.title}</span>
+        <span class="hud-pill stat-num" id="ml-drawer-count-badge">0 ${isEs ? 'ASIGNACIONES' : 'MAPPINGS'}</span>
       </div>
       <div class="drawer-header-actions" style="display: flex; align-items: center; gap: var(--space-2);">
         <button type="button" class="btn btn-xs btn-outline" id="btn-ml-overlay-toggle" title="Highlight all mappable controls on the synth panel">
-          ${CONTROL_ICONS.target} <span>Panel Badges</span>
+          ${CONTROL_ICONS.target} <span>${txt.panelBadges}</span>
         </button>
         <button type="button" class="btn btn-xs btn-outline" id="btn-ml-import" title="Import MIDI Map (.json)">
-          ${CONTROL_ICONS.upload} <span>Import</span>
+          ${CONTROL_ICONS.upload} <span>${txt.import}</span>
         </button>
         <button type="button" class="btn btn-xs btn-outline" id="btn-ml-export" title="Export MIDI Map (.json)">
-          ${CONTROL_ICONS.download} <span>Export</span>
+          ${CONTROL_ICONS.download} <span>${txt.export}</span>
         </button>
         <button type="button" class="btn btn-xs btn-outline" id="btn-ml-clear-all" title="Clear all MIDI Learn mappings">
-          ${CONTROL_ICONS.trash} <span>Clear All</span>
+          ${CONTROL_ICONS.trash} <span>${txt.clearAll}</span>
         </button>
         <button type="button" class="btn btn-close-drawer ndb-close-btn" id="btn-ml-close" title="Close (Esc)">
           ${CONTROL_ICONS.close}
@@ -119,13 +143,13 @@ export function createMidiLearnDrawerContent(options = {}) {
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-2);">
         <div class="abd-midi-activity-pill" id="ml-last-activity">
           <span class="abd-midi-activity-dot"></span>
-          <span class="hud-label">LAST MIDI IN:</span>
-          <span class="hud-value stat-num" id="ml-last-activity-text">Move any hardware knob, wheel or slider...</span>
+          <span class="hud-label">${txt.lastMidiIn}</span>
+          <span class="hud-value stat-num" id="ml-last-activity-text">${txt.moveHardware}</span>
         </div>
         <div id="ml-learning-banner" class="abd-midi-learning-banner" style="display: none;">
           <span class="abd-midi-learning-banner__pulse"></span>
-          <span id="ml-learning-banner-text">Waiting for hardware controller...</span>
-          <button type="button" class="btn btn-xs btn-outline" id="btn-ml-cancel-learn">Cancel</button>
+          <span id="ml-learning-banner-text">${txt.waitingHw}</span>
+          <button type="button" class="btn btn-xs btn-outline" id="btn-ml-cancel-learn">${txt.cancel}</button>
         </div>
       </div>
 
@@ -134,13 +158,13 @@ export function createMidiLearnDrawerContent(options = {}) {
           ${renderParamOptionsHtml(selectedNewParamIdx)}
         </select>
         <button type="button" class="btn btn-xs btn-primary" id="btn-ml-quick-learn" title="Put selected parameter in MIDI Learn mode and move a hardware control">
-          ${CONTROL_ICONS.target} <span>Learn Hardware Move</span>
+          ${CONTROL_ICONS.target} <span>${txt.learnHwMove}</span>
         </button>
         <button type="button" class="btn btn-xs btn-outline" id="btn-ml-quick-add-manual" title="Add manual CC mapping row for selected parameter">
-          ${CONTROL_ICONS.plus} <span>Add Manual Row</span>
+          ${CONTROL_ICONS.plus} <span>${txt.addManualRow}</span>
         </button>
         <div class="abd-midi-search-box" style="position: relative; display: flex; align-items: center;">
-          <input type="search" id="ml-filter-input" class="abd-select__field" placeholder="Filter mappings..." style="padding-left: 24px; width: 155px;" />
+          <input type="search" id="ml-filter-input" class="abd-select__field" placeholder="${txt.filterPlaceholder}" style="padding-left: 24px; width: 155px;" />
           <span style="position: absolute; left: 7px; pointer-events: none; opacity: 0.6; display: flex;">${CONTROL_ICONS.search}</span>
         </div>
       </div>
@@ -166,7 +190,7 @@ export function createMidiLearnDrawerContent(options = {}) {
     const state = store.getState();
 
     if (countBadgeEl) {
-      countBadgeEl.textContent = `${state.mappings.length} ${state.mappings.length === 1 ? 'MAPPING' : 'MAPPINGS'}`;
+      countBadgeEl.textContent = txt.mappings(state.mappings.length);
     }
 
     if (overlayToggleBtn) {
@@ -208,12 +232,10 @@ export function createMidiLearnDrawerContent(options = {}) {
         <div class="synth-panel-card abd-midi-empty-state" style="padding: var(--space-6); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-2);">
           <div style="opacity: 0.65; transform: scale(1.4); margin-bottom: 4px;">${CONTROL_ICONS.midiDin}</div>
           <div style="font-weight: 700; color: var(--color-text-main); font-size: var(--text-base);">
-            ${state.mappings.length === 0 ? 'No Active MIDI Learn Assignments' : 'No Mappings Match Your Filter'}
+            ${state.mappings.length === 0 ? txt.noActiveAssignments : txt.noFilterMatch}
           </div>
           <div style="color: var(--color-text-muted); font-size: var(--text-sm); max-width: 480px; line-height: 1.4;">
-            Right-click any Knob, Wheel, Slider or 2D Vector Stick on the synthesizer panel and choose
-            <strong>Learn MIDI Assignment</strong>, or select a parameter above and click <strong>Learn Hardware Move</strong>.
-            Many-to-many (N:M) routing is supported: assign one physical CC to multiple parameters (Macro) or multiple CCs to one parameter.
+            ${txt.hintEmpty}
           </div>
         </div>
       `;

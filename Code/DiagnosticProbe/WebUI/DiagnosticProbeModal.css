@@ -14,13 +14,13 @@ dialog.abd-probe-dialog {
   width: min(560px, 92vw);
   max-width: 92vw;
   height: fit-content;
-  box-shadow: var(--shadow-elevation-3);
+  box-shadow: var(--shadow-elevation-3, 0 16px 36px color-mix(in srgb, var(--color-panel-border-strong) 40%, transparent));
   overflow: hidden;
   font-family: var(--font-sans);
 }
 
 dialog.abd-probe-dialog::backdrop {
-  background: rgba(var(--color-scrim-rgb), 0.62);
+  background: color-mix(in srgb, var(--color-bg-base) 50%, transparent);
   backdrop-filter: blur(3px);
 }
 

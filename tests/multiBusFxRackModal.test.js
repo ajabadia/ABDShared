@@ -193,4 +193,7 @@ describe('MultiBusFxRackModal 3-Level Polymorphic Component', () => {
     }
     modal.destroy();
   });
+  it('registra las 6 familias Z48 (84..89) en la matriz compartida', () => {
+    for (const [id, fxId, rackEngine] of [['akai_z48_reverb',84,1],['akai_z48_delay',85,4],['akai_z48_modulation',86,3],['akai_z48_dynamics',87,8],['akai_z48_tone',88,7],['akai_z48_pitch',89,16]]) { const a = findAlgorithmById(id); expect(a?.fxId).toBe(fxId); expect(a?.rackEngine).toBe(rackEngine); expect(RACK_PICKER_ENGINES.find((e) => e.id === id)?.rackEngine).toBe(rackEngine); }
+  });
 });

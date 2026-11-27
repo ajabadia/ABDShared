@@ -126,7 +126,7 @@
           },
           "risesWithStored": {
             "type": "boolean",
-            "description": "Si mas byte significa MAS valor de la curva. Es false en las tres curvas de tiempo y en la de dB, porque mas byte es mas LENTO o mas FUERTE, no mas numero. Es lo primero que se dibuja equivocado, porque ni el nombre del byte ni el de la unidad lo dicen."
+            "description": "Si mas byte significa MAS valor de la curva. Es true en envelopeTime, lfoRate, warpTime y filterCutoff: mas byte es MAS tiempo, MAS hercios o MAS corte, porque la curva se mide en la unidad de la magnitud —segundos, Hz, octavas— y no en velocidad. Es false en filterEnvOctaves y sustainDb, porque mas byte cierra el filtro o suena MAS FUERTE (menos atenuacion). Es lo primero que se dibuja equivocado, porque ni el nombre del byte ni el de la unidad lo dicen."
           },
           "logarithmic": {
             "type": "boolean",

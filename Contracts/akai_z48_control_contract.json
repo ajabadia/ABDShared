@@ -1,0 +1,1591 @@
+{
+  "id": "akai_z48_control",
+  "schemaVersion": "1.0.0",
+  "engineId": "akai_z48_synth",
+  "displayName": "Akai Z4/Z8 aseptic control, wire and DSP-domain contract",
+  "dataDictionary": {
+    "file": "./akai_z48_parameter_spec.json",
+    "schema": "./parameter_dictionary.schema.json",
+    "parameters": 132,
+    "note": "El CDD es la SSOT; este fichero solo declarara la capa aséptica y los dominios del DSP."
+  },
+  "cleanRoom": {
+    "policy": "behavior-only",
+    "romBytes": false,
+    "romTables": false,
+    "disassembly": false,
+    "oraclePoints": false,
+    "note": "Dominios y nombres declarados por documentación pública offline. Ni un byte, punto, curva, preset o sample del oráculo. Todo lo no medido se declara sin medir."
+  },
+  "layers": [
+    "Wire: CC/NRPN del host o dominio SysEx documentado (sin captura propia)",
+    "Normalizado: 0..1",
+    "Dominio DSP: domainMin/domainMax + unidad física declarada",
+    "Clave del motor: setParamByKey/getParamByKey del CDD"
+  ],
+  "sysex": {
+    "source": "documentacion publica offline (Z48 MIDI SysEx Protocol v1.50)",
+    "captured": false,
+    "documentedDomains": {
+      "polyphony": "BYTE(1..64)",
+      "lfoSelection": "BYTE(0..1)",
+      "lfoWaveform": "BYTE(0..5)",
+      "modulationSource": "WORD(0..36)",
+      "modulationDestination": "WORD(0..51)",
+      "tempo": "WORD(tempo*10) bpm",
+      "level": "SWORD(dB*10)",
+      "systemClock": "BYTE(0=44.1kHz, 1=48kHz, 2=96kHz)"
+    },
+    "note": "Solo dominios declarados por el manual de protocolo; ningún mensaje capturado."
+  },
+  "cc": {
+    "source": "host ABDMCX0X",
+    "mapped": [
+      7,
+      10,
+      91,
+      93
+    ],
+    "captured": false
+  },
+  "nrpn": {
+    "source": "sin medir",
+    "mapped": [],
+    "captured": false
+  },
+  "controls": [
+    {
+      "id": "masterLevel",
+      "name": "Master Level",
+      "group": "Master",
+      "semanticRole": "masterLevel",
+      "type": "continuous",
+      "engineKey": "masterLevel",
+      "panel": {
+        "min": 0,
+        "max": 99,
+        "default": 80
+      },
+      "wire": {
+        "kind": "host_cc",
+        "cc": 7,
+        "captured": false,
+        "source": "CC 7 del host ABDMCX0X"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": -96,
+        "max": 0,
+        "unit": "dB",
+        "curve": "PiecewiseLinear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "masterPan",
+      "name": "Master Pan",
+      "group": "Master",
+      "semanticRole": "masterPan",
+      "type": "continuous",
+      "engineKey": "masterPan",
+      "panel": {
+        "min": 0,
+        "max": 99,
+        "default": 50
+      },
+      "wire": {
+        "kind": "host_cc",
+        "cc": 10,
+        "captured": false,
+        "source": "CC 10 del host ABDMCX0X"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": -1,
+        "max": 1,
+        "unit": "pan",
+        "curve": "Bipolar"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "fx1Send",
+      "name": "FX1 Send",
+      "group": "Program",
+      "semanticRole": "fx1Send",
+      "type": "continuous",
+      "engineKey": "fx1Send",
+      "panel": {
+        "min": 0,
+        "max": 99,
+        "default": 0
+      },
+      "wire": {
+        "kind": "host_cc",
+        "cc": 91,
+        "captured": false,
+        "source": "CC 91 del host ABDMCX0X"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 1,
+        "unit": "gain",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "fx2Send",
+      "name": "FX2 Send",
+      "group": "Program",
+      "semanticRole": "fx2Send",
+      "type": "continuous",
+      "engineKey": "fx2Send",
+      "panel": {
+        "min": 0,
+        "max": 99,
+        "default": 0
+      },
+      "wire": {
+        "kind": "host_cc",
+        "cc": 93,
+        "captured": false,
+        "source": "CC 93 del host ABDMCX0X"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 1,
+        "unit": "gain",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "polyphony",
+      "name": "Polyphony (0..63 = SysEx 1..64)",
+      "group": "Program",
+      "semanticRole": "polyphony",
+      "type": "integer",
+      "engineKey": "polyphony",
+      "panel": {
+        "min": 0,
+        "max": 63,
+        "default": 63
+      },
+      "wire": {
+        "kind": "documented_sysex",
+        "domain": "BYTE(1..64)",
+        "captured": false,
+        "source": "SysEx v1.50"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 32,
+        "max": 64,
+        "unit": "enum",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo1Shape",
+      "name": "LFO 1 Shape",
+      "group": "LFO",
+      "semanticRole": "lfo1Shape",
+      "type": "integer",
+      "engineKey": "lfo1Shape",
+      "panel": {
+        "min": 0,
+        "max": 5,
+        "default": 0
+      },
+      "wire": {
+        "kind": "documented_sysex",
+        "domain": "BYTE(0..5)",
+        "captured": false,
+        "source": "SysEx v1.50"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 7,
+        "unit": "enum",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo2Shape",
+      "name": "LFO 2 Shape",
+      "group": "LFO",
+      "semanticRole": "lfo2Shape",
+      "type": "integer",
+      "engineKey": "lfo2Shape",
+      "panel": {
+        "min": 0,
+        "max": 5,
+        "default": 0
+      },
+      "wire": {
+        "kind": "documented_sysex",
+        "domain": "BYTE(0..5)",
+        "captured": false,
+        "source": "SysEx v1.50"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 7,
+        "unit": "enum",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgEnvSelect",
+      "name": "Keygroup Envelope",
+      "group": "Keygroup",
+      "semanticRole": "kgEnvSelect",
+      "type": "integer",
+      "engineKey": "kgEnvSelect",
+      "panel": {
+        "min": 0,
+        "max": 2,
+        "default": 0
+      },
+      "wire": {
+        "kind": "documented_sysex",
+        "domain": "BYTE(0..2)",
+        "captured": false,
+        "source": "Tres envolventes documentadas"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 3,
+        "unit": "index",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "resampleRate",
+      "name": "Resample Rate",
+      "group": "Stretch",
+      "semanticRole": "resampleRate",
+      "type": "continuous",
+      "engineKey": "resampleRate",
+      "panel": {
+        "min": 0,
+        "max": 96000,
+        "default": 44100
+      },
+      "wire": {
+        "kind": "documented_sysex",
+        "domain": "BYTE(0=44.1kHz, 1=48kHz, 2=96kHz)",
+        "captured": false,
+        "source": "SysEx v1.50"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 8000,
+        "max": 96000,
+        "unit": "Hz",
+        "curve": "Exponential"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleFormat",
+      "name": "Sample Format",
+      "group": "Program",
+      "semanticRole": "sampleFormat",
+      "type": "continuous",
+      "engineKey": "sampleFormat",
+      "panel": {
+        "min": 0,
+        "max": 1,
+        "default": 1
+      },
+      "wire": {
+        "kind": "panel",
+        "domain": "0..1",
+        "captured": false,
+        "source": "16/24 bit documentados"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 16,
+        "max": 24,
+        "unit": "bits",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchMode",
+      "name": "Stretch Mode",
+      "group": "Stretch",
+      "semanticRole": "stretchMode",
+      "type": "integer",
+      "engineKey": "stretchMode",
+      "panel": {
+        "min": 0,
+        "max": 3,
+        "default": 0
+      },
+      "wire": {
+        "kind": "panel",
+        "domain": "0..3",
+        "captured": false,
+        "source": "TIME STRETCH propio; sin contrapartida measureda"
+      },
+      "normalized": {
+        "min": 0,
+        "max": 1
+      },
+      "dsp": {
+        "min": 0,
+        "max": 3,
+        "unit": "enum",
+        "curve": "Linear"
+      },
+      "measured": false,
+      "tolerance": "sin medir"
+    }
+  ],
+  "dspValues": [
+    {
+      "id": "programNumber",
+      "min": 0,
+      "max": 127,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "polyphony",
+      "min": 32,
+      "max": 64,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "programLoudness",
+      "min": -96,
+      "max": 0,
+      "unit": "dB",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "programTune",
+      "min": -50,
+      "max": 50,
+      "unit": "cents",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "outputPort",
+      "min": 0,
+      "max": 15,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "fx1Send",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "fx2Send",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "keygroupCount",
+      "min": 1,
+      "max": 128,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "crossfadeEnable",
+      "min": 0,
+      "max": 1,
+      "unit": "bool",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "keygroupXfadeTime",
+      "min": 0,
+      "max": 10,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "muteGroup",
+      "min": 0,
+      "max": 128,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filterMode",
+      "min": 0,
+      "max": 5,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter1Enable",
+      "min": 0,
+      "max": 1,
+      "unit": "bool",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter2Enable",
+      "min": 0,
+      "max": 1,
+      "unit": "bool",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter3Enable",
+      "min": 0,
+      "max": 1,
+      "unit": "bool",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "pitchBendRange",
+      "min": 0,
+      "max": 24,
+      "unit": "semitones",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modWheelDepth",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "aftertouchDepth",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchMode",
+      "min": 0,
+      "max": 3,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchAmount",
+      "min": 0.25,
+      "max": 4,
+      "unit": "ratio",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchQuality",
+      "min": 0,
+      "max": 3,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "originalTempo",
+      "min": 20,
+      "max": 300,
+      "unit": "BPM",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "targetTempo",
+      "min": 20,
+      "max": 300,
+      "unit": "BPM",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchAttack",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "stretchFilterClose",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "resampleRate",
+      "min": 8000,
+      "max": 96000,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleFormat",
+      "min": 16,
+      "max": 24,
+      "unit": "bits",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "masterLevel",
+      "min": -96,
+      "max": 0,
+      "unit": "dB",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "masterPan",
+      "min": -1,
+      "max": 1,
+      "unit": "pan",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env1Attack",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env1Decay",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env1Sustain",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env1Release",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env2Attack",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env2Decay",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env2Sustain",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env2Release",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env3Attack",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env3Decay",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env3Sustain",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "env3Release",
+      "min": 0,
+      "max": 20,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter1Cutoff",
+      "min": 20,
+      "max": 20000,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter1Resonance",
+      "min": 0,
+      "max": 1,
+      "unit": "Q",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter1KeyTrack",
+      "min": 0,
+      "max": 200,
+      "unit": "percent",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter2Cutoff",
+      "min": 20,
+      "max": 20000,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter2Resonance",
+      "min": 0,
+      "max": 1,
+      "unit": "Q",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter2KeyTrack",
+      "min": 0,
+      "max": 200,
+      "unit": "percent",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter3Cutoff",
+      "min": 20,
+      "max": 20000,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter3Resonance",
+      "min": 0,
+      "max": 1,
+      "unit": "Q",
+      "curve": "PiecewiseLinear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filter3KeyTrack",
+      "min": 0,
+      "max": 200,
+      "unit": "percent",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo1Shape",
+      "min": 0,
+      "max": 7,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo1Rate",
+      "min": 0.05,
+      "max": 30,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo1Depth",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo1Delay",
+      "min": 0,
+      "max": 10,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo2Shape",
+      "min": 0,
+      "max": 7,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo2Rate",
+      "min": 0.05,
+      "max": 30,
+      "unit": "Hz",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo2Depth",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfo2Delay",
+      "min": 0,
+      "max": 10,
+      "unit": "s",
+      "curve": "Exponential",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgLowKey",
+      "min": 0,
+      "max": 127,
+      "unit": "note",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgHighKey",
+      "min": 0,
+      "max": 127,
+      "unit": "note",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgTune",
+      "min": -50,
+      "max": 50,
+      "unit": "cents",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgLevel",
+      "min": -96,
+      "max": 0,
+      "unit": "dB",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgPan",
+      "min": -1,
+      "max": 1,
+      "unit": "pan",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgOutput",
+      "min": 0,
+      "max": 15,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgMuteGroup",
+      "min": 0,
+      "max": 128,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgCrossfade",
+      "min": 0,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgEnvSelect",
+      "min": 0,
+      "max": 3,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "kgFilterSelect",
+      "min": 0,
+      "max": 2,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneLowKey",
+      "min": 0,
+      "max": 127,
+      "unit": "note",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneHighKey",
+      "min": 0,
+      "max": 127,
+      "unit": "note",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneVelLow",
+      "min": 0,
+      "max": 127,
+      "unit": "velocity",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneVelHigh",
+      "min": 0,
+      "max": 127,
+      "unit": "velocity",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleId",
+      "min": 0,
+      "max": 9999,
+      "unit": "index",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleStart",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleEnd",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "playbackMode",
+      "min": 0,
+      "max": 5,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "oneShot",
+      "min": 0,
+      "max": 1,
+      "unit": "bool",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneFineTune",
+      "min": 0,
+      "max": 99,
+      "unit": "cents",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneCoarseTune",
+      "min": -24,
+      "max": 24,
+      "unit": "semitones",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zoneLevel",
+      "min": 0,
+      "max": 99,
+      "unit": "dB",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "zonePan",
+      "min": 0,
+      "max": 99,
+      "unit": "pan",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "filterEnvDepth",
+      "min": 0,
+      "max": 99,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfoToPitch",
+      "min": 0,
+      "max": 99,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "lfoToFilter",
+      "min": 0,
+      "max": 99,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "crossfadeIn",
+      "min": 0,
+      "max": 99,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "crossfadeOut",
+      "min": 0,
+      "max": 99,
+      "unit": "gain",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop1Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop1End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop2Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop2End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop3Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop3End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop4Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop4End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop5Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop5End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop6Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop6End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop7Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop7End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop8Start",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "loop8End",
+      "min": 0,
+      "max": 2147483647,
+      "unit": "frames",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot1Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot1Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot1Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot2Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot2Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot2Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot3Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot3Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot3Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot4Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot4Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot4Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot5Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot5Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot5Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot6Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot6Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot6Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot7Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot7Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot7Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot8Source",
+      "min": 0,
+      "max": 31,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot8Dest",
+      "min": 0,
+      "max": 47,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "modSlot8Amount",
+      "min": -1,
+      "max": 1,
+      "unit": "gain",
+      "curve": "Bipolar",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleRootNote",
+      "min": 0,
+      "max": 127,
+      "unit": "note",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleFineTune",
+      "min": 0,
+      "max": 99,
+      "unit": "cents",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleBits",
+      "min": 8,
+      "max": 24,
+      "unit": "bits",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleChannels",
+      "min": 1,
+      "max": 2,
+      "unit": "enum",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleRate",
+      "min": 8000,
+      "max": 96000,
+      "unit": "Hz",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "sampleLevel",
+      "min": 0,
+      "max": 99,
+      "unit": "dB",
+      "curve": "Linear",
+      "measured": false,
+      "tolerance": "sin medir"
+    }
+  ],
+  "measured": false,
+  "tolerance": "sin medir"
+}

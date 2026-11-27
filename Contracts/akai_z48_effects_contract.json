@@ -1,0 +1,499 @@
+{
+  "id": "akai_z48_effects",
+  "schemaVersion": "1.0.0",
+  "engineId": "akai_z48_synth",
+  "displayName": "Akai Z4/Z8 multi-effects contract (clean-room)",
+  "cleanRoom": {
+    "policy": "behavior-only",
+    "romBytes": false,
+    "romTables": false,
+    "disassembly": false,
+    "oraclePoints": false,
+    "note": "Dominios y nombres declarados por documentación pública offline. Ni un byte, punto, curva, preset o sample del oráculo. Todo lo no medido se declara sin medir."
+  },
+  "provenance": {
+    "source": "documentación pública offline: z48man_e.pdf cap. 10 y Z48sx150.pdf",
+    "capturedMessages": false,
+    "copiedCoefficients": false,
+    "note": "Solo nombres y dominios declarados. Los algoritmos son propios; ninguna curva, coeficiente ni preset del oráculo entra en el repositorio."
+  },
+  "geometry": {
+    "fxProcessors": 4,
+    "z4Option": "EB4JS",
+    "sends": [
+      "fx1Send",
+      "fx2Send"
+    ],
+    "wetDry": {
+      "min": 0,
+      "max": 100
+    },
+    "effectEnable": {
+      "min": 0,
+      "max": 1
+    },
+    "note": "Cuatro procesadores multi-efecto; Z4 requiere la opción EB4JS. Dominios de panel, sin medida física propia."
+  },
+  "fxIdPolicy": {
+    "range": "84..89",
+    "note": "IDs de la matriz de efectos compartida, NO bytes SysEx de Akai. Reutilizan motores DSP ya presentes en ABDShared/Code/DspEffects; rackEngine = indice enum de McxRackEngineType."
+  },
+  "families": [
+    {
+      "id": "reverb",
+      "fxId": 84,
+      "rackEngine": 1,
+      "typeCount": 18
+    },
+    {
+      "id": "delay",
+      "fxId": 85,
+      "rackEngine": 4,
+      "typeCount": 7
+    },
+    {
+      "id": "modulation",
+      "fxId": 86,
+      "rackEngine": 3,
+      "typeCount": 17
+    },
+    {
+      "id": "dynamics",
+      "fxId": 87,
+      "rackEngine": 8,
+      "typeCount": 3
+    },
+    {
+      "id": "tone",
+      "fxId": 88,
+      "rackEngine": 7,
+      "typeCount": 5
+    },
+    {
+      "id": "pitch",
+      "fxId": 89,
+      "rackEngine": 16,
+      "typeCount": 2
+    }
+  ],
+  "types": [
+    {
+      "id": "reverb_auditorium",
+      "name": "Reverb>Auditorium",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_big_hall",
+      "name": "Reverb>Big Hall",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_big_room",
+      "name": "Reverb>Big Room",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_bright_hall",
+      "name": "Reverb>Bright Hall",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_bright_plate",
+      "name": "Reverb>Bright Plate",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_drum_booth",
+      "name": "Reverb>Drum Booth",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_live_house",
+      "name": "Reverb>Live house",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_medium_hall",
+      "name": "Reverb>Medium Hall",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_medium_room",
+      "name": "Reverb>Medium Room",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_non_linear",
+      "name": "Reverb>Non-linear",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_plate_1",
+      "name": "Reverb>Plate 1",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_reverse",
+      "name": "Reverb>Reverse",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_small_hall",
+      "name": "Reverb>Small Hall",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_small_room",
+      "name": "Reverb>Small Room",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_studio",
+      "name": "Reverb>Studio",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_theater",
+      "name": "Reverb>Theater",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_vocal_plate",
+      "name": "Reverb>Vocal Plate",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "reverb_warehouse",
+      "name": "Reverb>Warehouse",
+      "family": "reverb",
+      "fxId": 84,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_mono",
+      "name": "Delay>Mono",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_multi_tap",
+      "name": "Delay>Multi Tap",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_panning",
+      "name": "Delay>Panning",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_ping_pong",
+      "name": "Delay>Ping Pong",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_stereo",
+      "name": "Delay>Stereo",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "delay_xover",
+      "name": "Delay>Xover",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "tape_echo",
+      "name": "Tape Echo",
+      "family": "delay",
+      "fxId": 85,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "chorus_mono",
+      "name": "Chorus>Mono",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "chorus_stereo",
+      "name": "Chorus>Stereo",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "chorus_xover",
+      "name": "Chorus>Xover",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "chorus_delay",
+      "name": "Chorus+Delay",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "flanger_mono",
+      "name": "Flanger>Mono",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "flanger_pan",
+      "name": "Flanger>Pan",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "flanger_stereo",
+      "name": "Flanger>Stereo",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "flanger_xover",
+      "name": "Flanger>Xover",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "flanger_delay",
+      "name": "Flanger+Delay",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "phaser_mono",
+      "name": "Phaser>Mono",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "phaser_pan",
+      "name": "Phaser>Pan",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "phaser_stereo",
+      "name": "Phaser>Stereo",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "phaser_xover",
+      "name": "Phaser>Xover",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "phaser_delay",
+      "name": "Phaser+Delay",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "pan_auto_pan",
+      "name": "Pan>Auto Pan",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "pan_trigger_pan",
+      "name": "Pan>Trigger Pan",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "rotary_speaker",
+      "name": "Rotary Speaker",
+      "family": "modulation",
+      "fxId": 86,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "compressor_limiter",
+      "name": "Compressor/Limiter",
+      "family": "dynamics",
+      "fxId": 87,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "expander",
+      "name": "Expander",
+      "family": "dynamics",
+      "fxId": 87,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "noise_gate",
+      "name": "Noise Gate",
+      "family": "dynamics",
+      "fxId": 87,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "digital_eq",
+      "name": "Digital EQ",
+      "family": "tone",
+      "fxId": 88,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "distortion",
+      "name": "Distortion",
+      "family": "tone",
+      "fxId": 88,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "enhancer",
+      "name": "Enhancer",
+      "family": "tone",
+      "fxId": 88,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "wah_auto_wah",
+      "name": "WAH>AUTO WAH",
+      "family": "tone",
+      "fxId": 88,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "wah_touch_wah",
+      "name": "WAH>TOUCH WAH",
+      "family": "tone",
+      "fxId": 88,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "pitch_corrector",
+      "name": "Pitch Corrector",
+      "family": "pitch",
+      "fxId": 89,
+      "measured": false,
+      "tolerance": "sin medir"
+    },
+    {
+      "id": "pitch_shifter",
+      "name": "Pitch Shifter",
+      "family": "pitch",
+      "fxId": 89,
+      "measured": false,
+      "tolerance": "sin medir"
+    }
+  ],
+  "measured": false,
+  "tolerance": "sin medir"
+}

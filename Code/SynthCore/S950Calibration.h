@@ -98,8 +98,9 @@ enum class CalCurveId
 {
     /** Tiempo de las etapas de envolvente, en segundos. Es UNA curva para
         attack, decay y release: la maquina no los mide por separado, y el
-        punto es la misma tabla. El sustain NO va aqui —no es un tiempo, es un
-        nivel, y tiene su propia curva. */
+        punto es la misma tabla. SUBE con el byte: un valor alto es una etapa
+        LENTA, no un ataque instantaneo. El sustain NO va aqui —no es un
+        tiempo, es un nivel, y tiene su propia curva. */
     EnvelopeTime,
 
     /** Velocidad del LFO, en hercios. Lineal en hertz, no exponencial: una
@@ -179,7 +180,7 @@ struct CalCurveInfo
 inline constexpr CalCurveInfo calibrationCurves[] =
     {
         {CalCurveId::EnvelopeTime, "envelopeTime", "Envelope time", "s",
-         "Attack / Decay / Release", 0, 99, false, true, true, false},
+         "Attack / Decay / Release", 0, 99, true, true, true, false},
         {CalCurveId::LfoRate, "lfoRate", "LFO rate", "Hz",
          "LFO rate", 0, 99, true, false, true, false},
         {CalCurveId::WarpTime, "warpTime", "Warp time", "s",

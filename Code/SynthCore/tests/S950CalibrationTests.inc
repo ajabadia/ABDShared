@@ -139,10 +139,12 @@ static void testS950Calibration()
         if (mid && lo && hi)
             check(*mid >= *lo && *mid <= *hi, "el valor intermedio cae entre sus vecinos");
 
-        // La curva del envelope BAJA con el byte: un attack mas grande dura mas.
-        // Si un dia alguien invierte el signo, esta comprobacion lo dice.
-        check(!S950Calibration::curveInfo(CalCurveId::EnvelopeTime).risesWithStored,
-              "el tiempo de envolvente baja con el valor de panel");
+        // La curva del envelope SUBE con el byte: un attack mas grande dura mas.
+        // El valor de la curva son SEGUNDOS, no velocidad, asi que "mas lento"
+        // es un numero MAYOR. Es la misma direccion que la verdad inventada de
+        // arriba, y si un dia alguien invierte el signo, esto lo dice.
+        check(S950Calibration::curveInfo(CalCurveId::EnvelopeTime).risesWithStored,
+              "el tiempo de envolvente sube con el valor de panel");
         // Y el cutoff del filtro SUBE. Lo contrario seria un filtro al reves.
         check(S950Calibration::curveInfo(CalCurveId::FilterCutoff).risesWithStored,
               "el corte del filtro sube con el valor de panel");

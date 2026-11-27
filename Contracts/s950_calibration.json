@@ -11,7 +11,7 @@
     "Los puntos medidos viven en un vector que se llena en runtime, no en la tabla constexpr, asi que el generador no puede leerlos ni aunque quisiera. Cuando se midan, la tabla deja de ser la fuente y pasa a serlo el fichero de medicion; ese cambio tiene que actualizar generatedFrom.",
     "positiveOnly NO es lo mismo que logarithmic, aunque las dos se escriban juntas en la tabla. Los dB tienen eje logaritmico y admiten el 0 —0 dB es el nivel de referencia, no un instante— y el silencio de un sustain apagado es un valor legitimo. Un tiempo de cero si es un instante, y una envolvente de duracion cero es un click.",
     "allowExtrapolation es false en las seis. Un extremo que nadie ha medido es el que se rellena con una conjetura: el rapido se acaba antes de que la sonda lo vea, y el lento dura mas que la nota.",
-    "risesWithStored es false en las curvas de tiempo y en la de dB, porque mas byte es MAS LENTO o MAS FUERTE, no mas valor. Es lo primero que se dibuja equivocado, porque el nombre del byte no lo dice."
+    "risesWithStored es true en envelopeTime, lfoRate, warpTime y filterCutoff: mas byte es MAS TIEMPO, MAS Hz o MAS corte. Es false en filterEnvOctaves y sustainDb, porque mas byte cierra el filtro o suena MAS FUERTE (menos atenuacion)."
   ],
   "curves": [
     {
@@ -21,7 +21,7 @@
       "axisLabel": "Attack / Decay / Release",
       "storedLo": 0,
       "storedHi": 99,
-      "risesWithStored": false,
+      "risesWithStored": true,
       "logarithmic": true,
       "positiveOnly": true,
       "allowExtrapolation": false,

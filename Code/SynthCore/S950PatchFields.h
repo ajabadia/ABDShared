@@ -389,7 +389,7 @@ constexpr const PatchField& fieldAt(int index) noexcept
 
 /** El campo por su codigo, o `nullptr` si no existe. Para lo que puede fallar
     en runtime: un preset traido de fuera puede pedir un campo que no esta. */
-const PatchField* findField(const char* code) noexcept
+inline const PatchField* findField(const char* code) noexcept
 {
     if (code == nullptr)
         return nullptr;
@@ -416,7 +416,7 @@ const PatchField* findField(const char* code) noexcept
 }
 
 /** El trim por su codigo, o `nullptr` si no existe. */
-const PerformTrim* findTrim(const char* code) noexcept
+inline const PerformTrim* findTrim(const char* code) noexcept
 {
     if (code == nullptr)
         return nullptr;

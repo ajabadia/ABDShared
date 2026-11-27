@@ -1,0 +1,164 @@
+/**
+ * ABDShared -- Components/MidiFaceplates/styles/midi-faceplates.css
+ * Universal 19'' Detailed MidiFaceplates modal styling.
+ * 100% tokenized. 0 #hex colors. Strictly < 200 lines.
+ */
+
+.abd-midi-modal-backdrop.abd-midi-dialog {
+  padding: 0;
+  border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.15));
+  border-radius: 6px;
+  background: var(--color-bg-panel, rgba(20, 24, 30, 0.98));
+  color: var(--color-text-primary, rgba(255, 255, 255, 0.95));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  max-width: 680px;
+  width: 95vw;
+  user-select: none;
+}
+
+.abd-midi-modal-window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.abd-midi-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--color-bg-secondary, rgba(30, 36, 46, 0.95));
+  border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.1));
+  cursor: grab;
+}
+.abd-midi-modal-header:active {
+  cursor: grabbing;
+}
+
+.abd-midi-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abd-midi-modal-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--color-accent, rgba(59, 130, 246, 1));
+  color: var(--color-bg-primary, rgba(15, 23, 42, 1));
+}
+
+.abd-midi-modal-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.abd-midi-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abd-midi-modal-btn {
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.2));
+  background: var(--color-control-bg, rgba(255, 255, 255, 0.06));
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.7));
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.abd-midi-modal-btn:hover {
+  background: var(--color-control-bg-hover, rgba(255, 255, 255, 0.12));
+  color: var(--color-text-primary, rgba(255, 255, 255, 1));
+}
+.abd-midi-modal-btn.btn-bypass {
+  color: var(--color-accent, rgba(56, 189, 248, 1));
+  border-color: color-mix(in srgb, var(--color-accent, rgba(56, 189, 248, 1)) 40%, transparent);
+}
+.abd-midi-modal-btn.btn-bypass.is-bypassed {
+  color: var(--color-text-muted, rgba(255, 255, 255, 0.4));
+  border-color: var(--color-border-subtle, rgba(255, 255, 255, 0.15));
+}
+.abd-midi-modal-btn.btn-close {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.abd-midi-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  background: var(--color-bg-tertiary, rgba(20, 24, 30, 0.8));
+  border-bottom: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.08));
+  font-size: 10px;
+}
+
+.abd-midi-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abd-midi-toolbar-label {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.6));
+}
+
+.abd-midi-preset-select, .abd-midi-stepper-btn {
+  font-family: inherit;
+  font-size: 10px;
+  background: var(--color-control-bg, rgba(255, 255, 255, 0.06));
+  color: var(--color-text-primary, rgba(255, 255, 255, 1));
+  border: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.2));
+  border-radius: 3px;
+  padding: 3px 6px;
+}
+
+.abd-midi-faceplate-body {
+  padding: 12px 14px;
+  min-height: 220px;
+  background: var(--color-bg-primary, rgba(15, 18, 24, 0.98));
+}
+
+.abd-midi-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  background: var(--color-bg-secondary, rgba(25, 30, 40, 0.95));
+  border-top: 1px solid var(--color-border-subtle, rgba(255, 255, 255, 0.08));
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+.abd-midi-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abd-midi-status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent, rgba(16, 185, 129, 1));
+  box-shadow: 0 0 6px var(--color-accent, rgba(16, 185, 129, 1));
+}
+.abd-midi-status-led.is-bypassed {
+  background: var(--color-text-muted, rgba(255, 255, 255, 0.3));
+  box-shadow: none;
+}

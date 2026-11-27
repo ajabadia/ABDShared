@@ -1,0 +1,132 @@
+{
+  "$schema": "./parameter_dictionary.schema.json",
+  "schemaVersion": "2.0.0",
+  "id": "akai_s5000",
+  "displayName": "Akai S5000/S6000 functional parameter spec (clean-room)",
+  "topology": "hierarchical_sampler",
+  "totalParameters": 48,
+  "engineId": "akai_s56_synth",
+  "cleanRoom": {
+    "policy": "behavior-only",
+    "romBytes": false,
+    "romTables": false,
+    "disassembly": false,
+    "note": "Los nombres de parametro son especificacion funcional. No se transcriben bytes, tablas ni curvas del OS."
+  },
+  "equivalencePolicy": {
+    "formulaFirst": true,
+    "oracleIsOfflineOnly": true,
+    "lutAllowed": true,
+    "lutMustBeGenerated": true,
+    "singleTuningPoint": "ABDShared/Code/SynthEngines/AkaiS56/AkaiS56Curves.h/.cpp",
+    "note": "Formula propia -> validacion contra oraculo offline -> tolerancia declarada. Lo no medido se declara 'sin medir', nunca cero."
+  },
+  "scale": {
+    "userRange": [0, 100],
+    "internal": "Q14",
+    "one": 16384,
+    "hexOne": "0x4000",
+    "source": "OS",
+    "loopGuardFrames": 15,
+    "loopGuardSource": "editor"
+  },
+  "wireTopology": {
+    "sysex": {
+      "source": "sin medir",
+      "note": "No se transcribe el layout de bytes. Solo se conserva la semantica de los parametros."
+    },
+    "hostWire": {
+      "source": "ABDMCX0X/Source/State/ParameterRegistry.gen.h:93-119",
+      "note": "CC/NRPN del HOST ABDMCX0X, no del rack Akai. Cada parametro declara su cc o su nrpnMsb/nrpnLsb. El protocolo fisico del S5000/S6000 sigue 'sin medir'."
+    },
+    "cc": {
+      "mapped": [7, 10, 91, 93],
+      "source": "ABDMCX0X/Source/State/ParameterRegistry.gen.h:94,99,107,108"
+    },
+    "nrpn": {
+      "mapped": [[1, 32], [1, 33], [1, 99], [1, 100], [1, 102]],
+      "source": "ABDMCX0X/Source/State/ParameterRegistry.gen.h:101,102,104,105,106",
+      "wireRange": [14, 114],
+      "wireZeroCenter": 64
+    },
+    "midi": {
+      "channel": "any",
+      "pitchBend": true,
+      "modwheel": true
+    },
+    "domainTargets": {
+      "source": "ABDShared/Code/SynthEngines/AkaiS56/AkaiS56Curves.h",
+      "note": "Fase 0.5: el dominio fisico se deriva aqui; el endpoint real del hardware queda 'sin medir'."
+    }
+  },
+  "parameters": [
+    { "id": "rootNote", "name": "Root Note", "group": "Zone", "scope": "zone", "semanticRole": "SampleRootNote", "type": "integer", "min": 21, "max": 127, "default": 60, "domainMin": 21, "domainMax": 127, "unit": "midi_note", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "editor", "akaiEndpoint": "21..127 (A0..G9)", "tolerance": "exacto", "measured": true },
+    { "id": "tuneFine", "name": "Fine Tune", "group": "Zone", "scope": "zone", "semanticRole": "SampleFineTune", "type": "bipolar", "min": 0, "max": 127, "default": 64, "domainMin": -50, "domainMax": 50, "unit": "cents", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "wireZeroCenter": 64, "source": "editor", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "playbackMode", "name": "Playback Mode", "group": "Zone", "scope": "zone", "semanticRole": "SamplePlaybackMode", "type": "choice", "min": 0, "max": 2, "default": 1, "domainMin": 0, "domainMax": 2, "unit": "enum", "choices": ["OneShot", "ForwardLoop", "ForwardUntilRelease"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "loopStart", "name": "Loop Start", "group": "Loop", "scope": "loop", "semanticRole": "LoopStart", "type": "integer", "min": 0, "max": 65535, "default": 0, "domainMin": 0, "domainMax": 65535, "unit": "frames", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "editor", "akaiEndpoint": "sin medir", "tolerance": "exacto en frames", "measured": false },
+    { "id": "loopEnd", "name": "Loop End", "group": "Loop", "scope": "loop", "semanticRole": "LoopEnd", "type": "integer", "min": 0, "max": 65535, "default": 1023, "domainMin": 0, "domainMax": 65535, "unit": "frames", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "editor", "akaiEndpoint": "sin medir", "tolerance": "exacto en frames", "measured": false },
+    { "id": "loopGuardFrames", "name": "Loop Guard Frames", "group": "Loop", "scope": "loop", "semanticRole": "LoopGuard", "type": "integer", "min": 15, "max": 15, "default": 15, "domainMin": 15, "domainMax": 15, "unit": "frames", "curve": "Linear", "wire": "None", "wireCodec": "Value", "automatable": false, "source": "editor", "akaiEndpoint": "15 frames tras el fin inclusivo", "tolerance": "exacto", "measured": true },
+
+    { "id": "cutoffFreq", "name": "Cutoff Freq", "group": "Filter", "scope": "global", "semanticRole": "FilterCutoff", "type": "continuous", "min": 0, "max": 100, "default": 70, "domainMin": 20, "domainMax": 20000, "unit": "Hz", "curve": "Exp", "curveP0": 20, "curveP1": 6.907755278982137, "curveFormula": "20 * exp(x * ln(1000))", "wire": "Nrpn", "wireCodec": "Value", "wireZeroCenter": 64, "wireMin": 14, "wireMax": 114, "nrpnMsb": 1, "nrpnLsb": 32, "hostKey": "tvfCutoffOffset", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 1/24 octava (~3%), media < 1%", "measured": false },
+    { "id": "resonance", "name": "Resonance", "group": "Filter", "scope": "global", "semanticRole": "FilterResonance", "type": "continuous", "min": 0, "max": 100, "default": 25, "domainMin": 0.7, "domainMax": 20, "unit": "normalized", "curve": "Pow", "curveP0": 0.7, "curveP1": 2, "curveFormula": "0.7 + 19.3 * x^2", "wire": "Nrpn", "wireCodec": "Value", "wireZeroCenter": 64, "wireMin": 14, "wireMax": 114, "nrpnMsb": 1, "nrpnLsb": 33, "hostKey": "tvfResonanceOffset", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 5% o +/- 0.3 dB", "measured": false },
+    { "id": "filterType", "name": "FILTER TYPE", "group": "Filter", "scope": "global", "semanticRole": "FilterType", "type": "choice", "min": 0, "max": 2, "default": 0, "domainMin": 0, "domainMax": 2, "unit": "enum", "choices": ["LPF", "HPF", "BPF"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "filterKeyTrack", "name": "Filter Key Track", "group": "Filter", "scope": "global", "semanticRole": "FilterKeyTrack", "type": "continuous", "min": 0, "max": 100, "default": 100, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+
+    { "id": "ampAttack", "name": "AMP ENVELOPE Attack", "group": "Envelopes", "scope": "global", "semanticRole": "AmpEnvAttack", "type": "continuous", "min": 0, "max": 100, "default": 5, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "curveFormula": "0.001 * exp(x * ln(20000))", "wire": "Nrpn", "wireCodec": "Value", "wireZeroCenter": 64, "wireMin": 14, "wireMax": 114, "nrpnMsb": 1, "nrpnLsb": 99, "hostKey": "envAttackOffset", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "ampDecay", "hostKey": "envDecayOffset", "name": "AMP ENVELOPE Decay", "group": "Envelopes", "scope": "global", "semanticRole": "AmpEnvDecay", "type": "continuous", "min": 0, "max": 100, "default": 35, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "Nrpn", "wireCodec": "Value", "wireZeroCenter": 64, "wireMin": 14, "wireMax": 114, "nrpnMsb": 1, "nrpnLsb": 100, "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "ampSustain", "name": "AMP ENVELOPE Sustain", "group": "Envelopes", "scope": "global", "semanticRole": "AmpEnvSustain", "type": "continuous", "min": 0, "max": 100, "default": 80, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+    { "id": "ampRelease", "name": "AMP ENVELOPE Release", "group": "Envelopes", "scope": "global", "semanticRole": "AmpEnvRelease", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "Nrpn", "wireCodec": "Value", "wireZeroCenter": 64, "wireMin": 14, "wireMax": 114, "nrpnMsb": 1, "nrpnLsb": 102, "hostKey": "envReleaseOffset", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "filtAttack", "name": "FILT ENVELOPE Attack", "group": "Envelopes", "scope": "global", "semanticRole": "FilterEnvAttack", "type": "continuous", "min": 0, "max": 100, "default": 5, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "filtDecay", "name": "FILT ENVELOPE Decay", "group": "Envelopes", "scope": "global", "semanticRole": "FilterEnvDecay", "type": "continuous", "min": 0, "max": 100, "default": 35, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "filtSustain", "name": "FILT ENVELOPE Sustain", "group": "Envelopes", "scope": "global", "semanticRole": "FilterEnvSustain", "type": "continuous", "min": 0, "max": 100, "default": 50, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+    { "id": "filtRelease", "name": "FILT ENVELOPE Release", "group": "Envelopes", "scope": "global", "semanticRole": "FilterEnvRelease", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "auxAttack", "name": "AUX ENVELOPE Attack", "group": "Envelopes", "scope": "global", "semanticRole": "AuxEnvAttack", "type": "continuous", "min": 0, "max": 100, "default": 5, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "auxDecay", "name": "AUX ENVELOPE Decay", "group": "Envelopes", "scope": "global", "semanticRole": "AuxEnvDecay", "type": "continuous", "min": 0, "max": 100, "default": 35, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+    { "id": "auxSustain", "name": "AUX ENVELOPE Sustain", "group": "Envelopes", "scope": "global", "semanticRole": "AuxEnvSustain", "type": "continuous", "min": 0, "max": 100, "default": 50, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+    { "id": "auxRelease", "name": "AUX ENVELOPE Release", "group": "Envelopes", "scope": "global", "semanticRole": "AuxEnvRelease", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10% (<= 15% en etapas largas)", "measured": false },
+
+    { "id": "lfo1Rate", "name": "LFO 1 Rate", "group": "LFO", "scope": "global", "semanticRole": "Lfo1Rate", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.05, "domainMax": 20, "unit": "Hz", "curve": "Exp", "curveP0": 0.05, "curveP1": 5.991464547107982, "curveFormula": "0.05 * exp(x * ln(400))", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 3%", "measured": false },
+    { "id": "lfo1Depth", "name": "LFO 1 Depth", "group": "LFO", "scope": "global", "semanticRole": "Lfo1Depth", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 5%", "measured": false },
+    { "id": "lfo1Delay", "name": "LFO 1 Delay", "group": "LFO", "scope": "global", "semanticRole": "Lfo1Delay", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10%", "measured": false },
+    { "id": "lfo1Sync", "name": "LFO 1 Sync", "group": "LFO", "scope": "global", "semanticRole": "Lfo1Sync", "type": "boolean", "min": 0, "max": 1, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "enum", "choices": ["Free", "Sync"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "exacto", "measured": false },
+    { "id": "lfo1Retrigger", "name": "LFO 1 Re-trigger", "group": "LFO", "scope": "global", "semanticRole": "Lfo1Retrigger", "type": "boolean", "min": 0, "max": 1, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "enum", "choices": ["Off", "On"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "exacto", "measured": false },
+    { "id": "lfo2Rate", "name": "LFO 2 Rate", "group": "LFO", "scope": "global", "semanticRole": "Lfo2Rate", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.05, "domainMax": 20, "unit": "Hz", "curve": "Exp", "curveP0": 0.05, "curveP1": 5.991464547107982, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 3%", "measured": false },
+    { "id": "lfo2Depth", "name": "LFO 2 Depth", "group": "LFO", "scope": "global", "semanticRole": "Lfo2Depth", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 5%", "measured": false },
+    { "id": "lfo2Delay", "name": "LFO 2 Delay", "group": "LFO", "scope": "global", "semanticRole": "Lfo2Delay", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0.001, "domainMax": 20, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 9.903487552536127, "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10%", "measured": false },
+    { "id": "lfo2Sync", "name": "LFO 2 Sync", "group": "LFO", "scope": "global", "semanticRole": "Lfo2Sync", "type": "boolean", "min": 0, "max": 1, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "enum", "choices": ["Free", "Sync"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "exacto", "measured": false },
+    { "id": "lfo2Retrigger", "name": "LFO 2 Re-trigger", "group": "LFO", "scope": "global", "semanticRole": "Lfo2Retrigger", "type": "boolean", "min": 0, "max": 1, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "enum", "choices": ["Off", "On"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "exacto", "measured": false },
+
+    { "id": "reverbType", "name": "Reverb Type", "group": "Effects", "scope": "global", "semanticRole": "ReverbProgram", "type": "choice", "min": 0, "max": 10, "default": 2, "domainMin": 0, "domainMax": 10, "unit": "enum", "choices": ["Tight Room", "Small Room", "Live Room", "Large Room", "Small Hall", "Large Hall", "Bright Hall", "Distant Hall", "Long Hall", "Rattle Hall", "Space Hall"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "11 tipos", "tolerance": "sin medir", "measured": false },
+    { "id": "reverbDecay", "name": "Reverb Decay", "group": "Effects", "scope": "global", "semanticRole": "ReverbDecay", "type": "continuous", "min": 0, "max": 100, "default": 50, "domainMin": 0.2, "domainMax": 12, "unit": "s", "curve": "Exp", "curveP0": 0.2, "curveP1": 4.0943445622221, "curveFormula": "0.2 * exp(x * ln(60))", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 10%", "measured": false },
+    { "id": "reverbLevel", "name": "Reverb Level", "group": "Effects", "scope": "global", "semanticRole": "ReverbLevel", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 91, "hostKey": "partReverbSend", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+    { "id": "reverbPan", "name": "Reverb Pan", "group": "Effects", "scope": "global", "semanticRole": "ReverbPan", "type": "bipolar", "min": 0, "max": 100, "default": 50, "domainMin": -1, "domainMax": 1, "unit": "pan", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "wireZeroCenter": 50, "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "<= 5%", "measured": false },
+    { "id": "reverbPreDelay", "name": "Pre-Delay", "group": "Effects", "scope": "global", "semanticRole": "ReverbPreDelay", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 0.2, "unit": "s", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "delayType", "name": "Delay Type", "group": "Effects", "scope": "global", "semanticRole": "DelayProgram", "type": "choice", "min": 0, "max": 3, "default": 0, "domainMin": 0, "domainMax": 3, "unit": "enum", "choices": ["Stereo", "Cross", "Mono", "TapeEcho"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "delayTime", "name": "Delay Time", "group": "Effects", "scope": "global", "semanticRole": "DelayTime", "type": "continuous", "min": 0, "max": 100, "default": 35, "domainMin": 0.001, "domainMax": 2, "unit": "s", "curve": "Exp", "curveP0": 0.001, "curveP1": 7.600902459542082, "curveFormula": "0.001 * exp(x * ln(2000))", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "<= 5%", "measured": false },
+    { "id": "delayFeedback", "name": "Delay Feedback", "group": "Effects", "scope": "global", "semanticRole": "DelayFeedback", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0, "domainMax": 0.95, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "chorusType", "name": "Chorus Type", "group": "Effects", "scope": "global", "semanticRole": "ModFxProgram", "type": "choice", "min": 0, "max": 5, "default": 0, "domainMin": 0, "domainMax": 5, "unit": "enum", "choices": ["Chorus 1", "Fast Chorus", "Subtle Chorus", "Bubble Chorus", "Chorus Whirl", "Phasey Chorus"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "source": "OS", "akaiEndpoint": "6 tipos", "tolerance": "sin medir", "measured": false },
+    { "id": "chorusRate", "name": "Mod FX Rate", "group": "Effects", "scope": "global", "semanticRole": "ModFxRate", "type": "continuous", "min": 0, "max": 100, "default": 30, "domainMin": 0.1, "domainMax": 12, "unit": "Hz", "curve": "Exp", "curveP0": 0.1, "curveP1": 4.787491742782046, "curveFormula": "0.1 * exp(x * ln(120))", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "chorusDepth", "name": "Mod FX Depth", "group": "Effects", "scope": "global", "semanticRole": "ModFxDepth", "type": "continuous", "min": 0, "max": 100, "default": 25, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "derivada", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+    { "id": "fx1Send", "name": "FX1 Send", "group": "Effects", "scope": "global", "semanticRole": "Fx1Send", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 93, "hostKey": "partChorusSend", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+    { "id": "fx2Send", "name": "FX2 Send", "group": "Effects", "scope": "global", "semanticRole": "Fx2Send", "type": "continuous", "min": 0, "max": 100, "default": 0, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "source": "OS", "akaiEndpoint": "sin medir", "tolerance": "<= 2%", "measured": false },
+
+    { "id": "pitchBend", "name": "Pitch Bend", "group": "Pitch", "scope": "global", "semanticRole": "PitchBend", "type": "bipolar", "min": 0, "max": 127, "default": 64, "domainMin": -2, "domainMax": 2, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "wireZeroCenter": 64, "source": "manual", "akaiEndpoint": "sin medir", "tolerance": "sin medir", "measured": false },
+
+    { "id": "level", "name": "Master Level", "group": "Master", "scope": "global", "semanticRole": "PartLevel", "type": "continuous", "min": 0, "max": 127, "default": 100, "domainMin": 0, "domainMax": 1, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 7, "hostKey": "partLevel", "source": "host", "akaiEndpoint": "sin medir", "tolerance": "exacto en el host", "measured": false },
+    { "id": "pan", "name": "Program Pan", "group": "Master", "scope": "global", "semanticRole": "MasterPan", "type": "bipolar", "min": 0, "max": 127, "default": 64, "domainMin": -1, "domainMax": 1, "unit": "pan", "curve": "SymBipolar", "wire": "CC", "wireCodec": "Bipolar", "wireZeroCenter": 64, "cc": 10, "hostKey": "partPan", "source": "host", "akaiEndpoint": "sin medir", "tolerance": "exacto en el host", "measured": false }
+  ],
+  "performanceDeck": {
+    "macros": [
+      { "paramId": "cutoffFreq", "label": "CUTOFF" },
+      { "paramId": "resonance", "label": "RESO" },
+      { "paramId": "filtSustain", "label": "FLT ENV" },
+      { "paramId": "ampAttack", "label": "ATTACK" },
+      { "paramId": "ampRelease", "label": "RELEASE" },
+      { "paramId": "lfo1Rate", "label": "LFO RATE" },
+      { "paramId": "chorusDepth", "label": "MOD FX" },
+      { "paramId": "fx1Send", "label": "FX1" },
+      { "paramId": "fx2Send", "label": "FX2" },
+      { "paramId": "pitchBend", "label": "BEND" }
+    ]
+  }
+}

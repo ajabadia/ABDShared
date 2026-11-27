@@ -25,13 +25,16 @@ import type {
 
 export const AKAI_BLOCK_SIZE = 0x2000; // 8192 bytes
 const AKAI_S900_BLOCK_SIZE = 1024;
-const AKAI_PARTITION_END_MARK = 0x8000;
 const AKAI_MAX_DIR_ENTRIES = 100;
 const AKAI_ROOT_ENTRY_OFFSET = 0x00;
 const AKAI_FAT_OFFSET = 0x70a;
 const AKAI_DIR_ENTRY_OFFSET = 0xca;
 const AKAI_DIR_ENTRY_SIZE = 16;
 const AKAI_FILE_ENTRY_SIZE = 24;
+const AKAI_PARTITION_SIGNATURE = [0x05, 0x0d, 0x0a, 0x1a, 0x0f, 0x27, 0x14, 0x34] as const;
+const AKAI_PARTITION_SIZE_ECHO_OFFSET = 0xc6;
+const AKAI_PARTITION_SIZE_ECHO_DELTA = 47573;
+const AKAI_MAX_PARTITION_BLOCKS = 30720;
 
 const PARAMETER_SCALE: number[] = [
   0, 3, 5, 8, 10, 13, 15, 18, 20, 23, 26, 28, 31, 33, 36, 38, 41, 43, 46, 48,
@@ -131,7 +134,54 @@ export function decodeAkaiText(bytes: Uint8Array, offset = 0, length = 12): stri
 
 // ─── Format Identification ───────────────────────────────
 
+interface AkaiPartitionHeader {
+  sizeBlocks: number;
+  isS3000: boolean;
+}
+
+/**
+ * Valida una cabecera de partición S1000/S3000 con los tres datos que la
+ * identifican: tamaño, firma de 8 bytes y tamaño repetido en 0xC6. El tipo de
+ * volumen es un byte en +12; el byte +13 es un campo aparte y no debe leerse
+ * como la mitad alta de un u16.
+ */
+function readAkaiPartitionHeader(bytes: Uint8Array, offset = 0): AkaiPartitionHeader | null {
+  if (offset + AKAI_DIR_ENTRY_OFFSET + 8 * AKAI_DIR_ENTRY_SIZE > bytes.length) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const sizeBlocks = view.getUint16(offset, true);
+  if (sizeBlocks === 0 || sizeBlocks === 0x8000 || sizeBlocks === 0x0fff || sizeBlocks > AKAI_MAX_PARTITION_BLOCKS) {
+    return null;
+  }
+  for (let i = 0; i < AKAI_PARTITION_SIGNATURE.length; i++) {
+    if (bytes[offset + 4 + i] !== AKAI_PARTITION_SIGNATURE[i]) return null;
+  }
+  const echo = view.getUint16(offset + AKAI_PARTITION_SIZE_ECHO_OFFSET, true);
+  if (echo !== ((sizeBlocks + AKAI_PARTITION_SIZE_ECHO_DELTA) & 0xffff)) return null;
+
+  let isS3000 = false;
+  for (let i = 0; i < 8; i++) {
+    const type = bytes[offset + AKAI_DIR_ENTRY_OFFSET + i * AKAI_DIR_ENTRY_SIZE + 12];
+    if (type === 3 || type === 7) isS3000 = true;
+  }
+  return { sizeBlocks, isS3000 };
+}
+
+export function isAkaiPartitionHeaderAt(bytes: Uint8Array, offset = 0): boolean {
+  return readAkaiPartitionHeader(bytes, offset) !== null;
+}
+
 export type AkaiDiskType = 's1000' | 's3000' | 's900' | 'none';
+
+/**
+ * Tag de 4 bytes en 0x4600 que delata un S3000. No basta por sí solo: un
+ * fichero cualquiera puede contener esas letras, así que sólo desambigua la
+ * variante una vez validada la cabecera de partición (firma + echo 0xC6).
+ */
+function hasAkaiS3000Tag(bytes: Uint8Array): boolean {
+  if (bytes.length < 17924) return false;
+  const tag = String.fromCharCode(bytes[17920], bytes[17921], bytes[17922], bytes[17923]);
+  return tag === 'TAGS';
+}
 
 export function identifyAkaiDisk(buffer: ArrayBuffer | Uint8Array): AkaiDiskType {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
@@ -140,15 +190,15 @@ export function identifyAkaiDisk(buffer: ArrayBuffer | Uint8Array): AkaiDiskType
   // Reject ZIP files (PK\x03\x04 or PK\x05\x06) immediately
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return 'none';
 
-  // S3000 CD/SCSI magic tag check at offset 17920 (0x4600)
-  if (bytes.length >= 17924) {
-    const tag = String.fromCharCode(bytes[17920], bytes[17921], bytes[17922], bytes[17923]);
-    if (tag === 'TAGS') {
-      return 's3000';
-    }
+  // S1000/S3000: a valid partition header is the positive signal. Free blocks
+  // can contain copies of a header, so size alone is not enough: the AKAI_SIG
+  // bytes and the 0xC6 size echo must both match before classifying the image.
+  const partition = readAkaiPartitionHeader(bytes);
+  if (partition) {
+    return partition.isS3000 || hasAkaiS3000Tag(bytes) ? 's3000' : 's1000';
   }
 
-  // 1. Akai S900 / S950 3.5" floppy (720KB or 1.44MB or Gotek disk image)
+  // Akai S900 / S950 3.5" floppy (720KB or 1.44MB or Gotek disk image)
   // Directory starts at 0x00 with 64 entries of 24 bytes each.
   // Each directory entry has filename (10 chars ASCII), padding (6 bytes),
   // type (1 byte: 'P' or 'S' or 'D' or 'O'), length (24-bit unsigned LE).
@@ -171,27 +221,6 @@ export function identifyAkaiDisk(buffer: ArrayBuffer | Uint8Array): AkaiDiskType
   }
   if (s900Score >= 1) {
     return 's900';
-  }
-
-  // 2. S1000/S3000 disk image: check partition size (int16 LE at offset 0)
-  // and volume directory entries at 0xCA (type = 1, 3, or 7)
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const partSize = view.getInt16(0, true);
-  if (partSize > 0 && partSize < 30720) {
-    // Check root directory entries at 0xCA for S1000/S3000 volume types
-    for (let i = 0; i < 8; i++) {
-      const entryPos = AKAI_DIR_ENTRY_OFFSET + i * AKAI_DIR_ENTRY_SIZE;
-      if (entryPos + AKAI_DIR_ENTRY_SIZE <= bytes.length) {
-        const vType = view.getInt16(entryPos + 12, true);
-        if (vType === 1 || vType === 3 || vType === 7) {
-          return vType === 7 || vType === 3 ? 's3000' : 's1000';
-        }
-      }
-    }
-    // S1000 partition with 0x00 at byte 0
-    if (bytes[0] === 0x00) {
-      return 's1000';
-    }
   }
 
   return 'none';
@@ -316,7 +345,9 @@ export class AkaiS1000DiskReader {
       const entryPos = partitionOffset + AKAI_DIR_ENTRY_OFFSET + pos * AKAI_DIR_ENTRY_SIZE;
       if (entryPos + AKAI_DIR_ENTRY_SIZE <= this.bytes.length) {
         entry.name = decodeAkaiText(this.bytes, entryPos, 12);
-        entry.type = this.view.getInt16(entryPos + 12, true);
+        // +12 is the volume type as a single byte ('1' S1000, 3/7 S3000).
+        // +13 is a separate field and must never be folded into a u16.
+        entry.type = this.bytes[entryPos + 12];
         entry.start = this.view.getInt16(entryPos + 14, true);
       }
       return entry;
@@ -332,7 +363,7 @@ export class AkaiS1000DiskReader {
 
     if (filePos + AKAI_FILE_ENTRY_SIZE <= this.bytes.length) {
       entry.name = decodeAkaiText(this.bytes, filePos, 12);
-      // Skip 4 bytes
+      // +16 is the file type byte ('p'/'s'); +17..19 is the 24-bit size.
       const t1 = this.bytes[filePos + 16];
       entry.type = t1 & 0xff;
       const t2 = this.bytes[filePos + 17];
@@ -354,16 +385,9 @@ export class AkaiS1000DiskReader {
       partitionOffset + AKAI_DIR_ENTRY_OFFSET < this.bytes.length &&
       partitionIndex < 9
     ) {
-      const partSize = this.view.getInt16(partitionOffset, true);
-      if (
-        partSize <= 0 ||
-        partSize === (AKAI_PARTITION_END_MARK as number) ||
-        partSize === 0x0fff ||
-        partSize === -1 ||
-        partSize > 30720
-      ) {
-        break;
-      }
+      const header = readAkaiPartitionHeader(this.bytes, partitionOffset);
+      if (!header) break;
+      const partSize = header.sizeBlocks;
 
       const partitionName = String.fromCharCode('A'.charCodeAt(0) + partitionIndex);
 
@@ -397,7 +421,7 @@ export class AkaiS1000DiskReader {
         }
       }
 
-      partitionOffset += AKAI_BLOCK_SIZE * (partSize & 0xffff);
+      partitionOffset += AKAI_BLOCK_SIZE * partSize;
       partitionIndex++;
     }
 
@@ -433,16 +457,9 @@ export class AkaiS1000DiskReader {
       partitionOffset + AKAI_DIR_ENTRY_OFFSET < this.bytes.length &&
       partitionIndex < 9
     ) {
-      const partSize = this.view.getInt16(partitionOffset, true);
-      if (
-        partSize <= 0 ||
-        partSize === (AKAI_PARTITION_END_MARK as number) ||
-        partSize === 0x0fff ||
-        partSize === -1 ||
-        partSize > 30720
-      ) {
-        break;
-      }
+      const header = readAkaiPartitionHeader(this.bytes, partitionOffset);
+      if (!header) break;
+      const partSize = header.sizeBlocks;
 
       const partitionName = String.fromCharCode('A'.charCodeAt(0) + partitionIndex);
 
@@ -474,7 +491,7 @@ export class AkaiS1000DiskReader {
           if (fType === 's'.charCodeAt(0)) {
             // Read sample
             try {
-              const smp = this.readSample(dataPos);
+              const smp = this.readSample(dataPos, isS3000);
               if (smp) volumeSamples.set(smp.name.toUpperCase(), smp);
             } catch {
               // Ignore corrupt individual sample
@@ -508,7 +525,7 @@ export class AkaiS1000DiskReader {
         }
       }
 
-      partitionOffset += AKAI_BLOCK_SIZE * (partSize & 0xffff);
+      partitionOffset += AKAI_BLOCK_SIZE * partSize;
       partitionIndex++;
     }
 
@@ -660,8 +677,9 @@ export class AkaiS1000DiskReader {
     };
   }
 
-  private readSample(pos: number): AkaiParsedSample | null {
-    if (pos + 150 > this.bytes.length) return null;
+  private readSample(pos: number, isS3000 = false): AkaiParsedSample | null {
+    const headerSize = isS3000 ? 192 : 150;
+    if (pos + headerSize > this.bytes.length) return null;
     const smpId = this.bytes[pos];
     if (smpId !== 3) return null; // AKAI_SAMPLE_ID
 
@@ -695,7 +713,7 @@ export class AkaiS1000DiskReader {
       sampleRate = sampleRateIndex === 0 ? 22050 : 44100;
     }
 
-    const audioOffset = pos + 150;
+    const audioOffset = pos + headerSize;
     const availableWords = Math.floor((this.bytes.length - audioOffset) / 2);
     const count = Math.min(Math.max(0, numberOfSamples), availableWords);
 
@@ -1001,6 +1019,29 @@ export class AkaiS900DiskReader {
 
 // ─── S900 Audio Decompression & WAV Conversion ───────────
 
+/**
+ * Expands an S900/S950 sample payload to 16-bit PCM.
+ *
+ * Uncompressed (compression === 0). Akai stores 12-bit words as 1.5 bytes in
+ * two blocks; with n samples and h = ceil(n / 2):
+ *
+ *   block A [0, n)        for each pair i < h:
+ *     A[2i]   = low nibble of sample i  (bits 8..11) << 4
+ *             | low nibble of sample h+i (bits 8..11)
+ *     A[2i+1] = high 8 bits of sample i
+ *   block B [n, n + h)    B[i] = high 8 bits of sample h+i
+ *
+ * So sample i is (A[2i+1] << 4) | (A[2i] >> 4) and sample h+i is
+ * (B[i] << 4) | (A[2i] & 0x0f). Each 12-bit word is sign-extended and
+ * left-aligned (value << 4), matching the sampler's 16-bit output word.
+ *
+ * Compressed (compression !== 0). Akai OS 4 optional ADPCM: a 4-bit code per
+ * group of 10 samples selects the width of the sign/magnitude deltas that
+ * follow; the decoder accumulates an increment and a running value.
+ *
+ * Clean-room: derived from the documented 12-bit/scrambled layout only, with
+ * synthetic fixtures; no third-party (GPL) implementation was consulted.
+ */
 export function decodeS900AudioToPcm16(sample: AkaiS900Sample): Int16Array {
   const sampleCount = sample.sampleLength;
   if (sampleCount === 0 || sample.sampleData.length === 0) {

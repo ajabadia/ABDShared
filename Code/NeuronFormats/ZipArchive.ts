@@ -190,20 +190,37 @@ export const MAX_ZIP_ENTRIES = 5000;
 export const MAX_ZIP_ENTRY_BYTES = 800 * 1024 * 1024;
 export const MAX_ZIP_TOTAL_BYTES = 1024 * 1024 * 1024;
 
-export function inflateRaw(compressed: Uint8Array, expectedSize?: number): Uint8Array {
+export interface InflateRawOptions {
+  /** Receives the number of compressed bytes consumed by a self-terminating stream. */
+  consumed?: { bytes: number };
+  /** Rejects a stream that expands past this many bytes. */
+  maxOutputSize?: number;
+}
+
+export function inflateRaw(
+  compressed: Uint8Array,
+  expectedSize?: number,
+  options?: InflateRawOptions
+): Uint8Array {
   if (expectedSize !== undefined && expectedSize > MAX_ZIP_ENTRY_BYTES) {
     throw new Error(`ZIP entry too large (${expectedSize} bytes, max ${MAX_ZIP_ENTRY_BYTES})`);
   }
-  let out = new Uint8Array(
+  const maxOutputSize = options?.maxOutputSize;
+  const initialSize =
     expectedSize && expectedSize > 0
       ? expectedSize
-      : Math.max(1024, compressed.byteLength * 3)
+      : Math.max(1024, compressed.byteLength * 3);
+  let out = new Uint8Array(
+    maxOutputSize !== undefined ? Math.min(initialSize, maxOutputSize) : initialSize
   );
   let outPos = 0;
 
   const ensureCapacity = (needed: number) => {
     if (outPos + needed <= out.byteLength) return;
     let nextLen = Math.max(out.byteLength * 2, outPos + needed);
+    if (maxOutputSize !== undefined && nextLen > maxOutputSize) {
+      throw new Error(`DEFLATE stream exceeds ${maxOutputSize} bytes`);
+    }
     const next = new Uint8Array(nextLen);
     next.set(out.subarray(0, outPos));
     out = next;
@@ -449,6 +466,7 @@ export function inflateRaw(compressed: Uint8Array, expectedSize?: number): Uint8
     }
   }
 
+  if (options?.consumed) options.consumed.bytes = bytePtr - (bitCount >> 3);
   return out.subarray(0, outPos);
 }
 

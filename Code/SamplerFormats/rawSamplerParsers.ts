@@ -61,10 +61,10 @@ import { parseTx16WxProgram } from './Tx16WxFormat.ts';
 import { isKorgKmpOrKsfBuffer, parseKorgKmp, parseKorgKsf } from './KorgKmpKsfFormat.ts';
 import { isDlsBuffer, parseDlsBank } from './DlsFormat.ts';
 import {
-  isAkaiDiskImage,
   listAkaiDiskPrograms,
   parseAkaiDiskProgram,
 } from './AkaiDiskFormat.ts';
+import { unwrapAkaiDiskImage } from './AkaiDiskContainer.ts';
 import {
   isEmuDiskImage,
   listEmuDiskPrograms,
@@ -2300,10 +2300,11 @@ export async function listZipSamplerPrograms(
 
   // Vintage Sampler Disk Images (.iso, .img, .dsk, .out, .hda, .efe, .ede)
   if (typeof data !== 'string') {
-    // 1. Akai S-Series Disk Image
-    if (isAkaiDiskImage(data)) {
+    // 1. Akai S-Series Disk Image (flat, MDX, Nero pregap or raw CD sectors)
+    const akaiImage = unwrapAkaiDiskImage(data);
+    if (akaiImage) {
       try {
-        const akaiProgs = listAkaiDiskPrograms(data);
+        const akaiProgs = listAkaiDiskPrograms(akaiImage.data);
         if (akaiProgs.length > 0) return akaiProgs;
       } catch {
         // Fallback
@@ -3013,8 +3014,9 @@ export async function parseUniversalSampler(
         audioBuffers: converted.audioBuffers,
       };
     }
-    if (isAkaiDiskImage(data)) {
-      return parseAkaiDiskProgram(data, targetProgramPath);
+    const akaiImage = unwrapAkaiDiskImage(data);
+    if (akaiImage) {
+      return parseAkaiDiskProgram(akaiImage.data, targetProgramPath);
     }
     if (isEmuDiskImage(data)) {
       return parseEmuDiskProgram(data, targetProgramPath, zipEntries);

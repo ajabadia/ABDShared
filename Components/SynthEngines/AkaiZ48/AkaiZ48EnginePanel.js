@@ -1,7 +1,7 @@
 /**
  * ABDShared — Components/SynthEngines/AkaiZ48/AkaiZ48EnginePanel.js
- * Dedicated authentic hardware-modeled panel for Akai Z4/Z8 / MPC4000.
- * Mismo patron que AkaiS56EnginePanel, con los 132 parametros del CDD Z48.
+ * Panel Z4/Z8 con pestañas por dominio y subpestañas coherentes, al estilo de
+ * ABD Linear LA-50 / CM-32L. Los 132 parametros del CDD siguen accesibles.
  * Strictly < 200 lines. 100% CSS tokens.
  */
 import './akaiZ48-panel.css';
@@ -9,7 +9,11 @@ import { Knob } from '../../knob.js';
 import { EngineHeaderBar } from '../Common/engineHeaderBar.js';
 import { EnginePresetBrowser } from '../Common/enginePresetBrowser.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
-import { AKAI_Z48_PARAM_SPECS, akaiZ48WireToEngine, akaiZ48WireToNorm, akaiZ48EngineToWire, akaiZ48NormToWire } from './akaiZ48ParamSpecs.js';
+import {
+  AKAI_Z48_PARAM_SPECS, AKAI_Z48_PAGES, AKAI_Z48_SECTION_TAB, AKAI_Z48_TOP_TABS,
+  akaiZ48EngineToWire, akaiZ48NormToWire, akaiZ48WireToEngine, akaiZ48WireToNorm,
+} from './akaiZ48ParamSpecs.js';
+import { z48Fmt, z48ShellHtml } from './akaiZ48PanelLayout.js';
 
 registerEngineMetadata('akai_z48_synth', {
   typeId: 'akai_z48_synth', displayName: 'Akai Z4/Z8 / MPC4000 Sampler', shortBadge: 'Z48',
@@ -19,27 +23,16 @@ registerEngineMetadata('akai_z48_synth', {
   description: 'Sampler Akai Z4/Z8: 128 keygroups, 4 zonas, 3 filtros, 3 envolventes, 2 LFO, 8 slots de modulacion y time stretch.',
 });
 
-const SECTIONS = Object.freeze([
-  ['program', 'PROGRAM', 'PROGRAM'], ['stretch', 'TIME STRETCH', 'TIME STRETCH'], ['master', 'MASTER', 'MAESTRO'],
-  ['envelopes', 'ENVELOPES 1-3', 'ENVOLVENTES 1-3'], ['filter', 'FILTERS 1-3', 'FILTROS 1-3'], ['lfos', 'LFO 1 / LFO 2', 'LFO 1 / LFO 2'],
-  ['keygroup', 'KEYGROUP 0', 'KEYGROUP 0'], ['zone', 'ZONE 0', 'ZONA 0'], ['loop', 'LOOPS 1-8', 'LOOPS 1-8'],
-  ['modmatrix', 'MOD MATRIX', 'MATRIZ DE MODULACION'], ['sample', 'SAMPLE', 'MUESTRA'],
-]);
-
-function fmt(p, raw) {
-  if (p.isSwitch) return raw >= 0.5 ? 'ON' : 'OFF';
-  const rSym = (x) => (x < 0 ? -Math.round(-x) : Math.round(x));
-  const v = p.intStep ? rSym(raw) : Math.abs(raw) >= 1000 ? rSym(raw) : Number(raw).toFixed(1);
-  return p.unit ? `${v} ${p.unit}` : String(v);
-}
-
 export class AkaiZ48EnginePanel {
   constructor(container, bridge, options = {}) {
     this.container = typeof container === 'string' ? document.querySelector(container) : container;
-    this.bridge = bridge;
-    this.options = options;
+    this.bridge = bridge; this.options = options;
     this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.activeTab = Number.isInteger(options.initialTab) ? options.initialTab : 1;
+    const t = options.initialTab;
+    this.activeTab = AKAI_Z48_TOP_TABS.some((x) => x.id === t) ? t
+      : Number.isInteger(t) ? (AKAI_Z48_TOP_TABS[t]?.id || 'program') : 'program';
+    const editable = AKAI_Z48_TOP_TABS.filter((x) => x.id !== 'presets');
+    this.activePage = Object.fromEntries(editable.map((x) => [x.id, AKAI_Z48_PAGES[x.id][0].id]));
     this.controls = []; this.keyMap = new Map();
     this.el = document.createElement('section');
     this.el.className = 'abd-engine-panel abd-engine-panel--akaz48 akaz48-panel';
@@ -56,91 +49,81 @@ export class AkaiZ48EnginePanel {
 
   render() {
     this.destroyChildren();
-    const es = this.locale === 'es';
-    this.el.innerHTML = `
-      <div class="abd-engine-shell akaz48-shell">
-        <div data-el="header"></div>
-        <div class="abd-engine-tabs-bar">
-          <div class="abd-engine-tablist" role="tablist">
-            <button type="button" class="abd-engine-tab ${this.activeTab === 0 ? 'is-active' : ''}" data-tab="0">Presets</button>
-            <button type="button" class="abd-engine-tab ${this.activeTab === 1 ? 'is-active' : ''}" data-tab="1">${es ? 'Panel Z4/Z8' : 'Z4/Z8 Panel'}</button>
-          </div>
-          <div class="akaz48-brand">
-            <span class="akaz48-logo-text">AKAI</span>
-            <span class="akaz48-model-text">Z4 / Z8</span>
-            <span class="akaz48-lcd-badge">24-BIT / 96 kHz / 132 PARAM</span>
-          </div>
-        </div>
-        <div class="abd-engine-pane" data-el="pane-0" ${this.activeTab !== 0 ? 'hidden' : ''}></div>
-        <div class="abd-engine-pane akaz48-grid" data-el="pane-1" ${this.activeTab !== 1 ? 'hidden' : ''}></div>
-      </div>`;
-
+    this.el.innerHTML = z48ShellHtml(this.activeTab, this.activePage, this.locale === 'es');
     this.headerBar = new EngineHeaderBar(this.el.querySelector('[data-el="header"]'), this.bridge, {
-      locale: this.locale, onToggleBrowser: () => this.switchTab(this.activeTab === 0 ? 1 : 0),
+      locale: this.locale, onToggleBrowser: () => this.switchTab(this.activeTab === 'presets' ? 'program' : 'presets'),
       onStepPreset: (d) => void this.browserView?.stepPreset(d),
       onSaved: () => void this.browserView?.refresh(),
       onLoadedInit: () => this.syncFromBridge(),
     });
-    this.browserView = new EnginePresetBrowser(this.el.querySelector('[data-el="pane-0"]'), this.bridge, {
-      locale: this.locale, onSelect: (_it, _src, openEditor) => { if (openEditor) this.switchTab(1); else this.syncFromBridge(); },
+    this.browserView = new EnginePresetBrowser(this.el.querySelector('[data-el="pane-presets"]'), this.bridge, {
+      locale: this.locale, onSelect: (_it, _src, openEditor) => { if (openEditor) this.switchTab('program'); else this.syncFromBridge(); },
     });
-
-    const grid = this.el.querySelector('[data-el="pane-1"]');
-    grid.innerHTML = SECTIONS.map(([id, en, localeEs]) =>
-      `<div class="akaz48-card" data-sec="${id}"><div class="akaz48-card-title">${es ? localeEs : en}</div><div class="akaz48-knobs-row" data-slots="${id}"></div></div>`
-    ).join('');
-
-    this.el.querySelectorAll('.abd-engine-tab').forEach((b) => b.addEventListener('click', () => this.switchTab(Number(b.dataset.tab))));
     this.mountControls();
+    this.el.querySelectorAll('[data-top-tab]').forEach((b) => b.addEventListener('click', () => this.switchTab(b.dataset.topTab)));
+    this.el.querySelectorAll('[data-subpage]').forEach((b) => b.addEventListener('click', () => this.switchPage(b.dataset.tab, b.dataset.subpage)));
   }
 
   mountControls() {
-    this.controls = [];
-    this.keyMap.clear();
+    this.controls = []; this.keyMap.clear();
     const es = this.locale === 'es';
     for (const p of AKAI_Z48_PARAM_SPECS) {
-      const slot = this.el.querySelector(`[data-slots="${p.section}"]`);
+      const tab = AKAI_Z48_SECTION_TAB[p.section] || 'program';
+      const slot = this.el.querySelector(`[data-slots="${tab}:${p.section}"]`);
       if (!slot) continue;
-      const cell = document.createElement('div');
-      cell.className = 'akaz48-cell';
-      cell.dataset.paramId = p.key;
-      cell.dataset.cddId = p.id;
-      const lbl = document.createElement('span');
-      lbl.className = 'akaz48-label';
-      lbl.textContent = es ? p.labelEs : p.label;
+      let host = slot;
+      if (p.section === 'modmatrix') {
+        const n = /modSlot(\d)/.exec(p.id)?.[1] || '1';
+        host = slot.querySelector(`[data-modrow="${n}"]`);
+        if (!host) {
+          host = document.createElement('div');
+          host.className = 'akaz48-mod-row'; host.dataset.modrow = n;
+          const tag = document.createElement('span');
+          tag.className = 'akaz48-mod-tag'; tag.textContent = `SLOT ${n}`;
+          host.appendChild(tag); slot.appendChild(host);
+        }
+      }
+      this.mountCell(p, host, es);
+    }
+  }
+
+  mountCell(p, host, es) {
+    const cell = document.createElement('div');
+    cell.className = 'akaz48-cell'; cell.dataset.paramId = p.key; cell.dataset.cddId = p.id;
+    const lbl = document.createElement('span'); lbl.className = 'akaz48-label'; lbl.textContent = es ? p.labelEs : p.label;
+    let item;
+    if (p.section === 'modmatrix' && !p.isSwitch) {
+      const short = /modSlot\d+(Source|Dest|Amount)$/.exec(p.id)?.[1];
+      const shortLabel = { Source: es ? 'ORIGEN' : 'SRC', Dest: 'DEST', Amount: es ? 'CANT' : 'AMT' }[short] || (es ? p.labelEs : p.label);
+      const row = document.createElement('div'); row.className = 'akaz48-range-row';
+      const name = document.createElement('span'); name.className = 'akaz48-range-label'; name.textContent = shortLabel;
+      const range = document.createElement('input'); range.type = 'range'; range.className = 'abd-slider akaz48-range';
+      range.min = String(p.min); range.max = String(p.max); range.step = p.intStep ? '1' : '0.1';
+      range.value = String(p.defaultValue); range.setAttribute('aria-label', es ? p.labelEs : p.label);
+      const num = document.createElement('span'); num.className = 'akaz48-val'; num.textContent = z48Fmt(p, p.defaultValue);
+      range.addEventListener('input', () => { const wire = Number(range.value); num.textContent = z48Fmt(p, wire); this.bridge.setParam?.(p.key, akaiZ48WireToEngine(p, wire)); });
+      row.append(name, range, num); cell.appendChild(row); item = { spec: p, range, numEl: num };
+    } else {
       cell.appendChild(lbl);
-      let item;
       if (p.isSwitch) {
-        const sw = document.createElement('button');
-        sw.type = 'button'; sw.className = 'akaz48-switch-btn'; sw.textContent = 'OFF';
-        sw.addEventListener('click', () => {
-          const next = sw.classList.contains('is-active') ? 0 : 1;
-          this.bridge.setParam?.(p.key, akaiZ48WireToEngine(p, next));
-        });
-        cell.appendChild(sw);
-        item = { spec: p, switchEl: sw };
+        const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'akaz48-switch-btn'; sw.textContent = 'OFF';
+        sw.addEventListener('click', () => this.bridge.setParam?.(p.key, akaiZ48WireToEngine(p, sw.classList.contains('is-active') ? 0 : 1)));
+        cell.appendChild(sw); item = { spec: p, switchEl: sw };
       } else {
         const mount = document.createElement('div');
-        const num = document.createElement('span');
-        num.className = 'akaz48-val';
-        num.textContent = fmt(p, p.defaultValue);
+        const num = document.createElement('span'); num.className = 'akaz48-val'; num.textContent = z48Fmt(p, p.defaultValue);
         const knob = new Knob(mount, {
           size: 34, skin: this.options.skin || 'vector', value: akaiZ48WireToNorm(p, p.defaultValue),
           bipolar: p.bipolar,
-          onChange: (norm) => {
-            const wire = akaiZ48NormToWire(p, norm);
-            num.textContent = fmt(p, wire);
-            this.bridge.setParam?.(p.key, akaiZ48WireToEngine(p, wire));
-          },
+          onChange: (n) => { const wire = akaiZ48NormToWire(p, n); num.textContent = z48Fmt(p, wire); this.bridge.setParam?.(p.key, akaiZ48WireToEngine(p, wire)); },
         });
-        cell.appendChild(mount); cell.appendChild(num);
-        item = { spec: p, knob, numEl: num };
+        cell.appendChild(mount); cell.appendChild(num); item = { spec: p, knob, numEl: num };
       }
-      slot.appendChild(cell);
-      this.controls.push(item);
-      if (!this.keyMap.has(p.key)) this.keyMap.set(p.key, []);
-      this.keyMap.get(p.key).push(item);
     }
+    host.appendChild(cell);
+    this.controls.push(item);
+    if (!this.keyMap.has(p.key)) this.keyMap.set(p.key, []);
+    this.keyMap.get(p.key).push(item);
   }
 
   syncFromBridge() {
@@ -156,38 +139,53 @@ export class AkaiZ48EnginePanel {
   setParamVisual(key, value) {
     const items = this.keyMap.get(key);
     if (!items) return;
-    const p = items[0].spec;
-    const wire = akaiZ48EngineToWire(p, value);
+    const wire = akaiZ48EngineToWire(items[0].spec, value);
     items.forEach((item) => this.applyValue(item, wire));
   }
 
   applyValue(item, wire) {
     const p = item.spec;
-    if (item.knob) {
-      item.knob.setValue(akaiZ48WireToNorm(p, wire));
-      item.numEl.textContent = fmt(p, wire);
+    if (item.range) {
+      item.range.value = String(wire); item.numEl.textContent = z48Fmt(p, wire);
+    } else if (item.knob) {
+      item.knob.setValue(akaiZ48WireToNorm(p, wire)); item.numEl.textContent = z48Fmt(p, wire);
     } else if (item.switchEl) {
       const on = wire >= 0.5;
-      item.switchEl.classList.toggle('is-active', on);
-      item.switchEl.textContent = on ? 'ON' : 'OFF';
+      item.switchEl.classList.toggle('is-active', on); item.switchEl.textContent = on ? 'ON' : 'OFF';
     }
   }
 
-  switchTab(idx) {
-    this.activeTab = idx;
-    this.el.querySelectorAll('.abd-engine-tab').forEach((b) => b.classList.toggle('is-active', Number(b.dataset.tab) === idx));
-    const p0 = this.el.querySelector('[data-el="pane-0"]'), p1 = this.el.querySelector('[data-el="pane-1"]');
-    if (p0) p0.hidden = idx !== 0;
-    if (p1) p1.hidden = idx !== 1;
-    if (idx === 0) void this.browserView?.refresh();
+  switchTab(id) {
+    if (!AKAI_Z48_TOP_TABS.some((x) => x.id === id)) return;
+    this.activeTab = id;
+    this.el.querySelectorAll('[data-top-tab]').forEach((b) => {
+      const act = b.dataset.topTab === id;
+      b.classList.toggle('is-active', act); b.setAttribute('aria-selected', String(act));
+    });
+    const pre = this.el.querySelector('[data-el="pane-presets"]');
+    if (pre) pre.hidden = id !== 'presets';
+    AKAI_Z48_TOP_TABS.forEach((x) => {
+      if (x.id !== 'presets') this.el.querySelector(`[data-view="${x.id}"]`).hidden = id !== x.id;
+    });
+    this.headerBar?.sync?.();
+    if (id === 'presets') void this.browserView?.refresh();
+  }
+
+  switchPage(tab, pageId) {
+    const pages = AKAI_Z48_PAGES[tab] || [];
+    if (!pages.some((p) => p.id === pageId)) return;
+    this.activePage[tab] = pageId;
+    this.el.querySelectorAll(`[data-subpage][data-tab="${tab}"]`).forEach((b) => {
+      const act = b.dataset.subpage === pageId;
+      b.classList.toggle('is-active', act); b.setAttribute('aria-selected', String(act));
+    });
+    this.el.querySelectorAll(`[data-pages="${tab}"] [data-page]`).forEach((pg) => { pg.hidden = pg.dataset.page !== pageId; });
   }
 
   destroyChildren() {
-    this.headerBar?.destroy?.();
-    this.browserView?.destroy?.();
-    this.controls.forEach((c) => c.knob?.destroy?.());
-    this.controls = [];
-    this.keyMap.clear();
+    this.headerBar?.destroy?.(); this.browserView?.destroy?.();
+    this.controls.forEach((c) => (c.knob || c.slider)?.destroy?.());
+    this.controls = []; this.keyMap.clear();
   }
 
   destroy() { this.unsub?.(); this.destroyChildren(); this.el.remove(); }

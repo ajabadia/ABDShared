@@ -74,6 +74,48 @@ export const AKAI_Z48_PARAM_SPECS = Object.freeze(
 
 export const AKAI_Z48_PARAM_LOOKUP = new Map(AKAI_Z48_PARAM_SPECS.map((p) => [p.id, p]));
 
+/** Pestañas de primer nivel: dominios coherentes, como LA-50 / CM-32L. */
+export const AKAI_Z48_TOP_TABS = Object.freeze([
+  { id: 'presets', label: 'Presets', labelEs: 'Presets' },
+  { id: 'program', label: 'Program', labelEs: 'Programa' },
+  { id: 'voice', label: 'Voice', labelEs: 'Voz' },
+  { id: 'keygroup', label: 'Keygroup', labelEs: 'Keygroup' },
+  { id: 'sample', label: 'Sample', labelEs: 'Muestra' },
+  { id: 'mod', label: 'Mod Matrix', labelEs: 'Matriz' },
+]);
+
+/** Seccion CDD -> pestana de primer nivel que la contiene. */
+export const AKAI_Z48_SECTION_TAB = Object.freeze({
+  program: 'program', stretch: 'program', master: 'program',
+  envelopes: 'voice', filter: 'voice', lfos: 'voice',
+  keygroup: 'keygroup', zone: 'keygroup', loop: 'sample',
+  sample: 'sample', modmatrix: 'mod',
+});
+
+/** Subpestañas por dominio; ninguna vista supera 24 controles a la vez. */
+export const AKAI_Z48_PAGES = Object.freeze({
+  program: [
+    { id: 'main', label: 'PROGRAM / MASTER', labelEs: 'PROGRAMA / MAESTRO', sections: ['program', 'master'] },
+    { id: 'stretch', label: 'TIME STRETCH', labelEs: 'TIME STRETCH', sections: ['stretch'] },
+  ],
+  voice: [
+    { id: 'envelopes', label: 'ENVELOPES', labelEs: 'ENVOLVENTES', sections: ['envelopes'] },
+    { id: 'filter', label: 'FILTERS', labelEs: 'FILTROS', sections: ['filter'] },
+    { id: 'lfos', label: 'LFO 1 / 2', labelEs: 'LFO 1 / 2', sections: ['lfos'] },
+  ],
+  keygroup: [
+    { id: 'keygroup', label: 'KEYGROUP', labelEs: 'KEYGROUP', sections: ['keygroup'] },
+    { id: 'zone', label: 'ZONE', labelEs: 'ZONA', sections: ['zone'] },
+  ],
+  sample: [
+    { id: 'loop', label: 'LOOPS 1-8', labelEs: 'LOOPS 1-8', sections: ['loop'] },
+    { id: 'sample', label: 'SAMPLE', labelEs: 'MUESTRA', sections: ['sample'] },
+  ],
+  mod: [
+    { id: 'modmatrix', label: 'MOD MATRIX', labelEs: 'MATRIZ', sections: ['modmatrix'], matrix: true },
+  ],
+});
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const clamp01 = (v) => clamp(v, 0, 1);
 const roundTo = (v, step) => Math.round(v / step) * step;

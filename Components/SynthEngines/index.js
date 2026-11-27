@@ -185,6 +185,9 @@ export {
 export {
   AKAI_Z48_PARAM_SPECS,
   AKAI_Z48_PARAM_LOOKUP,
+  AKAI_Z48_PAGES,
+  AKAI_Z48_SECTION_TAB,
+  AKAI_Z48_TOP_TABS,
   akaiZ48EngineKey,
   akaiZ48WireToNorm,
   akaiZ48NormToWire,

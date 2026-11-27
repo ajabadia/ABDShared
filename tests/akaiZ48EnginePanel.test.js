@@ -10,6 +10,8 @@ import { createMemoryEngineBridge } from '../Contracts/enginePanelBridge.ts';
 import {
   AKAI_Z48_PARAM_LOOKUP,
   AKAI_Z48_PARAM_SPECS,
+  AKAI_Z48_PAGES,
+  AKAI_Z48_TOP_TABS,
   AkaiZ48EnginePanel,
   akaiZ48EngineKey,
   akaiZ48EngineToWire,
@@ -68,10 +70,39 @@ describe('Akai Z4/Z8 dedicated engine panel', () => {
     expect(cell('kgLevel')?.querySelector('.akaz48-val')?.textContent).toContain('99');
     expect(cell('zonePan')?.querySelector('.akaz48-val')?.textContent).toContain('0');
     expect(cell('modSlot1Amount')?.querySelector('.akaz48-val')?.textContent).toContain('50');
+    expect(cell('modSlot1Amount')?.querySelector('input[type="range"]')?.value).toBe('50');
     panel.setParamVisual('mod1.amount', -0.5);
     expect(cell('modSlot1Amount')?.querySelector('.akaz48-val')?.textContent).toContain('-50');
     panel.destroy();
     expect(hostEl.children).toHaveLength(0);
+  });
+
+  it('splits the 132 controls into coherent tabs and subpages', () => {
+    const hostEl = document.createElement('div');
+    document.body.appendChild(hostEl);
+    const panel = new AkaiZ48EnginePanel(hostEl, makeBridge(), { locale: 'es' });
+    expect(AKAI_Z48_TOP_TABS.map((t) => t.id)).toEqual(['presets', 'program', 'voice', 'keygroup', 'sample', 'mod']);
+    expect(hostEl.querySelectorAll('[data-top-tab]')).toHaveLength(6);
+    expect(hostEl.querySelectorAll('[data-page]')).toHaveLength(10);
+    expect(hostEl.querySelectorAll('.akaz48-cell')).toHaveLength(132);
+    const activeView = () => hostEl.querySelector('.akaz48-view:not([hidden])');
+    expect(activeView()?.dataset.view).toBe('program');
+    expect(activeView()?.querySelectorAll('[data-page]:not([hidden])')).toHaveLength(1);
+    panel.switchTab('voice');
+    panel.switchPage('voice', 'lfos');
+    expect(activeView()?.dataset.view).toBe('voice');
+    const page = activeView()?.querySelector('[data-page]:not([hidden])');
+    expect(page?.dataset.page).toBe('lfos');
+    expect(page?.querySelectorAll('.akaz48-cell')).toHaveLength(8);
+    expect(page?.querySelectorAll('.abd-knob')).toHaveLength(8);
+    panel.switchTab('mod');
+    expect(activeView()?.querySelectorAll('[data-modrow]')).toHaveLength(8);
+    const modPage = activeView()?.querySelector('[data-page]:not([hidden])');
+    expect(modPage?.querySelectorAll('input[type="range"].akaz48-range')).toHaveLength(24);
+    expect(modPage?.querySelectorAll('.abd-knob')).toHaveLength(0);
+    expect(hostEl.querySelectorAll('.akaz48-cell')).toHaveLength(132);
+    expect(Object.values(AKAI_Z48_PAGES).flat().length).toBe(10);
+    panel.destroy();
   });
 
   it('round-trips CDD wire values through the motor DSP domains', () => {

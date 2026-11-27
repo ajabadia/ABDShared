@@ -18,6 +18,9 @@ dist/
 *.wasm
 *.zip
 
+# Local tooling
+.codebase-memory/
+
 # IDE & OS
 .vscode/
 .idea/

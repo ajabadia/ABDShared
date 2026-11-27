@@ -1,9 +1,13 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 14 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 18 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
+import akaiS5000 from './akai_s5000_parameter_spec.json' with { type: 'json' };
+import akaiS950 from './akai_s950_parameter_spec.json' with { type: 'json' };
+import akaiS3K from './akai_s3k_parameter_spec.json' with { type: 'json' };
+import akaiZ48 from './akai_z48_parameter_spec.json' with { type: 'json' };
 import abdmcs48 from './abdmcs48_parameter_spec.json' with { type: 'json' };
 import abdmcx0x from './abdmcx0x_parameter_spec.json' with { type: 'json' };
 import deepmind12 from './behringer_deepmind12_parameter_spec.json' with { type: 'json' };
@@ -20,14 +24,34 @@ import tb303 from './roland_tb303_parameter_spec.json' with { type: 'json' };
 import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
-  abdmcs48, abdmcx0x, deepmind12, deepmind6, cz101, emax2, neuron,
-  ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
+  akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, deepmind12, deepmind6,
+  cz101, emax2, neuron, ms2000, cm32l, d50, juno106, jv880, tb303,
+  samplerVoice,
 ];
 
 /** @type {Record<string, any>} */
 const SPECS_BY_ID = Object.fromEntries(ALL_SPECS.map((s) => [s.id, s]));
 
 const ENGINE_ALIASES = {
+  akai_s56_synth: 'akai_s5000',
+  akai_s5000: 'akai_s5000',
+  akai_s6000: 'akai_s5000',
+  akai_s950_synth: 'akai_s950',
+  akai_s950: 'akai_s950',
+  akai_s900: 'akai_s950',
+  akai_s3k_synth: 'akai_s3k',
+  akai_s3k: 'akai_s3k',
+  akai_s2000: 'akai_s3k',
+  akai_s2800: 'akai_s3k',
+  akai_s3000: 'akai_s3k',
+  akai_s3000xl: 'akai_s3k',
+  akai_s3200: 'akai_s3k',
+  akai_s3200xl: 'akai_s3k',
+  akai_z48_synth: 'akai_z48',
+  akai_z48: 'akai_z48',
+  akai_z4: 'akai_z48',
+  akai_z8: 'akai_z48',
+  akai_mpc4000: 'akai_z48',
   structured_rompler: 'abdmcx0x',
   rompler: 'abdmcx0x',
   mcx0x: 'abdmcx0x',

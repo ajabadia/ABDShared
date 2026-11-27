@@ -34,6 +34,9 @@ function flattenGeneric(out, prefix, obj) {
     const key = prefix ? `${prefix}.${k}` : k;
     if (typeof v === 'number' && Number.isFinite(v)) out[key] = v;
     else if (typeof v === 'boolean') out[key] = v ? 1 : 0;
+    else if (Array.isArray(v) && k === 'padLevels') {
+      v.forEach((lev, idx) => { if (typeof lev === 'number') out[`pad${idx}.level`] = lev; });
+    }
     else if (v && typeof v === 'object' && !Array.isArray(v)) flattenGeneric(out, key, v);
   }
 }

@@ -13,6 +13,7 @@ export * from './Arpeggiator/grooveArpeggiatorContract';
 export * from './GrooveShuffle/grooveShuffleModal';
 export * from './GrooveShuffle/grooveShuffleContract';
 export * from './FxFaceplates/index';
+export * from './MidiFaceplates/index';
 export * from './CoverPopup/coverPopup';
 export * from './PerformanceDeck/performanceDeck';
 
@@ -63,3 +64,5 @@ export declare class PianoRollModal {
   loadSequence(seq: any): void;
   destroy(): void;
 }
+
+export * from './WebFrame/index.d.ts';

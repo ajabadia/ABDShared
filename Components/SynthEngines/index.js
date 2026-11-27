@@ -144,3 +144,54 @@ export {
   attachCoverPopup,
 } from '../CoverPopup/coverPopup.js';
 
+export {
+  TrDrumsEnginePanel,
+  createTrDrumsEnginePanel,
+} from './TrDrums/TrDrumsEnginePanel.js';
+
+export {
+  TR808_SPECS,
+  TR909_SPECS,
+  getTrDigitalSpecs,
+} from './TrDrums/trDrumsParamSpecs.js';
+
+export {
+  MinMgEnginePanel,
+  createMinMgEnginePanel,
+} from './MinMg/MinMgEnginePanel.js';
+
+export {
+  MINMG_PARAM_SPECS,
+} from './MinMg/minMgParamSpecs.js';
+
+export {
+  AkaiS56EnginePanel,
+  createAkaiS56EnginePanel,
+} from './AkaiS56/AkaiS56EnginePanel.js';
+
+export {
+  AKAI_S56_PARAM_SPECS,
+  AKAI_S56_PARAM_LOOKUP,
+  akaiWireToNorm,
+  akaiNormToWire,
+  akaiNormToPhysicalDomain,
+} from './AkaiS56/akaiS56ParamSpecs.js';
+
+export {
+  AkaiZ48EnginePanel,
+  createAkaiZ48EnginePanel,
+} from './AkaiZ48/AkaiZ48EnginePanel.js';
+
+export {
+  AKAI_Z48_PARAM_SPECS,
+  AKAI_Z48_PARAM_LOOKUP,
+  akaiZ48EngineKey,
+  akaiZ48WireToNorm,
+  akaiZ48NormToWire,
+  akaiZ48WireToEngine,
+  akaiZ48EngineToWire,
+} from './AkaiZ48/akaiZ48ParamSpecs.js';
+
+export * from './AkaiS950/index.js';
+export * from './AkaiS3000/index.js';
+

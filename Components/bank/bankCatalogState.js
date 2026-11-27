@@ -32,43 +32,41 @@ export class BankCatalogState {
         if (data.viewMode === 'grid' || data.viewMode === 'table') this.viewMode = data.viewMode;
         if (typeof data.autoAudition === 'boolean') this.autoAudition = data.autoAudition;
       }
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
   }
 
   savePrefs() {
     if (typeof localStorage === 'undefined') return;
-    try {
-      localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({
-        viewMode: this.viewMode,
-        autoAudition: this.autoAudition,
-      }));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({ viewMode: this.viewMode, autoAudition: this.autoAudition })); } catch { /* ignore */ }
   }
 
   restoreFavorites() {
     if (typeof localStorage === 'undefined') return;
     try {
       const raw = localStorage.getItem(STORAGE_FAVS_KEY);
-      if (raw) {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) this.favorites = new Set(arr);
-      }
-    } catch {
-      this.favorites = new Set();
-    }
+      const arr = raw ? JSON.parse(raw) : null;
+      this.favorites = Array.isArray(arr) ? new Set(arr) : new Set();
+    } catch { this.favorites = new Set(); }
   }
 
   saveFavorites() {
     if (typeof localStorage === 'undefined') return;
+    try { localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(Array.from(this.favorites))); } catch { /* ignore */ }
+  }
+
+  exportFavoritesJson() {
+    return JSON.stringify({ version: 1, favorites: Array.from(this.favorites) }, null, 2);
+  }
+
+  importFavoritesJson(raw) {
     try {
-      localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(Array.from(this.favorites)));
-    } catch {
-      // ignore
-    }
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      const list = Array.isArray(data) ? data : (data?.favorites || []);
+      this.favorites = new Set(list.map(String));
+      this.saveFavorites();
+      this.notify();
+      return true;
+    } catch { return false; }
   }
 
   toggleFavorite(id) {
@@ -174,13 +172,14 @@ export class BankCatalogState {
         if (this.selectedEngine === 'spectral' && !itemEngine.includes('spectral') && !itemEngine.includes('ddsp')) return false;
       }
 
-      // Filtro de Texto (Nombre, slot, categoría, tags)
+      // Filtro de Texto (Nombre, slot, categoría, sub-librería, tags)
       if (this.query) {
         const name = (item.name || '').toLowerCase();
         const slotStr = String(item.slot ?? '');
         const catStr = (item.catLabel || '').toLowerCase();
+        const subStr = (item.sublibrary || '').toLowerCase();
         const tags = Array.isArray(item.tags) ? item.tags.join(' ').toLowerCase() : '';
-        if (!name.includes(this.query) && !slotStr.includes(this.query) && !catStr.includes(this.query) && !tags.includes(this.query)) {
+        if (!name.includes(this.query) && !slotStr.includes(this.query) && !catStr.includes(this.query) && !subStr.includes(this.query) && !tags.includes(this.query)) {
           return false;
         }
       }

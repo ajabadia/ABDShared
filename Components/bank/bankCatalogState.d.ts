@@ -18,6 +18,8 @@ export declare class BankCatalogState {
   savePrefs(): void;
   restoreFavorites(): void;
   saveFavorites(): void;
+  exportFavoritesJson(): string;
+  importFavoritesJson(raw: string | { favorites?: string[] } | string[]): boolean;
   toggleFavorite(id: string | number): boolean;
   isFavorite(id: string | number): boolean;
   setViewMode(mode: 'grid' | 'table'): void;

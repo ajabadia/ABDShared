@@ -201,6 +201,210 @@ target_link_libraries(ABDShared_EmaxSynth PUBLIC
 )
 
 # ==============================================================================
+# Akai S5000/S6000 Curves (Fase 0.5: unico punto de calibracion derivada)
+# ==============================================================================
+add_library(ABDShared_AkaiS56Curves STATIC
+    AkaiS56/AkaiS56Curves.cpp
+)
+add_library(ABDShared::AkaiS56Curves ALIAS ABDShared_AkaiS56Curves)
+add_library(abd_akai_s56_curves ALIAS ABDShared_AkaiS56Curves)
+
+target_sources(ABDShared_AkaiS56Curves PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56/AkaiS56Curves.h
+)
+target_include_directories(ABDShared_AkaiS56Curves PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS56Curves PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_AkaiS56Curves PUBLIC
+    ABDShared::DspCore
+)
+
+# ==============================================================================
+# Akai S5000/S6000 Sampler Engine (Fase 1: DSP propio, sin WebUI dedicada)
+# ==============================================================================
+add_library(ABDShared_AkaiS56Synth STATIC
+    AkaiS56/AkaiS56Core.cpp
+    AkaiS56/AkaiS56SoundEngine.cpp
+    AkaiS56/AkaiS56SoundEngineParams.cpp
+    AkaiS56/AkaiS56SoundEngineRt.cpp
+    AkaiS56/AkaiS56BankLoader.cpp
+)
+add_library(ABDShared::AkaiS56Synth ALIAS ABDShared_AkaiS56Synth)
+add_library(abd_akai_s56_synth ALIAS ABDShared_AkaiS56Synth)
+
+target_sources(ABDShared_AkaiS56Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56/AkaiS56Core.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56/AkaiS56Filter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56/AkaiS56SoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56/AkaiS56BankLoader.h
+)
+target_include_directories(ABDShared_AkaiS56Synth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS56"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS56Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_AkaiS56Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::AkaiS56Curves
+)
+
+# ==============================================================================
+# Akai S900/S950 Curves + Sampler Engine (familia S950, curvas propias sin medir)
+# ==============================================================================
+add_library(ABDShared_AkaiS950Curves STATIC
+    AkaiS950/AkaiS950Curves.cpp
+)
+add_library(ABDShared::AkaiS950Curves ALIAS ABDShared_AkaiS950Curves)
+add_library(abd_akai_s950_curves ALIAS ABDShared_AkaiS950Curves)
+target_sources(ABDShared_AkaiS950Curves PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950Curves.h
+)
+target_include_directories(ABDShared_AkaiS950Curves PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS950Curves PUBLIC cxx_std_20)
+
+add_library(ABDShared_AkaiS950Synth STATIC
+    AkaiS950/AkaiS950Curves.cpp
+    AkaiS950/AkaiS950Core.cpp
+    AkaiS950/AkaiS950SoundEngine.cpp
+    AkaiS950/AkaiS950SoundEngineParams.cpp
+    AkaiS950/AkaiS950SoundEngineRt.cpp
+    AkaiS950/AkaiS950SoundEngineVoice.cpp
+    AkaiS950/AkaiS950ProgramLoader.cpp
+    AkaiS950/AkaiS950BankLoader.cpp
+)
+add_library(ABDShared::AkaiS950Synth ALIAS ABDShared_AkaiS950Synth)
+add_library(abd_akai_s950_synth ALIAS ABDShared_AkaiS950Synth)
+target_sources(ABDShared_AkaiS950Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950Core.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950Filter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950SoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950RtHelpers.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950ProgramLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950/AkaiS950BankLoader.h
+)
+target_include_directories(ABDShared_AkaiS950Synth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS950"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS950Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_AkaiS950Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::AkaiS950Curves
+)
+
+# ==============================================================================
+# Akai S2000/S3000/S3000XL Curves + Sampler Engine (motor propio, sin WebUI)
+# ==============================================================================
+add_library(ABDShared_AkaiS3KCurves STATIC
+    AkaiS3K/AkaiS3KCurves.cpp
+)
+add_library(ABDShared::AkaiS3KCurves ALIAS ABDShared_AkaiS3KCurves)
+add_library(abd_akai_s3k_curves ALIAS ABDShared_AkaiS3KCurves)
+target_sources(ABDShared_AkaiS3KCurves PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KCurves.h
+)
+target_include_directories(ABDShared_AkaiS3KCurves PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS3KCurves PUBLIC cxx_std_20)
+
+add_library(ABDShared_AkaiS3KSynth STATIC
+    AkaiS3K/AkaiS3KCore.cpp
+    AkaiS3K/AkaiS3KBankLoader.cpp
+    AkaiS3K/AkaiS3KSoundEngine.cpp
+    AkaiS3K/AkaiS3KSoundEngineParams.cpp
+    AkaiS3K/AkaiS3KSoundEngineRt.cpp
+    AkaiS3K/AkaiS3KSoundEngineState.cpp
+)
+add_library(ABDShared::AkaiS3KSynth ALIAS ABDShared_AkaiS3KSynth)
+add_library(abd_akai_s3k_synth ALIAS ABDShared_AkaiS3KSynth)
+target_sources(ABDShared_AkaiS3KSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KBankLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KSoundEngine.h
+)
+target_include_directories(ABDShared_AkaiS3KSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiS3KSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_AkaiS3KSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::AkaiS3KCurves
+)
+
+# ==============================================================================
+# Akai Z4/Z8/MPC4000 — motor propio con estiramiento temporal (sin WebUI v1)
+# ==============================================================================
+add_library(ABDShared_AkaiZ48Curves STATIC
+    AkaiZ48/AkaiZ48Curves.cpp
+    AkaiZ48/AkaiZ48TimeStretch.cpp
+)
+add_library(ABDShared::AkaiZ48Curves ALIAS ABDShared_AkaiZ48Curves)
+add_library(abd_akai_z48_curves ALIAS ABDShared_AkaiZ48Curves)
+target_sources(ABDShared_AkaiZ48Curves PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48/AkaiZ48Curves.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48/AkaiZ48TimeStretch.h
+)
+target_include_directories(ABDShared_AkaiZ48Curves PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiZ48Curves PUBLIC cxx_std_20)
+
+add_library(ABDShared_AkaiZ48Synth STATIC
+    AkaiZ48/AkaiZ48Core.cpp
+    AkaiZ48/AkaiZ48BankLoader.cpp
+    AkaiZ48/AkaiZ48SoundEngine.cpp
+    AkaiZ48/AkaiZ48SoundEngineParams.cpp
+    AkaiZ48/AkaiZ48SoundEngineParamsExtended.cpp
+    AkaiZ48/AkaiZ48SoundEngineRt.cpp
+    AkaiZ48/AkaiZ48SoundEngineState.cpp
+)
+add_library(ABDShared::AkaiZ48Synth ALIAS ABDShared_AkaiZ48Synth)
+add_library(abd_akai_z48_synth ALIAS ABDShared_AkaiZ48Synth)
+target_sources(ABDShared_AkaiZ48Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48/AkaiZ48Core.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48/AkaiZ48BankLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48/AkaiZ48SoundEngine.h
+)
+target_include_directories(ABDShared_AkaiZ48Synth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AkaiZ48"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_AkaiZ48Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_AkaiZ48Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::AkaiZ48Curves
+)
+
+# ==============================================================================
 # Standalone Tests
 # ==============================================================================
 option(ABDSHARED_BUILD_SYNTHENGINES_TESTS "Build SynthEngines standalone tests" OFF)
@@ -266,4 +470,85 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
     target_link_libraries(ABDShared_EmaxEngine_Tests PRIVATE ABDShared::EmaxSynth)
     target_compile_features(ABDShared_EmaxEngine_Tests PRIVATE cxx_std_20)
     add_test(NAME ABDShared_EmaxEngine_Tests COMMAND ABDShared_EmaxEngine_Tests)
+
+    add_executable(ABDShared_AkaiS56Equivalence_Tests
+        Tests/AkaiS56EquivalenceTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS56Equivalence_Tests PRIVATE ABDShared::AkaiS56Curves)
+    target_compile_features(ABDShared_AkaiS56Equivalence_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS56Equivalence_Tests COMMAND ABDShared_AkaiS56Equivalence_Tests)
+
+    add_executable(ABDShared_AkaiS56SoundEngine_Tests
+        Tests/AkaiS56SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS56SoundEngine_Tests PRIVATE ABDShared::AkaiS56Synth)
+    target_compile_features(ABDShared_AkaiS56SoundEngine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS56SoundEngine_Tests COMMAND ABDShared_AkaiS56SoundEngine_Tests)
+
+    add_executable(ABDShared_AkaiS56BankLoader_Tests
+        Tests/AkaiS56BankLoaderTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS56BankLoader_Tests PRIVATE ABDShared::AkaiS56Synth)
+    target_compile_features(ABDShared_AkaiS56BankLoader_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS56BankLoader_Tests COMMAND ABDShared_AkaiS56BankLoader_Tests)
+
+    add_executable(ABDShared_AkaiS56FxProfile_Tests
+        Tests/AkaiS56FxProfileTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS56FxProfile_Tests PRIVATE ABDShared::SynthEngines)
+    target_compile_features(ABDShared_AkaiS56FxProfile_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS56FxProfile_Tests COMMAND ABDShared_AkaiS56FxProfile_Tests)
+
+    add_executable(ABDShared_AkaiS950Curves_Tests
+        Tests/AkaiS950CurvesTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS950Curves_Tests PRIVATE ABDShared::AkaiS950Curves)
+    target_compile_features(ABDShared_AkaiS950Curves_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS950Curves_Tests COMMAND ABDShared_AkaiS950Curves_Tests)
+
+    add_executable(ABDShared_AkaiS950SoundEngine_Tests
+        Tests/AkaiS950SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS950SoundEngine_Tests PRIVATE ABDShared::AkaiS950Synth)
+    target_compile_features(ABDShared_AkaiS950SoundEngine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS950SoundEngine_Tests COMMAND ABDShared_AkaiS950SoundEngine_Tests)
+
+    add_executable(ABDShared_AkaiS950BankLoader_Tests
+        Tests/AkaiS950BankLoaderTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS950BankLoader_Tests PRIVATE ABDShared::AkaiS950Synth)
+    target_compile_features(ABDShared_AkaiS950BankLoader_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS950BankLoader_Tests COMMAND ABDShared_AkaiS950BankLoader_Tests)
+
+    if(TARGET ABDShared_AkaiS3KSynth)
+        add_executable(ABDShared_AkaiS3KEngine_Tests
+            Tests/AkaiS3KEngineTests.cpp
+        )
+        target_link_libraries(ABDShared_AkaiS3KEngine_Tests PRIVATE ABDShared::AkaiS3KSynth)
+        target_compile_features(ABDShared_AkaiS3KEngine_Tests PRIVATE cxx_std_20)
+        add_test(NAME ABDShared_AkaiS3KEngine_Tests COMMAND ABDShared_AkaiS3KEngine_Tests)
+
+        add_executable(ABDShared_AkaiS3KBankLoader_Tests
+            Tests/AkaiS3KBankLoaderTests.cpp
+        )
+        target_link_libraries(ABDShared_AkaiS3KBankLoader_Tests PRIVATE ABDShared::AkaiS3KSynth)
+        target_compile_features(ABDShared_AkaiS3KBankLoader_Tests PRIVATE cxx_std_20)
+        add_test(NAME ABDShared_AkaiS3KBankLoader_Tests COMMAND ABDShared_AkaiS3KBankLoader_Tests)
+
+        if(TARGET ABDShared_AkaiZ48Synth)
+            add_executable(ABDShared_AkaiZ48Engine_Tests
+                Tests/AkaiZ48EngineTests.cpp
+            )
+            target_link_libraries(ABDShared_AkaiZ48Engine_Tests PRIVATE ABDShared::AkaiZ48Synth)
+            target_compile_features(ABDShared_AkaiZ48Engine_Tests PRIVATE cxx_std_20)
+            add_test(NAME ABDShared_AkaiZ48Engine_Tests COMMAND ABDShared_AkaiZ48Engine_Tests)
+
+            add_executable(ABDShared_AkaiZ48BankLoader_Tests
+                Tests/AkaiZ48BankLoaderTests.cpp
+            )
+            target_link_libraries(ABDShared_AkaiZ48BankLoader_Tests PRIVATE ABDShared::AkaiZ48Synth)
+            target_compile_features(ABDShared_AkaiZ48BankLoader_Tests PRIVATE cxx_std_20)
+            add_test(NAME ABDShared_AkaiZ48BankLoader_Tests COMMAND ABDShared_AkaiZ48BankLoader_Tests)
+        endif()
+    endif()
 endif()

@@ -68,25 +68,7 @@ export { createOverlayFocus, focusableWithin } from './overlayFocus.js';
 export { createLcdMachine, formatValue } from './lcdMachine.js';
 export { createLcdScreen } from './lcdScreen.js';
 export { createLcdPanel } from './lcdPanel.js';
-// El catalogo de patches del S950 tampoco es un control: es un INDICE de lo que
-// hay que pintar y con que rango, y lo mismo que modMatrix.js, vive aqui y no
-// en la familia de controles. El JSON que indexa se genera desde el C++ del
-// motor (scripts/generate_s950_patch_contract.py), asi que un panel y el motor
-// no pueden dejar de decir lo mismo del mismo byte.
-export {
-  buildS950Catalogue,
-  formatS950Name,
-  isS950Bipolar,
-  S950_ENCODINGS,
-  S950_GROUPS,
-} from './s950PatchFields.js';
-// Y las CURVAS de calibracion del S950 son el otro indice que no es un control:
-// dicen en que unidad esta cada magnitud y sobre que rango de panel, que es
-// justo lo que un panel necesita para dibujar los ejes. El JSON sale del mismo
-// sitio autoritativo del catalogo (SynthCore/S950Calibration.h via
-// scripts/generate_s950_calibration_contract.py), y comparte su argumento:
-// `valueAt()` devuelve SIEMPRE null porque nadie ha medido una sola curva en este
-// repo, y un panel tiene que poder ENSENAR eso en vez de inventar un 0.
+export { buildS950Catalogue, formatS950Name, isS950Bipolar, S950_ENCODINGS, S950_GROUPS } from './s950PatchFields.js';
 export { buildS950Calibration, s950AxisFor, s950Coverage, S950_UNITS } from './s950Calibration.js';
 export { enhanceRangeInputs, destroyEnhancedRangeInputs } from '../Utils/index.js';
 export { WAVE_ICONS, FILTER_ICONS, CONTROL_ICONS, FLAG_ICONS } from './icons.js';
@@ -201,4 +183,6 @@ export {
 } from './CoverPopup/coverPopup.js';
 export * from './SynthEngines/index.js';
 export * from './FxFaceplates/index.js';
+export * from './MidiFaceplates/index.js';
+export * from './WebFrame/index.js';
 

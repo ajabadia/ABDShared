@@ -124,4 +124,18 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/models/akai-s950.webp',
     description: 'Sampler clásico de 12 bits Akai S900 / S950: preamplificador analógico saturable, filtro butterworth de 6 polos y DAC no lineal.',
   },
+  akai_s3k_synth: {
+    typeId: 'akai_s3k_synth', displayName: 'Akai S3000/S3000XL Sampler', shortBadge: 'S3K',
+    category: 'sampler', accentToken: 'var(--color-cat-5)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="5" y="7" width="8" height="5" rx="1"/><circle cx="17" cy="10" r="2"/><line x1="5" y1="15" x2="19" y2="15"/></svg>',
+    defaultImage: '/assets/models/akai-s3000.webp',
+    description: 'Sampler estéreo profesional de 16 bits Akai S3000 / S3000XL con doble filtro resonante, 3 envolventes y efectos EB16.',
+  },
+  akai_z48_synth: {
+    typeId: 'akai_z48_synth', displayName: 'Akai Z4/Z8 / MPC4000 Sampler', shortBadge: 'Z48',
+    category: 'sampler', accentToken: 'var(--color-cat-5)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="5" y="7" width="8" height="5" rx="1"/><circle cx="17" cy="10" r="2"/><line x1="5" y1="15" x2="19" y2="15"/></svg>',
+    defaultImage: '/assets/models/akai-z48.webp',
+    description: 'Sampler de 24 bits 96 kHz Akai Z4/Z8 / MPC4000 con filtros multimodo de 6 polos y modulación avanzada.',
+  },
 });

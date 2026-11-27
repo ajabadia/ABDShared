@@ -193,13 +193,13 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 14 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 16 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(14);
+    expect(ids).toHaveLength(18);
     expect(ids).toEqual(expect.arrayContaining(['abdmcx0x', 'abdmcs48', 'casio_cz101', 'roland_juno106', 'roland_tb303']));
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
     expect(resolveCanonicalSpecId('structured_rompler')).toBe('abdmcx0x');
@@ -233,5 +233,120 @@ describe('@abdsynths/contracts', () => {
     expect(getGroupedParameters(mcs, true).flatMap((g) => g.params).some((p) => p.id === 'diagnosticTone')).toBe(false);
     expect(getParameterAutomationInterp(findParameterById(tb, 'wave'))).toBe('step');
     expect(getParameterAutomationInterp(findParameterById(tb, 'cutoff'))).toBe('linear');
+  });
+
+  it('registers clean-room Akai S56/S950/S3000XL specs with aseptic host wire bindings', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId, findParameterById } = await import('./parameterSpecCatalog.js');
+    for (const [engineId, canonical] of [
+      ['akai_s56_synth', 'akai_s5000'], ['akai_s5000', 'akai_s5000'], ['akai_s6000', 'akai_s5000'],
+      ['akai_s950_synth', 'akai_s950'], ['akai_s950', 'akai_s950'], ['akai_s900', 'akai_s950'],
+      ['akai_s3k_synth', 'akai_s3k'], ['akai_s3k', 'akai_s3k'], ['akai_s3000', 'akai_s3k'],
+      ['akai_s3000xl', 'akai_s3k'], ['akai_s3200', 'akai_s3k'], ['akai_s3200xl', 'akai_s3k'],
+      ['akai_s2800', 'akai_s3k'], ['akai_s2000', 'akai_s3k'],
+    ]) {
+      expect(resolveCanonicalSpecId(engineId)).toBe(canonical);
+    }
+    const s56 = getParameterSpec('akai_s56_synth');
+    const s950 = getParameterSpec('akai_s950_synth');
+    const s3k = getParameterSpec('akai_s3k_synth');
+    expect(s56.id).toBe('akai_s5000');
+    expect(s950.id).toBe('akai_s950');
+    expect(s3k.id).toBe('akai_s3k');
+    for (const spec of [s56, s950, s3k]) {
+      expect(spec.schemaVersion).toBe('2.0.0');
+      expect(spec.topology).toBe('hierarchical_sampler');
+      expect(spec.parameters.length).toBe(spec.totalParameters);
+      const unique = new Set(spec.parameters.map((p) => p.id));
+      expect(unique.size).toBe(spec.parameters.length);
+      for (const p of spec.parameters) {
+        expect(p.default).toBeGreaterThanOrEqual(p.min);
+        expect(p.default).toBeLessThanOrEqual(p.max);
+        expect(p.wire).toMatch(/^(CC|Nrpn|None|SysEx)$/);
+      }
+      const masterLevel = findParameterById(spec, 'level') ?? findParameterById(spec, 'masterLevel');
+      const masterPan = findParameterById(spec, 'pan') ?? findParameterById(spec, 'masterPan');
+      expect(masterLevel.cc).toBe(7);
+      expect(masterPan.cc).toBe(10);
+      expect(spec.wireTopology.sysex.source).toBe('sin medir');
+      expect(spec.cleanRoom || spec.equivalencePolicy).toBeDefined();
+    }
+    expect(findParameterById(s56, 'cutoffFreq').nrpnLsb).toBe(32);
+    expect(findParameterById(s950, 'softFilter').nrpnLsb).toBe(32);
+    expect(findParameterById(s950, 'velocitySwitch').max).toBe(128);
+    expect(s950.geometry.keygroups).toBe(64);
+    expect(s950.calibrationCurves.measured).toBe(false);
+    expect(findParameterById(s3k, 'filter1Cutoff').nrpnLsb).toBe(32);
+    expect(findParameterById(s3k, 'polyphony').max).toBe(31);
+    expect(findParameterById(s3k, 'env3Attack').note).toContain('IB304F');
+    expect(s3k.geometry.keygroups).toBe(99);
+    expect(s3k.geometry.zonesPerKeygroup).toBe(4);
+    expect(s3k.geometry.voices).toBe(32);
+    expect(s3k.geometry.timeStretch).toBe(false);
+    expect(s3k.calibrationCurves.measured).toBe(false);
+    expect(s3k.calibrationCurves.unmeasuredMeans).toBe('std::nullopt');
+    expect(s3k.oracleEvidence.copiedCoefficients).toBe(false);
+    expect(s3k.parameters.every((p) => typeof p.tolerance === 'string')).toBe(true);
+  });
+
+  it('registers clean-room Akai Z4/Z8 spec with declared time stretch and unmeasured curves', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId, findParameterById } = await import('./parameterSpecCatalog.js');
+    for (const [engineId, canonical] of [
+      ['akai_z48_synth', 'akai_z48'], ['akai_z48', 'akai_z48'],
+      ['akai_z4', 'akai_z48'], ['akai_z8', 'akai_z48'], ['akai_mpc4000', 'akai_z48'],
+    ]) {
+      expect(resolveCanonicalSpecId(engineId)).toBe(canonical);
+    }
+    const z48 = getParameterSpec('akai_z48_synth');
+    expect(z48.id).toBe('akai_z48');
+    expect(z48.schemaVersion).toBe('2.0.0');
+    expect(z48.topology).toBe('hierarchical_sampler');
+    expect(z48.topologyDetail).toBe('hierarchical_sampler_with_time_stretch');
+    expect(z48.totalParameters).toBe(132);
+    expect(z48.parameters.length).toBe(132);
+    expect(new Set(z48.parameters.map((p) => p.id)).size).toBe(132);
+    expect(z48.parameters.every((p) => p.tolerance === 'sin medir' && p.measured === false)).toBe(true);
+    expect(z48.geometry.keygroups).toBe(128);
+    expect(z48.geometry.zonesPerKeygroup).toBe(4);
+    expect(z48.geometry.loops).toBe(8);
+    expect(z48.geometry.voices).toBe(64);
+    expect(z48.geometry.voicesAt96kHz).toBe(32);
+    expect(z48.geometry.envelopes).toBe(3);
+    expect(z48.geometry.lfos).toBe(2);
+    expect(z48.geometry.sampleBits).toBe('16/24');
+    expect(z48.geometry.timeStretch).toBe(true);
+    expect(z48.parameters.every((p) => !/^(env4|lfo3|lfo4)/.test(p.id))).toBe(true);
+    expect(z48.wireTopology.sysex.documentedDomains.polyphony).toBe('BYTE(1..64)');
+    expect(z48.wireTopology.sysex.documentedDomains.lfoWaveform).toBe('BYTE(0..5)');
+    expect(z48.calibrationCurves.measured).toBe(false);
+    expect(z48.calibrationCurves.unmeasuredMeans).toBe('std::nullopt');
+    expect(z48.oracleEvidence.copiedCoefficients).toBe(false);
+    expect(findParameterById(z48, 'stretchMode').max).toBe(3);
+    expect(findParameterById(z48, 'polyphony').max).toBe(63);
+    expect(findParameterById(z48, 'lfo1Shape').max).toBe(5);
+    expect(findParameterById(z48, 'kgEnvSelect').max).toBe(2);
+    expect(findParameterById(z48, 'sampleBits').min).toBe(16);
+    expect(findParameterById(z48, 'resampleRate').max).toBe(96000);
+  });
+
+  it('Z48 publica contrato aseptico de controles, wire, DSP y efectos propios', () => {
+    const control = getContract('akai_z48_control_contract.json');
+    expect(control.id).toBe('akai_z48_control');
+    expect(control.engineId).toBe('akai_z48_synth');
+    expect(control.dataDictionary.parameters).toBe(132);
+    expect(control.controls).toHaveLength(11);
+    expect(control.dspValues).toHaveLength(132);
+    expect(control.cc.mapped).toEqual([7, 10, 91, 93]);
+    expect(control.nrpn.mapped).toEqual([]);
+    expect(control.sysex.captured).toBe(false);
+    expect(control.controls.every((c) => c.measured === false && c.tolerance === 'sin medir')).toBe(true);
+    expect(control.dspValues.every((d) => d.measured === false && d.tolerance === 'sin medir')).toBe(true);
+    const fx = getContract('akai_z48_effects_contract.json');
+    expect(fx.id).toBe('akai_z48_effects');
+    expect(fx.families.map((f) => f.fxId)).toEqual([84, 85, 86, 87, 88, 89]);
+    expect(fx.families.reduce((n, f) => n + f.typeCount, 0)).toBe(52);
+    expect(fx.types).toHaveLength(52);
+    expect(fx.geometry.fxProcessors).toBe(4);
+    expect(fx.provenance.capturedMessages).toBe(false);
+    expect(fx.types.every((t) => t.measured === false && t.tolerance === 'sin medir')).toBe(true);
   });
 });

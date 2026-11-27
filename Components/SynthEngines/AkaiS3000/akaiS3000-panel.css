@@ -1,0 +1,152 @@
+/**
+ * ABDShared — Components/SynthEngines/AkaiS3000/akaiS3000-panel.css
+ * Visual panel styles for Akai S3000/S3000XL rack sampler (100% tokenized, 0 #hex).
+ * Strict line limit: < 120 lines.
+ */
+
+.akai-s3k-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 10px);
+  padding: var(--space-3, 10px);
+  background: color-mix(in srgb, var(--color-panel-bg) 92%, var(--color-surface));
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-lg, 8px);
+  font-family: var(--font-sans);
+  color: var(--color-text-main);
+}
+
+.s3k-chassis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4, 12px);
+  padding: var(--space-3, 10px) var(--space-4, 14px);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border-strong);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text-main) 12%, transparent);
+}
+
+.s3k-badge-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s3k-brand-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 10px);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+}
+
+.s3k-model-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-base, 13px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-text-main);
+}
+
+.s3k-lcd {
+  flex: 1;
+  max-width: 480px;
+  background: color-mix(in srgb, var(--color-bg-base) 88%, var(--color-accent));
+  border: 2px solid var(--color-panel-border-strong);
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-2, 6px) var(--space-3, 10px);
+  font-family: var(--font-mono);
+  box-shadow: inset 0 2px 6px color-mix(in srgb, var(--color-panel-border-strong) 40%, transparent);
+}
+
+.s3k-lcd-line {
+  font-size: var(--text-xs, 10px);
+  font-weight: 700;
+  color: var(--color-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s3k-lcd-sub {
+  font-size: var(--text-2xs, 9px);
+  color: var(--color-text-muted);
+}
+
+.s3k-fn-row {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.s3k-fn-btn {
+  appearance: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 8.5px);
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 2px);
+  border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface-elevated, var(--color-panel-surface));
+  color: var(--color-text-dim);
+  cursor: pointer;
+}
+
+.s3k-fn-btn:hover,
+.s3k-fn-btn.is-active {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+.s3k-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3, 8px);
+}
+
+.s3k-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-2, 6px) var(--space-3, 8px);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border-dim);
+  border-radius: var(--radius-md, 4px);
+}
+
+.s3k-sec-title {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 9px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.s3k-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.s3k-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.s3k-lbl {
+  font-size: var(--text-xs, 10px);
+  color: var(--color-text-main);
+}
+
+.s3k-val {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 10px);
+  font-weight: 700;
+  color: var(--color-accent);
+}

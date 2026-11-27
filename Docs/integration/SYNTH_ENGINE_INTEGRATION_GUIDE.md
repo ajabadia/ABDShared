@@ -31,6 +31,12 @@ Núcleo C++20 RT-Safe (ISoundEngine + filtros compartidos en DspCore)
 2. **Auto-sleep exacto (`0% CPU`):** `renderBlock()` debe devolver `false` en cuanto todas las voces/colas hayan alcanzado el silencio.
 3. **Límite estricto de tamaño:** todo fichero `.h` o `.cpp` debe mantenerse **estrictamente < 300 líneas** (dividir en unidades limpias `*Params.cpp`, `*Render.cpp`, helpers `.h` si crece).
 4. **Promoción de filtros hardware a `ABDShared::DspCore`:** cualquier topología de filtro modelada específicamente para el motor (p. ej. `Tb303DiodeLadderFilter` en `Code/DspCore/DspTb303DiodeLadder.h` o `EmaxHChipFilter` en `Code/DspCore/DspEmaxHChipFilter.h`) debe extraerse a `Code/DspCore/`, incluirse en `DspCore.h` y satisfacer el concepto `abd::dsp::IsFilterStage<T>`. Véase [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md).
+5. **Regla de Oro Clean-Room DSP (Fórmulas Propias, Oráculo Offline y LUTs Generadas):**
+   - **Fórmula matemática propia primero:** cada parámetro se calcula con una función matemática propia, documentada y derivable analíticamente. El código en tiempo real ejecuta nuestra formulación matemática.
+   - **ROM / Hardware original como oráculo offline exclusivamente:** la ROM, volcados o mediciones del hardware físico se usan únicamente en fase offline para medir pares empíricos de calibración; queda terminantemente prohibido copiar bytes, transcribir tablas de coeficientes o volcar desensamblados al repositorio.
+   - **Tolerancias declaradas a priori:** se fijan márgenes admisibles antes de codificar (frecuencia de corte $\le 1/24$ octava o $\sim 3\,\%$, resonancia $\le 5\,\%$, tiempos de envolvente $\le 10\,\%$, velocidad de LFO $\le 3\,\%$, delay/modulación $\le 5\,\%$).
+   - **LUTs solo si son generadas por código propio:** si la CPU en tiempo real lo exige o la curva no alcanza la tolerancia analíticamente, se autoriza una LUT, pero debe ser generada deterministamente mediante código propio (`constexpr`, función en `prepare()` o script generador documentado) a partir de nuestra curva analítica. Jamás se copian tablas estáticas de la ROM.
+   - **Aislamiento en módulo único de curvas:** concentrar todas las transformaciones en un único fichero (`*Curves.h/.cpp` o `*ParamCodec.cpp`); documentar lo no medido con certeza como `// sin medir`, sin inventar valores mágicos ni poner ceros ciegos.
 
 ### Capa 2 — Contratos Declarativos en `ABDShared/Contracts/`
 Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts/`:
@@ -70,7 +76,7 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 
 ## 3. Checklist Definition of Done (10 Pasos)
 
-1. [ ] Núcleo DSP C++20 compilado sin JUCE, RT-safe, auto-sleep verified y `< 300` líneas por archivo.
+1. [ ] Núcleo DSP C++20 compilado sin JUCE, RT-safe, auto-sleep verified, clean-room (fórmulas propias / oráculo offline / LUTs generadas) y `< 300` líneas por archivo.
 2. [ ] Filtros de circuito propios promovidos a `Code/DspCore/` verificando `abd::dsp::IsFilterStage<T>`.
 3. [ ] Tests C++ unitarios en `Code/SynthEngines/Tests/` verificando notas, silenciamiento, presets y serialización JSON.
 4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`) y `<modelo>.json` creados en `Contracts/` y validados por esquema.

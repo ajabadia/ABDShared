@@ -815,6 +815,35 @@ Standard order (post-filter, pre-master):
 Voice Sum → Distortion → EQ (2-band) → ModFX (Chorus/Flanger/Ensemble/Phaser) → Delay → Master Out
 ```
 
+### 4.8 Clean-Room DSP: Fórmulas Propias, Oráculo Offline y Regla de LUTs Generadas
+
+Al modelar o emular instrumentos inspirados en hardware comercial o vintage, rige la directiva estricta de ingeniería inversa aséptica (*clean-room*):
+
+1. **Fórmula analítica propia primero:**
+   - Todo parámetro continuo o discreto (curvas de corte VCF/TVF, resonancia, tiempos de envolvente, velocidad de LFO, leyes de volumen/pan) debe implementarse mediante funciones matemáticas propias, continuas o por tramos, derivables analíticamente (polinomios, potencias, exponenciales, interpolaciones Hermite).
+   - El código en tiempo real ejecuta nuestra formulación matemática.
+
+2. **La ROM o hardware original como oráculo offline exclusivamente:**
+   - El firmware original, la ROM o el hardware físico se utilizan **única y exclusivamente de forma offline** para medir pares empíricos de calibración ($0..127 \to \text{Hz}$, $\text{ms}$, coeficientes de filtro).
+   - **Queda terminantemente prohibido:** copiar bytes, transcribir tablas de coeficientes, extraer tablas estáticas de la ROM o volcar desensamblados al repositorio.
+
+3. **Tolerancias de calibración declaradas a priori:**
+   - Se definen márgenes de error admisibles antes de comenzar la implementación:
+     - **Frecuencia de corte:** error relativo $\le 1/24$ de octava ($\sim 3\,\%$) en el rango audible ($20\text{ Hz} - 20\text{ kHz}$).
+     - **Resonancia:** error relativo $\le 5\,\%$.
+     - **Envolventes (Attack / Decay / Release):** error relativo $\le 10\,\%$.
+     - **LFO Rate:** error relativo $\le 3\,\%$.
+     - **Tiempos de delay / modulación:** error relativo $\le 5\,\%$.
+
+4. **LUTs permitidas solo si son generadas por código propio:**
+   - Se prioriza siempre la evaluación matemática analítica en tiempo real.
+   - Si la evaluación analítica directa es inviable por presupuesto de CPU en el bucle de audio, o si la función no alcanza la tolerancia requerida de forma cerrada, se autoriza una Look-Up Table (LUT).
+   - **Condición ineludible:** la LUT debe generarse deterministamente por código propio (en tiempo de compilación con `constexpr`, durante `prepare()` o mediante un generador documentado y versionado a partir de nuestra curva analítica). Jamás se incrustan tablas estáticas copiadas de la ROM.
+
+5. **Punto único de calibración y tratamiento de lo desconocido:**
+   - Centralizar todas las curvas del motor en un módulo aislado (`*Curves.h/.cpp` o `*ParamCodec.cpp`).
+   - Lo no medido con certeza empírica se documenta explícitamente como `// sin medir` o estado nominal por diseño, prohibiendo inventar datos o asumir ceros silenciosos.
+
 ---
 
 ## 5. Real-Time Audio Safety

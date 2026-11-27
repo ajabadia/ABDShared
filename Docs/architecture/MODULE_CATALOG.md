@@ -56,7 +56,7 @@ Namespace: `abd::synth`
 - `PortamentoGlide.h/.cpp` — generador de deslizamiento de tono.
 - `PolyBLEP.h` — antifilterado de fase para osciladores.
 - `OscillatorFamily.h` — EL CONTRATO de la familia de osciladores (idioma + rasgo `IsOscillator` + `processBlock`).
-- `OscVcoCa72.h/.cpp` + `OscVcoCa72Profile.h` — el miembro de CIRCUITO (rampa integrada con reinicio) y su perfil medido, como datos.
+- `OscVcoMinMg.h/.cpp` + `OscVcoMinMgProfile.h` — el miembro de CIRCUITO (rampa integrada con reinicio) y su perfil medido, como datos.
 - `OscPolyBlep.h` — el miembro de FASE (acumulador de fase sobre el PolyBLEP de arriba).
 - `OscHalfbandDecimator.h` — la decimación de media banda que usa el VCO al sobremuestrear (herramienta, no miembro).
 - `VoiceAllocator.h` — asignación polifónica sin dependencia de UI.
@@ -426,7 +426,7 @@ Interfaz compartida: `abd::synth::PolyBLEP` (estático, sin estado) — ver firm
 
 Y la interfaz de la FAMILIA de osciladores (no el primitivo suelto):
 `abd::synth::IsOscillator<T>` como rasgo de compilación sobre el contrato de
-`OscillatorFamily.h`, con `OscVcoCa72` y `OscPolyBlep` como miembros — ver §6.4.
+`OscillatorFamily.h`, con `OscVcoMinMg` y `OscPolyBlep` como miembros — ver §6.4.
 
 ### 3.5 Asignación de voz
 
@@ -472,7 +472,7 @@ Interfaz compartida: `abd::dsp::ResonantFilterStage` — ver firma en §1.1.
 ### 4.2 Cosas que siguen duplicadas / locales / sin interfaz unificada
 
 - Cada synth tiende a llevar su propia versión de ADSR/LFO/filtro/oscilador, a veces por compatibilidad hacia atrás, a veces porque su API es distinta.
-- **Filtro Moog:** existe en shared como LUT (`lut_mock_va_synth_moog_ladder`), pero la mayoría de los synths no lo usan (usan sus propios filtros o ZDF/TPT; ABDEep tiene además su propio `MoogLadderVCF` local). El ca-72 trae un modelo de circuito muy diferente que no está traducido a shared.
+- **Filtro Moog:** existe en shared como LUT (`lut_mock_va_synth_moog_ladder`), pero la mayoría de los synths no lo usan (usan sus propios filtros o ZDF/TPT; ABDEep tiene además su propio `MoogLadderVCF` local). La referencia externa MinMg trae un modelo de circuito muy diferente que no está traducido a shared.
 - **Filtros en general:** no hay interfaz unificada que englobe etapa TPT, tabla LUT y ecuación en tiempo real; cada familia está en su propio sitio con sus propias firmas.
 - **Osciladores:** no hay interfaz unificada de VCO/DCO/wavetable/phase-distortion en shared. **(ENTREGADO el 2026-10-06: la familia de osciladores y sus dos miembros, ver §6.4.)**
 - **Sumadores/mixers:** no hay interfaz unificada de mezcla de señales; cada voz arma su propia mezcla de osc/ruido.
@@ -480,11 +480,11 @@ Interfaz compartida: `abd::dsp::ResonantFilterStage` — ver firma en §1.1.
 
 ---
 
-## 5. El ca-72 como caso de ejemplo a reescribir/traducir al nuevo sistema
+## 5. MinMg (referencia externa) como caso de ejemplo a reescribir/traducir al nuevo sistema
 
 ### 5.1 Qué es
 
-El ca-72 es un plugin en Rust (`D:/desarrollos/ABDSynths/_RESOURCES/ca-72-main`) que modela el circuito del Minimoog Model D (~1972-73) a partir de netlists SPICE y lo simula en tiempo real. Los bloques musicales del ca-72, en términos de familias futuras, son:
+La referencia externa MinMg es un plugin en Rust (`D:/desarrollos/ABDSynths/_RESOURCES/ca-72-main`) que modela el circuito del Minimoog Model D (~1972-73) a partir de netlists SPICE y lo simula en tiempo real. Los bloques musicales de MinMg, en términos de familias futuras, son:
 
 - **VCO** (`crates/ca72/src/vco.rs`, `expo.rs`): control exponencial de corriente, formas de onda múltiples (saw, triangle, shark tooth, square, rect, reverse saw), oversampling 1x-8x con decimadores halfband + blep, parámetros calibrados de ngspice (`CoreParams`, `ShaperParams`).
 - **VCF** (`crates/ca72/src/vcf.rs`): ladder de Moog con control de corriente (nodo de control: cutoff, keyboard tracking 1/2, amount of contour, emphasis), tres modos de fidelidad (No Compromises / High Fidelity / Potato), prewarping, Newton por paso, integración trapezoidal/nystrom, tablas para el modo de plugin.
@@ -502,13 +502,13 @@ El ca-72 es un plugin en Rust (`D:/desarrollos/ABDSynths/_RESOURCES/ca-72-main`)
 Lo más portátil: el **MODELO DE AUDIO** (matemáticas/física/ecuaciones/transcripción de circuito).
 Lo menos portable: la UI del plugin y el framework de host (nih-plug, baseview, resvg).
 
-Las tablas, parámetros y curvas del ca-72 son útiles como **REFERENCIA** y como posible base de perfiles, pero hay que decidir si se traducen como implementación de circuito, como tablas LUT/lookup, o como referencia documental.
+Las tablas, parámetros y curvas de MinMg son útiles como **REFERENCIA** y como posible base de perfiles, pero hay que decidir si se traducen como implementación de circuito, como tablas LUT/lookup, o como referencia documental.
 
 ### 5.3 La duda central del Moog
 
-Shared **YA TIENE** un Moog, pero es LUT (respuesta medida/modelada en tabla). NO es el modelo de circuito del ca-72. El ca-72 aportaría una versión distinta (circuito resuelto paso a paso).
+Shared **YA TIENE** un Moog, pero es LUT (respuesta medida/modelada en tabla). NO es el modelo de circuito de MinMg. MinMg aportaría una versión distinta (circuito resuelto paso a paso).
 
-Entonces el Moog del ca-72 no entra en shared "porque ya hay un Moog"; entra (o no) dependiendo de qué quieras que sea el Moog objetivo en shared:
+Entonces el Moog de MinMg no entra en shared "porque ya hay un Moog"; entra (o no) dependiendo de qué quieras que sea el Moog objetivo en shared:
 
 - **Opción A:** como referencia de circuito + posible implementación C++ por circuito (fidelidad alta, más coste).
 - **Opción B:** como tabla LUT (si la exactitud del circuito no es el objetivo).
@@ -540,7 +540,7 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
 ### 6.4 Osciladores (VCO/DCO/Wavetable/Phase Distortion)
 
 - **Ideal:** entrada de frecuencia (Hz o pitch escalado), forma de onda/tabla cambiable, (opcional) ancho/pulse-width/modulación, oversampling/anti-aliasing parametrizable, salida por muestra/bloque. Motor común: fase + forma/tabla + anti-aliasing parametrizable.
-- **Ejemplo nuevo:** bloque oscilador genérico (fase + forma/tabla + anti-aliasing) + familias concretas que lo instancian con sus parámetros (VCO exponencial estilo ca-72, DCO, wavetable).
+- **Ejemplo nuevo:** bloque oscilador genérico (fase + forma/tabla + anti-aliasing) + familias concretas que lo instancian con sus parámetros (VCO exponencial estilo MinMg, DCO, wavetable).
 
 - **Estado: ENTREGADO (2026-10-06) — la familia y sus dos miembros.** El contrato
   vive en `Code/SynthCore/OscillatorFamily.h` (`abd::synth`) y fija el
@@ -553,13 +553,13 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
   filtros: no hay clase base ni vtable en el lazo — y el `processBlock` (float y
   double) es de la familia, no de cada miembro. Los dos miembros:
 
-  - **`OscVcoCa72`** (`SynthCore/OscVcoCa72.h` + `.cpp`): el miembro de
+  - **`OscVcoMinMg`** (`SynthCore/OscVcoMinMg.h` + `.cpp`): el miembro de
     **circuito**. Rampa integrada con reinicio por comparador (retardo que crece
     cuando la rampa se frena, techo que baja cuando corre, espera del transistor) y
     sus tres conformadores: diente de sierra, triángulo y rectángulo. **No tiene
     seno**, y lo dice (`supportsWaveform(Sine)` es `false` y `setWaveform` lo
     rechaza sin cambiar nada). Su hardware son **datos**:
-    `SynthCore/OscVcoCa72Profile.h` trae los números medidos del aparato
+    `SynthCore/OscVcoMinMgProfile.h` trae los números medidos del aparato
     (capacidad de temporización, umbral del Schmitt, tabla del retardo del
     comparador, pendiente del efecto Early, conformadores), y la transferencia
     **medida** del triángulo se puede inyectar entera con `setTriangleTable` (el
@@ -588,7 +588,7 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
   no:** no hay contenedor de tiempo de ejecución que guarde "uno de los dos"
   (vive en el mismo sitio que en los filtros: el consumidor escribe el `switch` o
   elige con un `using`); al VCO le falta el seno y lo declara; y del convertidor
-  exponencial del ca-72 **no** se porta la cadena voltios->Hz ni sus derivadas de
+  exponencial de MinMg **no** se porta la cadena voltios->Hz ni sus derivadas de
   temperatura, porque el idioma de la familia es Hz y quien pide Hz ya ha
   recorrido ese camino: lo que sí se queda, porque es carácter y no calibración,
   es el efecto Early (la corriente cae al caer la rampa, y por eso la rampa es
@@ -617,7 +617,7 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
 - **Ideal:** interfaz común de familia (`setCutoff`/`setResonance`/`prepare`/`reset`/`processSample` o `processBlock`), con implementaciones distintas dentro de la familia:
   - a) etapa TPT (como `DspResonantFilterStage`) para cascadas o etapa genérica;
   - b) tabla LUT (como LutDSP/`AnalogLutFilterModule`) para respuestas medidas;
-  - c) modelo de circuito/ecuación (como el ca-72) para fidelidad de circuito.
+  - c) modelo de circuito/ecuación (como MinMg) para fidelidad de circuito.
 - **Ejemplo nuevo:** interfaz de filtro por familia con motor común + implementaciones Moog/Juno/resonante/LUT/circuito, de modo que un synth elija sin duplicar ni elegir al azar entre dos filosofías.
 
 ### 6.6 VCA
@@ -652,15 +652,15 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
    - El Moog LUT existente como prueba de que una respuesta medida puede vivir en shared.
 4. **Para cada familia, destinar un sitio claro en shared y probar primero con un synth nuevo (cliente real)**, no con reescritura masiva de todos los productos de golpe.
 5. **Cuando un producto consuma shared, usar adapter mínimo** si la firma actual no coincide, y documentar la equivalencia de resultados o cómo medir la diferencia.
-6. **Cuidar el tema del ca-72:** no copiar el plugin ni el framework de host; extraer el modelo de audio, decidir si se lleva como circuito/ecuación o como tablas/LUT, y convertirlo a C++ en el estilo del sistema común (interfaz de familia + implementación concreta).
-7. **Para UI:** si no hay componente compartido de panel/knobs/switches, documentar qué parte del ca-72 es reutilizable como referencia visual (SVG, paths, medidas) y qué hay que reimplementar en JUCE o en tu propia capa de parámetros.
+6. **Cuidar el tema de MinMg:** no copiar el plugin ni el framework de host; extraer el modelo de audio, decidir si se lleva como circuito/ecuación o como tablas/LUT, y convertirlo a C++ en el estilo del sistema común (interfaz de familia + implementación concreta).
+7. **Para UI:** si no hay componente compartido de panel/knobs/switches, documentar qué parte de MinMg es reutilizable como referencia visual (SVG, paths, medidas) y qué hay que reimplementar en JUCE o en tu propia capa de parámetros.
 
 ---
 
 ## 8. Decisiones pendientes (antes de tocar código)
 
 - **A)** Qué synth nuevo quieres crear o migrar primero.
-- **B)** Para filtros: qué Moog quieres en shared: circuito tipo ca-72, tabla LUT, o solo tener una opción Moog sin más.
+- **B)** Para filtros: qué Moog quieres en shared: circuito tipo MinMg, tabla LUT, o solo tener una opción Moog sin más.
 - **C)** Qué familias quieres estandarizar primero y cuáles esperas.
 - **D)** Nivel de dependencia aceptable en shared (JUCE total / parcial / libre de JUCE en capas puras de síntesis).
 - **E)** Qué productos hoy debes mantener intactos y cuáles puedes migrar/adaptar.
@@ -686,7 +686,7 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
 
 - Interfaz unificada de filtro/oscilador/VCA/noise/mixer. **(De esa lista, el oscilador ya la tiene desde el 2026-10-06: ver §6.4.)**
 - Componente compartido de panel/knobs/switches.
-- El modelo de circuito del ca-72 (solo existe en el recurso externo).
+- El modelo de circuito de MinMg (solo existe en el recurso externo).
 
 ---
 

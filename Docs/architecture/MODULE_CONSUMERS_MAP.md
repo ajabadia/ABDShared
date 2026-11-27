@@ -46,7 +46,7 @@ Estos son los que la guía de integración documenta como integrables desde otro
 
 ### 2.1 `SynthCore/`
 
-**Qué hace:** Motores y primitivas de síntesis en C++20 sin JUCE: arpegiador, secuenciador de control, matriz de modulación, envolventes, LFOs, drift, portamento, osciladores modelados (ca72 y polyBLEP), convertidor exponencial CA-72, etc.
+**Qué hace:** Motores y primitivas de síntesis en C++20 sin JUCE: arpegiador, secuenciador de control, matriz de modulación, envolventes, LFOs, drift, portamento, osciladores modelados (MinMg y polyBLEP), convertidor exponencial MinMg, etc.
 
 **Proyectos que lo consumen:**
 - `ABDEep`
@@ -70,7 +70,7 @@ Estos son los que la guía de integración documenta como integrables desde otro
 - `SynthCore/PolyBLEP.h` (utilizado por ABDEep, JUNiO, ABDMS2000 y ABDMCX0X)
 - `SynthCore/DSPUtils.h`
 - `SynthCore/OscillatorFamily.*`
-- `SynthCore/OscVcoCa72.*`
+- `SynthCore/OscVcoMinMg.*`
 - `SynthCore/CvToControl.*`
 - `SynthCore/VoiceAllocator.*`
 

@@ -31,3 +31,6 @@ Thumbs.db
 
 # Third-party SDKs (licencia de Steinberg: no se redistribuyen)
 SDKs/
+
+# Assets sin contrato ni licencia verificada: no se publican
+Assets/models/roland-tr606.webp

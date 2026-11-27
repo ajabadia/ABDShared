@@ -1,0 +1,105 @@
+/* ABDShared — Components/SynthEngines/AkaiS950/akaiS950-panel.css */
+/* 100% tokenized styles for Akai S900 / S950 hardware-modeled front panel (< 200 lines) */
+
+.akais950-panel {
+  display: flex; flex-direction: column; width: 100%; box-sizing: border-box;
+  background: var(--color-bg-base); color: var(--color-text-main); font-family: var(--font-sans);
+}
+.akais950-shell { display: flex; flex-direction: column; width: 100%; min-height: 0; gap: var(--space-2); }
+
+/* RACK CHASSIS FACEPLATE */
+.s950-face {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: 10px 14px;
+  background: color-mix(in srgb, var(--color-panel-bg) 92%, var(--color-bg-base));
+  border: 1px solid var(--color-panel-border-strong); border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text-main) 12%, transparent);
+}
+.s950-top-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.s950-brand { display: flex; align-items: baseline; gap: 8px; }
+.s950-brand-title { font-family: var(--font-sans); font-size: 15px; font-weight: 900; letter-spacing: 0.12em; color: var(--color-accent); }
+.s950-brand-sub { font-family: var(--font-mono); font-size: 9px; font-weight: 700; color: var(--color-text-muted); letter-spacing: 0.08em; }
+
+/* HARDWARE 2x40 LCD DISPLAY */
+.s950-lcd-bezel {
+  display: flex; flex-direction: column; padding: 4px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-panel-surface) 40%, var(--color-bg-base));
+  border: 1px solid var(--color-panel-border); box-shadow: inset 0 2px 6px color-mix(in srgb, var(--color-panel-border-strong) 40%, transparent);
+}
+.s950-lcd {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 8px 12px; height: 56px;
+  background: var(--color-lcd-bg, color-mix(in srgb, var(--color-panel-bg) 85%, var(--color-accent)));
+  border: 1px solid var(--color-lcd-border, var(--color-panel-border-strong)); border-radius: 3px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  color: var(--color-lcd-text, var(--color-accent)); box-sizing: border-box; text-shadow: 0 0 6px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+.s950-lcd-row { display: flex; align-items: center; justify-content: space-between; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.s950-lcd-l1 { color: var(--color-text-main); font-weight: 800; font-size: 11px; }
+.s950-lcd-l2 { color: var(--color-accent); font-weight: 700; font-size: 10px; }
+
+/* 8 MODE BUTTONS WITH LEDS */
+.s950-modes-bar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 2px; }
+.s950-mode-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.s950-mode-lbl { font-family: var(--font-mono); font-size: 8px; font-weight: 800; text-align: center; color: var(--color-text-muted); line-height: 1; }
+.s950-mode-led { width: 6px; height: 6px; border-radius: 50%; background: var(--color-panel-border); border: 1px solid var(--color-panel-border-strong); }
+.s950-mode-col.is-active .s950-mode-led { background: var(--color-accent); box-shadow: 0 0 6px var(--color-accent); }
+.s950-mode-btn {
+  appearance: none; width: 100%; height: 22px; border-radius: 3px; border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface); color: var(--color-text-main); font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.s950-mode-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.s950-mode-col.is-active .s950-mode-btn { border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent); }
+
+/* CONTROLS INTERIOR BODY: NUMERIC PAD + CONTROL DIAL + KNOBS */
+.s950-body-deck { display: grid; grid-template-columns: 240px 1fr 140px; gap: 12px; align-items: start; margin-top: 6px; }
+
+/* PARAMETER NUMBER KEYS (BLUE & GREY KEYBOARD) */
+.s950-keypad-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-panel-surface) 60%, transparent); border: 1px solid var(--color-panel-border-dim);
+}
+.s950-keypad-head { font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; color: var(--color-text-muted); letter-spacing: 0.05em; }
+.s950-keypad-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.s950-key {
+  appearance: none; height: 24px; border-radius: 2px; border: 1px solid var(--color-panel-border);
+  font-family: var(--font-mono); font-size: 9px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition-fast);
+}
+.s950-key.s950-key-blue {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-panel-surface));
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-panel-border)); color: var(--color-text-main);
+}
+.s950-key.s950-key-blue:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.s950-key.s950-key-grey { background: var(--color-panel-surface); color: var(--color-text-muted); }
+.s950-key.s950-key-grey:hover { border-color: var(--color-accent); color: var(--color-text-main); }
+.s950-key-ent { background: color-mix(in srgb, var(--color-accent) 26%, var(--color-panel-surface)) !important; border-color: var(--color-accent) !important; color: var(--color-accent) !important; }
+
+/* DYNAMIC KNOB SECTIONS */
+.s950-sections-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.s950-sub-card {
+  display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-panel-surface) 40%, transparent); border: 1px solid var(--color-panel-border-dim);
+}
+.s950-sub-title { margin: 0; font-family: var(--font-mono); font-size: 8.5px; font-weight: 800; color: var(--color-text-muted); text-transform: uppercase; }
+.s950-knob-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-start; }
+
+/* CONTROL DIAL COLUMN */
+.s950-control-col {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-panel-surface) 60%, transparent); border: 1px solid var(--color-panel-border-dim);
+}
+.s950-dial-lbl { font-family: var(--font-mono); font-size: 9px; font-weight: 800; color: var(--color-accent); letter-spacing: 0.08em; text-transform: uppercase; }
+.s950-control-dial {
+  width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--color-panel-border-strong);
+  background: radial-gradient(circle, var(--color-panel-surface) 35%, var(--color-panel-bg) 100%);
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--color-panel-border-strong) 40%, transparent); cursor: grab;
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.s950-control-dial:active { cursor: grabbing; border-color: var(--color-accent); }
+.s950-dial-indicator { position: absolute; width: 4px; height: 16px; border-radius: 2px; background: var(--color-accent); top: 6px; }
+.s950-step-btns { display: flex; gap: 4px; width: 100%; justify-content: center; }
+.s950-step-btn {
+  appearance: none; flex: 1; height: 22px; border-radius: 2px; border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface); color: var(--color-text-main); font-family: var(--font-mono); font-size: 9px; font-weight: 800; cursor: pointer;
+}
+.s950-step-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }

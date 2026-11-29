@@ -417,7 +417,11 @@ describe('host strip height (smoke)', () => {
         `HOSTS incluye proyectos que ya no montan ni declaran ${PKG}: ${stale.join(', ')}`
         + ' — retíralos del registro (o el descubrimiento no los ve: revisa SKIP_DIRS).',
       ).toEqual([]);
-    }, 30000);
+      // El descubrimiento recorre todo el workspace (tope 60k ficheros). Aislado
+      // tarda ~3.4 s, pero bajo la carga paralela de la suite completa el
+      // escaneo de disco puede pasar de 30 s sin que haya regresión alguna.
+      // El límite sigue siendo finito: 120 s, no infinito.
+    }, 120000);
   });
 
   describe.skipIf(SIN_WORKSPACE)('montaje real: cada host monta el paquete, no solo lo declara', () => {

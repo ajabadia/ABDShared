@@ -82,6 +82,13 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/models/emu-emax2.webp',
     description: 'Reproductor E-mu Emax II: menús del OS, filtro H-Chip Q2.14, AHDSR, LFO, velocity y chorus sobre bancos .abdbank.',
   },
+  eos_synth: {
+    typeId: 'eos_synth', displayName: 'E-mu EOS / E4-E5 Player', shortBadge: 'EOS',
+    category: 'sampler', accentToken: 'var(--color-cat-4)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h12M6 13h8M6 16h5"/><circle cx="18" cy="15" r="1.5"/></svg>',
+    defaultImage: '/assets/engines/rompler_faceplate.webp',
+    description: 'Reproductor derivado E-mu EOS / E5B0: zonas E5P1, cords, envolvente de 6 etapas y filtro H-chip (measured=false).',
+  },
   tr808_synth: {
     typeId: 'tr808_synth', displayName: 'Roland TR-808 Rhythm Composer', shortBadge: '808',
     category: 'drum_machine', accentToken: 'var(--color-cat-8)',

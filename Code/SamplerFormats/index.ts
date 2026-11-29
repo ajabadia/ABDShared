@@ -37,6 +37,7 @@ export * from './BlissFormat.ts';
 export * from './PolyendTrackerFormat.ts';
 export * from './AkaiDiskFormat.ts';
 export * from './EmuDiskFormat.ts';
+export * from './E3BankParser.ts';
 export * from './RolandDiskFormat.ts';
 export * from './EnsoniqDiskFormat.ts';
 export * from './YamahaDiskFormat.ts';

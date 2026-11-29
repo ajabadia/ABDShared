@@ -1,6 +1,6 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 18 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 19 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
@@ -14,6 +14,7 @@ import deepmind12 from './behringer_deepmind12_parameter_spec.json' with { type:
 import deepmind6 from './behringer_deepmind6_parameter_spec.json' with { type: 'json' };
 import cz101 from './casio_cz101_parameter_spec.json' with { type: 'json' };
 import emax2 from './emu_emax2_parameter_spec.json' with { type: 'json' };
+import eos from './emu_eos_parameter_spec.json' with { type: 'json' };
 import neuron from './hartmann_neuron_parameter_spec.json' with { type: 'json' };
 import ms2000 from './korg_ms2000_parameter_spec.json' with { type: 'json' };
 import cm32l from './roland_cm32l_parameter_spec.json' with { type: 'json' };
@@ -25,7 +26,7 @@ import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'jso
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, deepmind12, deepmind6,
-  cz101, emax2, neuron, ms2000, cm32l, d50, juno106, jv880, tb303,
+  cz101, emax2, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303,
   samplerVoice,
 ];
 
@@ -70,6 +71,12 @@ const ENGINE_ALIASES = {
   tb303: 'roland_tb303',
   emax_synth: 'emu_emax2',
   emax2: 'emu_emax2',
+  eos_synth: 'emu_eos',
+  eos: 'emu_eos',
+  emu_e4: 'emu_eos',
+  emu_e5: 'emu_eos',
+  eos_e4: 'emu_eos',
+  eos_e5: 'emu_eos',
   abyssmind_synth: 'behringer_deepmind12',
   deepmind12: 'behringer_deepmind12',
   deepmind6: 'behringer_deepmind6',

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "RomplerTypes.h"
+#include "DspCore/DspEmaxHChipFilter.h"
 #include "DspCore/DspFilterTpt.h"
 #include "DspCore/DspJunoVCF.h"
 #include "DspCore/DspKorgMS20.h"
@@ -57,6 +58,9 @@ private:
     float tcF_ { 0.5f };
     float tcQInv_ { 1.414f };
     bool coeffsValid_ { false };
+
+    abd::dsp::EmaxHChipFilter hchip_ {};
+    abd::dsp::EmaxHChipFilter::DualState hchipState_ {};
 };
 
 } // namespace abd::rompler

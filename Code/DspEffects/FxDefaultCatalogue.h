@@ -5,12 +5,13 @@
     El catalogo de los efectos que YA estan en ABDShared. Namespace abd::dsp,
     modulo ABDShared::DspEffects.
 
-    QUE ES. Una tabla de ocho filas —coro, delay, reverb de FreeVerb,
-    saturacion, reverberador de Schroeder, coro BBD, repisa y phaser— y las dos
-    funciones
-    que la consultan. Es el "dejar disponibles todos los efectos migrados" en una
-    linea: un producto incluye esta cabecera, pasa el resultado a
-    `FxEngine::setCatalogue` y ya tiene los ocho en los cuatro slots.
+    QUE ES. Una tabla de doce filas: las ocho historicas (coro, delay, reverb
+    de FreeVerb, saturacion, Schroeder, BBD, repisa y phaser) mas cuatro efectos
+    derivados propios de la familia Akai (reverb, chorus, delay y el bloque
+    L7A1045 de la S2000), y las dos funciones que la consultan. Es el "dejar
+    disponibles todos los efectos migrados" en una linea: un producto incluye
+    esta cabecera, pasa el resultado a `FxEngine::setCatalogue` y ya tiene los
+    efectos en los cuatro slots.
 
     POR QUE ES UNA FUNCION Y NO UN ARRAY GLOBAL. El modulo entero es header-only.
     Un `static const FxEffectInfo tabla[]` en una cabecera seria una variable
@@ -57,6 +58,7 @@
 
 #include "DspCore/DspCore.h"
 #include "DspEffects/FxRegistry.h"
+#include "DspEffects/adapters/AkaiDerivedFxAdapters.h"
 #include "DspEffects/adapters/BasicAdapters.h"
 
 namespace abd::dsp
@@ -130,7 +132,36 @@ inline const FxEffectInfo* fxDefaultCatalogue(int& count) noexcept
          adapters::PhaserFx::specs(),
          adapters::PhaserFx::create, adapters::PhaserFx::process,
          adapters::PhaserFx::setParam, adapters::PhaserFx::setAll,
-         adapters::PhaserFx::reset, adapters::PhaserFx::destroy}};
+         adapters::PhaserFx::reset, adapters::PhaserFx::destroy},
+
+        // Tres filas nuevas, al final por la regla de orden de este fichero.
+        // No son emulaciones calibradas de la EB16: son efectos derivados
+        // propios para las superficies de control observadas, measured=false.
+        {"akaiDerivedReverb", "Akai Derived Reverb", adapters::akai::DerivedReverbFx::kNumParams,
+         adapters::akai::DerivedReverbFx::specs(),
+         adapters::akai::DerivedReverbFx::create, adapters::akai::DerivedReverbFx::process,
+         adapters::akai::DerivedReverbFx::setParam, adapters::akai::DerivedReverbFx::setAll,
+         adapters::akai::DerivedReverbFx::reset, adapters::akai::DerivedReverbFx::destroy},
+
+        {"akaiDerivedChorus", "Akai Derived Chorus", adapters::akai::DerivedChorusFx::kNumParams,
+         adapters::akai::DerivedChorusFx::specs(),
+         adapters::akai::DerivedChorusFx::create, adapters::akai::DerivedChorusFx::process,
+         adapters::akai::DerivedChorusFx::setParam, adapters::akai::DerivedChorusFx::setAll,
+         adapters::akai::DerivedChorusFx::reset, adapters::akai::DerivedChorusFx::destroy},
+
+        {"akaiDerivedDelay", "Akai Derived Delay", adapters::akai::DerivedDelayFx::kNumParams,
+         adapters::akai::DerivedDelayFx::specs(),
+         adapters::akai::DerivedDelayFx::create, adapters::akai::DerivedDelayFx::process,
+         adapters::akai::DerivedDelayFx::setParam, adapters::akai::DerivedDelayFx::setAll,
+         adapters::akai::DerivedDelayFx::reset, adapters::akai::DerivedDelayFx::destroy},
+
+        // Quinta fila Akai: dominio L7A1045 de la S2000, no el DSP EB16.
+        // Leyes propias y measured=false; se anade al final por la regla de orden.
+        {"akaiS2000Delay", "Akai S2000 Delay (derived)", adapters::akai::DerivedS2000DelayFx::kNumParams,
+         adapters::akai::DerivedS2000DelayFx::specs(),
+         adapters::akai::DerivedS2000DelayFx::create, adapters::akai::DerivedS2000DelayFx::process,
+         adapters::akai::DerivedS2000DelayFx::setParam, adapters::akai::DerivedS2000DelayFx::setAll,
+         adapters::akai::DerivedS2000DelayFx::reset, adapters::akai::DerivedS2000DelayFx::destroy}};
 
     count = static_cast<int>(sizeof(table) / sizeof(table[0]));
     return table;

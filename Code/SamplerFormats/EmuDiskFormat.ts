@@ -27,6 +27,7 @@ import type {
   ParsedImportRegion,
   ParsedSamplerPreset,
 } from './rawSamplerParsers.ts';
+import { listE3Presets, parseE3Bank } from './E3BankParser.ts';
 
 const BLOCK_SIZE = 512;
 const ENTRY_SIZE = 32;
@@ -352,7 +353,7 @@ export function listEmuDiskPrograms(
     idStr.startsWith('EMULATOR 3X') ||
     idStr.startsWith('EMU SI-32')
   ) {
-    return listE3bPresets(bytes, 'DefaultBank');
+    return listE3Presets(bytes, 'DefaultBank');
   }
 
   // Case C: EMU3 Disk Image
@@ -368,7 +369,7 @@ export function listEmuDiskPrograms(
       if (subPrograms.length > 0) {
         programs.push(...subPrograms);
       } else {
-        const e3Programs = listE3bPresets(file.data, file.name);
+        const e3Programs = listE3Presets(file.data, file.name);
         programs.push(...e3Programs);
       }
     }
@@ -406,35 +407,6 @@ function listE4bPresets(bankData: Uint8Array, bankName: string): ArchiveSamplerP
     }
 
     pos = chunkEnd + (size % 2 === 0 ? 0 : 1);
-  }
-
-  return list;
-}
-
-function listE3bPresets(bankData: Uint8Array, bankName: string): ArchiveSamplerProgramInfo[] {
-  const list: ArchiveSamplerProgramInfo[] = [];
-  if (bankData.length < 128) return list;
-
-  const idStr = decodeAscii(bankData, 0, 15);
-  const isE3 = idStr.startsWith('EMULATOR THREE');
-  const presetTableOffset = isE3 ? 0x006c : 0x17ca;
-  const numPresets = isE3 ? 100 : 256;
-
-  if (presetTableOffset + numPresets * 4 > bankData.length) return list;
-
-  for (let i = 0; i < numPresets; i++) {
-    const pOffset = getU32LE(bankData, presetTableOffset + i * 4);
-    if (pOffset === 0 || pOffset >= bankData.length) continue;
-
-    const presetName = decodeAscii(bankData, pOffset, 16) || `Preset ${i + 1}`;
-    list.push({
-      id: `${bankName}/E3P_${i}`,
-      index: list.length,
-      name: presetName,
-      format: 'emu_disk',
-      regionCount: 1,
-      detail: 'E-mu EIII Preset',
-    });
   }
 
   return list;
@@ -512,7 +484,7 @@ export function parseEmuDiskProgram(
     idStr.startsWith('EMULATOR 3X') ||
     idStr.startsWith('EMU SI-32')
   ) {
-    return parseE3bBank(bankData, bankName, targetPresetId);
+    return parseE3Bank(bankData, bankName, targetPresetId);
   }
 
   // Fallback for E-mu Emulator X / Proteus X (.exb) bank containers
@@ -899,136 +871,6 @@ function parseE4bBank(
   };
 }
 
-function parseE3bBank(
-  bankData: Uint8Array,
-  bankName: string,
-  targetPresetId: number,
-): ParsedSamplerPreset {
-  const idStr = decodeAscii(bankData, 0, 15);
-  const isE3 = idStr.startsWith('EMULATOR THREE');
-  const presetTableOffset = isE3 ? 0x006c : 0x17ca;
-  const sampleTableOffset = isE3 ? 0x0204 : 0x1bd2;
-  const numPresets = isE3 ? 100 : 256;
-  const numSamples = isE3 ? 99 : 999;
-
-  const samplesByIndex = new Map<number, EmuSample>();
-  for (let s = 0; s < numSamples; s++) {
-    const sOffset = getU32LE(bankData, sampleTableOffset + s * 4);
-    if (sOffset === 0 || sOffset + 92 > bankData.length) continue;
-
-    const sampleName = decodeAscii(bankData, sOffset, 16) || `Sample_${s + 1}`;
-    const startByte = getU32LE(bankData, sOffset + 22);
-    const endByte = getU32LE(bankData, sOffset + 30);
-    const loopStartByte = getU32LE(bankData, sOffset + 38);
-    const loopEndByte = getU32LE(bankData, sOffset + 46);
-    const sampleRate = getU32LE(bankData, sOffset + 54);
-    const options = getU16LE(bankData, sOffset + 60);
-
-    const pcmOffset = sOffset + 92;
-    const numFrames = Math.max(0, Math.floor((endByte - startByte) / 2));
-    if (numFrames > 0 && pcmOffset + numFrames * 2 <= bankData.length) {
-      const pcmData = new Int16Array(
-        bankData.buffer,
-        bankData.byteOffset + pcmOffset,
-        numFrames,
-      );
-
-      const hasLoop = (options & 0x0001) > 0;
-      samplesByIndex.set(s + 1, {
-        index: s + 1,
-        name: sampleName,
-        sampleRate: sampleRate > 0 ? sampleRate : 44100,
-        rootKey: 60,
-        fineTune: 0,
-        hasLoop: hasLoop && loopEndByte > loopStartByte,
-        loopStart: hasLoop ? Math.max(0, Math.floor((loopStartByte - startByte) / 2)) : 0,
-        loopEnd: hasLoop ? Math.min(numFrames - 1, Math.floor((loopEndByte - startByte) / 2)) : 0,
-        numFrames,
-        pcmData,
-      });
-    }
-  }
-
-  let pIdx = targetPresetId >= 0 ? targetPresetId : 0;
-  let pOffset = getU32LE(bankData, presetTableOffset + pIdx * 4);
-  if (pOffset === 0) {
-    for (let i = 0; i < numPresets; i++) {
-      const off = getU32LE(bankData, presetTableOffset + i * 4);
-      if (off > 0 && off < bankData.length) {
-        pIdx = i;
-        pOffset = off;
-        break;
-      }
-    }
-  }
-
-  if (pOffset === 0 || pOffset >= bankData.length) {
-    throw new Error(`EIII Bank "${bankName}" contains no active presets.`);
-  }
-
-  const presetName = decodeAscii(bankData, pOffset, 16) || `Preset ${pIdx + 1}`;
-  const regions: ParsedImportRegion[] = [];
-  const audioBuffers = new Map<string, ArrayBuffer>();
-  const convertedSamples = new Set<number>();
-
-  let keyOffset = 21;
-  let regCounter = 0;
-
-  for (const sample of samplesByIndex.values()) {
-    const sampleWavName = `${sample.name}.wav`;
-    if (!convertedSamples.has(sample.index)) {
-      convertedSamples.add(sample.index);
-      const float32 = new Float32Array(sample.pcmData.length);
-      for (let i = 0; i < sample.pcmData.length; i++) {
-        float32[i] = sample.pcmData[i] / 32768.0;
-      }
-      const wavBuf = encodeWavPcm16([float32], sample.sampleRate);
-      audioBuffers.set(sample.name, wavBuf);
-      audioBuffers.set(sampleWavName, wavBuf);
-    }
-
-    const lowKey = Math.min(108, keyOffset);
-    const highKey = Math.min(108, keyOffset + 3);
-    keyOffset += 4;
-
-    regions.push({
-      id: `e3_reg_${++regCounter}`,
-      sampleName: sample.name,
-      samplePath: sampleWavName,
-      rootKey: sample.rootKey,
-      lowKey,
-      highKey,
-      lowVel: 1,
-      highVel: 127,
-      detuneCents: 0,
-      volumeDb: 0,
-      pan: 0,
-      loopMode: sample.hasLoop ? 'loop_continuous' : 'no_loop',
-      loopStart: sample.loopStart,
-      loopEnd: sample.loopEnd,
-      sampleStartFrame: 0,
-      sampleEndFrame: sample.numFrames,
-    });
-  }
-
-  const cls = classifyPresetCategory(
-    presetName,
-    regions.map((r) => r.sampleName),
-  );
-
-  return {
-    format: 'emu_disk' as any,
-    formatLabel: 'E-mu EIII / ESI Bank',
-    presetName,
-    modelName: `${bankName}_${presetName}`.replace(/[^a-zA-Z0-9_-]/g, '_'),
-    detectedCategory: cls.category,
-    suggestedParameterSet: cls.parameterSet,
-    regions,
-    audioBuffers,
-    polyphony: 16,
-  };
-}
-
 /**
  * Parses an E-mu Emulator X / Proteus X (.exb) bank file.
  * Supports:
@@ -1042,14 +884,18 @@ export function parseEmuExbBank(
 ): ParsedSamplerPreset {
   const cleanBankName = bankName.replace(/\.exb$/i, '') || 'EmulatorX_Bank';
 
-  // 0. If the bank container contains E5S1 / E3S1 or FORM chunks, parse via parseE4bBank
+  // 0. EOS/Emulator X chunks (preset E5P1/E4P1 or sample E5S1/E3S1) -> full bank parser.
+  //    Real .exb banks contain only E5P1 chunks and keep PCM in a SamplePool of .ebl files,
+  //    so siblingFiles must be forwarded for those samples to be recovered.
   for (let i = 0; i + 4 <= Math.min(bankData.length, 4096); i++) {
     if (
       (bankData[i] === 0x45 && bankData[i + 1] === 0x35 && bankData[i + 2] === 0x53 && bankData[i + 3] === 0x31) || // E5S1
-      (bankData[i] === 0x45 && bankData[i + 1] === 0x33 && bankData[i + 2] === 0x53 && bankData[i + 3] === 0x31)    // E3S1
+      (bankData[i] === 0x45 && bankData[i + 1] === 0x33 && bankData[i + 2] === 0x53 && bankData[i + 3] === 0x31) || // E3S1
+      (bankData[i] === 0x45 && bankData[i + 1] === 0x35 && bankData[i + 2] === 0x50 && bankData[i + 3] === 0x31) || // E5P1
+      (bankData[i] === 0x45 && bankData[i + 1] === 0x34 && bankData[i + 2] === 0x50 && bankData[i + 3] === 0x31)    // E4P1
     ) {
       try {
-        return parseE4bBank(bankData, cleanBankName, -1);
+        return parseE4bBank(bankData, cleanBankName, -1, siblingFiles);
       } catch {
         // Fallback to RIFF or sibling scan
       }

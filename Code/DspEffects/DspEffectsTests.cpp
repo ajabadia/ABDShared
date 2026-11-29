@@ -77,6 +77,10 @@
 #include "DspEffects/DspModDelayRev.h"
 #include "DspEffects/DspMoodFilter.h"
 #include "DspEffects/DspMultiBandDist.h"
+#include "DspEffects/DspAkaiDerivedChorus.h"
+#include "DspEffects/DspAkaiDerivedDelay.h"
+#include "DspEffects/DspAkaiDerivedReverb.h"
+#include "DspEffects/DspMultiBusFxRack.h"
 #include "DspEffects/DspMultiTapDelay.h"
 #include "DspEffects/DspNimbus.h"
 #include "DspEffects/DspNoiseGate.h"
@@ -2202,7 +2206,7 @@ int numCatalogo()
 } // namespace fxprobe
 
 //==============================================================================
-/** EL CATALOGO POR DEFECTO: son las ocho filas del modulo, y el indice 0 es
+/** EL CATALOGO POR DEFECTO: son las doce filas del modulo, y el indice 0 es
     bypass para todos los productos sin que ninguno tenga que acordarlo. */
 void testFxCatalogue()
 {
@@ -2211,10 +2215,12 @@ void testFxCatalogue()
     const int count         = fxprobe::numCatalogo();
     const FxEffectInfo* cat = fxprobe::catalogo();
 
-    check(count == 8, "el catalogo por defecto tiene las ocho filas del modulo");
+    check(count == 12, "el catalogo por defecto tiene las doce filas del modulo");
     check(cat != nullptr, "el catalogo por defecto existe");
 
-    for (const char* name : {"chorus", "delay", "reverb", "saturation", "schroeder", "bbd"})
+    for (const char* name : {"chorus", "delay", "reverb", "saturation", "schroeder", "bbd",
+                             "akaiDerivedReverb", "akaiDerivedChorus", "akaiDerivedDelay",
+                             "akaiS2000Delay"})
         check(fxFindEffect(cat, count, name) != nullptr, "el catalogo incluye un efecto conocido");
 
     check(fxFindEffect(cat, count, "noexiste") == nullptr, "un nombre falso no aparece");
@@ -2223,9 +2229,8 @@ void testFxCatalogue()
     check(fxEffectAt(cat, count, 1) == &cat[0], "el indice 1 es la primera fila");
 
     // Y ESTE es el limite que importa: con `>= count` el ULTIMO efecto era
-    // inalcanzable, que era justo el BBD —el unico con selector discreto, y el
-    // que mas se nota que falta. No lo cazaba ningun test porque los que habia
-    // elegian efectos del principio de la lista.
+    // inalcanzable, que era el efecto de la ultima fila. No lo cazaba ningun
+    // test porque los que habia elegian efectos del principio de la lista.
     check(fxEffectAt(cat, count, count) == &cat[count - 1],
           "el indice del ultimo efecto existe (el limite es count, no count-1)");
     check(fxEffectAt(cat, count, count + 1) == nullptr, "un indice pasado no vale");
@@ -3537,12 +3542,13 @@ void testShelfRowContract()
     if (repisa == nullptr)
         return;
 
-    // La regla del catalogo es "si se inserta, se inserta al final", y la repisa
-    // se inserto antes que el phaser, o sea que tiene que estar la penultima. No
-    // es un capricho del numero: si alguien reordena las filas para "dejar las
+    // La regla del catalogo es "si se inserta, se inserta al final". La repisa
+    // se inserto antes que el phaser; las tres filas Akai derivadas vinieron
+    // despues, pero las ocho historicas conservan sus indices. No es un
+    // capricho del numero: si alguien reordena las filas para "dejar las
     // buenas arriba", esta comprobacion salta, y eso es lo que tiene que pasar
     // porque el orden cambia los numeros que ve el usuario.
-    check(&cat[count - 2] == repisa, "la repisa se anadio al final del catalogo, y el phaser detras");
+    check(&cat[6] == repisa, "la repisa conserva su indice historico dentro del catalogo");
     check(repisa->numParams == 3, "la repisa declara tres mandos");
 
     // El recorrido discreto de `mode` tiene que dar DOS estados y solo dos. Con
@@ -4452,16 +4458,16 @@ void testPhaserRowContract()
     const FxEffectInfo* cat = fxprobe::catalogo();
     const int count         = fxprobe::numCatalogo();
 
-    //--- 1. la fila existe, es la ultima, y el numero de filas ------------
+    //--- 1. la fila existe, conserva su indice, y el numero de filas -------
     const FxEffectInfo* phaser = fxFindEffect(cat, count, "phaser");
     check(phaser != nullptr, "el catalogo incluye el phaser");
-    check(count == 8, "el catalogo por defecto tiene las ocho filas del modulo");
+    check(count == 12, "el catalogo por defecto tiene las doce filas del modulo");
 
     if (phaser == nullptr)
         return;
 
-    check(&cat[count - 1] == phaser,
-          "el phaser es la ultima fila, que es donde se anaden las nuevas");
+    check(&cat[7] == phaser,
+          "el phaser conserva su indice historico; las filas nuevas se anaden detras");
     check(phaser->numParams == 3, "el phaser declara tres mandos");
 
     //--- 2. los tres mandos mueven el audio, y ninguno es un knob muerto ----
@@ -6164,6 +6170,163 @@ void testModDelayRevReverbLevel()
                 static_cast<double>(error30));
 }
 
+/** Efectos derivados de la familia Akai: procedencia, estabilidad y control.
+    No hay comparing con la EB16: solo se comprueba que las ecuaciones propias
+    respondan a los mandos declarados y que el rack los aloje sin cambiar su
+    contrato de cuatro topologias. */
+void testAkaiDerivedFx()
+{
+    using namespace abd::dsp;
+    constexpr double sr = 48000.0;
+    constexpr int total = 48000 * 2;
+    std::vector<float> inL(total, 0.0f), inR(total, 0.0f);
+    std::vector<float> outL(total, 0.0f), outR(total, 0.0f);
+
+    check(std::string(DspAkaiDerivedReverb::kSource) == "abd-derived-clean-room",
+          "reverb Akai derivada: procedencia declarada");
+    check(std::string(DspAkaiDerivedChorus::kTolerance) == "sin medir",
+          "coro Akai derivado: tolerancia explicita sin medir");
+    check(std::string(DspAkaiDerivedDelay::kSource) == "abd-derived-clean-room",
+          "delay Akai derivado: procedencia declarada");
+
+    const auto firstAbove = [](const std::vector<float>& v, float threshold) {
+        for (int i = 0; i < static_cast<int>(v.size()); ++i)
+            if (std::abs(v[static_cast<std::size_t>(i)]) > threshold) return i;
+        return -1;
+    };
+    const auto tailRms = [](const std::vector<float>& v, int from, int to) {
+        double sum = 0.0;
+        for (int i = from; i < to && i < static_cast<int>(v.size()); ++i)
+        {
+            const double x = v[static_cast<std::size_t>(i)];
+            sum += x * x;
+        }
+        return std::sqrt(sum / static_cast<double>(std::max(1, to - from)));
+    };
+
+    //--- Reverb: el pre-delay desplaza el primer retorno y el decay lo apaga --
+    inL[0] = inR[0] = 1.0f;
+    DspAkaiDerivedReverb rev;
+    rev.prepare(sr);
+    rev.setParameters(3.0f, 0.45f, 0.0f, 0.55f, 1.0f);
+    rev.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    const int first0 = firstAbove(outL, 1.0e-5f);
+    const double shortTail = tailRms(outL, 48000, 96000);
+    rev.reset();
+    rev.setParameters(3.0f, 0.45f, 100.0f, 0.55f, 1.0f);
+    std::fill(outL.begin(), outL.end(), 0.0f);
+    rev.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    const int first100 = firstAbove(outL, 1.0e-5f);
+    check(first0 > 0 && first100 > first0, "reverb Akai derivada: responde al impulso");
+    check(first100 - first0 > 4600 && first100 - first0 < 5000,
+          "reverb Akai derivada: 100 ms de pre-delay desplazan el retorno 4800 muestras");
+    rev.reset();
+    rev.setParameters(0.4f, 0.45f, 0.0f, 0.55f, 1.0f);
+    std::fill(outL.begin(), outL.end(), 0.0f);
+    rev.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    const double fastTail = tailRms(outL, 48000, 96000);
+    check(shortTail > fastTail * 8.0,
+          "reverb Akai derivada: un decay largo conserva mas energia despues de un segundo");
+    std::fill(inL.begin(), inL.end(), 0.0f);
+    std::fill(inR.begin(), inR.end(), 0.0f);
+    inL[0] = inR[0] = 8.0f;
+    rev.reset();
+    rev.setParameters(3.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+    rev.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    check(std::isfinite(outL[total - 1]) && std::isfinite(outR[total - 1])
+          && std::abs(outL[total - 1]) <= 1.0f && std::abs(outR[total - 1]) <= 1.0f,
+          "reverb Akai derivada: la realimentacion extrema sigue finita y acotada");
+
+    //--- Coro: la modulacion mueve una portadora y el mix 0 es transparente --
+    const int half = total / 2;
+    for (int i = 0; i < total; ++i)
+    {
+        const float x = static_cast<float>(0.5 * std::sin(6.283185307179586 * 1000.0 * i / sr));
+        inL[static_cast<std::size_t>(i)] = x;
+        inR[static_cast<std::size_t>(i)] = x;
+    }
+    DspAkaiDerivedChorus chorus;
+    chorus.prepare(sr);
+    chorus.setParameters(1.0f, 8.0f, 1.0f, 1.0f);
+    chorus.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    float loL = 1.0f, hiL = -1.0f, loR = 1.0f, hiR = -1.0f;
+    for (int i = half; i < total; ++i)
+    {
+        loL = std::min(loL, outL[static_cast<std::size_t>(i)]);
+        hiL = std::max(hiL, outL[static_cast<std::size_t>(i)]);
+        loR = std::min(loR, outR[static_cast<std::size_t>(i)]);
+        hiR = std::max(hiR, outR[static_cast<std::size_t>(i)]);
+    }
+    check(hiL - loL > 0.05f && hiR - loR > 0.05f,
+          "coro Akai derivado: los dos LFO modulan el audio");
+    double channelDifference = 0.0;
+    for (int i = half; i < total; ++i)
+        channelDifference += std::abs(outL[static_cast<std::size_t>(i)] - outR[static_cast<std::size_t>(i)]);
+    channelDifference /= static_cast<double>(total - half);
+    check(channelDifference > 1.0e-3,
+          "coro Akai derivado: la separacion desincroniza los canales");
+    std::fill(outL.begin(), outL.end(), 0.0f);
+    std::fill(outR.begin(), outR.end(), 0.0f);
+    chorus.setParameters(1.0f, 8.0f, 1.0f, 0.0f);
+    chorus.reset();
+    chorus.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    check(outL == inL && outR == inR, "coro Akai derivado: mix 0 es transparente");
+
+    //--- Delay: primer eco, ping-pong y estabilidad con realimentacion alta ---
+    std::fill(inL.begin(), inL.end(), 0.0f);
+    std::fill(inR.begin(), inR.end(), 0.0f);
+    inL[0] = 1.0f;
+    inR[0] = 0.0f;
+    DspAkaiDerivedDelay delay;
+    delay.prepare(sr);
+    delay.setParameters(0.25f, 0.0f, 0.0f, DspAkaiDerivedDelay::Stereo, 1.0f);
+    delay.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    const int echo = firstAbove(outL, 1.0e-3f);
+    check(echo > 11980 && echo < 12020,
+          "delay Akai derivado: el primer eco cae en el tiempo pedido");
+    delay.reset();
+    delay.setParameters(0.25f, 0.8f, 0.0f, DspAkaiDerivedDelay::PingPong, 1.0f);
+    std::fill(outL.begin(), outL.end(), 0.0f);
+    std::fill(outR.begin(), outR.end(), 0.0f);
+    delay.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    float secondEchoR = 0.0f;
+    for (int i = 24000; i < 24200; ++i)
+        secondEchoR = std::max(secondEchoR, outR[static_cast<std::size_t>(i)]);
+    check(secondEchoR > 0.1f,
+          "delay Akai derivado: el modo ping-pong envia el segundo eco al otro canal");
+    delay.reset();
+    delay.setParameters(2.0f, 0.95f, 0.0f, DspAkaiDerivedDelay::Stereo, 1.0f);
+    std::fill(inL.begin(), inL.end(), 0.7f);
+    std::fill(inR.begin(), inR.end(), 0.7f);
+    delay.process(inL.data(), inR.data(), outL.data(), outR.data(), total);
+    check(std::isfinite(outL[total - 1]) && std::isfinite(outR[total - 1])
+          && std::abs(outL[total - 1]) <= 1.0f && std::abs(outR[total - 1]) <= 1.0f,
+          "delay Akai derivado: realimentacion maxima finita y acotada");
+
+    //--- Los tres motores conviven en el rack en las cuatro topologias -------
+    for (int topo = 0; topo < 4; ++topo)
+    {
+        DspMultiBusFxRack rack;
+        rack.prepare(sr);
+        rack.setTopology(static_cast<DspMultiBusFxRack::Topology>(topo));
+        rack.setSlotEngine(0, DspMultiBusFxRack::SlotEngine::AkaiDerivedReverb);
+        rack.setSlotEngine(1, DspMultiBusFxRack::SlotEngine::AkaiDerivedChorus);
+        rack.setSlotEngine(2, DspMultiBusFxRack::SlotEngine::AkaiDerivedDelay);
+        rack.setAkaiDerivedReverbParams(1.5f, 0.4f, 10.0f, 0.5f);
+        rack.setAkaiDerivedChorusParams(0.9f, 4.0f, 0.6f);
+        rack.setAkaiDerivedDelayParams(0.3f, 0.4f, 0.3f, DspAkaiDerivedDelay::Stereo);
+        std::vector<float> dry(2048, 0.2f), send(2048, 0.1f);
+        std::vector<float> aL = send, aR = send, bL = send, bR = send;
+        std::vector<float> cL = send, cR = send, dL = send, dR = send;
+        rack.processMultiBus(dry.data(), dry.data(),
+                             aL.data(), aR.data(), bL.data(), bR.data(),
+                             cL.data(), cR.data(), dL.data(), dR.data(),
+                             static_cast<int>(dry.size()), 1.0f);
+        check(std::isfinite(dry[0]) && std::isfinite(dry[dry.size() - 1]),
+              "rack: los FX derivados de Akai pasan por las cuatro topologias");
+    }
+}
+
 int main()
 {
     checkStageContract<abd::dsp::NullStage>("NullStage");
@@ -6191,6 +6354,7 @@ int main()
     testDspChorus();
     testDspSaturation();
     testDspReverb();
+    testAkaiDerivedFx();
     testFxCatalogue();
     testFxSlotBehaviour();
     testFxEngineRouting();

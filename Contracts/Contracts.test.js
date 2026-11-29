@@ -193,13 +193,13 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 16 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 19 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(18);
+    expect(ids).toHaveLength(19);
     expect(ids).toEqual(expect.arrayContaining(['abdmcx0x', 'abdmcs48', 'casio_cz101', 'roland_juno106', 'roland_tb303']));
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
     expect(resolveCanonicalSpecId('structured_rompler')).toBe('abdmcx0x');

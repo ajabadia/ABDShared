@@ -1,9 +1,9 @@
 # Integración de Faceplates y Catálogo de 72 Efectos de Hardware (`FxFaceplates`)
 
-> **Ubicación:** `ABDShared/docs/integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md`  
-> **Módulos Involucrados:** `ABDShared/Components/MultiBusFxRack/`, `ABDShared/Components/FxFaceplates/`, `ABDShared/Assets/assets/fx/models/`  
-> **Consumidores:** `ABDMCX0X`, `ABDEep`, `ABDJUNiO601`, `ABDMS2000`, `ABDAxionikVS`  
-> **Estándar:** 100% DRY, CSS Design Tokens, `< 200` líneas por archivo JS/TS/CSS.
+> **Tipo:** Guía de integración y catálogo  
+> **Alcance:** `ABDShared/Components/MultiBusFxRack/`, `ABDShared/Components/FxFaceplates/`, `ABDShared/Components/UnitKit/` y consumidores (`ABDMCX0X`, `ABDEep`, `ABDJUNiO601`, `ABDMS2000`, `ABDAxionikVS`)  
+> **Estado:** ✅ Vigente (`2026-11-28` — estandariza la creación de carátulas sobre `UnitFxShell` / `createKitFxFaceplate`)  
+> **Estándar:** 100% DRY sobre `UnitKit`, CSS Design Tokens (`0 #hex`/`rgb`), `< 200` líneas por archivo JS/TS/CSS.
 
 ---
 
@@ -17,10 +17,10 @@ El sistema de efectos para racks de estudio proporciona una experiencia fotorrea
    - Miniatura de carátula fotográfica del modelo emulado.
    - Selector multinivel clasificado por categorías (`Reverbs`, `Delays / Echo`, `Modulation`, `Distortion / Drive`, `Filters / EQ`, `Dynamics`, `Pitch / Special`).
 
-2. **Modal de Edición Detallada (`FxFaceplateModal`)**:
+2. **Modal de Edición Detallada (`FxFaceplateModal` + `UnitFxShell`)**:
    - Diálogo `dialog.abd-fx-modal-backdrop` arrastrable con drag-and-drop en cabecera.
    - Fondo fotorrealista con escalado proporcional a la altura total (`background-size: auto 100%`) y anclado a la izquierda (`background-position: left center`), con degradado de máscara hacia el fondo del rack.
-   - Faceplate artesanal dedicado (ej. Roland RE-201 con dial selector rotatorio gigante de 12 posiciones, Zita Reverb, BBD Chorus, Roland LA-50 / MT-32 / JV-880 / GS, Korg MS2000 DSP56362, etc.) o chasis genérico de estudio (`GenericFxFaceplate`) con mandos parametrizados para el 100% de los 72 algoritmos.
+   - Toda carátula nueva o migrada se construye de forma declarativa sobre **`UnitFxShell` / `createKitFxFaceplate`** (`@abdsynths/shared/components/unit-kit`), compartiendo exactamente las mismas tarjetas `.abd-kit-card`, tiras `Segmented` de modo, potenciómetros `'ms2000'` talla `lg` (`48 px`) con lectura `.abd-kit-val` y el slot opcional `mountVisual(host, shell)` (p. ej. `TapeEchoVisual` en RE-201 o curvas EQ/compresión) que los motores de sintetizador. Véase §6.1 y [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 
 ---
 
@@ -200,3 +200,34 @@ Para distribuir los assets fotográficos en producción, incluir en `vite.config
 path.join('fx', 'models', '*.webp')
 ```
 Los archivos `.webp` se sirven en caliente durante desarrollo desde `ABDShared/Assets/assets/fx/models/` y se copian al bundle final en `dist/assets/fx/models/`.
+
+---
+
+### 6.1 Autoría Declarativa de Nuevos Faceplates con `UnitFxShell` (`2026-11-28`)
+
+Queda prohibido duplicar helpers de creación de knobs o escribir estilos con `#hex`/`rgba` en `Components/FxFaceplates/faceplates/`. Para añadir o migrar la carátula de cualquier algoritmo, declara un manifiesto con **`createKitFxFaceplate`** desde `@abdsynths/shared/components/unit-kit`:
+
+```javascript
+import { createKitFxFaceplate } from '@abdsynths/shared/components/unit-kit';
+
+export const createBbdChorusFaceplate = createKitFxFaceplate({
+  algoId: 'bbd_chorus',
+  title: 'BBD Stereo Chorus',
+  subtitle: 'Juno-106 Bucket Brigade',
+  modeKey: 'mode',
+  modes: [['OFF', 0], ['MODE I', 1], ['MODE II', 2], ['I + II', 3]],
+  params: [
+    { key: 'rate', label: 'Rate', labelEs: 'Velocidad', min: 0.1, max: 8.0, unit: 'Hz', defaultValue: 0.6 },
+    { key: 'depth', label: 'Depth', labelEs: 'Profundidad', min: 0, max: 100, intStep: true, unit: '%', defaultValue: 65 },
+    { key: 'mix', label: 'Mix', labelEs: 'Mezcla', min: 0, max: 100, intStep: true, unit: '%', defaultValue: 50 },
+  ],
+  // Opcional: lienzo interactivo o visor específico (aislado automáticamente por runUnitBoundary)
+  mountVisual: (visualHost, shell) => {
+    // Montar p. ej. TapeEchoVisual, curva EQ o medidor GR y devolver () => cleanup()
+  },
+});
+```
+
+- **Tamaños y faders:** Por defecto `UnitFxShell` monta knobs `'ms2000'` talla `lg` (`48 px`) con valor numérico inferior. Para ecualizadores gráficos (como `midas_eq`), usa `kind: 'fader'` (`mountKitFader` vertical).
+- **Seguridad:** `UnitFxShell` aplica `safeSetBridgeParam` (impidiendo `NaN`/`Infinity` hacia `FxSlot`) y limpia todos los listeners en `destroy()`.
+- Especificación completa: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · Plan de migración `T2.1`..`T2.4`: [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).

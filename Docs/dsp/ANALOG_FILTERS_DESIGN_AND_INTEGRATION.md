@@ -178,11 +178,11 @@ Basado en la transformada conservadora de topología (*Topology-Preserving Trans
 
 ---
 
-### 3.5. Filtro H-Chip E-mu Emax II (`EmaxHChipFilter` — `DspEmaxHChipFilter.h`)
+### 3.5. Filtro H-Chip E-mu (`EmaxHChipFilter` — `DspEmaxHChipFilter.h`)
 
-* **Estructura:** Dos secciones biquad de 2 polos en cascada en coma fija `Q2.14` referenciadas a `39.0625 kHz`, conforme a `abd::dsp::IsFilterStage<EmaxHChipFilter>`.
-* **Parametrización polar logarítmica:** Tabla de 512 entradas `cos(theta)` en formato `Q1.15` con desplazamiento escalonado de polos (`±36` índices por etapa).
-* **Suavizado y saturación hardware:** *Slewing* entero por hardware `current += (target - current) >> 6` por muestra en los 5 coeficientes `(b0, b1, b2, a1, a2)` y saturación asimétrica de 16 bits (`softSaturate` + `quantize16`) entre ambas etapas. Permite compartir una sola LUT mediante `EmaxHChipFilter::DualState` por voz/capa en `EmaxSoundEngine`.
+* **Estructura:** Dos secciones biquad de 2 polos en cascada en coma fija `Q2.14` referenciadas a `39.0625 kHz`, conforme a `abd::dsp::IsFilterStage<EmaxHChipFilter>`. Compartido por Emax II y EOS.
+* **Parametrización polar logarítmica:** Tabla de 512 entradas `cos(theta)` en formato `Q1.15` con desplazamiento escalonado de polos (`±36` índices por etapa). Se codifican `1-a2` (distancia al círculo unitario) y `1+a1+a2` (energía angular) en Q8.8 `log2`, ley propia inspirada en US5170369A / ARMAdillo; `measured=false`.
+* **Suavizado y saturación:** *Slewing* entero `current += (target - current) >> 6` por muestra **en el dominio codificado**, descodificando con `exp2` antes de cada muestra; `b0=b1/2=b2=(1+a1+a2)/4` mantiene ganancia DC unitaria. Saturación asimétrica de 16 bits (`softSaturate` + `quantize16`) entre ambas etapas. `DualState` se comparte por voz/capa en `EmaxSoundEngine` y por parte en `RomplerFilterBank`.
 
 ---
 

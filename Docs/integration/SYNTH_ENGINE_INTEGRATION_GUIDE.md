@@ -2,7 +2,7 @@
 
 > **Tipo:** Procedimiento  
 > **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales)  
-> **Estado:** ✅ Vigente (`2026-11-25`)
+> **Estado:** ✅ Vigente (`2026-11-28` — Capa 4 estandarizada sobre `UnitKit` y `UnitEngineShell`)
 
 ---
 
@@ -58,46 +58,53 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 3. **Registro en host (`ABDMCX0X`):**
    - Slot pre-asignado en `McxEngineRegistry`, soporte de macros en `McxParamRouter.h` / `McxParamRouterExt.h` y enrutado aséptico de roles entrantes en `McxHardwareInbound.cpp` (evitando aplicar doble modulación sobre roles que ya consumen `TrackModRouter`).
 
-### Capa 4 — WebUI Canónica, Paridad `N/N` y Presets
+### Capa 4 — WebUI Canónica sobre `UnitKit` (`UnitEngineShell`), Paridad `N/N` y Presets
 1. **`Components/SynthEngines/<Motor>/<motor>ParamSpecs.js` (SSOT):**
    - Debe incluir la lista completa de `N` parámetros soportados por C++, metadatos `semanticRole`, `wire`, `cc`/`nrpnMsb`/`nrpnLsb`, `domainMin`/`domainMax`, `curve` y helpers puros de traducción `Wire ↔ Normalized ↔ Physical Domain` (`*WireToDomain`/`*DomainToWire` o `*WireToNorm`/`*NormToPhysicalDomain`) coherentes con `Contracts/MidiTranslationEngine.ts`.
    - Exportar specs y helpers en `Components/SynthEngines/index.js` y declararlos en `<motor>Types.d.ts`.
-2. **Paridad `100 %` (`N/N`) en pantalla con componentes ABD compartidos:**
-   - Todos los parámetros de síntesis del motor (`N/N`) deben estar expuestos en `<Motor>EnginePanel.js` (y sub-vistas `<motor>*View.js`) usando **controles canónicos de `ABDShared`** (`Knob`, `Segmented`, `Toggle`, `RomplerWavePicker`, `EngineHeaderBar`, `EnginePresetBrowser`).
+2. **Construcción obligatoria sobre `UnitKit` (`@abdsynths/shared/components/unit-kit`) y Paridad `100 %` (`N/N`):**
+   - Todo `<Motor>EnginePanel.js` nuevo o migrado **debe** montarse mediante **`createManifestEnginePanel`** (cuando el motor es 100 % declarativo de pestañas + tarjetas) o **`UnitEngineShell`** + `createKitCard` / `createKitSubCard` / `createKitSubTabs` / `createKitStatusPill` / `createKitLcdStrip` / `mountKitSpecCell` (guía completa: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md)).
+   - **Política de homogeneidad y reutilización Dual Host:** en hosts multimotor (`ABDMCX0X`) rigen **`0` overrides activos** (`skin: 'ms2000'`, 4 tallas de knob `xs: 28`, `sm: 34`, `md: 38`, `lg: 48` con lectura `.abd-kit-val` visible). El panel debe reenviar `options` a `UnitEngineShell` para soportar `showHeaderBar: false` cuando se incrusta dentro de un sintetizador standalone bajo `SynthNavBar` (p. ej. `ABDMCS48SE`).
+   - Toda mutación hacia el bridge pasa por `safeSetBridgeParam` (bloquea `NaN`/`Infinity`) y los hooks de render/sync quedan protegidos por `runUnitBoundary`.
    - Prohibido exponer `<input type="range">` crudos como superficie principal de un panel canónico y prohibido incrustar teclados virtuales (`midi-keyb`) o captura de audio dentro del panel embebido.
 3. **Presets diferenciados en síntesis pura:** cada preset de fábrica sin banco PCM cargado debe variar parámetros reales audibles más allá de un único ajuste cosmético y mover visualmente todos los controles asociados al cambiar de preset.
-4. **Reglas CSS, líneas y activos:**
-   - `< 200` líneas por cada `.js`, `.ts`, `.d.ts`, `.css` y fichero JSON de contrato nuevo.
-   - `0` colores `#hex` literales (100 % variables `--color-*` de tokens de tema).
-   - Declarar `[hidden] { display: none; }` dentro del contenedor del panel (`synth-engine-panel.css` y CSS locales con `display: flex/grid`) para que las pestañas ocultas jamás se filtren bajo `Explorar Presets`.
+4. **Reglas CSS, cero hojas duplicadas, líneas y activos:**
+   - **Cero hojas `<motor>-panel.css` para tarjetas/grids estándar:** `Assets/styles/components/unit-kit.css` provee todas las tarjetas, pestañas WAI-ARIA, rejillas, truncado seguro de etiquetas y tiras `.abd-kit-lcd` (nunca usar `--color-text-main` sobre `--color-lcd-bg`). Solo se admite un CSS auxiliar si el motor incorpora un lienzo vectorial genuinamente único.
+   - `< 200` líneas estrictas por cada `.js`, `.ts`, `.d.ts`, `.css` y fichero JSON de contrato nuevo; basenames `.js` únicos en todo `Components/` (`Components/q2-guard-test.test.js`).
+   - `0` colores `#hex` o `rgb/rgba` literales (100 % variables `--color-*` / `--abd-kit-*`).
    - Añadir la carátula `.webp` oficial única del motor en `Assets/models/` (y `MODEL_COVERS` del host), declararla en `defaultImage` de `enginePanelRegistry.js` y registrarlo en `Common/unifiedEngineControlSpecs.js` (`ENGINE_BINDINGS` y `ENGINE_DRAWER_CAPABILITIES`).
 
 ---
 
 ## 3. Checklist Definition of Done (10 Pasos)
 
-1. [ ] Núcleo DSP C++20 compilado sin JUCE, RT-safe, auto-sleep verified, clean-room (fórmulas propias / oráculo offline / LUTs generadas) y `< 300` líneas por archivo.
-2. [ ] Filtros de circuito propios promovidos a `Code/DspCore/` verificando `abd::dsp::IsFilterStage<T>`.
+1. [ ] Núcleo DSP C++20 compilado sin JUCE, RT-safe, auto-sleep verified, componiendo bloques de `ABDShared::{SynthCore, DspCore, LutDSP, DspEffects}`, clean-room y `< 300` líneas por archivo.
+2. [ ] Filtros u osciladores de circuito propios promovidos a `Code/DspCore/` o `Code/SynthCore/` verificando `IsFilterStage<T>` / `IsOscillator<T>`.
 3. [ ] Tests C++ unitarios en `Code/SynthEngines/Tests/` verificando notas, silenciamiento, presets y serialización JSON.
 4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`) y `<modelo>.json` creados en `Contracts/` y validados por esquema.
 5. [ ] `getControlInputDescriptors()` con `SemanticRoleHash` y alias físicos completos en `setParamByKey`/`getParamByKey`.
 6. [ ] `<motor>ParamSpecs.js` con capa `Wire ↔ Normalized ↔ Domain`, `<motor>Types.d.ts` y exports en `Components/SynthEngines/index.js`.
-7. [ ] `<Motor>EnginePanel.js` con `EngineHeaderBar` + `EnginePresetBrowser`, `Knob`/`Segmented`/`Toggle`/`RomplerWavePicker`, paridad `N/N`, `< 200` líneas por fichero y `0` `#hex`.
+7. [ ] `<Motor>EnginePanel.js` construido sobre `UnitEngineShell` o `createManifestEnginePanel` (`UnitKit`), con paridad `N/N`, `0` overrides en host multimotor, `0` `<motor>-panel.css` redundante, `.abd-kit-lcd` contrastado en modo claro/oscuro, `< 200` líneas por fichero y `0` `#hex`/`rgb`.
 8. [ ] Alta en `Common/unifiedEngineControlSpecs.js`, `McxEngineRegistry`, `McxParamRouter.h` y `McxHardwareInbound.cpp`.
 9. [ ] Carátula `.webp` única instalada en `Assets/models/`, `enginePanelRegistry.js` y `MODEL_COVERS` del host.
-10. [ ] Vitest en verde (`Contracts/Contracts.test.js`, `tests/performanceMapStore.test.js` y `tests/<motor>EnginePanel.test.js`).
+10. [ ] Vitest en verde (`Contracts/Contracts.test.js`, `Components/q2-guard-test.test.js`, `tests/unitKitAndShell.test.js`, `tests/performanceMapStore.test.js` y `tests/<motor>EnginePanel.test.js`).
 
 ---
 
-## 4. Motores Activos en `ABDShared/Code/SynthEngines/` (`2026-11-25`)
+## 4. Motores Activos en `ABDShared/Code/SynthEngines/` (`2026-11-28`)
 
 | Engine Type ID | CMake Target (`ABDShared::*`) | Spec & Perfil en `Contracts/` | Panel Canónico WebUI | `PerformanceDeck` | Paridad Controles |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `structured_rompler` | `StructuredRompler` | `abdmcx0x_parameter_spec.json` / `abd_mcx0x.json` | `StructuredRomplerPanel` | 10 macros + XY | Completa + PCM/Drum |
-| `mcs48_synth` | `Mcs48Synth` | `abdmcs48_parameter_spec.json` | `Mcs48EnginePanel` | 6 macros (`xyPad: null`) | Completa (12/12) |
+| `mcs48_synth` | `Mcs48Synth` | `abdmcs48_parameter_spec.json` | `Mcs48EnginePanel` | 6 macros (`xyPad: null`) | Completa (12/12, Dual Host) |
 | `la50_synth` | `LinearArithmetic` | `roland_d50_parameter_spec.json` / `roland_d50.json` | `La50EnginePanel` | 8 macros + XY | Completa + DT1 |
 | `cm32_synth` | `LinearArithmetic` | `roland_cm32l_parameter_spec.json` / `roland_mt32.json` | `La50EnginePanel` | 9 macros + XY | Completa + DT1 |
 | `jv880_synth` | `StructuredRompler` | `roland_jv880_parameter_spec.json` / `roland_sc55.json` | `StructuredRomplerPanel` | 10 macros + XY | Completa + DT1 `0x46` |
 | `tb303_synth` | `Tb303Synth` | `roland_tb303_parameter_spec.json` / `roland_tb303.json` | `Tb303EnginePanel` | 8 macros + XY | `15/15` + `DspTb303DiodeLadder` |
+| `minmg_synth` | `MinMgSynth` | `moog_minimoog_parameter_spec.json` / `moog_minimoog.json` | `MinMgEnginePanel` | Macros + Mod | Completa + `OscVcoMinMg` |
+| `tr808_synth` / `tr909_synth` / `tr_digital_synth` | `TrDrumsSynth` | `roland_tr808/909/digital_*` | `TrDrumsEnginePanel` | Macros Kit | Completa (3 familias TR) |
 | `emax_synth` | `EmaxSynth` | `emu_emax2_parameter_spec.json` / `emu_emax2.json` | `EmaxEnginePanel` | 10 macros + XY | `37/37` + `DspEmaxHChipFilter` |
+| `eos_synth` | `EosSynth` | `emu_eos_parameter_spec.json` / `emu_eos.json` | `EosEnginePanel` | Macros + Z-Plane | Completa (E4/E5) |
+| `roland_s7xx_synth` | `RolandS7xxSynth` | `roland_s7xx_parameter_spec.json` / `roland_s7xx.json` | `RolandS7xxEnginePanel` | Macros + TVF | Completa (S-7xx / S-5xx) |
+| `akai_s950_synth` / `akai_s3000_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950 / s3000 / s56 / z48_*` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
 | `abyssmind_synth` | *(DeepMind)* | `behringer_deepmind12_parameter_spec.json` | *(Panel DeepMind)* | 10 macros + XY | 232 params CDD v2.0 |

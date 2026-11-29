@@ -1,10 +1,12 @@
 # 🔌 Guía Maestra de Integración — ABDShared
 
-> **Propósito:** Esta guía documenta el procedimiento oficial paso a paso para conectar o migrar cualquier sintetizador de la suite (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`, etc.) a la biblioteca transversal **`ABDShared`**.
+> **Tipo:** Índice maestro y procedimiento de integración  
+> **Alcance:** Toda la suite `ABDSynths` (`ABDMCX0X`, `ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`, `ABDMCS48SE`, `ABDAxionikVS`, `ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`)  
+> **Estado:** ✅ Vigente (`2026-11-28` — incorpora `UnitKit` y las carcasas canónicas `UnitEngineShell` / `UnitFxShell` / `StandaloneSynthShell`)  
+> **Propósito:** Esta guía documenta el procedimiento oficial paso a paso para conectar o migrar cualquier sintetizador, motor embebible, efecto o aplicación de audio de la suite a la biblioteca transversal **`ABDShared`**.
 >
-> **Estado de revisión (2026-11-07):** los procedimientos de esta guía siguen vigentes. Las observaciones sobre los
-demás documentos del bloque, con sus alternativas y prioridades, están en
-> [`ADR-003-2026-integration-puente-telemetria.md`](../decisions/ADR-003-2026-integration-puente-telemetria.md); las de los bloques hermanos, en
+> **Notas de revisión previas (`2026-11-07`):** las observaciones históricas de bloques hermanos permanecen registradas en
+> [`ADR-003-2026-integration-puente-telemetria.md`](../decisions/ADR-003-2026-integration-puente-telemetria.md),
 > [`ADR-001-2026-arquitectura-modernizacion.md`](../decisions/ADR-001-2026-arquitectura-modernizacion.md) y
 > [`ADR-002-2026-dsp-filtros-oversampling.md`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md).
 
@@ -25,6 +27,7 @@ demás documentos del bloque, con sus alternativas y prioridades, están en
    - [4.5 Armario Rack 19'' y Modal de Faceplates Fotorrealistas: FxFaceplateModal](#45-armario-rack-19-y-modal-de-faceplates-fotorrealistas-fxfaceplatemodal)
    - [4.6 Arquitectura Multimotor de Cabecera, Browser Unificado y Taxonomía Hartmann 0..9](#46-arquitectura-multimotor-de-cabecera-browser-unificado-y-taxonomía-hartmann-09)
    - [4.7 Previsualización Hover y Visor Ampliado de Carátulas: CoverPopup](#47-previsualización-hover-y-visor-ampliado-de-carátulas-coverpopup)
+   - [4.8 Kit Declarativo de Controles y Carcasas Canónicas: UnitKit y Shells](#48-kit-declarativo-de-controles-y-carcasas-canónicas-unitkit-y-shells)
 5. [Contratos de Datos y Esquemas JSON](#5-contratos-de-datos-y-esquemas-json)
 6. [Checklist de Calidad para Nuevos Sintetizadores](#6-checklist-de-calidad-para-nuevos-sintetizadores)
 7. [Módulos header-only de `SynthCore/`](#7-módulos-header-only-de-synthcore)
@@ -101,24 +104,31 @@ En el `package.json` de cada host/sintetizador:
 
 Importa los componentes, utilidades o contratos directamente desde el namespace `@abdsynths/shared`:
 ```javascript
-// Importar componentes interactivos
+// Importar componentes de marco y navegación
 import { 
   createSynthNavBar, 
   createAboutDialog, 
   createLiveSysExInspector, 
   mountFitStage,
-  Knob,
-  Slider,
-  Toggle
 } from '@abdsynths/shared/components';
 
-// Importar utilidades
-import { enhanceRangeInputs } from '@abdsynths/shared/utils';
+// Importar carcasas y controles declarativos unificados (UnitKit — estándar obligatorio desde 2026-11-28)
+import {
+  UnitEngineShell,
+  UnitFxShell,
+  createManifestEnginePanel,
+  createKitFxFaceplate,
+  createKitCard,
+  createKitLcdStrip,
+  mountKitSpecCell,
+  registerUnitOverride,
+} from '@abdsynths/shared/components/unit-kit';
 
-// Importar estilos de diseño universales
-import '@abdsynths/shared/styles';
-import '@abdsynths/shared/styles/components/widgets.css';
+// Importar estilos de diseño (bundle completo o entrada ligera './styles/core' + par de temas)
+import '@abdsynths/shared/styles/core';
 import '@abdsynths/shared/themes/ms2000.css';
+import '@abdsynths/shared/themes/ms2000-light.css';
+// Alternativa retrocompatible con todos los estilos/temas de la suite: import '@abdsynths/shared/styles';
 ```
 
 ### 3.3 Ciclo de Vida del Desarrollo y Compilación
@@ -282,6 +292,23 @@ attachCoverPopup(thumbBtn, () => ({
 
 El contrato completo (`CoverPopupData`), cascada multi-motor (`secondaryCard`) y soporte `fit: 'contain'` para rack 19'' están documentados en [COVER_POPUP_INTEGRATION.md](COVER_POPUP_INTEGRATION.md).
 
+### 4.8 Kit Declarativo de Controles y Carcasas Canónicas (`UnitKit` y Shells — `2026-11-28`)
+
+Toda interfaz de sintetizador, motor embebido o efecto de rack debe construirse sobre **`@abdsynths/shared/components/unit-kit`** y **`Assets/styles/components/unit-kit.css`** en lugar de crear wrappers locales (`ABDKnob`, `panelFactory.js`) u hojas duplicadas `*-panel.css`:
+
+1. **Motores de sintetizador embebidos (`ABDMCX0X` / `Components/SynthEngines/`):**
+   - Montan sobre **`createManifestEnginePanel`** (100% declarativo) o **`UnitEngineShell`** + `createKitCard` / `createKitSubCard` / `createKitSubTabs` / `createKitLcdStrip` / `mountKitSpecCell`.
+   - **Política en hosts multimotor:** `0` overrides activos (`skin: 'ms2000'` uniforme, 4 tallas de knob `xs: 28`, `sm: 34`, `md: 38`, `lg: 48` con valor numérico `.abd-kit-val` visible).
+2. **Plugins y aplicaciones de sintetizador Standalone (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`, `ABDMCS48SE`, `ABDNeural`, `ABDAxionikVS`):**
+   - Montan su marco externo con `StandaloneSynthShell` (`SynthNavBar` + `mountFitStage` + lienzo `UnitKit` + `Drawer` + `@abdsynths/midi-keyb`). Si incrustan un `*EnginePanel` compartido bajo `SynthNavBar` (como `ABDMCS48SE`), pasan `showHeaderBar: false`.
+   - **Conservación de estética icónica:** Los sintetizadores standalone de hardware clásico preservan (o mejoran) su identidad física mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` y su tema en `@abdsynths/shared/themes/<modelo>.css` + `<modelo>-light.css`, reutilizando el mismo motor DRY de `UnitKit`.
+3. **Faceplates de efectos (`Components/FxFaceplates/`):**
+   - Usan **`createKitFxFaceplate`** / **`UnitFxShell`** (`lg: 48 px` por defecto, tira `Segmented` de modo y slot opcional `mountVisual(host, shell)` protegido por `runUnitBoundary`).
+4. **Estaciones científicas y utilidades de audio (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`):**
+   - Consumen la Capa 1 de tokens (`@abdsynths/shared/styles`), diálogos y barras de `@abdsynths/shared/components/webframe` (`createModalDialog`, `SynthNavBar`, `createDrawer`), `Scope` y controles puntuales de `UnitKit`, sin forzar `UnitEngineShell`.
+
+Especificación completa y ejemplos: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md). Hoja de ruta operativa de migración: [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
+
 ---
 
 ## 5. Contratos de Datos y Esquemas JSON
@@ -295,15 +322,18 @@ Los tests de la WebUI deben validar los payloads exportados contra estos esquema
 
 ---
 
-## 6. Checklist de Calidad para Nuevos Sintetizadores
+## 6. Checklist de Calidad para Nuevos Sintetizadores y Aplicaciones de Audio
 
-Antes de dar por integrado un nuevo sintetizador a la suite:
-- [ ] Enlace CMake a `ABDShared/Code` sin rutas relativas codificadas a mano fuera del workspace.
-- [ ] Inclusión de `FitStage` en el contenedor principal de la WebUI.
-- [ ] Integración de `SynthNavBar` con menús nativos y atajos.
-- [ ] Opción `View ➔ Live SysEx Inspector...` mapeada a `Ctrl+I`.
+Antes de dar por integrado un nuevo sintetizador o aplicación a la suite:
+- [ ] Enlace CMake a `ABDShared/Code` sin rutas relativas codificadas a mano fuera del workspace, reutilizando bloques de `SynthCore`, `DspCore`, `LutDSP` y `DspEffects` antes de crear DSP local.
+- [ ] Empaquetado WebUI mediante Vite (`WebUI/dist/` incrustado en `juce_add_binary_data`, nunca `WebUI/src/*` crudo).
+- [ ] Inclusión de `FitStage` (`mountFitStage` / `StandaloneSynthShell`) en el contenedor principal de instrumentos.
+- [ ] Controles y paneles construidos con `UnitKit` (`@abdsynths/shared/components/unit-kit`): `0` wrappers locales duplicados, `0` hojas `*-panel.css` redundantes, `< 200` líneas por archivo JS/TS/CSS y `0` `#hex`/`rgb` fuera de `tokens/` y `themes/`.
+- [ ] Pantallas/tiras digitales sobre `.abd-kit-lcd` (`createKitLcdStrip`), verificadas tanto en tema oscuro como en tema `-light`.
+- [ ] Integración de `SynthNavBar` con menús nativos y atajos + modales sobre `createModalDialog` (`WebFrame`).
+- [ ] Opción `View ➔ Live SysEx Inspector...` mapeada a `Ctrl+I` (cuando aplique protocolo SysEx).
 - [ ] Diálogo `AboutDialog` conectado al actualizador.
-- [ ] Tests de contrato pasando al 100% con `npm test`.
+- [ ] Tests de contrato y guardia UI pasando al 100% con `npm test`.
 
 ---
 
@@ -374,6 +404,6 @@ La arquitectura completa, cobertura de modelos (**D-50/D-550/MT-32/CM-32L/D-110*
 Todo motor integrado o promovido en `Code/SynthEngines/` (`Tb303Synth` con `tb303_synth` `15/15`, `EmaxSynth` con `emax_synth` `37/37`, `Mcs48Synth`, `LinearArithmetic`, `StructuredRompler`) debe seguir el procedimiento normativo de 4 capas asépticas y 10 pasos descrito en [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](./SYNTH_ENGINE_INTEGRATION_GUIDE.md):
 - Filtros hardware reutilizables en `Code/DspCore/` compatibles con `IsFilterStage<T>`: `DspTb303DiodeLadder.h` (`Tb303DiodeLadderFilter`) y `DspEmaxHChipFilter.h` (`EmaxHChipFilter`), además de `DspFilterFamily.h`.
 - Contratos canónicos declarativos en `Contracts/`: cada motor expone `<modelo>_parameter_spec.json` (`parameter_dictionary.schema.json` v2.0.0) y `<modelo>.json` (`hardware_profile.schema.json` v2.0), incluidos `roland_tb303_parameter_spec.json`, `roland_tb303.json`, `emu_emax2_parameter_spec.json` y `emu_emax2.json`.
-- Capa WebUI unificada en `Components/SynthEngines/<Motor>/`: specs con traducción `Wire ↔ Normalized ↔ Physical Domain`, paridad `N/N` de controles con `Knob`/`Segmented`/`Toggle`/`RomplerWavePicker`, `EngineHeaderBar` + `EnginePresetBrowser`, carátula `.webp` única y límites estrictos (`< 300` líneas C++, `< 200` JS/TS/CSS/JSON, `0` `#hex`).
+- Capa WebUI unificada en `Components/SynthEngines/<Motor>/` sobre **`UnitEngineShell` / `createManifestEnginePanel` (`UnitKit`)**: specs con traducción `Wire ↔ Normalized ↔ Physical Domain`, paridad `N/N` con `mountKitSpecCell` (`skin: 'ms2000'`, `0` overrides en `ABDMCX0X`, `showHeaderBar: false` cuando se reutiliza en standalone bajo `SynthNavBar`), `safeSetBridgeParam`, carátula `.webp` única y límites estrictos (`< 300` líneas C++, `< 200` JS/TS/CSS/JSON, `0` `#hex`/`rgb`).
 
 ---

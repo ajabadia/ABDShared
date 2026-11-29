@@ -20,9 +20,9 @@
     "oracleIsOfflineOnly": true,
     "lutAllowed": true,
     "lutMustBeGenerated": true,
-    "singleTuningPoint": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KCurves.h/.cpp (planificado)",
-    "tolerance": "sin medir hasta derivar ley propia",
-    "note": "Las leyes fisicas se derivaran con formula propia y se contrastaran fuera del repo. Lo no medido se declara sin medir y se lee como std::nullopt, nunca como cero."
+    "singleTuningPoint": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KDerivedLaws.h/.cpp",
+    "tolerance": "sin medir; las leyes derivadas declaran tolerancia explicita pero no afirman medicion propia",
+    "note": "Las leyes activas son reformulaciones propias de observacion externa realizada fuera del repo: base 2, constantes redondeadas y polos enteros. Ningun punto, coeficiente, curva ni preset del oraculo se copia al codigo. Lo no medido se declara sin medir y se lee como std::nullopt, nunca como cero."
   },
   "oracleEvidence": {
     "source": "oraculo temporal fuera del repo: s3ked y sus notas de resolucion",
@@ -58,8 +58,8 @@
       "note": "Cada entrada declara su registro con block y su byteOffset local. No son direcciones de la memoria del sampler."
     },
     "domainTargets": {
-      "source": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KCore.h (planificado)",
-      "note": "setParamByKey/getParamByKey aceptaran exactamente los id de esta lista."
+      "source": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KCore.h/.cpp",
+      "note": "setParamByKey/getParamByKey aceptan exactamente los id de esta lista."
     }
   },
   "geometry": {
@@ -206,11 +206,119 @@
     ]
   },
   "calibrationCurves": {
-    "source": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KCurves.h/.cpp (planificado)",
+    "source": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KCurves.h/.cpp (fachada) y AkaiS3KDerivedLaws.h/.cpp (leyes activas)",
     "measured": false,
     "points": [],
     "measuredRange": null,
     "unmeasuredMeans": "std::nullopt",
-    "ids": ["filterFrequency", "filterResonance", "envelopeTime", "lfoRate", "tuningFine", "loudnessDb", "panPosition"]
+    "ids": ["filterFrequency", "filterResonance", "envelopeTime", "lfoRate", "tuningFine", "loudnessDb", "panPosition"],
+    "note": "readStored() sigue devolviendo std::nullopt. Las lecturas derivadas usan derivedReading() con measured=false y tolerancia explicita 'sin medicion propia'."
+  },
+  "derivedLaws": {
+    "source": "ABDShared/Code/SynthEngines/AkaiS3K/AkaiS3KDerivedLaws.h/.cpp",
+    "provenance": "reformulacion propia de observacion externa; no medicion propia ni copia de puntos",
+    "measured": false,
+    "domains": ["filterCornerHz", "filterResonance", "filterPeakRatio", "filterPoles", "filter2Poles", "envelopeSeconds", "envelopeSustain", "lfoHz", "lfoDelayMs", "lfoCents", "keyTrackSemitonesPerOctave", "modWheelCents", "aftertouchCents", "velocityPitchCents", "programLoudnessDb"],
+    "tolerance": "sin medicion propia; declarada por derivedReading()",
+    "notes": [
+      "Filtro 1: ley de base 2 con 8 Hz en 0 y 12000 Hz en 99, mas key-follow derivado.",
+      "Filtro 2: inserto propio de dos secciones de un polo, sin compartir Q con el filtro 1.",
+      "Resonancia: realimentacion acotada declarada, pico derivado cerca del corte.",
+      "Envolventes: tres leyes derivadas, con sustain propio para la envolvente de amplitud.",
+      "LFO: velocidad, retardo y profundidad en cents con mapeo al destino del pool compartido.",
+      "Modulacion: rueda, aftertouch, velocidad y tecla con escala de cents derivada."
+    ]
+  },
+  "fxRouting": {
+    "source": "observacion estructural fuera del repo: PFXCHAN/KFXCHAN y sends del host",
+    "measured": false,
+    "busCount": 4,
+    "panelBuses": ["FX1", "FX2", "RV3", "RV4"],
+    "keygroupSelectors": ["PRG", "OFF", "FX1", "FX2", "RV3", "RV4"],
+    "hostFold": { "partReverbSend": ["FX1", "RV3", "RV4"], "partChorusSend": ["FX2"] },
+    "sendPolicy": "Los sends internos del motor COMPLEMENTAN, no sustituyen, a partReverbSend/partChorusSend del host. El motor publica sends y el rack del host aplica los FX derivados.",
+    "note": "Solo se modela el enrutado. No hay coeficientes ni tap sets de la EB16, ni medicion propia del rack; los efectos derivados propios se declaran en derivedFx."
+  },
+  "fxControlSurface": {
+    "source": "observacion externa de 2026-11-27: manual de servicio S2000/S3000XL/S3200XL/EB16 y proyectos abiertos Rosetta OS y S3000XL-VST/MAME",
+    "measured": false,
+    "scope": "control y enrutado solamente; ningun coeficiente, tabla o codigo de la EB16",
+    "observations": [
+      "La EB16 usa un DSP dedicado L7A1414 con SRAM, en el conector J4 de la CPU; expone 2 canales multiefecto y 2 canales solo reverb (4 reverbs en total).",
+      "El bus de expansion incluye datos/direcciones del V53, strobe de E/S, selectores de chip, senal de espera y audio serie de envio/retorno.",
+      "Encadenamiento documentado: FX1 puede alimentar RV3 y FX2 puede alimentar RV4; RV4 no puede tomar FX1.",
+      "Superficie de control observada: distorsion, EQ de 3 bandas, ring modulation, chorus/flange/phase/pitch-shift/autopan/rotary, delay mono/estereo/ping-pong, y reverb hall/room/gated/reverse con decay, damping HF/LF, pre-delay y diffusion."
+    ],
+    "note": "Rosetta OS (MIT) modela con codigo propio el motor de retardo L7A1045 de la S2000, no el DSP L7A1414 de la EB16; S3000XL-VST/MAME emulan la maquina base sin la tarjeta. No se ha copiado ninguno de esos materiales al repositorio."
+  },
+  "derivedFx": {
+    "source": "ABDShared/Code/DspEffects/{DspAkaiDerivedReverb,DspAkaiDerivedChorus,DspAkaiDerivedDelay}.h y adapters/AkaiDerivedFxAdapters.h",
+    "provenance": "derived",
+    "measured": false,
+    "tolerance": "sin medicion propia; comparacion funcional por pruebas internas, no equivalencia numerica con la EB16",
+    "cleanRoom": "Algoritmos propios inspirados en la superficie de control documentada; ningun coeficiente, tap set, curva, preset ni desensamblado del oraculo entra al repositorio.",
+    "hostIntegration": {
+      "rackEngines": { "AkaiDerivedReverb": 90, "AkaiDerivedChorus": 91, "AkaiDerivedDelay": 92, "AkaiS2000Delay": 93 },
+      "catalogIds": ["akai_eb16_reverb", "akai_eb16_mod", "akai_eb16_delay", "akai_s2000_delay"],
+      "reservedRange": "90..93, fuera del rango historico 0..30 del chassis",
+      "appliedBy": "DspMultiBusFxRack en las cuatro topologias del host; el motor S3K no procesa FX internamente",
+      "sends": "Los sends del motor complementan a partReverbSend/partChorusSend del host"
+    },
+    "engines": [
+      {
+        "id": "akai_eb16_reverb",
+        "label": "Akai EB16 Studio Reverb (derivado)",
+        "parameters": ["decaySeconds", "damping", "preDelayMs", "diffusion", "mix"],
+        "surfaceCovered": ["hall/room/gated/reverse", "decay", "HF damping", "pre-delay", "diffusion"]
+      },
+      {
+        "id": "akai_eb16_mod",
+        "label": "Akai EB16 Modulation (derivado)",
+        "parameters": ["rateHz", "depthMs", "spread", "mix"],
+        "surfaceCovered": ["chorus", "flange", "phase", "autopan"]
+      },
+      {
+        "id": "akai_eb16_delay",
+        "label": "Akai EB16 Delay (derivado)",
+        "parameters": ["timeSeconds", "feedback", "damping", "mode", "mix"],
+        "surfaceCovered": ["mono", "stereo", "ping-pong"]
+      }
+    ],
+    "note": "S56 conserva su AkaiS56FxProfile, S950 no tiene FX, Z4/Z8 queda cerrado con sus FX intactos y S3000XL usa estos tres efectos derivados propios."
+  },
+  "s2000DelayEngine": {
+    "source": "observacion externa de 2026-11-27: repositorio abierto yuyoi/Akai-S2000-Rosetta-OS (MIT), clonado solo en C:/Users/ajaba/AppData/Local/Temp/opencode/s3000xl_oracle/external",
+    "measured": false,
+    "scope": "dominio adicional de S2000; no es el DSP de la EB16 ni se confunde con el motor S3K",
+    "model": {
+      "chip": "L7A1045 (chip de voz de la S2000), bloque de retardo interno del registro A",
+      "line": "una linea circular unica de 65536 muestras a 44,1 kHz, sin allpass en serie",
+      "taps": "30 funciones de retardo con ganancia Q15 y enrutamiento a izquierda, derecha o realimentacion",
+      "stability": "suma de ganancias de realimentacion acotada; la comunidad la limita por debajo de la unidad",
+      "modulation": "pares de retardos con ganancias cruzadas para retardo fraccional, actualizados por tick",
+      "controls": "send/humedad, escala de tiempos, realimentacion y velocidad de LFO; ademas reversion por chunks para colas inversas"
+    },
+    "tolerance": "sin medicion propia; descripcion estructural de una implementacion comunitaria abierta",
+    "note": "Es un quinto dominio de estudio junto a S56, S950, S3000XL y Z4/Z8. No se han copiado sus tap sets, tablas, asm ni mediciones al repositorio; solo se registra la estructura para una ley derivada propia.",
+    "derivedImplementation": {
+      "id": "akaiS2000Delay",
+      "catalogId": "akai_s2000_delay",
+      "hostRackEngineId": 93,
+      "module": "ABDShared/Code/DspEffects/DspAkaiS2000DelayEngine.h",
+      "measured": false,
+      "tolerance": "sin medir",
+      "laws": {
+        "capacity": "siguiente potencia de dos mayor o igual que ceil(0.90*2.00*1.50*sr)+12; ningun literal de longitud del chip",
+        "taps": "cuatro retardos propios d_k = d0*(1+0.125*k), k=0..3",
+        "weights": "gaussiana normalizada w_k = exp(-((k-1)^2)/(2*1.1^2))/suma",
+        "feedback": "g = 0.92*x^2*(3-2*x), con x normalizado; cota explicita por debajo de la unidad",
+        "damping": "a = 0.03+0.55*d",
+        "interpolation": "Lagrange cubica de cuatro puntos calculada por muestra, sin tabla de fases",
+        "limiter": "x/(1+|x|) en la escritura de la linea y en la salida",
+        "modulation": "fase de LFO acumulada y retardo fraccional comun con peso decreciente por tap"
+      },
+      "surfaceCovered": ["timeSeconds", "timeScale", "feedback", "damping", "lfoRateHz", "lfoDepthSamples", "mode", "mix"],
+      "note": "Reformulacion propia de la superficie publica; no es una calibracion, ni replica taps, ganancias Q15, registros ni codigo del L7A1045."
+    }
   }
 }

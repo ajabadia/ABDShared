@@ -7,6 +7,9 @@ import { hideCoverHoverPopover, showCoverHoverPopover } from '../CoverPopup/cove
 import { buildFxCoverPopupData, findAlgorithmById, FX_CATEGORIES, getAllAlgorithms } from './multiBusFxRegistry.js';
 
 function resolveRackEngineId(a) {
+  // Un registro puede declarar su motor de destino aunque su fxId pertenezca
+  // a otra matriz (EB16/Z48). El id explicito manda y evita doble FX.
+  if (Number.isInteger(a.rackEngine)) return a.rackEngine;
   const m = { roland_boss_reverb: 10, roland_mt32_reverb: 11, roland_multi_chorus: 12, roland_tone_eq: 13, roland_jv_reverb: 14, roland_jv_chorus: 15, roland_gs_delay: 16, ms2000_chorus_flanger: 17, ms2000_ensemble: 18, ms2000_phaser: 19, ms2000_delay: 20, ms2000_distortion: 21, ms2000_eq: 22, neuron_silver_filter: 23, neuron_silver_freq: 24, neuron_silver_time: 25, neuron_slicer: 26, golana_reverb: 27, iterum_delay: 28, re201_wdf: 29, kr106_chorus: 30, space_echo: 2, bbd_chorus: 3, dimension_d: 3, stereo_flanger: 6, stereo_phaser: 6, midas_eq: 7, shelf_filter: 7, vitalizer: 7, akai_z48_reverb: 1, akai_z48_delay: 4, akai_z48_modulation: 3, akai_z48_dynamics: 8, akai_z48_tone: 7, akai_z48_pitch: 16 };
   if (m[a.id] !== undefined) return m[a.id];
   if (a.category === 'delay') return 4;

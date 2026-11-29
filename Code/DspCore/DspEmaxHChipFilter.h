@@ -2,9 +2,12 @@
   ==============================================================================
 
     DspEmaxHChipFilter.h
-    E-mu Emax II H-Chip dual hardware-slewed Q2.14 fixed-point biquad lowpass.
+    E-mu H-Chip dual Q2.14 fixed-point biquad lowpass, shared by Emax II and EOS.
     512-entry logarithmic cos(theta) LUT @ 39.0625 kHz, staggered poles (+/-36),
-    coefficient slewing (>> 6), asymmetric 16-bit inter-stage saturation.
+    log-encoded pole radius/angle interpolated at sample rate, unity DC gain and
+    asymmetric 16-bit inter-stage saturation. Encoding/decoding laws are our own
+    reformulation of public IIR encoding theory (US5170369A, ARMAdillo 1991);
+    no hardware tables or coefficients are reproduced, measured=false.
     Pure C++17/20, zero JUCE, zero heap, RT-safe, abd::dsp::IsFilterStage compliant.
 
   ==============================================================================
@@ -40,10 +43,18 @@ public:
         std::int32_t x1 { 0 }, x2 { 0 }, y1 { 0 }, y2 { 0 };
     };
 
+    /** Q8.8 logarithm of 1-a2 (pole radius distance) and 1+a1+a2 (pole angle). */
+    struct EncodedPair
+    {
+        std::int16_t radius { 0 }, angle { 0 };
+    };
+
     struct DualState
     {
         BiquadCoeffs current[2] {};
         BiquadCoeffs target[2] {};
+        EncodedPair encoded[2] {};
+        EncodedPair encTarget[2] {};
         BiquadState state[2] {};
     };
 
@@ -136,20 +147,17 @@ public:
 
         const float a1 = -2.0f * radius * cosTheta;
         const float a2 = radius * radius;
-        const float makeup = std::clamp(1.0f + 0.18f * (qSafe - 0.5f), 1.0f, 2.0f);
-        const float b0 = (1.0f + a1 + a2) * 0.25f * makeup;
-
-        const auto fx = [](float v) noexcept -> std::int16_t
-        {
-            return static_cast<std::int16_t>(std::clamp<std::int32_t>(static_cast<std::int32_t>(std::lround(v * 16384.0f)), -32768, 32767));
-        };
-        return { fx(b0), fx(2.0f * b0), fx(b0), fx(a1), fx(a2) };
+        const float poleDelta = std::max(1.0e-6f, 1.0f + a1 + a2);
+        const float b0 = poleDelta * 0.25f; // H(1) = (b0+b1+b2)/(1+a1+a2) = 1
+        return { fxCoeff(b0), fxCoeff(2.0f * b0), fxCoeff(b0), fxCoeff(a1), fxCoeff(a2) };
     }
 
     void computeTargets(float cutoffHz, float q, DualState& ds) const noexcept
     {
         ds.target[0] = computeStageCoeffs(cutoffHz, q, 0);
         ds.target[1] = computeStageCoeffs(cutoffHz, q, 1);
+        ds.encTarget[0] = encodeCoeffs(ds.target[0]);
+        ds.encTarget[1] = encodeCoeffs(ds.target[1]);
     }
 
     void initDualState(float cutoffHz, float q, DualState& ds) const noexcept
@@ -163,17 +171,59 @@ public:
     {
         ds.current[0] = ds.target[0];
         ds.current[1] = ds.target[1];
+        ds.encoded[0] = ds.encTarget[0];
+        ds.encoded[1] = ds.encTarget[1];
     }
 
     static float processDual(float input, DualState& ds) noexcept
     {
-        float y = processStage(input, ds.current[0], ds.target[0], ds.state[0]);
+        advanceEncoded(ds.current[0], ds.encoded[0], ds.encTarget[0]);
+        advanceEncoded(ds.current[1], ds.encoded[1], ds.encTarget[1]);
+        float y = processStage(input, ds.current[0], ds.state[0]);
         y = softSaturate(y);
-        y = processStage(y, ds.current[1], ds.target[1], ds.state[1]);
+        y = processStage(y, ds.current[1], ds.state[1]);
         return softSaturate(y);
     }
 
 private:
+    [[nodiscard]] static std::int16_t fxCoeff(float value) noexcept
+    {
+        return static_cast<std::int16_t>(std::clamp<std::int32_t>(
+            static_cast<std::int32_t>(std::lround(value * 16384.0f)), -32768, 32767));
+    }
+
+    /** Log-coding of 1-a2 (radius distance) and 1+a1+a2 (angle distance), Q8.8. */
+    [[nodiscard]] static EncodedPair encodeCoeffs(const BiquadCoeffs& c) noexcept
+    {
+        const float a1 = static_cast<float>(c.a1) / 16384.0f;
+        const float a2 = static_cast<float>(c.a2) / 16384.0f;
+        const auto q8 = [](float distance) noexcept -> std::int16_t
+        {
+            const float v = std::log2(std::max(distance, 1.0e-6f)) * 256.0f;
+            return static_cast<std::int16_t>(std::lround(std::clamp(v, -8192.0f, 512.0f)));
+        };
+        return { q8(std::max(1.0e-6f, 1.0f - a2)),
+                 q8(std::max(1.0e-6f, 1.0f + a1 + a2)) };
+    }
+
+    [[nodiscard]] static BiquadCoeffs decodeCoeffs(const EncodedPair& e) noexcept
+    {
+        const float radiusDist = std::exp2(static_cast<float>(e.radius) / 256.0f);
+        const float poleDelta = std::exp2(static_cast<float>(e.angle) / 256.0f);
+        const float a2 = 1.0f - radiusDist;
+        const float a1 = poleDelta - 1.0f - a2;
+        const float b0 = poleDelta * 0.25f; //ganancia DC unitaria
+        return { fxCoeff(b0), fxCoeff(2.0f * b0), fxCoeff(b0), fxCoeff(a1), fxCoeff(a2) };
+    }
+
+    static void advanceEncoded(BiquadCoeffs& current, EncodedPair& encoded, const EncodedPair& target) noexcept
+    {
+        if (encoded.radius == target.radius && encoded.angle == target.angle) return; //sin movimiento, sin redecodear
+        encoded.radius = slewCoeff(encoded.radius, target.radius);
+        encoded.angle = slewCoeff(encoded.angle, target.angle);
+        current = decodeCoeffs(encoded);
+    }
+
     static std::int16_t slewCoeff(std::int16_t current, std::int16_t target) noexcept
     {
         const std::int32_t delta = static_cast<std::int32_t>(target) - static_cast<std::int32_t>(current);
@@ -188,14 +238,8 @@ private:
         return static_cast<std::int32_t>(std::clamp<std::int64_t>(acc >> 14, -32768, 32767));
     }
 
-    static float processStage(float input, BiquadCoeffs& current, const BiquadCoeffs& target, BiquadState& state) noexcept
+    static float processStage(float input, const BiquadCoeffs& current, BiquadState& state) noexcept
     {
-        current.b0 = slewCoeff(current.b0, target.b0);
-        current.b1 = slewCoeff(current.b1, target.b1);
-        current.b2 = slewCoeff(current.b2, target.b2);
-        current.a1 = slewCoeff(current.a1, target.a1);
-        current.a2 = slewCoeff(current.a2, target.a2);
-
         const std::int32_t x = static_cast<std::int32_t>(quantize16ToInt(input));
         const std::int64_t acc = static_cast<std::int64_t>(current.b0) * x
             + static_cast<std::int64_t>(current.b1) * state.x1

@@ -57,12 +57,16 @@ describe('FxFaceplates & FxFaceplateModal', () => {
     const fp1 = mountFxFaceplate(container, re201Bridge);
     expect(fp1).toBeInstanceOf(Re201Faceplate);
     expect(container.querySelector('.abd-re201-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
+    expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
     fp1.destroy();
 
     const zitaBridge = createMemoryFxBridge(getFxDescriptor('zita'), { decay: 0.5 });
     const fp2 = mountFxFaceplate(container, zitaBridge);
     expect(fp2).toBeInstanceOf(ZitaReverbFaceplate);
     expect(container.querySelector('.abd-zita-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
+    expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
     fp2.destroy();
 
     const bbdBridge = createMemoryFxBridge(getFxDescriptor('bbd_chorus'), { rate: 0.3 });
@@ -93,18 +97,22 @@ describe('FxFaceplates & FxFaceplateModal', () => {
     const fp7 = mountFxFaceplate(container, eqBridge);
     expect(fp7).toBeInstanceOf(MidasEqFaceplate);
     expect(container.querySelector('.abd-midas-eq-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
+    expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
     fp7.destroy();
 
     const compBridge = createMemoryFxBridge(getFxDescriptor('fair_comp'), { thresh: 0.5 });
     const fp8 = mountFxFaceplate(container, compBridge);
     expect(fp8).toBeInstanceOf(FairCompFaceplate);
     expect(container.querySelector('.abd-fair-comp-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
     fp8.destroy();
 
     const moodBridge = createMemoryFxBridge(getFxDescriptor('mood_filter'), { cutoff: 0.7 });
     const fp9 = mountFxFaceplate(container, moodBridge);
     expect(fp9).toBeInstanceOf(MoodFilterFaceplate);
     expect(container.querySelector('.abd-mood-filter-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
     fp9.destroy();
 
     for (const [id, cls] of [
@@ -129,6 +137,8 @@ describe('FxFaceplates & FxFaceplateModal', () => {
       const fp = mountFxFaceplate(container, createMemoryFxBridge(getFxDescriptor(id)));
       expect(fp).toBeInstanceOf(RolandLa50FxFaceplate);
       expect(container.querySelector(cls)).toBeTruthy();
+      expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
+      expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
       fp.destroy();
     }
 
@@ -140,6 +150,8 @@ describe('FxFaceplates & FxFaceplateModal', () => {
     const fp10 = mountFxFaceplate(container, genericBridge);
     expect(fp10).toBeInstanceOf(GenericFxFaceplate);
     expect(container.querySelector('.abd-generic-fx-faceplate')).toBeTruthy();
+    expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
+    expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
     fp10.destroy();
   }, 15000);
 

@@ -163,6 +163,14 @@ if(ABDSHARED_BUILD_DSPEFFECTS_TESTS)
             target_link_options(ABDShared_DspEffects_Tests PRIVATE "-Wl,--stack,16777216")
         endif()
     endif()
+
+    # Dominio L7A1045 (S2000): suite propia, sin tocar la suite general.
+    add_executable(ABDShared_AkaiS2000Delay_Tests
+        DspEffects/DspAkaiS2000DelayTests.cpp
+    )
+    target_link_libraries(ABDShared_AkaiS2000Delay_Tests PRIVATE ABDShared::DspEffects)
+    target_compile_features(ABDShared_AkaiS2000Delay_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_AkaiS2000Delay_Tests COMMAND ABDShared_AkaiS2000Delay_Tests)
 endif()
 
 # ==============================================================================

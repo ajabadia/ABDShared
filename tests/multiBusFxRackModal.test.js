@@ -193,7 +193,7 @@ describe('MultiBusFxRackModal 3-Level Polymorphic Component', () => {
     }
     modal.destroy();
   });
-  it('registra las 6 familias Z48 (84..89) en la matriz compartida', () => {
-    for (const [id, fxId, rackEngine] of [['akai_z48_reverb',84,1],['akai_z48_delay',85,4],['akai_z48_modulation',86,3],['akai_z48_dynamics',87,8],['akai_z48_tone',88,7],['akai_z48_pitch',89,16]]) { const a = findAlgorithmById(id); expect(a?.fxId).toBe(fxId); expect(a?.rackEngine).toBe(rackEngine); expect(RACK_PICKER_ENGINES.find((e) => e.id === id)?.rackEngine).toBe(rackEngine); }
+  it('registra Z48 (84..89), EB16 (82/83/90 -> 90/91/92) y S2000 (91 -> 93)', () => {
+    for (const [id, fxId, rackEngine] of [['akai_z48_reverb',84,1],['akai_z48_delay',85,4],['akai_z48_modulation',86,3],['akai_z48_dynamics',87,8],['akai_z48_tone',88,7],['akai_z48_pitch',89,16],['akai_eb16_reverb',82,90],['akai_eb16_mod',83,91],['akai_eb16_delay',90,92],['akai_s2000_delay',91,93]]) { const a = findAlgorithmById(id); expect(a?.fxId).toBe(fxId); expect(a?.rackEngine).toBe(rackEngine); expect(RACK_PICKER_ENGINES.find((e) => e.id === id)?.rackEngine).toBe(rackEngine); if (id === 'akai_s2000_delay') expect(getFxDescriptor(id).params.length).toBeGreaterThanOrEqual(7); }
   });
 });

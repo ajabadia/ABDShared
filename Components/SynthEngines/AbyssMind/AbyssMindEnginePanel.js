@@ -10,12 +10,14 @@ import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { ABYSSMIND_ARCHETYPES, ABYSSMIND_MANIFEST, randomizeAbyssMindPatch } from './abyssMindParamSpecs.js';
 import { AbyssMindSynthView } from './abyssMindSynthView.js';
 import { AbyssMindModMatrixView } from './abyssMindModMatrixView.js';
+import { createAbyssMindBrowserBridge } from './abyssMindSysexBankStore.js';
 
 export { ABYSSMIND_MANIFEST };
 
 export class AbyssMindEnginePanel {
   constructor(container, bridge, options = {}) {
-    this.bridge = bridge;
+    this.rawBridge = bridge;
+    this.bridge = createAbyssMindBrowserBridge(bridge);
     this.options = options;
     this.synthView = null;
     this.modView = null;
@@ -25,8 +27,9 @@ export class AbyssMindEnginePanel {
     this.compareSavedPatch = null;
 
     const showHeader = options.showHeaderBar !== false && !options.hideHeader;
-    this.shell = new UnitEngineShell(container, bridge, {
+    this.shell = new UnitEngineShell(container, this.bridge, {
       engineTypeId: 'abyssmind_synth',
+      rawBridge: this.rawBridge,
       locale: options.locale,
       initialTab: options.initialTab || 'synth',
       showHeaderBar: showHeader,
@@ -47,7 +50,7 @@ export class AbyssMindEnginePanel {
         this.synthView?.sync(state);
         this.modView?.sync(state);
         if (Array.isArray(state?.voices)) this.setVoiceStates(state.voices);
-        const presetName = bridge?.getPresetName?.() || state?.presetName;
+        const presetName = this.bridge?.getPresetName?.() || state?.presetName;
         if (presetName && this.lcdEl) this.lcdEl.textContent = presetName;
       },
       onParamVisual: (key, value) => this.synthView?.setParamVisual(key, value),

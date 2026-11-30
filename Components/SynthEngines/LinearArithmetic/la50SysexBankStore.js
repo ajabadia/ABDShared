@@ -168,7 +168,7 @@ export function createLa50BrowserBridge(baseBridge, engineTypeId = baseBridge?.g
     getCoverUrl: () => (engineTypeId === 'cm32_synth' || Number(baseBridge.getParam?.('modelProfile')) >= 1 ? '/assets/models/roland-cm32.webp' : coverUrl),
     selectBrowserItem: async (item) => applyItemToBridge(item),
     auditionBrowserItem: async (item, note = 60) => { if (await applyItemToBridge(item)) setTimeout(() => baseBridge.auditionNote?.(note, 0.85, 220), 65); },
-    importBankArchive: async (fileName, buffer) => { const entry = registerImportedD50Bank(fileName, buffer, coverUrl, engineTypeId); if (entry?.items?.[0]) await applyItemToBridge(entry.items[0]); return entry; },
+    importBankArchive: async (fileName, buffer) => { const entry = registerImportedD50Bank(fileName, buffer, coverUrl, engineTypeId); if (entry) baseBridge.saveWorkingDirBankFile?.(engineTypeId, fileName, buffer); if (entry?.items?.[0]) await applyItemToBridge(entry.items[0]); return entry; },
     exportCurrentSyxBytes: () => { let hex = lastHex; try { const live = JSON.parse(baseBridge.getStateJson?.() || '{}')?.[cfg.hexKey]; if (live?.length === cfg.rawSize * 2) hex = live; } catch { /* ignore */ } const raw = cfg.hexToBytes(hex), n = baseBridge.getPresetName?.() || cfg.factoryNames[0]; return raw ? cfg.encodeSyx(raw, n) : cfg.encodeHex(hex, n); },
     createBankManagerHostBridge: () => createLa50BankManagerHostBridge(baseBridge, lastHex, engineTypeId),
   });

@@ -2,7 +2,7 @@
 
 > **Tipo:** Seguimiento (plan maestro del repositorio `ABDShared`)  
 > **Alcance:** Suite `ABDSynths` (`ABDMCX0X`, `ABDOmegaUnified`, `ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`)  
-> **Estado (`2026-11-30`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.5`) en planificación** (unificación aséptica de motores `SynthCore` + contratos hardware)  
+> **Estado (`2026-11-30`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.6`) completado** · **Bloque 5 (`T5.1`..`T5.5`) en curso**  
 > **Documentos de referencia:** [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · [`Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md`](Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) · [`Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)
 
 ---
@@ -78,6 +78,19 @@
   - Creado el contrato hardware [`ABDEep/Source/DSP/DeepMindChordAdapter.h`](../ABDEep/Source/DSP/DeepMindChordAdapter.h) (`Memory` / `Major`..`7th`, captura y acceso al motor ampliado para `AbyssMind`, listo también para `ABDMS2000`).
 - [x] **`T4.4` — Completar paridad en `AbyssMindSoundEngine` (`ABDShared::AbyssMindSynth` / `ABDMCX0X`):** (`2026-11-30`)
   - Integrado el BBD Stereo Chorus puro (`abd::dsp::Chorus` de `ABDShared::DspEffects`) en `renderBlock`, matriz de modulación de 8 buses (`mod.<0..7>.{source,destination,depth}`), 12 presets de fábrica y cargador de SysEx DeepMind 12 (`loadDeepMindSysEx`) sin depender de JUCE.
-- [x] **`T4.5` — Sub-pestañas profundas `Edit` (`osc`, `vcf`, `env`, `lfo`, `poly`) en `AbyssMind`:** (`2026-11-30`)
-  - Añadida pestaña `Edit` en `AbyssMindEnginePanel` con 5 sub-pestañas `UnitKit` (`createKitSubTabs`) y enlazados en `AbyssMindSoundEngine` los parámetros profundos de `SynthVoiceParams` (`oscSync`, `osc1Range`/`osc2Range`, `vcfVoicingMode`, `vcfMoogSubMode`/`vcfKorgSubMode`, `vcfOversample`, `env3*`, `triggerMode`, `lfo2*`, `portaMode`, `pitchBendUp/Down`, `vcaVelSens`, `driftRate`), manteniendo intacto el panel hardware de `ABDEep`.
-- [ ] **`T4.6` — Gestión de librerías externas de presets (`.syx` / `.abdbank`):** importar, previsualizar y organizar bancos de terceros sobre el navegador de presets `UnitKit`.
+- [x] **`T4.5` — Sistema declarativo de bloques `UnitKit` (`unitKitBlocks.js`) y paridad completa `AbyssMind` / `ABDEep`:** (`2026-11-30`)
+  - Implementado el sistema declarativo de bloques expandibles en `UnitKit` (`unitKitBlocks.js` + `unitKitRegistry.js` + `unitKitControls.js` + `unit-kit.css`) con `controlMap`, `expandMode` (`inline`/`drawer`/`always`), condiciones reactivas `when` (`hide`/`disable`) y botón chevron SVG nativo.
+  - Definidos los 11 bloques SSOT de `AbyssMind` (`abyssMindBlocks.js`: `osc1`, `osc2`, `vcf`, `hpf`, `vca`, `lfo1`, `lfo2`, `poly`, `env1`, `env2`, `env3`), enlazados 1:1 con `SynthVoiceParams` en `AbyssMindSoundEngine` y con el adaptador APVTS/faders de `ABDEep` (`abdeep_unitkit.js`, `abdeep_abyssmind_host.js`).
+- [x] **`T4.6` — Librerías externas `.syx`/`.abdbank`, C++ SysEx SSOT y gestor universal `ABDBankManager`:** (`2026-11-30`)
+  - Implementados `abyssMindSysexCodec.js`, `abyssMindSysexBankStore.js` y `dm12SyxHex` en `AbyssMindSoundEngine::deserializeStateJson()` como SSOT C++ de importación/exportación SysEx (291/242 bytes + 8 buses Mod Matrix).
+  - Integrado `bankManagerEmbedLauncher.js` en `EnginePresetBrowser` para abrir el CRUD universal `ABDBankManager` desde cualquier motor con puente (`AbyssMind`, `LA-50`, `CM-32L`), y persistencia recursiva multi-motor en `<workingDirectory>/Banks/` (`McxLibraryService`, `McxHostBridge`).
+
+---
+
+### Bloque 5 — Adopción del Sistema de Bloques `UnitKit`, Integración Viva `ABDBankManager` y Consolidación de Suite
+
+- [x] **`T5.1`** — Materialización de `ABDBankManager` (`WebUI/abdbank/root.html`, `sync:abdbank`) e hidratación automática de bancos SysEx desde `<workingDirectory>/Banks/` en `ABDMCX0X` (`McxNativeSysexBankHydrator.ts`). (`2026-11-30`)
+- [ ] **`T5.2`** — Activación visual del sistema de bloques `UnitKit` (`abyssMindBlocks.js` + `abdeep_abyssmind_host.js`) en el panel principal de `ABDEep` (faders verticales + drawer lateral `EDIT`).
+- [ ] **`T5.3`** — Adopción de bloques declarativos expandibles (`unitKitBlocks.js` con chevron SVG + `when`) en los motores principales de `ABDMCX0X` (`MS2000`, `LA-50`/`CM-32L`, `JV-880`, `TB-303`, `Minimoog`).
+- [ ] **`T5.4`** — Puentes CRUD `ABDBankManager` para el resto de motores SysEx (`JV-880`, `MS2000`, `CZ-101`, `JUNiO601`) y pruebas E2E de ida y vuelta `.syx`/`.abdbank`.
+- [ ] **`T5.5`** — Auditoría final de suite: límites `< 200L`, `0 #hex`/`rgb` en CSS, paridad Claro/Oscuro y smoke tests de build.

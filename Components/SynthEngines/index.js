@@ -18,12 +18,13 @@ export {
 
 export { StructuredRomplerPanel, createStructuredRomplerPanel, createJv880EnginePanel } from './StructuredRompler/structuredRomplerPanel.js';
 export { JV880_FACTORY_NAMES, JV880_WAVE_NAMES, parseJv880SyxBuffer, encodeJv880PatchToDt1Syx } from './StructuredRompler/jv880SysexCodec.js';
-export { createJv880BrowserBridge } from './StructuredRompler/jv880SysexBankStore.js';
+export { createJv880BrowserBridge, registerImportedJv880Bank } from './StructuredRompler/jv880SysexBankStore.js';
 
 export { Mcs48EnginePanel, createMcs48EnginePanel } from './Mcs48/Mcs48EnginePanel.js';
 export { MCS48_PARAMETERS_SPEC, MCS48_PARAM_LOOKUP, MCS48_VOICE_PARAMS, MCS48_TELEMETRY_KEYS } from './Mcs48/mcs48ParamSpecs.js';
 
 export { La50EnginePanel, createLa50EnginePanel } from './LinearArithmetic/La50EnginePanel.js';
+export { registerImportedD50Bank } from './LinearArithmetic/la50SysexBankStore.js';
 
 export { Tb303EnginePanel, createTb303EnginePanel } from './Tb303/Tb303EnginePanel.js';
 export {
@@ -74,6 +75,13 @@ export { AbyssMindModMatrixView } from './AbyssMind/abyssMindModMatrixView.js';
 export {
   ABYSSMIND_SYNTH_ROWS, ABYSSMIND_PARAM_SPECS, ABYSSMIND_ARCHETYPES, randomizeAbyssMindPatch,
 } from './AbyssMind/abyssMindParamSpecs.js';
+export {
+  parseDeepMindSyxBuffer, encodeDeepMindSingleSyx, unpackDeepMind7Bit, packDeepMind7Bit, bytesToHex, hexToBytes242,
+} from './AbyssMind/abyssMindSysexCodec.js';
+export {
+  createAbyssMindBrowserBridge, createAbyssMindBankManagerHostBridge,
+  registerImportedAbyssMindBank, clearImportedAbyssMindBanks,
+} from './AbyssMind/abyssMindSysexBankStore.js';
 
 export { MinMgEnginePanel, createMinMgEnginePanel } from './MinMg/MinMgEnginePanel.js';
 export { MINMG_PARAM_SPECS } from './MinMg/minMgParamSpecs.js';

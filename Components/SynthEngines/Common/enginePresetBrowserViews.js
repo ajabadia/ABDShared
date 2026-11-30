@@ -80,6 +80,7 @@ export function renderBrowserRightFiltersHtml(state, facets) {
         <button type="button" class="abd-epb-seg-btn" data-mode="drum_map" aria-pressed="${state.modeFilter === 'drum_map'}">Drum (${facets.drumCount})</button>
       </div>` : ''}
     ${state.favCount > 0 ? `<button type="button" class="abd-engine-btn" data-act="fav-only" aria-pressed="${state.favOnly}">${state.favOnly ? BANK_ICONS.starFilled : BANK_ICONS.star}<span>Fav (${state.favCount})</span></button>` : ''}
+    ${state.hasBankManager ? `<button type="button" class="abd-engine-btn" data-act="open-bank-manager" title="${es ? 'Abrir Gestor Universal de Bancos (CRUD)' : 'Open Universal Bank Manager (CRUD)'}">${BANK_ICONS.database}<span>Bank Manager</span></button>` : ''}
     <div class="abd-epb-seg" role="group" aria-label="${es ? 'Vista' : 'View'}">${vb('grid', BANK_ICONS.viewGrid, es ? 'Vista matriz' : 'Grid view')}${vb('list', BANK_ICONS.viewTable, es ? 'Vista líneas' : 'List view')}${vb('grouped', BANK_ICONS.viewGrouped, es ? 'Agrupado por tipo' : 'Grouped by type')}</div>
     <div class="abd-epb-seg" role="group" aria-label="${es ? 'Ordenar' : 'Sort'}">${st('alpha', BANK_ICONS.sortAlpha, es ? 'Orden alfabético' : 'Sort A-Z')}${st('bank', BANK_ICONS.sortBank, es ? 'Ordenar por banco' : 'Sort by bank')}${st('type', BANK_ICONS.sortType, es ? 'Ordenar por tipo' : 'Sort by type')}</div>`;
 }

@@ -141,7 +141,7 @@ export function createJv880BrowserBridge(baseBridge) {
     getCoverUrl: () => coverUrl,
     selectBrowserItem: async (item) => applyItem(item),
     auditionBrowserItem: async (item, note = 60) => { if (await applyItem(item)) setTimeout(() => baseBridge.auditionNote?.(note, 0.85, 220), 65); },
-    importBankArchive: async (fileName, buffer) => { const entry = registerImportedJv880Bank(fileName, buffer, coverUrl); if (entry?.items?.[0]) await applyItem(entry.items[0]); return entry; },
+    importBankArchive: async (fileName, buffer) => { const entry = registerImportedJv880Bank(fileName, buffer, coverUrl); if (entry) baseBridge.saveWorkingDirBankFile?.('jv880_synth', fileName, buffer); if (entry?.items?.[0]) await applyItem(entry.items[0]); return entry; },
     exportCurrentSyxBytes: () => {
       const name = baseBridge.getPresetName?.() || JV880_FACTORY_NAMES[0];
       return encodeJv880PatchToDt1Syx(lastRaw || createInitJv880Raw498(name), name);

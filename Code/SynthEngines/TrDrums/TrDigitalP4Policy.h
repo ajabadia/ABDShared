@@ -1,0 +1,34 @@
+#pragma once
+
+// Politica derivada de los modelos P4 (SP-12 / DMX / RZ-1).
+// Todo lo aqui declarado es diseno propio con measured=false: no reproduce
+// curvas, coeficientes ni configuraciones leidas de las ROM del corpus.
+
+namespace abd::engines
+{
+inline constexpr int kP4FirstModel = 4;
+inline constexpr int kP4Sp12Model = 4;
+inline constexpr int kP4DmxModel = 5;
+inline constexpr int kP4Rz1Model = 6;
+
+[[nodiscard]] inline bool isP4Model(int model) noexcept
+{
+    return model >= kP4FirstModel && model <= kP4Rz1Model;
+}
+
+// Corte maestro derivado: mas cerrado en los modelos de 12 bits sintetizados.
+[[nodiscard]] inline float p4CutoffHz(int model) noexcept
+{
+    return model == kP4Sp12Model ? 12500.0f : (model == kP4DmxModel ? 13500.0f : 11500.0f);
+}
+
+// SP-12/DMX/RZ-1 usan velocity continua, sin acento de 707/727.
+[[nodiscard]] inline bool p4UsesContinuousVelocity(int model) noexcept { return isP4Model(model); }
+
+// Agrupa closed/open hat como en el resto de la familia digital.
+[[nodiscard]] inline int p4MuteGroup(int model, int pad) noexcept
+{
+    if (!isP4Model(model)) return 0;
+    return (pad == 11 || pad == 12) ? 1 : 0;
+}
+} // namespace abd::engines

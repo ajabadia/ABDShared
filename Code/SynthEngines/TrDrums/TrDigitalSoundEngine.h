@@ -1,6 +1,7 @@
 #pragma once
 
 #include "SynthEngines/ISoundEngine.h"
+#include "TrDigitalP4Policy.h"
 #include "TrDigitalPcmBanks.h"
 
 #include <array>
@@ -32,7 +33,7 @@ public:
     enum class ControlInputId : std::uint16_t { None = 0, CutoffOffset, DecayOffset, VolumeOffset, PanOffset, kCount };
     static constexpr std::size_t kControlSlotCount = static_cast<std::size_t>(ControlInputId::kCount);
     static constexpr int kPadCount = 16;
-    static constexpr int kPresetCount = 4;
+    static constexpr int kPresetCount = 7;
 
     TrDigitalSoundEngine() noexcept;
     ~TrDigitalSoundEngine() override = default;
@@ -41,7 +42,7 @@ public:
     void reset() noexcept override;
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override { return "tr_digital_synth"; }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABD TR Digital (707/727/505/626)"; }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABD TR Digital (707/727/505/626 + P4)"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return true; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override
     {

@@ -1,4 +1,5 @@
 #include "TrDigitalSoundEngine.h"
+#include "TrDigitalParamKeys.h"
 #include "SynthCore/MiniJsonParser.h"
 
 #include <algorithm>
@@ -7,6 +8,10 @@
 
 namespace abd::engines
 {
+using trdigital_detail::groupLevelKey;
+using trdigital_detail::padLevelKey;
+using trdigital_detail::padTuneKey;
+
 namespace
 {
 constexpr EngineControlInputDescriptor kControlInputs[] = {
@@ -16,47 +21,9 @@ constexpr EngineControlInputDescriptor kControlInputs[] = {
     { 4, "pan_offset",    "Part Pan",      abd::synth::role::kPartPan,      -1.0f, 1.0f, 1.0f },
 };
 constexpr const char* kMachineNames[TrDigitalSoundEngine::kPresetCount] = {
-    "TR-707 Kit", "TR-727 Kit", "TR-505 Kit", "TR-626 Kit"
+    "TR-707 Kit", "TR-727 Kit", "TR-505 Kit", "TR-626 Kit",
+    "SP-12 Kit", "DMX Kit", "RZ-1 Kit"
 };
-
-[[nodiscard]] bool parsePadDigits(std::string_view digits, int& pad) noexcept
-{
-    if (digits.empty() || digits.size() > 2) return false;
-    int v = 0;
-    for (const char c : digits) { if (c < '0' || c > '9') return false; v = v * 10 + (c - '0'); }
-    if (v >= TrDigitalSoundEngine::kPadCount) return false;
-    pad = v;
-    return true;
-}
-
-[[nodiscard]] bool padLevelKey(std::string_view key, int& pad) noexcept
-{
-    if (key.starts_with("padLevel")) return parsePadDigits(key.substr(8), pad);
-    if (key.starts_with("padVol")) return parsePadDigits(key.substr(6), pad);
-    if (key.starts_with("pad") && key.ends_with(".level")) return parsePadDigits(key.substr(3, key.size() - 9), pad);
-    if (key.starts_with("pad") && key.ends_with(".vol")) return parsePadDigits(key.substr(3, key.size() - 7), pad);
-    if (key.starts_with("p") && key.ends_with(".level")) return parsePadDigits(key.substr(1, key.size() - 7), pad);
-    return false;
-}
-
-[[nodiscard]] bool padTuneKey(std::string_view key, int& pad) noexcept
-{
-    if (key.starts_with("padTune")) return parsePadDigits(key.substr(7), pad);
-    if (key.starts_with("pad") && key.ends_with(".tune")) return parsePadDigits(key.substr(3, key.size() - 8), pad);
-    return false;
-}
-
-[[nodiscard]] bool groupLevelKey(std::string_view key, int& grp) noexcept
-{
-    std::string_view digits;
-    if (key.starts_with("groupVol")) digits = key.substr(8);
-    else if (key.starts_with("groupLevel")) digits = key.substr(10);
-    else if (key.starts_with("grp") && key.ends_with(".level")) digits = key.substr(3, key.size() - 9);
-    else return false;
-    if (digits.empty() || digits.size() > 1 || digits[0] < '0' || digits[0] > '7') return false;
-    grp = digits[0] - '0';
-    return true;
-}
 
 [[nodiscard]] int padToGroup(int pad) noexcept
 {
@@ -109,7 +76,7 @@ bool TrDigitalSoundEngine::loadFactoryPreset(int index) noexcept
     currentPresetIndex_ = index;
     patch_ = {};
     patch_.machineModel = index;
-    patch_.cutoffHz = (index >= 2) ? 12000.0f : 16000.0f;
+    patch_.cutoffHz = isP4Model(index) ? p4CutoffHz(index) : ((index >= 2) ? 12000.0f : 16000.0f);
     setPresetName(kMachineNames[index]);
     syncCoreControls();
     return true;
@@ -153,7 +120,7 @@ bool TrDigitalSoundEngine::setParamByKey(std::string_view key, float value) noex
     if (key == "machineModel" || key == "model" || key == "machine")
     {
         patch_.machineModel = std::clamp(static_cast<int>(std::round(value)), 0, kPresetCount - 1);
-        if (patch_.machineModel != 3) patch_.padTuneSemi.fill(0.0f);
+        if (patch_.machineModel != 3 && !isP4Model(patch_.machineModel)) patch_.padTuneSemi.fill(0.0f);
         setPresetName(kMachineNames[patch_.machineModel]);
         return true;
     }
@@ -256,11 +223,14 @@ void TrDigitalSoundEngine::noteOn(int midiNote, float velocity01, float accent01
     const float accent = std::clamp(accent01, 0.0f, 1.0f);
     const float padVol = patch_.padLevels[static_cast<std::size_t>(pad)];
     const float level = (isAccentMachine() ? ((accent > 0.5f) ? 1.0f : 0.62f) * (0.8f + 0.2f * vel) : vel) * padVol;
-    const float tune = (patch_.machineModel == 3 ? patch_.padTuneSemi[static_cast<std::size_t>(pad)] : 0.0f) + transport_.masterTuneSemitones;
+    const bool tunable = (patch_.machineModel == 3) || p4UsesContinuousVelocity(patch_.machineModel);
+    const float tune = (tunable ? patch_.padTuneSemi[static_cast<std::size_t>(pad)] : 0.0f) + transport_.masterTuneSemitones;
     const float rate = std::clamp(std::exp2(tune / 12.0f), 0.25f, 4.0f);
-    const int muteGroup = (patch_.machineModel == 1)
-        ? ((pad == 12 || pad == 13) ? abd::trdrums::TrDigitalPcmBanks::kWhistleMuteGroup : 0)
-        : ((pad == 11 || pad == 12) ? abd::trdrums::TrDigitalPcmBanks::kHatMuteGroup : 0);
+    const int muteGroup = isP4Model(patch_.machineModel)
+        ? p4MuteGroup(patch_.machineModel, pad)
+        : ((patch_.machineModel == 1)
+            ? ((pad == 12 || pad == 13) ? abd::trdrums::TrDigitalPcmBanks::kWhistleMuteGroup : 0)
+            : ((pad == 11 || pad == 12) ? abd::trdrums::TrDigitalPcmBanks::kHatMuteGroup : 0));
     pcm_.trigger(patch_.machineModel, pad, level, rate, muteGroup);
 }
 

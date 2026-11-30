@@ -104,11 +104,11 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     description: 'Caja de ritmos híbrida Roland TR-909: bombo punchy con click analógico + barrido y caja resonante modelada.',
   },
   tr_digital_synth: {
-    typeId: 'tr_digital_synth', displayName: 'Roland TR-Digital Series (707/727/505/626)', shortBadge: 'TRD',
+    typeId: 'tr_digital_synth', displayName: 'ABD TR Digital (707/727/505/626 + P4 SP-12/DMX/RZ-1)', shortBadge: 'TRD',
     category: 'drum_machine', accentToken: 'var(--color-cat-7)',
     iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="6" height="3" rx="1"/><circle cx="15" cy="14" r="1.8"/><circle cx="19" cy="14" r="1.8"/><line x1="4" y1="13" x2="11" y2="13"/></svg>',
     defaultImage: '/assets/models/roland-tr707.webp',
-    description: 'Motor digital multi-modelo PCM de 8 bits: TR-707 estándar, percusión latina TR-727, TR-505 y afinación TR-626.',
+    description: 'Motor digital multi-modelo PCM: TR-707/727/505/626 y P4 (SP-12, DMX, RZ-1) con ley de 12 bits derivada (measured=false).',
   },
   minimoog_synth: {
     typeId: 'minimoog_synth', displayName: 'ABD MinMg Model D Analog Mono', shortBadge: 'MOOG',

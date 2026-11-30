@@ -10,6 +10,7 @@ import { EngineHeaderBar } from '../Common/engineHeaderBar.js';
 import { EnginePresetBrowser } from '../Common/enginePresetBrowser.js';
 import { getEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { TR808_SPECS, TR909_SPECS, getTrDigitalSpecs } from './trDrumsParamSpecs.js';
+import { resolveTrDigitalP4Cover } from './trDrumsP4Covers.js';
 
 // Kit covers for the digital drum voice, indexed like machineModel (707/727/505/626).
 export const TR_DIGITAL_KIT_COVERS = Object.freeze([
@@ -24,6 +25,9 @@ export function resolveTrDigitalKitModel(presetName = '', machineModel = 0) {
   if (n.includes('727')) return 1;
   if (n.includes('505')) return 2;
   if (n.includes('626')) return 3;
+  if (n.includes('SP-12') || n.includes('SP12')) return 4;
+  if (n.includes('DMX')) return 5;
+  if (n.includes('RZ-1') || n.includes('RZ1')) return 6;
   return Number.isFinite(machineModel) ? machineModel : 0;
 }
 
@@ -70,7 +74,8 @@ export class TrDrumsEnginePanel {
     const pName = this.bridge.getPresetName?.() || '';
     const m = resolveTrDigitalKitModel(pName, st.machineModel);
     this.currentModel = m;
-    const badge = m === 1 ? 'LATIN 727' : m === 2 ? 'COMPACT 505' : m === 3 ? 'TUNED 626' : 'DIGITAL 707';
+    const badges = ['DIGITAL 707', 'LATIN 727', 'COMPACT 505', 'TUNED 626', 'P4 SP-12', 'P4 DMX', 'P4 RZ-1'];
+    const badge = badges[m] || badges[0];
     return { tid, specs: getTrDigitalSpecs(m), badge };
   }
 
@@ -162,7 +167,7 @@ export class TrDrumsEnginePanel {
     const bridgeUrl = this.bridge.getCoverUrl?.() || '';
     const engineDefault = getEngineMetadata('tr_digital_synth')?.defaultImage || '';
     if (bridgeUrl && bridgeUrl !== engineDefault && !TR_DIGITAL_KIT_COVERS.includes(bridgeUrl)) return bridgeUrl;
-    return TR_DIGITAL_KIT_COVERS[model] || TR_DIGITAL_KIT_COVERS[0];
+    return resolveTrDigitalP4Cover('', model) || TR_DIGITAL_KIT_COVERS[model] || TR_DIGITAL_KIT_COVERS[0];
   }
 
   setParamVisual(key, value) { if (Number.isFinite(value)) this.keyMap.get(key)?.setter(value); }

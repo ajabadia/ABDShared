@@ -1,8 +1,10 @@
 /**
  * ABDShared — Components/SynthEngines/TrDrums/trDrumsParamSpecs.js
- * Parameter specifications for TR-808, TR-909 and TR-Digital (707/727/505/626).
+ * Parameter specifications for TR-808, TR-909 and TR-Digital (707/727/505/626 + P4).
  * Strictly < 200 lines.
  */
+
+import { getP4Specs } from './trDrumsP4Specs.js';
 
 const mkSpec = (id, label, labelEs, section, min, max, def, opts = {}) => ({
   id, key: id, label, labelEs, section, min, max, defaultValue: def,
@@ -94,6 +96,7 @@ export const TR909_SPECS = Object.freeze([
 ]);
 
 export function getTrDigitalSpecs(model = 0) {
+  if (model >= 4 && model <= 6) return getP4Specs(model);
   if (model === 1) { // TR-727 Latin Percussion
     return Object.freeze([
       mkSpec('pad0.level', 'Bongo H', 'Bongó Alto', 'bongos', 0, 2, 1.0),

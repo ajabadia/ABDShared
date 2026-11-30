@@ -1,4 +1,5 @@
 #include "TrDigitalPcmBanks.h"
+#include "TrP4PcmGenerators.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,6 +27,12 @@ void TrDigitalPcmBanks::prepare(double sampleRate) noexcept
     generate727(sampleRate_);
     generate505(sampleRate_);
     generate626(sampleRate_);
+    for (int p = 0; p < kPadCount; ++p)
+    {
+        generateSp12Pad((*pcm_)[4][p].data(), p, sampleRate_);
+        generateDmxPad((*pcm_)[5][p].data(), p, sampleRate_);
+        generateRz1Pad((*pcm_)[6][p].data(), p, sampleRate_);
+    }
     reset();
 }
 

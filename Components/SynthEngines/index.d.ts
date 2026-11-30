@@ -191,6 +191,7 @@ export declare function listHartmannCategories(locale?: 'en' | 'es', flavor?: st
 export declare function buildDefaultRomplerFlatState(overrides?: Record<string, any>): Record<string, number>;
 export declare function flattenRomplerStateJson(stateJson: string, engineTypeId?: string): Record<string, number>;
 export declare function extractRomplerPatchMeta(stateJson: string): EnginePatchMeta;
+export declare function resolveTrDigitalP4Cover(name?: string, presetIndex?: number): string;
 
 export * from './Emax/emaxTypes';
 export * from './Tb303/tb303Types';

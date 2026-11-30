@@ -154,6 +154,8 @@ export {
   TR909_SPECS,
   getTrDigitalSpecs,
 } from './TrDrums/trDrumsParamSpecs.js';
+export { SP12_SPECS, DMX_SPECS, RZ1_SPECS, getP4Specs } from './TrDrums/trDrumsP4Specs.js';
+export { TR_DIGITAL_P4_COVERS, resolveTrDigitalP4Cover } from './TrDrums/trDrumsP4Covers.js';
 
 export {
   MinMgEnginePanel,

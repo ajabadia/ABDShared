@@ -22,7 +22,8 @@ constexpr EngineControlInputDescriptor kControlInputs[] = {
 };
 constexpr const char* kMachineNames[TrDigitalSoundEngine::kPresetCount] = {
     "TR-707 Kit", "TR-727 Kit", "TR-505 Kit", "TR-626 Kit",
-    "SP-12 Kit", "DMX Kit", "RZ-1 Kit", "DX Kit"
+    "SP-12 Kit", "DMX Kit", "RZ-1 Kit", "DX Kit",
+    "DR-550MKII Kit", "DR-660 Kit"
 };
 
 [[nodiscard]] int padToGroup(int pad) noexcept

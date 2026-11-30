@@ -25,6 +25,8 @@ export function resolveTrDigitalKitModel(presetName = '', machineModel = 0) {
   if (n.includes('DMX') && n.includes('Punch')) return 5;
   if (n.includes('RZ-1') || n.includes('RZ1')) return 6;
   if (n.includes('DX') && n.includes('Oberheim')) return 7;
+  if (n.includes('DR-550')) return 8;
+  if (n.includes('DR-660')) return 9;
   if (n.includes('DMX')) return 5;
   return Number.isFinite(machineModel) ? machineModel : 0;
 }
@@ -97,7 +99,7 @@ export class TrDrumsEnginePanel {
     const pName = this.bridge.getPresetName?.() || '';
     const m = resolveTrDigitalKitModel(pName, st.machineModel);
     this.currentModel = m;
-    const badges = ['DIGITAL 707', 'LATIN 727', 'COMPACT 505', 'TUNED 626', 'P4 SP-12', 'P4 DMX', 'P4 RZ-1', 'OBERHEIM DX'];
+    const badges = ['DIGITAL 707', 'LATIN 727', 'COMPACT 505', 'TUNED 626', 'P4 SP-12', 'P4 DMX', 'P4 RZ-1', 'OBERHEIM DX', 'BOSS DR-550MKII', 'BOSS DR-660'];
     const badge = badges[m] || badges[0];
     return { tid, specs: getTrDigitalSpecs(m), badge };
   }

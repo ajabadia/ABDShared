@@ -33,7 +33,7 @@ public:
     enum class ControlInputId : std::uint16_t { None = 0, CutoffOffset, DecayOffset, VolumeOffset, PanOffset, kCount };
     static constexpr std::size_t kControlSlotCount = static_cast<std::size_t>(ControlInputId::kCount);
     static constexpr int kPadCount = 16;
-    static constexpr int kPresetCount = 8;
+    static constexpr int kPresetCount = 10;
 
     TrDigitalSoundEngine() noexcept;
     ~TrDigitalSoundEngine() override = default;

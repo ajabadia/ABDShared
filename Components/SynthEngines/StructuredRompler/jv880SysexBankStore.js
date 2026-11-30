@@ -88,7 +88,7 @@ export function createJv880BrowserBridge(baseBridge) {
     return Boolean(baseBridge.selectBrowserItem?.(item));
   };
   const wrapped = {
-    getDescriptor: () => ({ ...(baseBridge.getDescriptor?.() || { typeId: 'jv880_synth' }), typeId: 'jv880_synth', displayName: 'ABD Super JV-880', supportsDrumMode: false, supportsBankArchives: true }),
+    getDescriptor: () => ({ ...(baseBridge.getDescriptor?.() || { typeId: 'jv880_synth' }), typeId: 'jv880_synth', displayName: 'ABD Super JV-880', supportsDrumMode: false, supportsBankArchives: true, libraryMode: 'sysex', bankFormats: ['.syx', '.jv8'] }),
     getPresetName: () => baseBridge.getPresetName?.() || JV880_FACTORY_NAMES[0],
     getState: () => baseBridge.getState?.() || {},
     listFactoryPresets: () => [...JV880_FACTORY_NAMES],

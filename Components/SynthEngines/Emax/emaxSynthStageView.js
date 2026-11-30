@@ -1,12 +1,18 @@
 /**
  * ABDShared — Components/SynthEngines/Emax/emaxSynthStageView.js
- * Vista canónica completa de síntesis del Emax II con Knob, Segmented, Toggle y RomplerWavePicker.
- * Strict line limit: < 200 lines. 100% tokens CSS.
+ * Unified UnitKit synthesis stage view for E-mu Emax II + RomplerWavePicker.
+ * Strictly < 200 lines. 0 overrides (inherits 'ms2000' context).
  */
 
-import { Knob } from '../../knob.js';
-import { Segmented } from '../../segmented.js';
-import { Toggle } from '../../toggle.js';
+import {
+  UnitBindingScope,
+  createKitCard,
+  mountKitKnob,
+  mountKitSegmented,
+  mountKitToggle,
+  resolveUnitContext,
+  safeSetBridgeParam,
+} from '../../UnitKit/index.js';
 import { RomplerWavePicker } from '../StructuredRompler/romplerWavePicker.js';
 import { EMAX_PARAM_LOOKUP } from './emaxParamSpecs.js';
 
@@ -19,22 +25,15 @@ const SECTIONS = [
 
 const BIPOLAR_KEYS = new Set(['pan', 'voiceTune', 'filterEnvAmount']);
 
-const normOf = (s, raw) => {
-  const v = Number.isFinite(raw) ? raw : s.default;
-  return Math.min(1, Math.max(0, (v - s.min) / Math.max(1e-6, s.max - s.min)));
-};
-const rawOf = (s, n) => {
-  const v = s.min + Math.min(1, Math.max(0, n)) * (s.max - s.min);
-  return s.step >= 1 ? Math.round(v) : v;
-};
-
 export class EmaxSynthStageView {
   constructor(container, bridge, options = {}) {
-    this.container = container; this.bridge = bridge;
+    this.container = container;
+    this.bridge = bridge;
     this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.skin = options.skin || 'vector';
+    this.context = options.context || resolveUnitContext('emax_synth', options);
     this.waveLayer = 0;
-    this.controls = []; this.keyMap = new Map(); this.wavePicker = null;
+    this.scope = new UnitBindingScope();
+    this.wavePicker = null;
     this.el = document.createElement('div');
     this.el.className = 'emax-stage';
     this.render();
@@ -44,103 +43,77 @@ export class EmaxSynthStageView {
   render() {
     this.destroyChildren();
     const es = this.locale === 'es';
-    this.el.innerHTML = `
-      <div class="abd-engine-card emax-top-card">
-        <div class="abd-engine-row abd-engine-row--wrap abd-engine-row--between">
-          <div class="abd-engine-row abd-engine-row--wrap">
-            <div data-el="voice-seg"></div>
-            <div data-el="kybd-seg"></div>
-            <div data-el="nontrans-tog"></div>
-            <div data-el="ctrl-tog"></div>
-          </div>
-          <div class="abd-engine-row abd-engine-row--wrap">
-            <div data-el="layer-seg"></div>
-            <div data-el="wave-picker"></div>
-          </div>
-        </div>
-      </div>
-      <div class="abd-engine-synth-sections" data-el="sections"></div>`;
+    const opts = { locale: this.locale, context: this.context };
 
-    const voiceSeg = new Segmented(this.el.querySelector('[data-el="voice-seg"]'), {
-      label: es ? 'Capa' : 'Layer', options: ['PRI', 'SEC', 'DUAL'], value: 0, skin: this.skin,
-      onChange: (i) => this.bridge.setParam('voice', i),
-    });
-    this.controls.push(voiceSeg);
+    const topCard = createKitCard(this.el, { id: 'emax-top', bodyClassName: 'abd-kit-row abd-kit-row--between' });
+    const leftRow = document.createElement('div');
+    leftRow.className = 'abd-kit-row';
+    const rightRow = document.createElement('div');
+    rightRow.className = 'abd-kit-row';
+    topCard.bodyEl.append(leftRow, rightRow);
 
-    const kybdSeg = new Segmented(this.el.querySelector('[data-el="kybd-seg"]'), {
-      label: es ? '21 Tecl.' : '21 Kybd', options: ['POLY', 'MONO', 'UNI', 'MIDI'], value: 0, skin: this.skin,
-      onChange: (i) => this.bridge.setParam('keyboardMode', i),
-    });
-    this.controls.push(kybdSeg);
-    this.keyMap.set('keyboardMode', { setter: (v) => kybdSeg.setValue(Math.max(0, Math.min(3, Math.round(v)))) });
+    const voiceSeg = mountKitSegmented(leftRow, null, null, {
+      key: '', label: es ? 'Capa' : 'Layer', choices: ['PRI', 'SEC', 'DUAL'], default: 0,
+    }, {
+      ...opts,
+      onParamInput: (_k, val) => safeSetBridgeParam(this.bridge, 'voice', val),
+    }).control;
+    this.scope.register('', voiceSeg);
 
-    const fixedTog = new Toggle(this.el.querySelector('[data-el="nontrans-tog"]'), {
-      label: es ? 'Sin Transp.' : 'Fixed Pitch', value: false,
-      onChange: (on) => this.bridge.setParam('nonTranspose', on ? 1 : 0),
-    });
-    this.controls.push(fixedTog);
-    this.keyMap.set('nonTranspose', { setter: (v) => fixedTog.setValue(v >= 0.5) });
+    mountKitSegmented(leftRow, this.scope, this.bridge, {
+      key: 'keyboardMode', label: es ? '21 Tecl.' : '21 Kybd', choices: ['POLY', 'MONO', 'UNI', 'MIDI'], default: 0,
+    }, opts);
+    mountKitToggle(leftRow, this.scope, this.bridge, {
+      key: 'nonTranspose', label: es ? 'Sin Transp.' : 'Fixed Pitch', default: 0,
+    }, opts);
+    mountKitToggle(leftRow, this.scope, this.bridge, {
+      key: 'controlEnable', label: '22 Ctrl', default: 1,
+    }, opts);
 
-    const ctrlTog = new Toggle(this.el.querySelector('[data-el="ctrl-tog"]'), {
-      label: es ? '22 Ctrl' : '22 Ctrl', value: true,
-      onChange: (on) => this.bridge.setParam('controlEnable', on ? 1 : 0),
-    });
-    this.controls.push(ctrlTog);
-    this.keyMap.set('controlEnable', { setter: (v) => ctrlTog.setValue(v >= 0.5) });
+    const layerSeg = mountKitSegmented(rightRow, null, null, {
+      key: '', label: es ? 'Onda PCM' : 'PCM Zone', choices: ['PRI', 'SEC'], default: this.waveLayer,
+    }, {
+      ...opts,
+      onParamInput: (_k, i) => { this.waveLayer = i; this.wavePicker?.setTarget('partial_wave', i); },
+    }).control;
+    this.scope.register('', layerSeg);
 
-    this.controls.push(new Segmented(this.el.querySelector('[data-el="layer-seg"]'), {
-      label: es ? 'Onda PCM' : 'PCM Zone', options: ['PRI', 'SEC'], value: this.waveLayer, skin: this.skin,
-      onChange: (i) => { this.waveLayer = i; this.wavePicker?.setTarget('partial_wave', i); },
-    }));
-    this.wavePicker = new RomplerWavePicker(this.el.querySelector('[data-el="wave-picker"]'), this.bridge, {
+    const pickerHost = document.createElement('div');
+    rightRow.appendChild(pickerHost);
+    this.wavePicker = new RomplerWavePicker(pickerHost, this.bridge, {
       locale: this.locale, targetKind: 'partial_wave', targetIndex: this.waveLayer,
     });
 
-    const host = this.el.querySelector('[data-el="sections"]');
-    for (const sec of SECTIONS) {
-      const card = document.createElement('section');
-      card.className = 'abd-engine-synth-sub';
-      card.innerHTML = `<h5 class="abd-engine-sub-title">${es ? sec.labelEs : sec.label}</h5><div class="abd-engine-knob-row" data-el="knobs"></div>`;
-      host.appendChild(card);
+    const grid = document.createElement('div');
+    grid.className = 'abd-kit-grid';
+    this.el.appendChild(grid);
 
-      const grid = card.querySelector('[data-el="knobs"]');
+    for (const sec of SECTIONS) {
+      const card = createKitCard(grid, { id: sec.id, title: es ? sec.labelEs : sec.label });
       for (const k of sec.keys) {
         const spec = EMAX_PARAM_LOOKUP.get(k);
         if (!spec) continue;
-        const cell = document.createElement('div');
-        cell.className = 'abd-engine-knob-cell'; cell.dataset.paramId = k;
-        grid.appendChild(cell);
-        const knob = new Knob(cell, {
-          size: 36, skin: this.skin, bipolar: BIPOLAR_KEYS.has(k),
-          label: es ? spec.nameEs : spec.name, value: normOf(spec, spec.default),
-          format: (n) => spec.format(rawOf(spec, n)),
-          onDragStart: () => this.bridge.beginGesture?.(k),
-          onDragEnd: () => this.bridge.endGesture?.(k),
-          onChange: (n) => this.bridge.setParam(k, rawOf(spec, n)),
-        });
-        this.controls.push(knob);
-        const setter = k === 'voice'
-          ? (v) => { knob.setValue(normOf(spec, v)); voiceSeg.setValue(v <= 0 ? 0 : (v === 1 ? 1 : 2)); }
-          : (v) => knob.setValue(normOf(spec, v));
-        this.keyMap.set(k, { knob, setter });
+        mountKitKnob(card.bodyEl, this.scope, this.bridge, {
+          ...spec,
+          key: k,
+          bipolar: BIPOLAR_KEYS.has(k),
+        }, { ...opts, size: 'sm' });
       }
     }
+
+    this.scope.register('voice', null, (v) => voiceSeg.setValue(v <= 0 ? 0 : (v === 1 ? 1 : 2)));
   }
 
-  sync(state = {}) {
-    for (const [k, entry] of this.keyMap.entries()) {
-      const raw = Object.prototype.hasOwnProperty.call(state, k) ? state[k] : this.bridge.getParam?.(k);
-      if (Number.isFinite(raw)) entry.setter(raw);
-    }
-  }
-
-  setParamVisual(key, value) { if (Number.isFinite(value)) this.keyMap.get(key)?.setter(value); }
-  setModulation(key, normDelta) { this.keyMap.get(key)?.knob?.setModulation(normDelta); }
+  sync(state = {}) { this.scope.sync(state, this.bridge); }
+  setParamVisual(key, value) { this.scope.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.scope.setModulation(key, normDelta); }
   setLocale(locale) { this.locale = locale === 'es' ? 'es' : 'en'; this.render(); }
 
   destroyChildren() {
-    this.controls.forEach((c) => c?.destroy?.()); this.controls = []; this.keyMap.clear();
-    this.wavePicker?.destroy?.(); this.wavePicker = null;
+    this.scope.destroy();
+    this.wavePicker?.destroy?.();
+    this.wavePicker = null;
+    this.el.replaceChildren();
   }
 
   destroy() { this.destroyChildren(); this.el.remove(); }

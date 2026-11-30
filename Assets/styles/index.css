@@ -28,12 +28,15 @@
 @import './themes/ms2000.css';
 @import './themes/ms2000-light.css';
 @import './themes/microkorg.css';
+@import './themes/microkorg-light.css';
 @import './themes/advanced.css';
 @import './themes/advanced-light.css';
 @import './themes/cz101.css';
 @import './themes/cz101-light.css';
 @import './themes/deepmind.css';
+@import './themes/deepmind-light.css';
 @import './themes/juno.css';
+@import './themes/juno-light.css';
 @import './themes/audiolab.css';
 @import './themes/audiolab-light.css';
 @import './themes/neuron-light.css';
@@ -59,6 +62,7 @@
 @import './components/bank.css';      /* BankManagerModal: contenedor modal universal */
 @import './components/about-dialog.css';        /* AboutDialog: diálogo universal y autoupdater */
 @import './components/modals.css';              /* Modals: arquitectura universal de diálogos y confirmaciones */
+@import './components/modal-dialog.css';        /* WebFrame: modal dialog canónico unificado */
 @import './components/pills.css';               /* Unified tokenized pill & chip selectors */
 @import './components/catalog-browser.css';     /* Catalog & Model Browser: navegadores de modelos/tablas de ondas estilo ABDMS2000 */
 @import './components/midi-learn.css';          /* MIDI Learn & CC/NRPN Mapping Matrix (N:M) */
@@ -72,6 +76,7 @@
 @import './components/groove-shuffle.css';       /* GrooveShuffleModal: motor de groove y shuffle multialgorítmico */
 @import './components/synth-engine-panel.css';   /* EnginePanelHost & StructuredRomplerPanel */
 @import './components/synth-engine-browser.css'; /* EngineHeaderBar, EnginePresetBrowser & WavePicker */
+@import './components/unit-kit.css';             /* UnitKit: DRY UI Kit & Shells (Synths & FX) */
 @import './components/fx-faceplates.css';        /* FxFaceplateModal & 19'' modular FX faceplates */
 @import './components/mpc-pad-modal.css';        /* MpcPadModal: modal flotante de 16 pads MPC */
 @import './components/groove-arpeggiator-modal.css'; /* GrooveArpeggiatorModal: modal flotante de arpegiador */

@@ -18,13 +18,13 @@ namespace
 {
 const char* kGroupFields[] = {
     "lowKey", "highKey", "tuneCents", "levelDb", "pan", "outputPort",
-    "muteGroup", "crossfade", "envSelect", "filterSelect"
+    "muteGroup", "crossfade", "envSelect", "filterSelect", "fxBus", "fxSend"
 };
 const char* kZoneFields[] = {
     "lowKey", "highKey", "velLow", "velHigh", "sampleId", "rootKey",
     "start", "end", "loopStart", "loopEnd", "loopIndex", "playbackMode",
     "oneShot", "fineCents", "coarse", "levelDb", "pan",
-    "crossfadeIn", "crossfadeOut"
+    "crossfadeIn", "crossfadeOut", "filterEnvDepth", "lfoToPitch", "lfoToFilter"
 };
 const char* kModFields[] = {"source", "dest", "amount"};
 

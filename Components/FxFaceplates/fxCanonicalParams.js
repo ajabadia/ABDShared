@@ -17,6 +17,23 @@ CANONICAL_FX_PARAMS.akai_s2000_delay = [
   { key: 'mode', label: 'ROUTING', defaultValue: 0 },
   { key: 'mix', label: 'DRY / WET', defaultValue: 1.0 },
 ];
+CANONICAL_FX_PARAMS[91] = CANONICAL_FX_PARAMS.akai_s2000_delay;
+
+const AKAI_EXTENDED_FX = [
+  ['akai_eb16_reverb', 82, [{ key: 'mode', label: 'REVERB TYPE', defaultValue: 0 }, { key: 'time', label: 'REV TIME', defaultValue: 0.58 }, { key: 'preDelay', label: 'PRE-DELAY', defaultValue: 0.15 }, { key: 'damp', label: 'HF DAMP', defaultValue: 0.45 }, { key: 'level', label: 'WET LEVEL', defaultValue: 0.80 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_eb16_mod', 83, [{ key: 'mode', label: 'MOD TYPE', defaultValue: 0 }, { key: 'speed', label: 'SPEED', defaultValue: 0.35 }, { key: 'depth', label: 'DEPTH', defaultValue: 0.65 }, { key: 'feedback', label: 'FEEDBACK', defaultValue: 0.30 }, { key: 'spread', label: 'STEREO SPREAD', defaultValue: 0.70 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_z48_reverb', 84, [{ key: 'type', label: 'REVERB TYPE', defaultValue: 0 }, { key: 'time', label: 'DECAY', defaultValue: 0.60 }, { key: 'preDelay', label: 'PRE-DELAY', defaultValue: 0.12 }, { key: 'damp', label: 'HF DAMP', defaultValue: 0.45 }, { key: 'diffusion', label: 'DIFFUSION', defaultValue: 0.70 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_z48_delay', 85, [{ key: 'type', label: 'DELAY TYPE', defaultValue: 0 }, { key: 'time', label: 'TIME', defaultValue: 0.35 }, { key: 'fb', label: 'FEEDBACK', defaultValue: 0.45 }, { key: 'damp', label: 'HF DAMP', defaultValue: 0.40 }, { key: 'mod', label: 'MOD DEPTH', defaultValue: 0.20 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_z48_modulation', 86, [{ key: 'type', label: 'MOD TYPE', defaultValue: 0 }, { key: 'rate', label: 'RATE', defaultValue: 0.30 }, { key: 'depth', label: 'DEPTH', defaultValue: 0.60 }, { key: 'feedback', label: 'FEEDBACK', defaultValue: 0.35 }, { key: 'delay', label: 'MANUAL DLY', defaultValue: 0.25 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_z48_dynamics', 87, [{ key: 'type', label: 'DYN TYPE', defaultValue: 0 }, { key: 'thresh', label: 'THRESHOLD', defaultValue: 0.45 }, { key: 'ratio', label: 'RATIO', defaultValue: 0.50 }, { key: 'attack', label: 'ATTACK', defaultValue: 0.25 }, { key: 'release', label: 'RELEASE', defaultValue: 0.40 }, { key: 'level', label: 'OUTPUT LEVEL', defaultValue: 0.70 }]],
+  ['akai_z48_tone', 88, [{ key: 'type', label: 'TONE TYPE', defaultValue: 0 }, { key: 'lowGain', label: 'LOW GAIN', defaultValue: 0.50 }, { key: 'midGain', label: 'MID GAIN', defaultValue: 0.50 }, { key: 'midFreq', label: 'MID FREQ', defaultValue: 0.50 }, { key: 'highGain', label: 'HIGH GAIN', defaultValue: 0.50 }, { key: 'mix', label: 'DRY / WET', defaultValue: 1.0 }]],
+  ['akai_z48_pitch', 89, [{ key: 'type', label: 'PITCH TYPE', defaultValue: 0 }, { key: 'pitch', label: 'PITCH RATIO', defaultValue: 0.50 }, { key: 'fine', label: 'FINE TUNE', defaultValue: 0.50 }, { key: 'fb', label: 'FEEDBACK', defaultValue: 0.30 }, { key: 'delay', label: 'PRE-DELAY', defaultValue: 0.15 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['akai_eb16_delay', 90, [{ key: 'mode', label: 'DELAY MODE', defaultValue: 0 }, { key: 'time', label: 'TIME', defaultValue: 0.38 }, { key: 'feedback', label: 'FEEDBACK', defaultValue: 0.42 }, { key: 'damp', label: 'HF DAMP', defaultValue: 0.35 }, { key: 'level', label: 'WET LEVEL', defaultValue: 0.80 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+];
+for (const [id, fxId, params] of AKAI_EXTENDED_FX) {
+  CANONICAL_FX_PARAMS[id] = params;
+  CANONICAL_FX_PARAMS[fxId] = params;
+}
 
 export function getCanonicalParamsForAlgo(algoId, fxId) {
   if (algoId && CANONICAL_FX_PARAMS[algoId]) return CANONICAL_FX_PARAMS[algoId];

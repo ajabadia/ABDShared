@@ -16,10 +16,23 @@ namespace
 {
 int hzToPanel(float hz) noexcept
 {
-    if (!(hz > 20.0f)) return 0;
-    if (hz >= 20000.0f) return 99;
+    // Inversa de la ley derivada propia: 8*2^(panel/9.5).
+    if (!(hz > 8.0f)) return 0;
+    if (hz >= 12000.0f) return 99;
     return std::clamp(static_cast<int>(std::lround(
-        99.0f * std::log(hz / 20.0f) / std::log(1000.0f))), 0, 99);
+        9.5 * std::log2(hz / 8.0f))), 0, 99);
+}
+
+int msToAttackWire(float ms) noexcept
+{
+    if (!(ms > 2.0f)) return 0;
+    return std::clamp(static_cast<int>(std::lround(12.0 * std::log2(ms / 2.0f))), 0, 99);
+}
+
+int msToDecayWire(float ms) noexcept
+{
+    if (!(ms > 10.0f)) return 0;
+    return std::clamp(static_cast<int>(std::lround(14.0 * std::log2(ms / 10.0f))), 0, 99);
 }
 
 int rounded(float value) noexcept
@@ -54,6 +67,10 @@ bool AkaiS3KSoundEngine::setKeygroupField(int group, std::string_view field,
         g.envSelect = std::clamp(rounded(value), 0, kEnvelopeCount - 1);
     else if (field == "filterSelect")
         g.filterSelect = std::clamp(rounded(value), 0, kFilterCount - 1);
+    else if (field == "fxBus")
+        g.fxBus = std::clamp(rounded(value), 0, 5);
+    else if (field == "fxSend")
+        g.fxSend = std::clamp(value, 0.0f, 1.0f);
     else
         return false;
     g.configured = true;
@@ -105,6 +122,12 @@ bool AkaiS3KSoundEngine::setZoneField(int group, int zone,
         z.crossfadeIn = std::clamp(value, 0.0f, 1.0f);
     else if (field == "crossfadeOut")
         z.crossfadeOut = std::clamp(value, 0.0f, 1.0f);
+    else if (field == "filterEnvDepth")
+        z.filterEnvDepth = std::clamp(rounded(value), -99, 99);
+    else if (field == "lfoToPitch")
+        z.lfoToPitch = std::clamp(rounded(value), -99, 99);
+    else if (field == "lfoToFilter")
+        z.lfoToFilter = std::clamp(rounded(value), -99, 99);
     else
         return false;
     z.configured = true;
@@ -137,8 +160,47 @@ bool AkaiS3KSoundEngine::setParamByKey(std::string_view key, float value) noexce
     else if (key == "pan" || key == "partPan")
         value = static_cast<float>(ownBipolar(0, 127, rounded(
             std::clamp(value, -1.0f, 1.0f) * 63.0f + 64.0f), 63.0f)) + 64.0f;
-    else if (key == "cutoffHz")
+    else if (key == "cutoffHz" || key == "p1.cutoffHz")
         value = static_cast<float>(hzToPanel(value));
+    else if (key == "p1.amp.t1Ms" || key == "attackMs") {
+        // Pivot desde .abdbank ms → wire S3K: 2ms * 2^(wire/12)
+        const int w = msToAttackWire(value);
+        const int idx = globalParamIndex("env1Attack");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.t2Ms" || key == "decayMs") {
+        // 10ms * 2^(wire/14)
+        const int w = msToDecayWire(value);
+        const int idx = globalParamIndex("env1Decay");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.l2" || key == "sustain") {
+        // Sustain normalizado 0-1 → wire 0-99
+        const int w = static_cast<int>(std::lround(std::clamp(value, 0.0f, 1.0f) * 99.0f));
+        const int idx = globalParamIndex("env1Sustain");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.t4Ms" || key == "releaseMs") {
+        // Release: misma ley que decay (10ms * 2^(wire/14))
+        const int w = msToDecayWire(value);
+        const int idx = globalParamIndex("env1Release");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.cutoffHz") {
+        // Alias canónico → misma conversión que "cutoffHz"
+        value = static_cast<float>(hzToPanel(value));
+    } else if (key == "p1.resonance" || key == "resonance") {
+        // S3K no tiene resonancia panel, ignorar silenciosamente
+        return true;
+    }
     else if (key == "partReverbSend")
         value = std::clamp(value, 0.0f, 1.0f) * 100.0f;
     else if (key == "partChorusSend")
@@ -150,9 +212,32 @@ bool AkaiS3KSoundEngine::setParamByKey(std::string_view key, float value) noexce
         const float clamped = std::clamp(value, kGlobalParamInfo[index].lo,
                                          kGlobalParamInfo[index].hi);
         globalParams_[static_cast<std::size_t>(index)] = clamped;
-        if (key == "fx1Send") fx1Send_ = clamped / 100.0f;
-        if (key == "fx2Send") fx2Send_ = clamped / 100.0f;
+        // `fx1Send`/`fx2Send` son alias directos del host (CC91/CC93): al
+        // escribirlos se actualiza el send normalizado sin pasar por el
+        // selector de bus, que es una control independiente del panel.
+        if (key == "fx1Send")
+        {
+            fx1Send_ = clamped / 100.0f;
+            programFxSend_ = std::clamp(fx1Send_ + fx2Send_, 0.0f, 1.0f);
+        }
+        if (key == "fx2Send")
+        {
+            fx2Send_ = clamped / 100.0f;
+            programFxSend_ = std::clamp(fx1Send_ + fx2Send_, 0.0f, 1.0f);
+        }
         refreshRenderConfig();
+        return true;
+    }
+    if (key == "fxBus")
+    {
+        programFxBus_ = std::clamp(rounded(value), 0, 4);
+        applyFxRouting(-1, programFxSend_);
+        return true;
+    }
+    if (key == "fxSend")
+    {
+        programFxSend_ = std::clamp(value, 0.0f, 1.0f);
+        applyFxRouting(-1, programFxSend_);
         return true;
     }
     if (key == "level" || key == "partLevel")
@@ -197,7 +282,16 @@ bool AkaiS3KSoundEngine::setParamByKey(std::string_view key, float value) noexce
     if (parseZoneKey(key, group, zone, field))
         return setZoneField(group, zone, field, value);
     if (parseKgKey(key, group, field))
-        return setKeygroupField(group, field, value);
+    {
+        if (!setKeygroupField(group, field, value)) return false;
+        if (field == "fxBus" || field == "fxSend")
+        {
+            const auto& g = keygroups_[static_cast<std::size_t>(group)];
+            applyFxRouting(g.fxBus, g.fxSend);
+        }
+        if (field == "filterSelect") refreshRenderConfig();
+        return true;
+    }
     if (parseModKey(key, group, field))
         return setModField(group, field, value);
     return false;
@@ -233,6 +327,9 @@ bool AkaiS3KSoundEngine::getIndexedParam(std::string_view key, float& outValue) 
         else if (field == "pan") outValue = z.pan;
         else if (field == "crossfadeIn") outValue = z.crossfadeIn;
         else if (field == "crossfadeOut") outValue = z.crossfadeOut;
+        else if (field == "filterEnvDepth") outValue = static_cast<float>(z.filterEnvDepth);
+        else if (field == "lfoToPitch") outValue = static_cast<float>(z.lfoToPitch);
+        else if (field == "lfoToFilter") outValue = static_cast<float>(z.lfoToFilter);
         else return false;
         return true;
     }
@@ -251,6 +348,8 @@ bool AkaiS3KSoundEngine::getIndexedParam(std::string_view key, float& outValue) 
         else if (field == "crossfade") outValue = g.crossfade;
         else if (field == "envSelect") outValue = static_cast<float>(g.envSelect);
         else if (field == "filterSelect") outValue = static_cast<float>(g.filterSelect);
+        else if (field == "fxBus") outValue = static_cast<float>(g.fxBus);
+        else if (field == "fxSend") outValue = g.fxSend;
         else return false;
         return true;
     }
@@ -282,11 +381,13 @@ bool AkaiS3KSoundEngine::getParamByKey(std::string_view key, float& outValue) co
     }
     if (key == "cutoffHz")
     {
-        outValue = filterHz(rounded(param(GlobalParamId::Filter1Cutoff)));
+        outValue = derivedFilterHz(rounded(param(GlobalParamId::Filter1Cutoff)));
         return true;
     }
     if (key == "partReverbSend") { outValue = fx1Send_; return true; }
     if (key == "partChorusSend") { outValue = fx2Send_; return true; }
+    if (key == "fxBus") { outValue = static_cast<float>(programFxBus_); return true; }
+    if (key == "fxSend") { outValue = programFxSend_; return true; }
 
     const int index = globalParamIndex(key);
     if (index >= 0)

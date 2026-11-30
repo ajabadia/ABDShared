@@ -25,17 +25,29 @@
   --color-bg-base:               #e8ecf1;
   --color-bg-base-rgb:           232, 236, 241;
   --color-panel-bg:              #f7f9fc;
+  --color-panel-bg-rgb:          247, 249, 252;
   --color-panel-surface:         #ffffff;
+  --color-panel-surface-rgb:     255, 255, 255;
   --color-panel-surface-elevated: #ffffff;
   --color-bg-elev:               #ffffff;
+  --color-scrim-rgb:             15, 23, 42;
 
   /* 2. Bordes (misma familia azul, alpha pensada para claro) */
   --color-panel-border:        rgba(0, 96, 170, 0.28);
   --color-panel-border-strong: rgba(0, 96, 170, 0.55);
   --color-panel-border-dim:    rgba(0, 96, 170, 0.14);
   --color-border:              #c6d2de;
+  --color-border-subtle:       #d3dde7;
+  --color-border-subtle-rgb:   211, 221, 231;
 
-  /* 3. Acento (azul profundo: 5.4-5.7 como texto; hover >= 3.9) */
+  /* 3. Acento & Stick Pad 2D */
+  --color-stick-pad-bg:          #e2e8f0;
+  --color-stick-pad-gradient:    radial-gradient(circle at 50% 50%, #ffffff 0%, #d4dee9 100%);
+  --color-stick-pad-border:      rgba(0, 96, 170, 0.28);
+  --color-stick-pad-shadow:      inset 0 2px 6px rgba(15, 23, 42, 0.12);
+  --color-stick-crosshair:       rgba(15, 23, 42, 0.16);
+  --color-stick-ring:            rgba(15, 23, 42, 0.14);
+  --color-stick-pole-text:       #334155;
   --color-accent:        #0069b8;
   --color-accent-rgb:    0, 105, 184;
   --color-accent-hover:  #0080dc;
@@ -50,6 +62,7 @@
   --color-text-main:   #14202b;
   --color-text-main-rgb: 20, 32, 43;
   --color-text-muted:  #47586a;
+  --color-text-muted-rgb: 71, 88, 106;
   --color-text-dim:    #6d7f90;
 
   /* 7. LCD (autoiluminado: identico al oscuro), LEDs y estados */
@@ -64,8 +77,13 @@
   --color-warning-rgb: 178, 106, 0;
   --color-danger:      #d92638;
   --color-danger-rgb:  217, 38, 56;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft:  #991b1b;
   --color-success:     #0a8f4c;
   --color-success-rgb: 10, 143, 76;
+  --color-update-from: #0d7a6f;
+  --color-update-to:   #15803d;
+  --color-update-glow-rgb: 21, 128, 61;
 
   --color-cat-0: var(--color-text-muted);
   --color-cat-1: #0ca678;
@@ -82,6 +100,7 @@
   --shadow-elevation-1: 0  2px  6px rgba(22, 40, 60, 0.14);
   --shadow-elevation-2: 0  8px 24px rgba(22, 40, 60, 0.18);
   --shadow-elevation-3: 0 16px 36px rgba(22, 40, 60, 0.22);
+  --shadow-lg:          var(--shadow-elevation-2);
   --shadow-inset-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.65);
 
   /* 10. Scrollbars: mismas referencias, resueltas con los valores claros */
@@ -89,76 +108,4 @@
   --color-scrollbar-thumb-hover:  var(--color-accent);
   --color-scrollbar-thumb-active: var(--color-accent);
   --color-scrollbar-track:        var(--color-bg-base);
-}
-
-/* =========================================================================
-   TEMA AUDIOLAB LIGHT — [data-theme="audiolab-light"]
-   =========================================================================
-   Tema "Técnica Refinada" para ABDAudioLab — familia verde (Sonarworks / Audio Precision)
-   Activación: atributo data-theme="audiolab-light" en <html> o <body>.
-
-   Solo define COLOR y SOMBRAS: tamaños, espaciados, fuentes, radios,
-   transiciones y z-index se heredan del :root.
-
-   Acento verde: --color-accent #00a86b (5.4-5.7 como texto; hover >= 3.9)
-   Estados semánticos usan verde para success, ámbar para warning, rojo para danger.
-   ========================================================================= */
-
-[data-theme="audiolab-light"] {
-  /* 1. Superficies (la profundidad se invierte: elevado = más claro) */
-  --color-bg-base:                #f8f9fa;
-  --color-bg-base-rgb:            248, 249, 250;
-  --color-panel-bg:               #ffffff;
-  --color-panel-surface:          #f8fafc;
-  --color-panel-surface-elevated: #ffffff;
-  --color-bg-elev:                #ffffff;
-  --navbar-bg:                    #ffffff;
-  --navbar-shadow:                0 1px 3px rgba(15, 23, 42, 0.08);
-
-  /* 2. Bordes (familia slate, alpha pensada para claro) */
-  --color-panel-border:           rgba(15, 23, 42, 0.12);
-  --color-panel-border-strong:    rgba(15, 23, 42, 0.28);
-  --color-panel-border-dim:       rgba(15, 23, 42, 0.06);
-  --color-border:                 #c6d2de;
-
-  /* 3. Acento (verde profundo: Sonarworks / Audio Precision) */
-  --color-accent:                 #00a86b;
-  --color-accent-rgb:             0, 168, 107;
-  --color-accent-hover:           #008f5a;
-  --color-accent-active:          #007a4d;
-  --color-accent-dim:             rgba(0, 168, 107, 0.12);
-
-  /* Estados semánticos */
-  --color-success:                #00a86b;
-  --color-success-rgb:            0, 168, 107;
-  --color-warning:                #e65100;
-  --color-warning-rgb:            230, 81, 0;
-  --color-danger:                 #d32f2f;
-  --color-danger-rgb:             211, 47, 47;
-
-  /* 4. Texto (3 niveles de énfasis) */
-  --color-text-main:              #1a1d20;
-  --color-text-main-rgb:          26, 29, 32;
-  --color-text-muted:             #6c757d;
-  --color-text-dim:               #94a3b8;
-
-  /* 7. LCD (autoiluminado: idéntico al oscuro), LEDs y estados */
-  --color-lcd-bg:                 #e2e8f0;
-  --color-lcd-text:               #1a1d20;
-  --color-lcd-border:             rgba(15, 23, 42, 0.18);
-
-  --color-led-active:             #d92638;
-  --color-led-glow:               rgba(217, 38, 56, 0.45);
-
-  /* 9. Sombras (más suaves que en oscuro) */
-  --shadow-elevation-1: 0  2px  6px rgba(22, 40, 60, 0.14);
-  --shadow-elevation-2: 0  8px 24px rgba(22, 40, 60, 0.18);
-  --shadow-elevation-3: 0 16px 36px rgba(22, 40, 60, 0.22);
-  --shadow-inset-bevel: inset 0 1px 1px rgba(255, 255, 255, 0.65);
-
-  /* 10. Scrollbars (6px pill) */
-  --color-scrollbar-thumb:        #cbd5e1;
-  --color-scrollbar-thumb-hover:  #94a3b8;
-  --color-scrollbar-thumb-active: #64748b;
-  --color-scrollbar-track:        #f1f5f9;
 }

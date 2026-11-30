@@ -4,7 +4,10 @@
  * Strict line limit: < 200 lines.
  */
 
-export const D50_NAME_CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890-';
+import { D50_CHARSET } from '../../../Code/BankManager/Contracts/Models/roland-d50.ts';
+import { yamahaChecksum } from '../../../Code/BankManager/Contracts/SysEx/codec.ts';
+
+export const D50_NAME_CHARS = D50_CHARSET;
 
 const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, Math.round(v)));
 const PARTIAL_MAP = [
@@ -113,9 +116,7 @@ export function unpackLa50SyxHexToFlatParams(syxHex, out = {}) {
 }
 
 export function dt1Checksum(body, start, len) {
-  let sum = 0;
-  for (let i = 0; i < len; i++) sum += body[start + i];
-  return (128 - (sum % 128)) & 0x7f;
+  return yamahaChecksum(body.subarray ? body.subarray(start, start + len) : body.slice(start, start + len));
 }
 
 export function parseD50SyxBuffer(raw) {

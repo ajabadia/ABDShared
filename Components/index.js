@@ -34,6 +34,7 @@ export { PerformanceDeck } from './PerformanceDeck/performanceDeck.js';
 // inyectado: el mismo cableado para todos los sintetizadores.
 export { gestureFor, gestureForGroup, createParamGestures } from './paramGesture.js';
 export { ThemeSwitcher } from './themeSwitcher.js';
+export { THEME_FAMILIES, getThemeFamily, listThemeIds } from './Theme/themeCatalog.js';
 export { computeFit, mountFitStage } from './fitStage.js';
 export { registerSkin, getSkin, applySkin, skinNames } from './skins/index.js';
 export { WAVEFORM_GLYPHS, WAVEFORM_NAMES, waveformName } from './waveforms.js';
@@ -182,7 +183,9 @@ export {
   attachCoverPopup,
 } from './CoverPopup/coverPopup.js';
 export * from './SynthEngines/index.js';
+export * from './UnitKit/index.js';
 export * from './FxFaceplates/index.js';
 export * from './MidiFaceplates/index.js';
 export * from './WebFrame/index.js';
+export * from './BankManager/index.js';
 

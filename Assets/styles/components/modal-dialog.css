@@ -1,0 +1,155 @@
+/**
+ * ABDShared — Components/WebFrame/modal-dialog.css
+ * Universal Web UI Modal & Dialog System.
+ * 100% token-driven, 0 #hex, 0 hardcoded rgba.
+ * Strict line limit: < 120 lines.
+ */
+
+:root {
+  --modal-border: 1px solid var(--color-panel-border-strong);
+  --modal-radius: var(--radius-lg, 8px);
+  --modal-bg: var(--color-bg-base);
+  --modal-shadow: 0 12px 32px color-mix(in srgb, var(--color-panel-border-strong) 35%, transparent);
+}
+
+dialog.abd-modal-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: var(--z-modal, 10000);
+  padding: 0;
+  box-sizing: border-box;
+  background: var(--modal-bg);
+  color: var(--color-text-main);
+  border: var(--modal-border);
+  border-radius: var(--modal-radius);
+  box-shadow: var(--modal-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+
+dialog.abd-modal-dialog:not([open]) {
+  display: none !important;
+}
+
+dialog.abd-modal-dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg-base) 60%, transparent);
+}
+
+.abd-modal-head {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: var(--space-2, 6px);
+  min-height: 38px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--space-2, 6px) var(--space-3, 10px);
+  background: var(--color-panel-surface);
+  border-bottom: 1px solid var(--color-panel-border-dim);
+  user-select: none;
+  touch-action: none;
+}
+
+.abd-modal-head[data-drag-handle] {
+  cursor: grab;
+}
+
+dialog.abd-modal-dialog.is-dragging .abd-modal-head[data-drag-handle] {
+  cursor: grabbing;
+}
+
+.abd-modal-title-row {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: var(--space-2, 6px);
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.abd-modal-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 9px);
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 3px);
+  background: var(--color-accent-dim);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.abd-modal-title {
+  margin: 0 !important;
+  font-size: var(--text-sm, 12px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--color-text-main);
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+
+.abd-modal-sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 9.5px);
+  font-weight: 600;
+  color: var(--color-text-dim);
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.abd-modal-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: var(--space-2, 6px);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.abd-modal-close-btn {
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: var(--radius-xs, 3px);
+  border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface-elevated, var(--color-panel-surface));
+  color: var(--color-text-dim);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast, 0.15s ease);
+  box-sizing: border-box;
+}
+
+.abd-modal-close-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+}
+
+.abd-modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--space-3, 10px);
+  color: var(--color-text-main);
+}

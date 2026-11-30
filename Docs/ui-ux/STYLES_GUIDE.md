@@ -1,6 +1,9 @@
 # GUIA DEL SISTEMA DE DISENO Y ESTILOS — ABDShared
 
-> Proposito: Especificacion de tokens de diseno, paletas tematicas y contratos de estilo para toda la suite ABDSynths.
+> **Tipo:** Estándar  
+> **Alcance:** Tokens CSS, paletas temáticas y contratos de estilo en toda la suite `ABDSynths`  
+> **Estado:** ✅ Vigente (`2026-11-28` — alineado con `UnitKit` y capas `@layer abd.kit.*`)  
+> **Propósito:** Especificación de tokens de diseño, paletas temáticas y contratos de estilo para toda la suite `ABDSynths`.
 
 ---
 
@@ -313,4 +316,15 @@ no entra en `tokens.css`.
 ## 7. Demo
 
 Para visualizar todos los componentes, abre demo/demo.html en un navegador.
+
+---
+
+## 8. UnitKit & Shells (Sintetizadores y Efectos)
+
+Todos los paneles de motores de sintetizador (`Components/SynthEngines/*`) y carátulas de efectos (`Components/FxFaceplates/*`) convergen sobre el sistema declarativo unificado **UnitKit** (`Assets/styles/components/unit-kit.css` + `Components/UnitKit/`):
+- Skin canónico por defecto `'ms2000'` y 4 tallas semánticas de knob (`xs: 28`, `sm: 34`, `md: 38`, `lg: 48`).
+- Capas de cascada `@layer abd.kit.tokens, abd.kit.shell, abd.kit.cards, abd.kit.controls, abd.kit.overrides` y consultas `@container`.
+- Para aplicaciones nuevas que solo carguen su par de temas (`<modelo>.css` + `<modelo>-light.css`), se recomienda el bundle ligero `@abdsynths/shared/styles/core` (`tokens.css` + `panels`, `buttons`, `controls`, `widgets`, `navbar`, `modal-dialog`, `unit-kit`) en lugar de arrastrar los 18 temas y 34 hojas de `@abdsynths/shared/styles`.
+- Documentación técnica, de integración, overrides y arquitectura modular para terceros: ver [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md) y la hoja de ruta operativa en [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
+
 

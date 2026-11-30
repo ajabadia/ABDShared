@@ -1,5 +1,14 @@
 # ABDMS2000 — SharedAssets Component Wrappers
 
+> **Tipo:** Guía de componente (legado de proyecto)  
+> **Alcance:** Capa local `ABDMS2000/WebUI/src/components/shared/` (pendiente de retirada en tarea `T3.2`)  
+> **Estado:** 🟡 Superado el `2026-11-28` para toda creación nueva y migraciones de la suite por **`UnitKit`** (`@abdsynths/shared/components/unit-kit`)
+
+> ⚠️ **Aviso de sustitución normativa (`2026-11-28`, Prioridad Alta):**  
+> No copies ni crees carpetas locales `WebUI/src/components/shared/ABD*.js` en ningún sintetizador nuevo ni durante refactorizaciones. Toda la responsabilidad de conversión `min..max` / `Wire ↔ Physical Domain ↔ 0..1`, formateo con unidades, sincronización reactiva de controles (`UnitBindingScope`), sanitización finita (`safeSetBridgeParam`), reenvío de gestos de automatización (`beginGesture`/`endGesture`) y resolución de skins/overrides vive ahora de forma canónica y DRY en **`ABDShared/Components/UnitKit/`** (`mountKitKnob`, `mountKitFader`, `mountKitSlider`, `mountKitSelect`, `mountKitSegmented`, `mountKitToggle`, `UnitEngineShell`, `UnitFxShell`, `StandaloneSynthShell`).  
+> - **Alternativa obligatoria:** [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md).  
+> - **Retirada programada en `ABDMS2000`:** tarea `T3.2` de [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md). Este documento se conserva únicamente como referencia mientras `ABDMS2000` completa `T3.2`.
+
 Wrapper layer adapting `@abdsynths/shared/components` (0..1 normalized, index-based) to MS2000 conventions (0..127 MIDI/APVTS, `paramStore` + `bridge` binding).
 
 All wrappers live in `src/components/shared/` and are exported from `src/components/shared/index.js`.

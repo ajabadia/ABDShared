@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABDShared — Component &amp; UnitKit Demo</title>
+
+<!-- === LOAD ABD SHARED STYLES (relative from demo/ to Assets/styles/) === -->
+<link rel="stylesheet" href="../Assets/styles/tokens.css">
+<link rel="stylesheet" href="../Assets/styles/themes/ms2000.css">
+<link rel="stylesheet" href="../Assets/styles/themes/ms2000-light.css">
+<link rel="stylesheet" href="../Assets/styles/themes/microkorg.css">
+<link rel="stylesheet" href="../Assets/styles/themes/microkorg-light.css">
+<link rel="stylesheet" href="../Assets/styles/themes/cz101.css">
+<link rel="stylesheet" href="../Assets/styles/themes/cz101-light.css">
+<link rel="stylesheet" href="../Assets/styles/themes/deepmind.css">
+<link rel="stylesheet" href="../Assets/styles/themes/deepmind-light.css">
+<link rel="stylesheet" href="../Assets/styles/themes/juno.css">
+<link rel="stylesheet" href="../Assets/styles/themes/juno-light.css">
+<link rel="stylesheet" href="../Assets/styles/themes/audiolab.css">
+<link rel="stylesheet" href="../Assets/styles/themes/audiolab-light.css">
+<link rel="stylesheet" href="../Assets/styles/components/panels.css">
+<link rel="stylesheet" href="../Assets/styles/components/buttons.css">
+<link rel="stylesheet" href="../Assets/styles/components/controls.css">
+<link rel="stylesheet" href="../Assets/styles/components/widgets.css">
+<link rel="stylesheet" href="../Assets/styles/components/envelope.css">
+<link rel="stylesheet" href="../Assets/styles/components/skins-junio.css">
+<link rel="stylesheet" href="../Assets/styles/components/backgrounds.css">
+<link rel="stylesheet" href="../Assets/styles/components/navbar.css">
+<link rel="stylesheet" href="../Assets/styles/components/wheels.css">
+<link rel="stylesheet" href="../Assets/styles/components/lcd.css">
+<link rel="stylesheet" href="../Assets/styles/components/unit-kit.css">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--color-bg-base, #060910);
+  color: var(--color-text-muted, #c8d6e5);
+  font-family: var(--font-sans, 'Inter', -apple-system, sans-serif);
+  min-height: 100vh;
+  transition: background 0.3s, color 0.3s;
+}
+.demo-topbar {
+  position: sticky; top: 0; z-index: 999;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 10px 20px;
+  background: var(--color-panel-bg, rgba(10,14,20,0.92));
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-panel-border, rgba(0,195,255,0.15));
+}
+.demo-topbar h1 { font-size: 13px; font-weight: 700; color: var(--color-accent, #00c3ff); margin-right: 16px; white-space: nowrap; }
+.demo-theme-btn {
+  padding: 5px 12px; border: 1px solid var(--color-panel-border, rgba(255,255,255,0.12));
+  border-radius: 4px; background: transparent; color: var(--color-text-muted, #7e9bb5);
+  font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-transform: uppercase;
+}
+.demo-theme-btn:hover { border-color: var(--color-accent, #00c3ff); color: var(--color-accent, #00c3ff); }
+.demo-theme-btn.active { background: var(--color-accent, #00c3ff); border-color: var(--color-accent, #00c3ff); color: #000; }
+.demo-section { max-width: 1100px; margin: 0 auto; padding: 26px 24px; }
+.demo-section h2 {
+  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--color-accent, #00c3ff); margin-bottom: 16px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-panel-border, rgba(0,195,255,0.2));
+}
+.demo-section p.note { font-size: 11px; color: var(--color-text-dim, #4a637a); margin-bottom: 18px; font-style: italic; }
+.demo-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+.demo-label { font-size: 10px; color: var(--color-text-dim, #4a637a); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.demo-box {
+  background: var(--color-panel-bg, #0f1620); border: 1px solid var(--color-panel-border, rgba(0,195,255,0.2));
+  border-radius: var(--radius-md, 4px); padding: 16px; flex: 1; min-width: 260px;
+}
+.demo-controls-grid { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.demo-knob-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.demo-slider-row { display: flex; gap: 28px; align-items: center; min-height: 170px; }
+.demo-junio-colors { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.demo-bg-box { width: 220px; height: 150px; border: 1px solid var(--color-panel-border); border-radius: 6px; display: flex; align-items: flex-end; padding: 8px; }
+</style>
+</head>
+<body data-theme="ms2000">
+
+<div class="demo-topbar">
+  <h1>ABDShared Component Demo</h1>
+  <button class="demo-theme-btn active" data-set-theme="ms2000">MS2000</button>
+  <button class="demo-theme-btn" data-set-theme="ms2000-light">MS2000 Light</button>
+  <button class="demo-theme-btn" data-set-theme="microkorg">microKORG</button>
+  <button class="demo-theme-btn" data-set-theme="microkorg-light">microKORG Light</button>
+  <button class="demo-theme-btn" data-set-theme="cz101">CZ-101</button>
+  <button class="demo-theme-btn" data-set-theme="cz101-light">CZ-101 Light</button>
+  <button class="demo-theme-btn" data-set-theme="deepmind">DeepMind</button>
+  <button class="demo-theme-btn" data-set-theme="deepmind-light">DeepMind Light</button>
+  <button class="demo-theme-btn" data-set-theme="juno">Juno</button>
+  <button class="demo-theme-btn" data-set-theme="juno-light">Juno Light</button>
+  <button class="demo-theme-btn" data-set-theme="audiolab">AudioLab</button>
+  <button class="demo-theme-btn" data-set-theme="audiolab-light">AudioLab Light</button>
+  <button class="demo-theme-btn" data-set-theme="light">Light</button>
+</div>
+
+<!-- ===== 0. UNITKIT SHOWCASE ===== -->
+<section class="demo-section" id="sec-unitkit">
+  <h2>UnitKit Showcase — Tallas de Knob, Tarjetas, Controles y LCD</h2>
+  <p class="note">Superficie declarativa DRY sobre <code>Components/UnitKit/</code> y <code>Assets/styles/components/unit-kit.css</code>: skin por defecto <code>ms2000</code>, tallas <code>xs/sm/md/lg</code> y tira <code>.abd-kit-lcd</code> inmune a temas claros.</p>
+  <div id="demo-unitkit-host"></div>
+</section>
+
+<!-- ===== 1. CONTROLS FAMILY ===== -->
+<section class="demo-section">
+  <h2>Familia de Controles Base (Knob · Slider · Toggle · Switch · Select · NumberBox)</h2>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">Knob — por skin</div><div class="demo-controls-grid" id="demo-knobs"></div></div>
+    <div class="demo-box"><div class="demo-label">Slider — horizontal y vertical</div><div id="demo-sliders" style="display:flex;flex-direction:column;gap:16px;"></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">Toggle — vector / ms2000 / junio</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;" id="demo-toggles"></div></div>
+    <div class="demo-box"><div class="demo-label">Toggle 'junio' — colores</div><div class="demo-junio-colors" id="demo-toggles-junio"></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">Switch hardware</div><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;" id="demo-hardware-switches"></div></div>
+    <div class="demo-box"><div class="demo-label">Knob bipolar (cero en centro)</div><div class="demo-controls-grid" id="demo-knobs-bipolar"></div><div class="demo-label" id="demo-bipolar-log" style="margin-top:8px;">—</div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">Select — skins</div><div style="display:flex;gap:20px;flex-wrap:wrap;" id="demo-selects"></div></div>
+    <div class="demo-box"><div class="demo-label">Select — opciones vetadas</div><div style="display:flex;gap:20px;flex-wrap:wrap;" id="demo-selects-gated"></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">NumberBox (BPM, Canal, Float, Disabled)</div><div style="display:flex;gap:12px;flex-wrap:wrap;"><div id="demo-nb-bpm"></div><div id="demo-nb-channel"></div><div id="demo-nb-float"></div><div id="demo-nb-gated"></div></div></div>
+    <div class="demo-box"><div class="demo-label">Segmented — ondas LFO</div><div style="display:flex;gap:12px;flex-wrap:wrap;"><div id="demo-wave-rows"></div><div id="demo-wave-led"></div><div id="demo-wave-select"></div><div id="demo-wave-gated"></div></div></div>
+  </div>
+</section>
+
+<!-- ===== 2. SYNTH & RACK WIDGETS ===== -->
+<section class="demo-section">
+  <h2>Instrumentos, Envolventes, LCD y Matrices</h2>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">XYPad enlazados</div><div style="display:flex;gap:20px;flex-wrap:wrap;" id="demo-xypads"></div></div>
+    <div class="demo-box"><div class="demo-label">EnvelopePad y vista</div><div style="display:flex;gap:20px;flex-wrap:wrap;"><div id="demo-envelopes"></div><div id="demo-envelopes-view"></div></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">LCD Panel</div><div id="demo-lcd" style="max-width:420px;"></div></div>
+    <div class="demo-box"><div class="demo-label">EffectLEDButton y PeakLED</div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;" id="demo-led-buttons"></div><div style="display:flex;gap:18px;align-items:center;margin-top:12px;" id="demo-peak-leds"></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">SevenSegment y SilverKnobs</div><div style="display:flex;gap:24px;align-items:center;" id="demo-seven-seg"></div><div style="display:flex;gap:24px;align-items:flex-end;margin-top:12px;" id="demo-silver-knobs"></div></div>
+    <div class="demo-box"><div class="demo-label">Wheels y TapeEchoVisual</div><div style="display:flex;gap:24px;align-items:flex-start;" id="demo-wheels"></div><div id="demo-tape" style="margin-top:12px;"></div></div>
+  </div>
+  <div class="demo-row">
+    <div class="demo-box"><div class="demo-label">ModMatrix</div><div class="demo-label" id="demo-mod-matrix-status">leyendo contrato...</div><div id="demo-mod-matrix"></div></div>
+    <div class="demo-box"><div class="demo-label">Drawer lateral</div><button class="btn" id="demo-drawer-open" type="button">Abrir el cajón</button> <span class="demo-label" id="demo-drawer-log">cerrado</span></div>
+  </div>
+</section>
+
+<script type="module" src="./demoBasicControls.js"></script>
+<script type="module" src="./demoSynthWidgets.js"></script>
+<script type="module" src="./demoUnitKitShowcase.js"></script>
+<script>
+document.querySelectorAll('[data-set-theme]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    document.body.setAttribute('data-theme', btn.getAttribute('data-set-theme'));
+  });
+});
+</script>
+</body></html>

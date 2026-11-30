@@ -4,11 +4,16 @@
   Reutiliza RomplerWavePool, RomplerWaveHandleSet y RomplerVoicePool. La voz PCM
   se configura por nota con una sola partial PcmZone; los campos todavia sin ley
   validada quedan declarados como `sin medir` en el contrato y no se inventan.
-  El rack de FX es el del host: este motor publica `fx1Send` y `fx2Send`.
+  El rack de FX es el del host: este motor publica `fx1Send`/`fx2Send` y
+  `partReverbSend`/`partChorusSend` como sends INTERNOS que COMPLEMENTAN (no
+  sustituyen) los sends del host; el motor no procesa FX EB16 por su cuenta.
+  El host aplica los efectos derivados de ABDShared en su propio rack.
 */
 #pragma once
 
 #include "AkaiS3KCore.h"
+#include "AkaiS3KDerivedLaws.h"
+#include "AkaiS3KFilter2.h"
 #include "../ISoundEngine.h"
 #include "../StructuredRompler/RomplerVoice.h"
 #include "../StructuredRompler/RomplerVoicePool.h"
@@ -97,6 +102,8 @@ private:
     void refreshRenderConfig() noexcept;
     void applyFactoryPreset(int index) noexcept;
     void startVoice(int group, int zone, int note, float velocity, float accent) noexcept;
+    void applyFilter2(float* outL, float* outR, int numSamples) noexcept;
+    void applyFxRouting(int keygroupBus, float keygroupSend) noexcept;
 
     double sampleRate_ {44100.0};
     int maxBlockSize_ {256};
@@ -104,6 +111,8 @@ private:
     bool sustainDown_ {false};
     float fx1Send_ {0.0f};
     float fx2Send_ {0.0f};
+    int programFxBus_ {0};
+    float programFxSend_ {0.0f};
     std::array<float, kNumControlInputs + 1> controlInputs_ {};
     GlobalParams globalParams_ {};
     KeygroupArray keygroups_ {};
@@ -112,6 +121,11 @@ private:
     abd::rompler::VoiceRenderConfig renderConfig_ {};
     abd::rompler::RomplerVoicePool voicePool_ {};
     abd::rompler::RomplerWaveHandleSet waveHandles_ {};
+    AkaiS3KFilter2 filter2L_ {};
+    AkaiS3KFilter2 filter2R_ {};
+    int lastFilterMode_ {AkaiS3KFilter2::kModeLpLp};
+    int lastFilterNote_ {60};
+    bool filter2InUse_ {false};
     std::array<char, 48> currentPresetName_ {};
 };
 

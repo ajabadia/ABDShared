@@ -78,6 +78,9 @@ struct Zone
     float pan {0.0f};
     float crossfadeIn {0.0f};
     float crossfadeOut {0.0f};
+    int filterEnvDepth {0}; // panel -99..99; dominio CDD +-9600 cents
+    int lfoToPitch {0};     // panel -99..99; dominio CDD +-200 cents
+    int lfoToFilter {0};    // panel -99..99; dominio CDD +-9600 cents
     abd::rompler::WaveHandle handle {abd::rompler::kInvalidWaveHandle};
     const abd::rompler::WaveAsset* asset {nullptr}; // puntero estable del pool, no duplicado
 };
@@ -95,6 +98,9 @@ struct Keygroup
     float crossfade {0.0f};
     int envSelect {0};
     int filterSelect {0};
+    // Enrutado FX derivado de la estructura observada; 0 = heredar del programa.
+    int fxBus {0};
+    float fxSend {0.0f};
     std::array<Zone, kZonesPerKeygroup> zones {};
 };
 

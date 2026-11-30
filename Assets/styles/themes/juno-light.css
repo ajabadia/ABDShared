@@ -1,0 +1,48 @@
+/* Roland Juno-106 -- Brushed Steel & Crimson Stripes (Light Theme) */
+[data-theme="juno-light"], body.skin-juno-light, body.theme-juno-light {
+  --color-bg-base:                #e3e6eb;
+  --color-bg-base-rgb:            227, 230, 235;
+  --abd-bg-tint:                  #cfd5de;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(204, 24, 62, 0.10) 0%, rgba(227, 230, 235, 0.55) 100%);
+  --color-panel-bg:               #eff2f6;
+  --color-panel-surface:          #ffffff;
+  --color-panel-surface-elevated: #ffffff;
+  --navbar-bg:                    #eff2f6;
+  --navbar-shadow:                0 1px 3px rgba(20, 25, 35, 0.10);
+  --color-panel-border:           rgba(20, 25, 35, 0.15);
+  --color-panel-border-strong:    rgba(204, 24, 62, 0.40);
+  --color-panel-border-dim:       rgba(20, 25, 35, 0.08);
+  --shadow-card:                  0 4px 16px rgba(20, 25, 35, 0.07);
+  --shadow-card-hover:            0 6px 20px rgba(20, 25, 35, 0.12);
+  --color-accent:                 #c4163b;
+  --color-accent-rgb:             196, 22, 59;
+  --color-accent-hover:           #e11d48;
+  --color-accent-active:          #9f1239;
+  --color-accent-dim:             rgba(196, 22, 59, 0.12);
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+  --color-text-main:              #141820;
+  --color-text-main-rgb:          20, 24, 32;
+  --color-text-muted:             #475569;
+  --color-text-dim:               #64748b;
+  --color-lcd-bg:                 #12161c;
+  --color-lcd-text:               #30d158;
+  --color-lcd-border:             rgba(48, 209, 88, 0.38);
+  --color-scrollbar-thumb:        #c0c7d1;
+  --color-scrollbar-thumb-hover:  #9aa4b2;
+  --color-scrollbar-thumb-active: #788496;
+  --color-scrollbar-track:        #eff2f6;
+  --color-stick-pad-bg:           #dfe3e8;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #cdd4dd 100%);
+  --color-stick-pad-border:       rgba(20, 25, 35, 0.22);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(20, 25, 35, 0.14);
+  --color-stick-crosshair:        rgba(196, 22, 59, 0.24);
+  --color-stick-ring:             rgba(196, 22, 59, 0.20);
+  --color-stick-pole-text:        #475569;
+}

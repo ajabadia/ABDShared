@@ -8,7 +8,7 @@ import { BANK_ICONS } from '../../bank/bankIcons.js';
 import { getEngineMetadata } from '../enginePanelRegistry.js';
 import { restorePresetWaves, userPresetsStore } from './engineUserPresetsStore.js';
 import { attachBankHeadCoverPopup, attachBankHoverPopover, downloadPresetFile, hideBankHoverPopover, mountClearableSearch, renderMainHeadHtml, wireBrowserFileImports } from './enginePresetBrowserOverlays.js';
-import { buildFallbackFactoryItems, buildUserBrowserItems, computeBrowserFacets, renderBrowserChipsHtml, renderBrowserItemsHtml, renderBrowserRightFiltersHtml, renderBrowserSourcesHtml } from './enginePresetBrowserViews.js';
+import { buildFallbackFactoryItems, buildUserBrowserItems, computeBrowserFacets, renderBrowserChipsHtml, renderBrowserItemsHtml, renderBrowserRightFiltersHtml, renderBrowserSourcesHtml, renderCompactSourcesHtml } from './enginePresetBrowserViews.js';
 
 export class EnginePresetBrowser {
   constructor(container, bridge, options = {}) {
@@ -16,22 +16,29 @@ export class EnginePresetBrowser {
     this.desc = bridge.getDescriptor?.() || { typeId: 'generic', supportsDrumMode: false, supportsBankArchives: false };
     this.uid = `abd-epb-${Math.random().toString(36).slice(2, 7)}`;
     this.rawItems = []; this.filteredItems = []; this.itemById = new Map();
+    const libraryMode = this.desc.libraryMode || (this.desc.supportsBankArchives ? 'abdbank' : 'presets');
     this.state = {
       typeId: this.desc.typeId || 'structured_rompler',
       locale: options.locale === 'es' ? 'es' : 'en', query: '', bankQuery: '', bankSortDir: 'asc',
       categoryId: null, subBank: 'all', modeFilter: 'all', viewMode: 'grid', sortBy: 'default', favOnly: false, favCount: 0,
       sourceId: 'all', sources: [], totalLoadedCount: 0, factoryCount: 0, userCount: 0, renderLimit: 200,
       loadingSource: false, activeItemId: '',
-      supportsDrumMode: Boolean(this.desc.supportsDrumMode), supportsBankArchives: Boolean(this.desc.supportsBankArchives),
+      libraryMode, bankFormats: this.desc.bankFormats, bankSectionLabel: this.desc.bankSectionLabel,
+      supportsDrumMode: Boolean(this.desc.supportsDrumMode),
+      supportsBankArchives: Boolean(this.desc.supportsBankArchives || libraryMode !== 'presets'),
     };
-    this.el = document.createElement('section'); this.el.className = 'abd-epb';
+    this.el = document.createElement('section');
+    this.el.className = `abd-epb${libraryMode === 'presets' ? ' abd-epb--compact' : ''}`;
     this.renderShell(); this.container.appendChild(this.el); void this.refresh();
   }
 
   setLocale(locale) { this.state.locale = locale === 'es' ? 'es' : 'en'; this.renderSearchStatic(); this.applyFilterAndRender(); }
 
   renderShell() {
-    this.el.innerHTML = `<div class="abd-epb-body"><div class="abd-epb-col-banks"><div class="abd-epb-bank-top" data-slot="bank-search"></div><aside class="abd-epb-aside" data-slot="sources"></aside></div><div class="abd-epb-main"><div class="abd-epb-toolbar-top"><div class="abd-epb-search-wrap" data-slot="search"></div><div class="abd-epb-toolbar-right" data-slot="right-filters"></div></div><div class="abd-epb-main-box"><div data-slot="chips"></div><div class="abd-epb-main-head" data-el="main-head"></div><div class="abd-epb-items" data-slot="items" data-view="grid"></div></div></div></div><input type="file" accept="${this.state.typeId === 'jv880_synth' ? '.syx,.jv8,.abdbank' : (this.state.typeId === 'la50_synth' || this.state.typeId === 'cm32_synth' ? '.syx,.d50,.abdbank' : '.abdbank')}" data-el="file-input" hidden /><input type="file" accept=".abdpreset,.json" data-el="preset-input" hidden />`;
+    const accept = this.state.bankFormats?.length
+      ? this.state.bankFormats.join(',')
+      : (this.state.typeId === 'jv880_synth' ? '.syx,.jv8,.abdbank' : (this.state.typeId === 'la50_synth' || this.state.typeId === 'cm32_synth' ? '.syx,.d50,.abdbank' : '.abdbank'));
+    this.el.innerHTML = `<div class="abd-epb-body"><div class="abd-epb-col-banks"><div class="abd-epb-bank-top" data-slot="bank-search"></div><aside class="abd-epb-aside" data-slot="sources"></aside></div><div class="abd-epb-main"><div class="abd-epb-compact-sources" data-slot="compact-sources" ${this.state.libraryMode !== 'presets' ? 'hidden' : ''}></div><div class="abd-epb-toolbar-top"><div class="abd-epb-search-wrap" data-slot="search"></div><div class="abd-epb-toolbar-right" data-slot="right-filters"></div></div><div class="abd-epb-main-box"><div data-slot="chips"></div><div class="abd-epb-main-head" data-el="main-head"></div><div class="abd-epb-items" data-slot="items" data-view="grid"></div></div></div></div><input type="file" accept="${accept}" data-el="file-input" hidden /><input type="file" accept=".abdpreset,.json" data-el="preset-input" hidden />`;
     this.renderSearchStatic();
     wireBrowserFileImports(this.el, this.state.supportsBankArchives, (f) => this.handleImportFile(f), (f) => this.handleImportPresetFile(f));
     this.wireItemsSlot();
@@ -122,7 +129,17 @@ export class EnginePresetBrowser {
   }
 
   renderSources() {
-    const slot = this.el.querySelector('[data-slot="sources"]'); if (!slot) return;
+    const compactSlot = this.el.querySelector('[data-slot="compact-sources"]');
+    const slot = this.el.querySelector('[data-slot="sources"]');
+    if (this.state.libraryMode === 'presets' && compactSlot) {
+      compactSlot.hidden = false;
+      compactSlot.innerHTML = renderCompactSourcesHtml(this.state);
+      compactSlot.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { this.state.sourceId = b.dataset.src || 'all'; this.state.subBank = 'all'; void this.refresh(); }));
+      compactSlot.querySelector('[data-act="import-preset"]')?.addEventListener('click', () => this.el.querySelector('[data-el="preset-input"]')?.click());
+      return;
+    }
+    if (compactSlot) compactSlot.hidden = true;
+    if (!slot) return;
     slot.innerHTML = renderBrowserSourcesHtml(this.state);
     slot.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => { hideBankHoverPopover(); this.state.sourceId = b.dataset.src || 'all'; this.state.subBank = 'all'; void this.refresh(); }));
     slot.querySelector('[data-act="import-bank"]')?.addEventListener('click', () => this.el.querySelector('[data-el="file-input"]')?.click());

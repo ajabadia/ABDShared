@@ -1,5 +1,5 @@
 ﻿/* Korg MS2000 & microKORG -- Teal Heritage Theme */
-[data-theme="ms2000"], body.skin-ms2000 {
+[data-theme="ms2000"], [data-theme="ms2000-dark"], body.skin-ms2000, body.skin-ms2000-dark, body.theme-ms2000-dark {
   --color-bg-base:             #0a1118;
   --color-bg-base-rgb:         10, 17, 24;
   --abd-bg-tint:               #1b5286;

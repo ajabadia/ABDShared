@@ -1,6 +1,9 @@
 # ABD Synthesizer Creation Guide — Skill & Reusable Blueprint
 
-> **Purpose:** A comprehensive, reusable guide for creating new virtual synthesizers in the ABD family (ABDSynths). Derived from hard-won lessons across **ABDMS2000** (Korg MS2000/microKORG), **ABDEep** (DeepMind 12), and **ABDCZ101** (Casio CZ-101). This document serves as both a requirements specification template and an engineering skill reference.
+> **Tipo:** Blueprint y estándar de ingeniería  
+> **Alcance:** Creación de nuevos sintetizadores, motores embebibles, efectos y aplicaciones de audio en la suite `ABDSynths`  
+> **Estado:** ✅ Vigente (`2026-11-28` — actualizado con arquitectura compositiva Dual-Kit en `ABDShared` y frontales declarativos `UnitKit` / `Shells`)  
+> **Purpose:** A comprehensive, reusable guide for creating new virtual synthesizers and audio applications in the ABD family (`ABDSynths`). Derived from hard-won lessons across **ABDMS2000**, **ABDEep**, **ABDCZ101**, **ABDJUNiO601**, **ABDAxionikVS**, **ABDNeural**, **ABDMCS48SE**, and **ABDMCX0X**, and standardized around the shared C++20 DSP modules and `UnitKit` WebUI architecture in `ABDShared`.
 
 ---
 
@@ -574,30 +577,24 @@ ABD<SYNTH_NAME>/
 │       ├── <SynthEngine>Tests.cpp
 │       └── Mocks/
 │
-├── WebUI/
+├── WebUI/                             # Bundled with Vite + pnpm workspace (@abdsynths/shared)
 │   ├── index.html
-│   ├── manifest.json
+│   ├── package.json                   # "@abdsynths/shared": "workspace:*", "@abdsynths/midi-keyb": "workspace:*"
+│   ├── vite.config.ts                 # Emits deterministic WebUI/dist/ bundle for JUCE BinaryData
 │   ├── src/
-│   │   ├── app.js                     # Bootstrap
-│   │   ├── bridge/                    # IPC layer
+│   │   ├── app.js                     # Minimal bootstrap (< 150 lines) mounting StandaloneSynthShell
+│   │   ├── bridge/                    # IPC layer (WebView2 + WASM AudioWorklet)
 │   │   │   ├── bridgeCore.js
 │   │   │   ├── bridgeWebView.js
 │   │   │   └── bridgeWasm.js
 │   │   ├── contracts/                 # Generated & constants
 │   │   │   ├── registry.gen.js        # [GENERATED]
 │   │   │   └── buildVersion.js
-│   │   ├── store/                     # State management
-│   │   │   └── paramStore.js
-│   │   ├── ui/                        # Registry-driven UI
-│   │   │   ├── panelFactory.js        # Auto-generates panels from registry
-│   │   │   ├── wavetableBrowser.js    # Synth-specific (if applicable)
-│   │   │   └── lcdProgrammer.js       # Hardware LCD emulation
-│   │   ├── components/                # Reusable widgets
-│   │   │   ├── rotaryKnob.js
-│   │   │   └── wheelFilmstrip.js
+│   │   ├── ui/                        # Declarative UnitKit manifest & specialized sub-views (< 200L each)
+│   │   │   ├── synthManifest.js       # UnitKit sections/tabs (or re-export from ABDShared/Components/SynthEngines/<Model>/)
+│   │   │   └── customVisualSlot.js    # Optional synth-specific canvas/matrix (only if not in ABDShared)
 │   │   └── styles/
-│   │       ├── main.css
-│   │       └── themes.css             # CSS tokens for multi-skin
+│   │       └── main.css               # Imports @abdsynths/shared/styles + @abdsynths/shared/themes/<model>.css (0 #hex)
 │   │
 │   └── tests/
 │       ├── unit/
@@ -608,6 +605,8 @@ ABD<SYNTH_NAME>/
     ├── CMakeLists.txt
     └── build_wasm.bat / .sh
 ```
+
+> ✅ **Actualizado 2026-11-28 (Arquitectura DRY `UnitKit`):** Queda **prohibido** crear copias locales de `panelFactory.js`, `rotaryKnob.js`, `wheelFilmstrip.js`, wrappers `ABD*.js` o `themes.css` dentro de `WebUI/src/`. Todos los controles (`Knob`, `Toggle`, `Select`, `Segmented`, `Slider`), carcasas (`StandaloneSynthShell`, `UnitEngineShell`, `UnitFxShell`), teclado MIDI (`@abdsynths/midi-keyb`) y temas (`@abdsynths/shared/themes/*.css`) se consumen directamente desde `ABDShared` vía workspace pnpm. Si el sintetizador también se expone como motor embebible (`ISoundEngine`), su panel canónico vive en `ABDShared/Components/SynthEngines/<Model>/` y la app standalone lo monta con `showHeaderBar: false`. Véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 
 ### 2.1 Scripts Directory
 
@@ -726,14 +725,30 @@ CMake fallback chain: `GITS/JUCE/` → `C:/JUCE/` → `find_package(JUCE 8.0.12)
 
 ### 3.4 Adding a New Parameter (The Golden Workflow)
 
-1. Add entry to `schemas/parameters-spec.schema.v1.json`
-2. Run `npm run generate`
-3. Add param to `PANEL_DEFS[]` in `panelFactory.js` (1 line)
-4. Done. No other files need manual editing.
+> ✅ **Actualizado 2026-11-28:** El mapeo declarativo en UI se realiza sobre `UnitKit` (`createManifestEnginePanel` / `mountKitSpecCell`) y contratos CDD v2.0 (`Contracts/<modelo>_parameter_spec.json`), sustituyendo al antiguo `panelFactory.js` local.
+
+1. Add entry to `Contracts/<model>_parameter_spec.json` (or `schemas/parameters-spec.schema.v1.json` in standalone registry projects) with wire range, physical domain (`domainMin`/`domainMax`/`unit`), `curve`, and `semanticRole`.
+2. Run `npm run generate` (regenerates C++ and JS parameter contracts).
+3. Add 1 declarative spec entry in your `UnitKit` manifest (`synthManifest.js` or `ABDShared/Components/SynthEngines/<Model>/<model>ParamSpecs.js`) — `mountKitSpecCell` automatically resolves the canonical control (`Knob`, `Segmented`, `Select`, `Toggle`, `Slider`), range/log math, `.abd-kit-val` readout, `data-param-id`, and automation gestures.
+4. *(Optional)* If the parameter is a main performance target, bind it in `"performanceDeck"` inside `Contracts/<model>_parameter_spec.json`.
 
 ---
 
 ## 4. DSP Engine Design
+
+### 4.0 Compositional Architecture First (`ABDShared` Dual-Kit Rule — `2026-11-28`)
+
+New synthesizers and audio units (in-house or curated third-party contributions) **MUST NOT** re-implement standard DSP blocks from scratch in local `Source/DSP/` folders. Assemble the voice and effects chain from `ABDShared` first:
+
+- **`ABDShared::SynthCore` (`Code/SynthCore/`):** `OscillatorFamily` (`OscPolyBlep`, `OscVcoMinMg`, `OscHalfbandDecimator`), `ADSREnvelope`, `LFO`, `PortamentoGlide`, `VoiceAllocator`, `ModMatrix`, `GrooveArpeggiator`, `SemanticRoleHash`.
+- **`ABDShared::DspCore` (`Code/DspCore/`):** `DspMath` (deterministic libm-free math for Native ↔ WASM parity), `ResonantFilterStage`, `Tb303DiodeLadderFilter`, `EmaxHChipFilter`, `IsFilterStage<T>`.
+- **`ABDShared::LutDSP` (`Code/LutDSP/`):** `LutEvaluator1DSimd`, `AnalogLutFilterModule` (measured hardware profiles).
+- **`ABDShared::DspEffects` (`Code/DspEffects/`):** `FxEngine`, `FxSlot`, BBD choruses, FDN/Zita/Roland/MS2000 reverbs & delays, saturators, `MasterSafetyLimiter`.
+
+**Promotion & Multi-Host Rules:**
+1. Keep every `.h`/`.cpp` file strictly `< 300` lines and 100% JUCE-free in the DSP layer.
+2. Any new reusable filter or oscillator topology modeled for a synth must be promoted to `ABDShared::DspCore` / `ABDShared::SynthCore` following [`DSP_MODULE_PROMOTION_WORKFLOW.md`](DSP_MODULE_PROMOTION_WORKFLOW.md).
+3. When the engine is also intended for multi-engine hosts (`ABDMCX0X`), implement `abd::engines::ISoundEngine` under `ABDShared/Code/SynthEngines/<Model>/` following [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md).
 
 ### 4.1 Voice Architecture
 
@@ -1001,39 +1016,66 @@ class ProgramData {
 
 ## 7. WebUI Architecture
 
-### 7.1 Registry-Driven Panel Generation
+### 7.0 Arquitectura Unificada `UnitKit` y Carcasas Canónicas (`2026-11-28` — Obligatorio)
 
-**Never hardcode param HTML.** Use a factory that reads the registry:
+Toda interfaz nueva o migrada en la suite se construye sobre el sistema compartido **`UnitKit`** (`@abdsynths/shared/components/unit-kit` + `Assets/styles/components/unit-kit.css`) y el marco **`WebFrame`** (`@abdsynths/shared/components/webframe`), bajo las siguientes reglas inquebrantables:
+- **Límite de tamaño:** `< 200` líneas estrictas por cada archivo `.js`, `.ts`, `.tsx` o `.css`.
+- **Cero colores literales (`0 #hex`, `0 rgb/rgba`):** Prohibidos fuera de `ABDShared/Assets/styles/tokens/*.css` y `themes/*.css`.
+- **Separación estricta de superficies LCD:** Todo bloque tipo pantalla usa `.abd-kit-lcd` / `createKitLcdStrip` (`--color-lcd-bg`, `--color-lcd-text`, `--color-lcd-border`); jamás `--color-text-main` sobre fondo LCD.
+- **Protección del puente y aislamiento UI:** Toda escritura al motor pasa por `safeSetBridgeParam` (bloquea `NaN`/`Infinity`) y el renderizado/sincronización se ejecuta dentro de `runUnitBoundary`.
+
+#### Los 4 Arquetipos de Aplicación en `ABDSynths` y su Carcasa Correspondiente
+
+| Arquetipo | Ejemplos | Carcasa / Base Obligatoria | Política de Skin y Overrides |
+|---|---|---|---|
+| **1. Motor de Sinte Embebido** | Motores en `ABDMCX0X` (`tb303_synth`, `la50_synth`, `minmg_synth`, samplers...) | `UnitEngineShell` o `createManifestEnginePanel` (`UnitKit`) | **`0` overrides activos:** `skin: 'ms2000'` uniforme, 4 tallas de knob (`xs: 28`, `sm: 34`, `md: 38`, `lg: 48`), `.abd-kit-val` visible y `0` hojas `*-panel.css` duplicadas. |
+| **2. Plugin / App Sinte Standalone** | `ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`, `ABDMCS48SE`, `ABDNeural`, `ABDAxionikVS` | `StandaloneSynthShell` (`SynthNavBar` + `mountFitStage` + lienzo `UnitKit` + `Drawer` + `@abdsynths/midi-keyb`). Si reutiliza un `*EnginePanel` compartido, pasa `showHeaderBar: false`. | **Conserva su estética icónica de hardware** registrando `registerUnitOverride(unitId, { skin, knobSizes, components })` + `@abdsynths/shared/themes/<modelo>.css` sobre el **mismo motor DRY de `UnitKit`**. |
+| **3. Efecto de Rack (19'')** | 72 algoritmos en `MultiBusFxRack` / `FxFaceplateModal` | `UnitFxShell` o `createKitFxFaceplate` (`UnitKit`) | `skin: 'ms2000'` uniforme, knobs `lg` (`48 px`) por defecto, selector `Segmented` de modo y slot opcional `mountVisual(host, shell)`. |
+| **4. Estación Científica / Utilidad** | `ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`, `ABDOmegaUnified` | Tokens globales (`@abdsynths/shared/styles`) + `WebFrame` (`createModalDialog`, `SynthNavBar`, `createDrawer`) + `Scope` + controles puntuales de `UnitKit` | No fuerza `UnitEngineShell`; usa flujos de tabla, medición o wizard propios sobre la Capa 1 de tokens y modales `WebFrame`. |
+
+Referencia normativa completa y API detallada: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`DESIGN_SYSTEM_GUIDE.md`](../ui-ux/DESIGN_SYSTEM_GUIDE.md) y [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md).
+
+### 7.1 Registry / Manifest-Driven Panel Generation (`UnitKit`)
+
+> 🟡 **Nota histórica (2026-11-28):** Los ejemplos de `PANEL_DEFS` + `<select>` crudo + `RotaryKnob` local que siguen en §7.1–§7.2 reflejan la primera generación de `ABDMS2000`. En proyectos actuales, usa **`createManifestEnginePanel`** (100% declarativo, 0 DOM manual) o **`UnitEngineShell` + `createKitCard` + `mountKitSpecCell`** documentados en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §4.
+
+**Never hardcode param HTML.** Declare sections and parameter specs over `UnitKit`:
 
 ```javascript
-const PANEL_DEFS = [
-  {
-    containerId: 'panel-container-osc',
-    title: 'OSCILLATORS',
-    layout: '2col',
-    leftTitle: 'OSC 1',
-    rightTitle: 'OSC 2',
-    left: ['osc1Wave', 'osc1Ctrl1', 'osc1Ctrl2'],
-    right: ['osc2Wave', 'osc2ModType', 'osc2Semitone'],
-  },
-  // ... one entry per panel
-];
+import { createManifestEnginePanel } from '@abdsynths/shared/components/unit-kit';
 
-// Factory auto-maps registry types to widgets:
-// boolean  → toggle checkbox
-// choice   → <select> dropdown
-// integer  → RotaryKnob
-// continuous → RotaryKnob
+export const createMySynthPanel = createManifestEnginePanel({
+  engineTypeId: 'my_synth',
+  tabs: [
+    {
+      id: 'voice',
+      label: 'Oscillators & Filter',
+      labelEs: 'Osciladores y Filtro',
+      sections: [
+        {
+          id: 'osc1',
+          title: 'OSC 1',
+          params: [
+            { key: 'osc1Wave', label: 'Wave', kind: 'segmented', choices: ['SAW', 'SQR', 'TRI', 'SIN'], defaultValue: 0 },
+            { key: 'osc1Semi', label: 'Semitone', min: -24, max: 24, intStep: true, bipolar: true, signed: true, unit: 'st', defaultValue: 0 },
+            { key: 'cutoff', label: 'Cutoff', min: 20, max: 20000, log: true, unit: 'Hz', size: 'lg', defaultValue: 2400 },
+          ],
+        },
+      ],
+    },
+  ],
+});
 ```
 
-### 7.2 Widget Mapping
+### 7.2 Widget Mapping (`mountKitSpecCell`)
 
-| Registry Type | UI Widget | Event |
+| Spec `kind` / Parameter Shape | Canonical `ABDShared` Widget (`UnitKit`) | Typical Use |
 |---|---|---|
-| `boolean` | Toggle checkbox | `bridge.setParam(id, checked ? 1 : 0)` |
-| `choice` | `<select>` dropdown | `bridge.setParam(id, selectedIndex)` |
-| `integer` | RotaryKnob | `bridge.setParam(id, Math.round(val))` |
-| `continuous` | RotaryKnob | `bridge.setParam(id, val)` |
+| `'knob'` (default continuous / integer) | `mountKitKnob` (`Knob`, skin `'ms2000'`, sizes `xs:28`/`sm:34`/`md:38`/`lg:48`) | Continuous & stepped synth/FX parameters with `.abd-kit-val` readout |
+| `'segmented'` (`2..4` mutually exclusive options) | `mountKitSegmented` (`Segmented`) | Waveforms, filter modes (`LPF`/`BPF`/`HPF`), FX modes |
+| `'select'` (`> 4` discrete options) | `mountKitSelect` (`Select`) | PCM waves, mod matrix sources/destinations, multi-model lists |
+| `'toggle'` / `'switch'` (boolean `0`/`1`) | `mountKitToggle` (`Toggle`, or `Switch`/`EffectLEDButton` via standalone override) | Binary switches (Glide On/Off, Key Sync, Enable) |
+| `'slider'` / `'fader'` | `mountKitSlider` / `mountKitFader` (`Slider`) | Linear/vertical fader banks (Juno, DeepMind, graphic EQs) |
 
 ### 7.3 Bridge IPC Protocol
 
@@ -1044,32 +1086,33 @@ WebUI → C++:  { action: "requestFullState" }
 C++ → WebUI:  { action: "syncAllParams", data: { ... } }
 ```
 
-### 7.4 CSS Token Theming
+### 7.4 CSS Token Theming (`ABDShared` Cascade)
+
+> ✅ **Actualizado 2026-11-28:** No se declaran bloques `:root` con literales `#hex` ni variables locales `--synth-*` en los proyectos consumidores. Importa siempre `@abdsynths/shared/styles` (que incluye `tokens.css` y `unit-kit.css` con `@layer abd.kit.*`) más el tema oficial en `@abdsynths/shared/themes/<instrumento>.css` (con su par `-light.css`). Véase [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md).
 
 ```css
-:root {
-  --synth-bg-primary: #12141a;
-  --synth-accent: #00d4ff;
-  --synth-text-main: #f0f4f8;
-  /* Semantic tokens — no hardcoded colors in components */
-}
+/* WebUI/src/styles/main.css */
+@import '@abdsynths/shared/styles';
+@import '@abdsynths/shared/themes/ms2000.css';
+@import '@abdsynths/shared/themes/ms2000-light.css';
 
-[data-theme="vintage"] { --synth-accent: #1e88e5; }
-[data-theme="modern"]  { --synth-accent: #ff007f; }
+/* Si un standalone necesita ajustar un token de layout en UnitKit, usa la capa oficial sin !important: */
+@layer abd.kit.overrides {
+  .abd-kit-surface[data-engine="my_standalone_synth"] {
+    --abd-kit-knob-lg: 52px;
+  }
+}
 ```
 
-### 7.5 Multi-Skin System
+### 7.5 Multi-Skin & Hardware Identity System
 
-Each hardware mode gets its own skin:
-- **Skin 1:** Faithful hardware replica (colors, textures, knob filmstrips)
-- **Skin 2:** Alternate hardware variant (if applicable)
-- **Skin 3:** Modern dark/neon advanced mode
+- **En hosts multimotor (`ABDMCX0X`):** `0` overrides activos (`skin: 'ms2000'` uniforme en todos los motores y efectos) para garantizar coherencia visual absoluta.
+- **En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`):** Se conserva y realza la estética icónica del instrumento físico (maderas, faders, botoneras LED, paletas oscuras y claras) mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` y `ThemeSwitcher` sobre `data-theme="<familia>-dark" | "<familia>-light"`, sin duplicar la lógica de controles de `UnitKit`.
+- Skin/theme switching remains decoupled from DSP mode — user can switch dark/light or hardware variants at runtime.
 
-Skin switching is decoupled from DSP mode — user can mix and match.
+### 7.6 Binding Scope & Centralized UI State Sync (`UnitBindingScope`)
 
-### 7.6 ParamStore (Centralized UI State Sync)
-
-A central store that keeps all UI controls synchronized when patches are loaded, randomized, or modified via SysEx/DAW:
+> ✅ **Actualizado 2026-11-28:** Cuando usas `UnitEngineShell`, `UnitFxShell` o `createManifestEnginePanel`, la instancia interna **`UnitBindingScope`** (`Components/UnitKit/unitBindingScope.js`) gestiona automáticamente el registro de cada control montado con `mountKitSpecCell`, la sincronización en bloque (`shell.syncFromBridge()`), las agujas de modulación en vivo y el `destroy()` determinista sin fugas de listeners. Solo necesitas un `ParamStore` propio en el host si coordina múltiples vistas externas fuera de la carcasa:
 
 ```javascript
 class ParamStore {
@@ -1481,13 +1524,14 @@ if(WIN32 AND DEFINED webview2_SOURCE_DIR)
 endif()
 ```
 
-### 11.4 WebUI Binary Data Packaging
+### 11.4 WebUI Binary Data Packaging (Vite `dist/` Bundle)
+
+> ✅ **Actualizado 2026-11-28:** Nunca empaquetes `WebUI/src/*` en crudo dentro de `juce_add_binary_data`, porque WebView2 nativo no puede resolver bare imports del workspace (`@abdsynths/shared/*`, `@abdsynths/midi-keyb`). Ejecuta primero el build de Vite (`pnpm --dir WebUI build` -> `WebUI/dist/`) e incrusta únicamente los artefactos compilados de `WebUI/dist/`:
 
 ```cmake
-# Globs all WebUI assets and embeds as C++ binary data
-file(GLOB_RECURSE WEBUI_ASSETS
-    "WebUI/src/*" "WebUI/*.html" "WebUI/*.js"
-    "WebUI/*.css" "WebUI/*.json" "WebUI/*.svg"
+# Embeds the Vite-bundled WebUI/dist assets (with @abdsynths/shared resolved) as C++ binary data
+file(GLOB_RECURSE WEBUI_ASSETS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist/*"
 )
 juce_add_binary_data(WebUIAssets
     HEADER_NAME "WebUIAssets.h"
@@ -1533,6 +1577,7 @@ target_link_libraries(ABD<SYNTH> PRIVATE WebUIAssets)
 - [ ] `getProgramName()` returns actual preset name
 - [ ] `beginChangeGesture()` / `endChangeGesture()` on all UI interactions (contrato completo: [PARAMETER_GESTURES.md](../integration/PARAMETER_GESTURES.md))
 - [ ] Block `"performanceDeck"` declared in `Contracts/<modelo>_parameter_spec.json` (`macros[0..10]`, `xyPad | null`, `automatable`) and registered in `Contracts/parameterSpecCatalog.js` (ver guía [INTEGRACION_PERFORMANCE_DECK.md](../integration/INTEGRACION_PERFORMANCE_DECK.md))
+- [ ] WebUI built on `UnitKit` + canonical Shells (`StandaloneSynthShell` / `UnitEngineShell` / `UnitFxShell` + `mountFitStage`), with `< 200` lines per `.js`/`.ts`/`.css` file, `0` `#hex`/`rgb` outside `tokens/` & `themes/`, and `.abd-kit-lcd` verified in both dark and `-light` themes (ver [UNIT_UI_KIT_AND_SHELL_GUIDE.md](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md))
 - [ ] `updateHostDisplay()` on program changes
 - [ ] No hardcoded development paths in production code
 - [ ] No `DBG()` or logging in audio thread

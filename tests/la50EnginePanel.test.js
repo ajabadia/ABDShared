@@ -6,6 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import './setup.js';
 import {
   La50EnginePanel,
   flattenRomplerStateJson,
@@ -92,7 +93,8 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
     expect(host.textContent).toContain('[LOWER P2]');
 
     panel.switchTab(0);
-    expect(host.querySelector('[data-el="pane-0"]')?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelector('[data-pane-id="presets"]')?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelector('.abd-skin--ms2000')).toBeTruthy();
     panel.destroy();
   });
 
@@ -151,7 +153,7 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
       : { ok: true, arrayBuffer: async () => dt1.buffer })));
     const panel = mountEnginePanel(host, baseBridge, { locale: 'es' });
     host.querySelector('[data-act="open-banks"]').click();
-    expect(host.querySelector('[data-el="pane-0"]')?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelector('[data-pane-id="presets"]')?.hasAttribute('hidden')).toBe(false);
     expect(host.querySelector('[data-el="patch-strip"]')?.hasAttribute('hidden')).toBe(true);
     expect(host.querySelector('[data-el="tone-sel"]')?.hasAttribute('hidden')).toBe(true);
 
@@ -172,8 +174,8 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
     expect(baseBridge.listBrowserItems).not.toHaveBeenCalled();
     expect(baseBridge.listBrowserSources).not.toHaveBeenCalled();
 
-    host.querySelector('[data-tab="2"]').click();
-    const p2 = host.querySelector('[data-el="pane-2"]');
+    host.querySelector('[data-tab-idx="2"]').click();
+    const p2 = host.querySelector('[data-pane-id="fx"]');
     expect(p2?.hasAttribute('hidden')).toBe(false);
     expect(p2?.textContent).toContain('[PATCH MASTER]');
     expect(p2?.textContent).toContain('Q Agudos');

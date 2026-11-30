@@ -1,0 +1,266 @@
+/* ==========================================================================
+   ABDShared — bank-manager/datasheet.css
+   Styles for Unified BankManagerView & BankDataSheetView
+   ========================================================================== */
+
+.abdbank-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--color-panel-surface, #141b24);
+  border-bottom: 1px solid var(--color-panel-border, #263342);
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.abdbank-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.abdbank-badge {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--color-accent-subtle, rgba(0, 195, 255, 0.15));
+  color: var(--color-accent, #00c3ff);
+  border: 1px solid var(--color-accent, #00c3ff);
+}
+
+.abdbank-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-main, #f0f7ff);
+  white-space: nowrap;
+}
+
+.abdbank-tab-nav {
+  display: flex;
+  gap: 4px;
+  background: var(--color-bg-base, #0a0e14);
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--color-panel-border, #263342);
+}
+
+.abdbank-tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted, #8b98a5);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.abdbank-tab-btn:hover {
+  color: var(--color-text-main, #f0f7ff);
+}
+
+.abdbank-tab-btn.is-active {
+  background: var(--color-panel-surface, #1c2633);
+  color: var(--color-accent, #00c3ff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.abdbank-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.abdbank-midi-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.abdbank-midi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #334155;
+}
+
+.abdbank-midi-dot.is-online {
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+}
+
+.abdbank-midi-select {
+  background: var(--color-bg-base, #0a0e14);
+  color: var(--color-text-main, #f0f7ff);
+  border: 1px solid var(--color-panel-border, #263342);
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+
+.abdbank-act-btn {
+  background: var(--color-panel-surface, #1c2633);
+  border: 1px solid var(--color-panel-border, #263342);
+  color: var(--color-text-main, #f0f7ff);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.abdbank-act-btn:hover {
+  border-color: var(--color-accent, #00c3ff);
+  color: var(--color-accent, #00c3ff);
+}
+
+.abdbank-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* DataSheet Matrix */
+.abd-bank-datasheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-bg-base, #0a0e14);
+  color: var(--color-text-main, #f0f7ff);
+}
+
+.abd-ds-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: var(--color-panel-surface, #141b24);
+  border-bottom: 1px solid var(--color-panel-border, #263342);
+  font-size: 11px;
+}
+
+.abd-ds-count {
+  color: var(--color-text-muted, #8b98a5);
+}
+
+.abd-ds-tool-btn {
+  background: transparent;
+  border: 1px solid var(--color-panel-border, #263342);
+  color: var(--color-text-main, #f0f7ff);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.abd-ds-tool-btn:hover {
+  border-color: var(--color-accent, #00c3ff);
+}
+
+.abd-ds-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 4px;
+  padding: 8px;
+}
+
+.abd-ds-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--color-panel-surface, #121820);
+  border: 1px solid var(--color-panel-border, #1e2936);
+  border-radius: 4px;
+  font-size: 11px;
+  user-select: none;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.abd-ds-row:hover {
+  background: var(--color-panel-hover, #182230);
+  border-color: var(--color-panel-border-hover, #334458);
+}
+
+.abd-ds-row.is-selected {
+  border-color: var(--color-accent, #00c3ff);
+  background: rgba(0, 195, 255, 0.08);
+}
+
+.abd-ds-row.is-empty {
+  opacity: 0.55;
+}
+
+.abd-ds-row.is-dragging {
+  opacity: 0.3;
+}
+
+.abd-ds-num {
+  font-family: monospace;
+  font-weight: 700;
+  color: var(--color-accent, #00c3ff);
+  min-width: 24px;
+}
+
+.abd-ds-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abd-ds-name-input {
+  flex: 1;
+  background: #000;
+  color: #fff;
+  border: 1px solid var(--color-accent, #00c3ff);
+  padding: 1px 4px;
+  font-size: 11px;
+  border-radius: 2px;
+}
+
+.abd-ds-cat {
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #1e2936;
+  color: #94a3b8;
+  max-width: 60px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abd-ds-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.abd-ds-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted, #8b98a5);
+  cursor: pointer;
+  padding: 2px;
+  font-size: 10px;
+  line-height: 1;
+  border-radius: 2px;
+}
+
+.abd-ds-btn:hover {
+  color: var(--color-text-main, #fff);
+  background: rgba(255, 255, 255, 0.1);
+}

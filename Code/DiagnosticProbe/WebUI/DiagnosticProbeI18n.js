@@ -51,12 +51,13 @@ export function getProbeStrings(locale, overrides = null) {
 export function buildProbeModalMarkup(titleId) {
   return `
     <div class="abd-probe-shell">
-      <div class="abd-probe-header">
-        <div>
-          <h2 class="abd-probe-title" id="${titleId}"></h2>
-          <p class="abd-probe-subtitle" data-role="subtitle"></p>
+      <div class="abd-probe-header" data-drag-handle>
+        <div class="abd-probe-title-row">
+          <span class="abd-probe-badge">440 HZ</span>
+          <h3 class="abd-probe-title" id="${titleId}"></h3>
+          <span class="abd-probe-subtitle" data-role="subtitle"></span>
         </div>
-        <button type="button" class="abd-probe-close" data-role="close" aria-label="Close">&times;</button>
+        <button type="button" class="abd-probe-close abd-modal-close-btn" data-role="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div class="abd-probe-top">
         <div class="abd-probe-wave-frame">

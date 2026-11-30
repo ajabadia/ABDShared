@@ -1,79 +1,54 @@
 /**
  * ABDShared — Components/SynthEngines/Mcs48/mcs48MatrixView.js
- * Fila inferior de ABDMCS48SE: Matriz de Comandos (8 Pasos) y Telemetría LCD 8048/8049.
- * Strict line limit: < 200 lines. 100% tokens CSS.
+ * Fila inferior UnitKit de MCS-48 al 100% de ancho: Matriz de Comandos (8 Pasos).
+ * Strictly < 200 lines. 0 overrides (hereda contexto 'ms2000'), 0 #hex/rgb.
  */
 
 import { StepMatrix } from '../../Controls/stepMatrix.js';
+import { createKitCard } from '../../UnitKit/index.js';
 
 export class Mcs48MatrixView {
   constructor(container, bridge, options = {}) {
     this.container = container;
     this.bridge = bridge;
-    this.options = options;
     this.locale = options.locale === 'es' ? 'es' : 'en';
     this.stepMatrix = null;
 
     this.el = document.createElement('div');
-    this.el.className = 'synth-row synth-row-bottom';
+    this.el.className = 'abd-kit-pane-body';
     this.render();
     if (this.container) this.container.appendChild(this.el);
   }
 
   render() {
+    this.el.replaceChildren();
     const isEs = this.locale === 'es';
-    this.el.innerHTML = `
-      <section class="panel panel-matrix" aria-labelledby="mcs48-mx-title">
-        <div class="panel-header">
-          <div class="header-left">
-            <h2 id="mcs48-mx-title">${isEs ? 'Matriz de comandos (8 Pasos)' : 'Hardware Command Matrix (8 Steps)'}</h2>
-            <span class="hint">${isEs ? 'Disparo automático al recibir Note On · Mutación en tiempo real' : 'Auto trigger on Note On · Real-time mutation'}</span>
-          </div>
-          <div class="header-actions">
-            <button type="button" class="btn btn-sm" data-act="rnd-seed" title="Mutación aleatoria">RND SEED</button>
-            <button type="button" class="btn btn-sm" data-act="reset-mx" title="Resetear matriz">RESET</button>
-          </div>
-        </div>
-        <div class="mcs48-matrix-mount" data-mount="matrix"></div>
-      </section>
-      <section class="panel panel-telemetry" aria-labelledby="mcs48-tel-title">
-        <div class="panel-header">
-          <h2 id="mcs48-tel-title">${isEs ? 'Telemetría MCS-48' : 'MCS-48 Telemetry'}</h2>
-          <span class="badge-status badge-nominal" data-el="cpu-status">RUNNING</span>
-        </div>
-        <div class="lcd-container">
-          <div class="lcd-bezel-title">INTEL 8048 / 8049 MICROCONTROLLER IN-CIRCUIT DIAGNOSTICS</div>
-          <div class="lcd-grid">
-            <div class="lcd-cell"><span class="lcd-label">PROGRAM CTR (PC)</span><span class="lcd-value" data-tel="pc">0x000</span></div>
-            <div class="lcd-cell"><span class="lcd-label">ACCUMULATOR (A)</span><span class="lcd-value" data-tel="a">0x00</span></div>
-            <div class="lcd-cell"><span class="lcd-label">STATUS WORD (PSW)</span><span class="lcd-value" data-tel="psw">0x00</span></div>
-            <div class="lcd-cell"><span class="lcd-label">REGISTER BANK</span><span class="lcd-value" data-tel="bank">BANK 0</span></div>
-            <div class="lcd-cell"><span class="lcd-label">TOTAL CPU CYCLES</span><span class="lcd-value lcd-value-wide" data-tel="cycles">0</span></div>
-            <div class="lcd-cell"><span class="lcd-label">ACTIVE MIDI NOTE</span><span class="lcd-value" data-tel="note">–</span></div>
-            <div class="lcd-cell"><span class="lcd-label">AUDIO LEVEL</span><span class="lcd-value" data-tel="level">0 %</span></div>
-            <div class="lcd-cell"><span class="lcd-label">LAST SOUND COMMAND</span><span class="lcd-value lcd-value-wide" data-tel="command">–</span></div>
-            <div class="lcd-cell"><span class="lcd-label">FIFO OVERRUNS</span><span class="lcd-value" data-tel="overruns">0</span></div>
-            <div class="lcd-cell"><span class="lcd-label">BUFFER UNDERRUNS</span><span class="lcd-value" data-tel="underruns">0</span></div>
-          </div>
-          <div class="lcd-fault-line" data-el="fault" hidden></div>
-        </div>
-      </section>
-    `;
 
-    this._mountMatrix();
+    const mxCard = createKitCard(this.el, {
+      id: 'mcs48-matrix',
+      title: isEs ? 'Matriz de comandos (8 Pasos)' : 'Hardware Command Matrix (8 Steps)',
+      hasHeaderActions: true,
+    });
+    mxCard.actionsEl.innerHTML = `
+      <button type="button" class="btn btn-xs btn-outline" data-act="rnd-seed" title="${isEs ? 'Mutación aleatoria' : 'Random mutation'}">RND SEED</button>
+      <button type="button" class="btn btn-xs btn-outline" data-act="reset-mx" title="${isEs ? 'Resetear matriz' : 'Reset matrix'}">RESET</button>`;
 
-    this.el.querySelector('[data-act="rnd-seed"]')?.addEventListener('click', () => this.randomizeMatrix());
-    this.el.querySelector('[data-act="reset-mx"]')?.addEventListener('click', () => this.resetMatrix());
+    const mxMount = document.createElement('div');
+    mxMount.dataset.mount = 'matrix';
+    mxMount.style.cssText = 'inline-size:100%;overflow-x:auto;';
+    mxCard.bodyEl.appendChild(mxMount);
+
+    this._mountMatrix(mxMount);
+    mxCard.actionsEl.querySelector('[data-act="rnd-seed"]')?.addEventListener('click', () => this.randomizeMatrix());
+    mxCard.actionsEl.querySelector('[data-act="reset-mx"]')?.addEventListener('click', () => this.resetMatrix());
   }
 
-  _mountMatrix() {
-    const mount = this.el.querySelector('[data-mount="matrix"]');
-    if (!mount) return;
+  _mountMatrix(mount) {
     try {
       this.stepMatrix = new StepMatrix(mount, {
         targets: [
           { id: 'engine_clock', label: 'CLOCK' },
-          { id: 'latch_write',  label: 'LATCH' },
+          { id: 'latch_write', label: 'LATCH' },
         ],
         mutations: ['none', 'increment', 'decrement', 'random', 'wrap'],
         targetRange: (target) => (
@@ -91,9 +66,7 @@ export class Mcs48MatrixView {
         },
       });
       this.resetMatrix();
-    } catch (e) {
-      console.warn('StepMatrix mount failed:', e);
-    }
+    } catch { /* JSDOM / headless fallback */ }
   }
 
   randomizeMatrix() {
@@ -136,29 +109,12 @@ export class Mcs48MatrixView {
   }
 
   sync(state = {}) {
-    const hex = (v) => `0x${Number(v || 0).toString(16).padStart(3, '0').toUpperCase()}`;
-    const hex2 = (v) => `0x${Number(v || 0).toString(16).padStart(2, '0').toUpperCase()}`;
+    if (Array.isArray(state.rows)) this.stepMatrix?.setRows(state.rows);
+  }
 
-    const set = (id, text) => {
-      const node = this.el.querySelector(`[data-tel="${id}"]`);
-      if (node) node.textContent = text;
-    };
-
-    set('pc', hex(state.pc));
-    set('a', hex2(state.acc ?? state.a));
-    set('psw', hex2(state.psw));
-    set('bank', state.bank !== undefined ? `BANK ${state.bank}` : 'BANK 0');
-    set('cycles', Number(state.cycles || 0).toLocaleString());
-    const rNote = state.activeNote ?? state.note;
-    set('note', Number.isFinite(rNote) && rNote >= 0 ? `#${rNote}` : '–');
-    set('level', `${Math.round(100 * Number(state.level || 0))} %`);
-    set('command', state.lastCommand ? String(state.lastCommand) : '–');
-    set('overruns', String(state.overruns || state.droppedCommands || 0));
-    set('underruns', String(state.underruns || 0));
-
-    if (Array.isArray(state.rows)) {
-      this.stepMatrix?.setRows(state.rows);
-    }
+  setLocale(locale) {
+    this.locale = locale === 'es' ? 'es' : 'en';
+    this.render();
   }
 
   destroy() {

@@ -1,18 +1,14 @@
 /**
  * ABDShared — Components/SynthEngines/TrDrums/TrDrumsEnginePanel.js
- * Universal dedicated panel for TR-808, TR-909 and TR-Digital (707/727/505/626).
- * Features per-sound volume knobs and synthesis controls. Strict line limit: < 200 lines.
+ * Unified UnitKit panel for TR-808, TR-909 and TR-Digital (707/727/505/626).
+ * Strictly < 200 lines. 0 overrides (default 'ms2000' skin + visible numeric values).
  */
 
-import './trDrums-panel.css';
-import { Knob } from '../../knob.js';
-import { EngineHeaderBar } from '../Common/engineHeaderBar.js';
-import { EnginePresetBrowser } from '../Common/enginePresetBrowser.js';
+import { UnitEngineShell, createKitStatusPill, mountKitManifestSections } from '../../UnitKit/index.js';
 import { getEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { TR808_SPECS, TR909_SPECS, getTrDigitalSpecs } from './trDrumsParamSpecs.js';
 import { resolveTrDigitalP4Cover } from './trDrumsP4Covers.js';
 
-// Kit covers for the digital drum voice, indexed like machineModel (707/727/505/626).
 export const TR_DIGITAL_KIT_COVERS = Object.freeze([
   '/assets/models/roland-tr707.webp',
   '/assets/models/roland-tr727.webp',
@@ -31,38 +27,63 @@ export function resolveTrDigitalKitModel(presetName = '', machineModel = 0) {
   return Number.isFinite(machineModel) ? machineModel : 0;
 }
 
-function toNorm(p, raw) {
-  const v = Number.isFinite(raw) ? Math.max(p.min, Math.min(p.max, raw)) : p.defaultValue;
-  if (p.log && p.min > 0) return Math.log(v / p.min) / Math.log(p.max / p.min);
-  return Math.max(0, Math.min(1, (v - p.min) / Math.max(1e-6, p.max - p.min)));
-}
-
-function toRaw(p, norm) {
-  const n = Math.max(0, Math.min(1, norm));
-  const raw = (p.log && p.min > 0) ? p.min * Math.pow(p.max / p.min, n) : p.min + n * (p.max - p.min);
-  return p.step >= 1 ? Math.round(raw) : raw;
+function groupSpecsIntoSections(specs) {
+  const byId = new Map();
+  for (const p of specs) {
+    if (!byId.has(p.section)) {
+      byId.set(p.section, { id: p.section, title: p.section.toUpperCase(), params: [] });
+    }
+    byId.get(p.section).params.push(p);
+  }
+  return [...byId.values()];
 }
 
 export class TrDrumsEnginePanel {
   constructor(container, bridge, options = {}) {
-    this.container = typeof container === 'string' ? document.querySelector(container) : container;
-    this.bridge = bridge; this.options = options;
-    this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.skin = options.skin || 'vector';
-    this.activeTab = Number.isInteger(options.initialTab) ? options.initialTab : 1;
-    this.controls = []; this.keyMap = new Map();
+    this.bridge = bridge;
     this.currentModel = -1;
-    this.el = document.createElement('section');
-    this.el.className = 'abd-engine-panel abd-engine-panel--trdrums trdrums-panel';
-    this.render();
-    if (this.container) this.container.appendChild(this.el);
-    const u1 = bridge.subscribe?.((ev) => {
-      if (ev?.type === 'stateChanged' || ev?.type === 'presetLoaded') this.syncFromBridge();
-      else if (ev?.type === 'paramChanged') this.setParamVisual(ev.key, ev.value);
+
+    this.shell = new UnitEngineShell(container, bridge, {
+      locale: options.locale,
+      initialTab: Number.isInteger(options.initialTab) ? options.initialTab : 1,
+      showHeaderBar: options.showHeaderBar,
+      ...(options.skin ? { skin: options.skin } : {}),
+      panelClass: 'abd-engine-panel--trdrums trdrums-panel',
+      defaultPresetName: 'Init Kit',
+      defaultCategoryId: 0,
+      tabs: [{ id: 'drums', label: 'Pads & Mix', labelEs: 'Pads & Mezcla' }],
+      onBuild: (shell) => {
+        const { specs, badge } = this.resolveSpecs();
+        createKitStatusPill(shell.auxEl, { label: badge, lit: true });
+        mountKitManifestSections(shell.getPane('drums'), shell.scope, this.bridge, groupSpecsIntoSections(specs), {
+          locale: shell.locale,
+          context: shell.context,
+        });
+      },
+      onSync: (state, shell) => {
+        const desc = this.bridge.getDescriptor?.() || {};
+        if (desc.typeId !== 'tr_digital_synth') return;
+        const curName = this.bridge.getPresetName?.() || 'Init Kit';
+        const model = resolveTrDigitalKitModel(curName, state.machineModel);
+        if (model !== this.currentModel && this.currentModel !== -1) {
+          this.currentModel = model;
+          shell.renderShell();
+          shell.scope.sync(state, this.bridge);
+        }
+        shell.headerBar?.sync({
+          presetName: curName,
+          sourceLabel: shell.sourceLabel,
+          subBank: shell.activeSubBank,
+          categoryId: 0,
+          playMode: 'drum_map',
+          coverUrl: this.resolveDigitalCover(model),
+          browserOpen: shell.activeTabIndex === 0,
+        });
+      },
     });
-    const u2 = bridge.onStateChange?.(() => this.syncFromBridge());
-    this.unsub = () => { u1?.(); u2?.(); };
-    this.syncFromBridge();
+
+    this.el = this.shell.el;
+    this.shell.syncFromBridge();
   }
 
   resolveSpecs() {
@@ -79,90 +100,6 @@ export class TrDrumsEnginePanel {
     return { tid, specs: getTrDigitalSpecs(m), badge };
   }
 
-  render() {
-    this.destroyChildren();
-    const { tid, specs, badge } = this.resolveSpecs();
-    const es = this.locale === 'es';
-    const tabPresets = es ? 'Presets' : 'Presets', tabDrums = es ? 'Pads & Mezcla' : 'Pads & Mix';
-    this.el.innerHTML = `
-      <div class="abd-engine-shell">
-        <div data-el="header"></div>
-        <div class="abd-engine-tabs-bar">
-          <div class="abd-engine-tablist" role="tablist">
-            <button type="button" class="abd-engine-tab ${this.activeTab === 0 ? 'is-active' : ''}" data-tab="0">${tabPresets}</button>
-            <button type="button" class="abd-engine-tab ${this.activeTab === 1 ? 'is-active' : ''}" data-tab="1">${tabDrums}</button>
-          </div>
-          <div class="trdrums-badge-row"><span class="abd-engine-sub-title">${badge}</span></div>
-        </div>
-        <div class="abd-engine-pane" data-el="pane-0" ${this.activeTab !== 0 ? 'hidden' : ''}></div>
-        <div class="abd-engine-pane trdrums-grid" data-el="pane-1" ${this.activeTab !== 1 ? 'hidden' : ''}></div>
-      </div>`;
-    this.headerBar = new EngineHeaderBar(this.el.querySelector('[data-el="header"]'), this.bridge, {
-      locale: this.locale, onToggleBrowser: () => this.switchTab(this.activeTab === 0 ? 1 : 0),
-      onStepPreset: (d) => { void this.browserView?.stepPreset(d); },
-      onSaved: () => void this.browserView?.refresh(),
-      onLoadedInit: () => this.syncFromBridge(),
-    });
-    this.browserView = new EnginePresetBrowser(this.el.querySelector('[data-el="pane-0"]'), this.bridge, {
-      locale: this.locale, onSelect: (_it, _src, openEd) => { if (openEd) this.switchTab(1); else this.syncFromBridge(); },
-    });
-    const grid = this.el.querySelector('[data-el="pane-1"]');
-    const sections = new Map();
-    for (const p of specs) {
-      if (!sections.has(p.section)) {
-        const secEl = document.createElement('section');
-        secEl.className = 'trdrums-section';
-        secEl.dataset.section = p.section;
-        secEl.innerHTML = `<h5 class="trdrums-section-title">${p.section.toUpperCase()}</h5><div class="trdrums-knobs" data-sec="${p.section}"></div>`;
-        grid.appendChild(secEl);
-        sections.set(p.section, secEl.querySelector('[data-sec]'));
-      }
-      const host = sections.get(p.section);
-      const cell = document.createElement('div');
-      cell.className = 'trdrums-knob-cell';
-      host.appendChild(cell);
-      const knob = new Knob(cell, {
-        size: 38, skin: this.skin, bipolar: Boolean(p.bipolar),
-        label: es ? p.labelEs : p.label, value: toNorm(p, p.defaultValue),
-        unit: p.unit,
-        onChange: (n) => this.bridge.setParam(p.key, toRaw(p, n)),
-      });
-      this.controls.push(knob);
-      this.keyMap.set(p.key, { knob, p, setter: (v) => knob.setValue(toNorm(p, v)) });
-    }
-    this.el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => this.switchTab(Number(b.dataset.tab))));
-  }
-
-  switchTab(tab) {
-    this.activeTab = tab === 0 ? 0 : 1;
-    this.el.querySelectorAll('[data-tab]').forEach((b) => {
-      const act = Number(b.dataset.tab) === this.activeTab;
-      b.setAttribute('aria-selected', String(act)); b.classList.toggle('is-active', act);
-    });
-    this.el.querySelector('[data-el="pane-0"]').hidden = this.activeTab !== 0;
-    this.el.querySelector('[data-el="pane-1"]').hidden = this.activeTab !== 1;
-    if (this.activeTab === 0) void this.browserView?.refresh();
-    this.syncFromBridge();
-  }
-
-  syncFromBridge() {
-    const desc = this.bridge.getDescriptor?.() || {};
-    const state = this.bridge.getState?.() || {};
-    const curName = this.bridge.getPresetName?.() || 'Init Kit';
-    const isDigital = desc.typeId === 'tr_digital_synth';
-    const model = resolveTrDigitalKitModel(curName, state.machineModel);
-    if (isDigital && model !== this.currentModel && this.currentModel !== -1) this.render();
-    this.headerBar?.sync({
-      presetName: curName, sourceLabel: 'Factory', categoryId: 0,
-      playMode: 'drum_map', coverUrl: isDigital ? this.resolveDigitalCover(model) : this.bridge.getCoverUrl?.(),
-      browserOpen: this.activeTab === 0,
-    });
-    for (const [k, entry] of this.keyMap.entries()) {
-      const raw = Object.prototype.hasOwnProperty.call(state, k) ? state[k] : this.bridge.getParam(k);
-      if (Number.isFinite(raw)) entry.setter(raw);
-    }
-  }
-
   resolveDigitalCover(model) {
     const bridgeUrl = this.bridge.getCoverUrl?.() || '';
     const engineDefault = getEngineMetadata('tr_digital_synth')?.defaultImage || '';
@@ -170,17 +107,12 @@ export class TrDrumsEnginePanel {
     return resolveTrDigitalP4Cover('', model) || TR_DIGITAL_KIT_COVERS[model] || TR_DIGITAL_KIT_COVERS[0];
   }
 
-  setParamVisual(key, value) { if (Number.isFinite(value)) this.keyMap.get(key)?.setter(value); }
-  setLocale(locale) { this.locale = locale === 'es' ? 'es' : 'en'; this.render(); this.syncFromBridge(); }
-  refreshBrowser() { void this.browserView?.refresh(); }
-
-  destroyChildren() {
-    this.controls.forEach((c) => c?.destroy?.()); this.controls = []; this.keyMap.clear();
-    this.headerBar?.destroy?.(); this.headerBar = null;
-    this.browserView?.destroy?.(); this.browserView = null;
-  }
-
-  destroy() { this.unsub?.(); this.unsub = null; this.destroyChildren(); this.el.remove(); }
+  syncFromBridge() { this.shell.syncFromBridge(); }
+  setParamVisual(key, value) { this.shell.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
+  setLocale(locale) { this.shell.setLocale(locale); }
+  refreshBrowser() { this.shell.refreshBrowser(); }
+  destroy() { this.shell.destroy(); }
 }
 
 export function createTrDrumsEnginePanel(container, bridge, options = {}) {

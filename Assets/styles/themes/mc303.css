@@ -1,10 +1,11 @@
 /* Roland MC-303 Groovebox -- Graphite Titanium & Orange LED (Dark Theme) */
 /* Tints ABDShared bg_neutral.webp grain & lighting via soft-light blend */
-[data-theme="mc303"], body.skin-mc303, body.theme-mc303 {
+[data-theme="mc303"], [data-theme="mc303-dark"], body.skin-mc303, body.skin-mc303-dark, body.theme-mc303 {
   --abd-bg-tint:                  #1b1f26;
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #1b1f26;
+  --color-bg-base-rgb:            27, 31, 38;
   --color-panel-bg:               rgba(27, 31, 38, 0.86);
   --color-panel-surface:          rgba(37, 43, 52, 0.90);
   --color-panel-surface-elevated: rgba(48, 56, 68, 0.94);
@@ -43,6 +44,7 @@
 
   /* Typography */
   --color-text-main:              #eef2f6;
+  --color-text-main-rgb:          238, 242, 246;
   --color-text-muted:             #9aa6b5;
   --color-text-dim:               #687586;
 

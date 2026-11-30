@@ -110,7 +110,7 @@ export function attachBankHeadCoverPopup(btn, srcMeta, typeId, locale) {
 
 export function attachBankHoverPopover(sourcesSlot, getSourceById, typeId, locale) {
   sourcesSlot.addEventListener('scroll', hideBankHoverPopover, { passive: true });
-  sourcesSlot.querySelectorAll('.abd-epb-src-btn[data-src="factory"], .abd-epb-src-btn[data-src^="abdbank:"]').forEach((btn) => {
+  sourcesSlot.querySelectorAll('.abd-epb-src-btn[data-src="factory"], .abd-epb-src-btn[data-src^="abdbank:"], .abd-epb-src-btn[data-src^="syx:"], .abd-epb-src-btn[data-src^="syx_user:"], .abd-epb-src-btn[data-src^="sampler:"]').forEach((btn) => {
     attachCoverPopup(btn, () => buildBankCoverData(getSourceById(btn.dataset.src), typeId, locale), { click: false });
     btn.addEventListener('click', hideBankHoverPopover);
   });

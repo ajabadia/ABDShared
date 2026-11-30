@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import './setup.js';
 import {
   JV880_FACTORY_NAMES,
   JV880_WAVE_NAMES,
@@ -151,8 +152,9 @@ describe('ABDShared Super JV-880 (jv880_synth) Engine, Codec & Curated Banks', (
       listFactoryPresets: () => ['Init Abyss'],
     };
     const gp = mountEnginePanel(host, gBridge, { locale: 'es' });
-    expect(host.querySelector('.abd-engine-knob-cell[data-param-id="cutoffHz"]:not(.is-disabled)')).not.toBeNull();
-    expect(host.querySelector('.abd-engine-knob-cell.is-disabled[data-param-id="coarse"]')).not.toBeNull();
+    expect(host.querySelector('.abd-skin--ms2000')).not.toBeNull();
+    expect(host.querySelector('.abd-kit-cell[data-param-id="cutoffHz"]:not(.is-disabled)')).not.toBeNull();
+    expect(host.querySelector('.abd-kit-cell.is-disabled[data-param-id="coarse"]')).not.toBeNull();
     gp.destroy();
 
     const mcsCaps = getEngineDrawerCapabilities('mcs48_synth', false);

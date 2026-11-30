@@ -1,0 +1,44 @@
+/**
+ * SSOT catalog of all canonical theme families in ABDShared/Assets/styles/themes/.
+ * Guarantees dark/light parity and consistent naming across ThemeSwitcher hosts.
+ */
+
+export const THEME_FAMILIES = Object.freeze([
+  { family: 'ms2000', label: 'Korg MS2000', darkId: 'ms2000-dark', lightId: 'ms2000-light', legacyDarkAlias: 'ms2000' },
+  { family: 'microkorg', label: 'Korg microKORG', darkId: 'microkorg-dark', lightId: 'microkorg-light', legacyDarkAlias: 'microkorg' },
+  { family: 'advanced', label: 'Advanced / Cyberpunk', darkId: 'advanced-dark', lightId: 'advanced-light', legacyDarkAlias: 'advanced' },
+  { family: 'cz101', label: 'Casio CZ-101', darkId: 'cz101-dark', lightId: 'cz101-light', legacyDarkAlias: 'cz101' },
+  { family: 'deepmind', label: 'Behringer DeepMind 12', darkId: 'deepmind-dark', lightId: 'deepmind-light', legacyDarkAlias: 'deepmind' },
+  { family: 'juno', label: 'Roland Juno-106', darkId: 'juno-dark', lightId: 'juno-light', legacyDarkAlias: 'juno' },
+  { family: 'audiolab', label: 'ABDAudioLab', darkId: 'audiolab-dark', lightId: 'audiolab-light', legacyDarkAlias: 'audiolab' },
+  { family: 'neuron', label: 'Hartmann Neuron', darkId: 'neuron-dark', lightId: 'neuron-light', legacyLightAlias: 'neuron' },
+  { family: 'virus-snow', label: 'Access Virus Snow', darkId: 'virus-snow-dark', lightId: 'virus-snow-light', legacyLightAlias: 'virus-snow' },
+  { family: 'mc303', label: 'Roland MC-303', darkId: 'mc303-dark', lightId: 'mc303-light', legacyDarkAlias: 'mc303' },
+  { family: 'dr5', label: 'Boss DR-5', darkId: 'dr5-dark', lightId: 'dr5-light', legacyDarkAlias: 'dr5' },
+]);
+
+/**
+ * Resolve the theme family entry matching any canonical or legacy theme ID.
+ * @param {string} id
+ */
+export function getThemeFamily(id) {
+  if (!id) return null;
+  return THEME_FAMILIES.find((entry) => (
+    entry.family === id
+    || entry.darkId === id
+    || entry.lightId === id
+    || entry.legacyDarkAlias === id
+    || entry.legacyLightAlias === id
+  )) ?? null;
+}
+
+/**
+ * List all dark + light canonical theme IDs.
+ */
+export function listThemeIds() {
+  const ids = [];
+  for (const entry of THEME_FAMILIES) {
+    ids.push(entry.darkId, entry.lightId);
+  }
+  return ids;
+}

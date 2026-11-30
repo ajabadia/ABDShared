@@ -1,13 +1,13 @@
 /*
-  AkaiS3KCurves.cpp — leyes propias del S3000XL, sin puntos del oraculo.
+  AkaiS3KCurves.cpp — fachada canonica de conversion del S3000XL.
 
-  Las formulas de abajo son GENERICAS: una exponencial entre extremos declarados
-  en el contrato y una lineal simetrica. No intentan reproducir coeficientes
-  publicados ni se alimentan de tablas. Cuando una ley se valide con el oraculo,
-  se sustituira aqui y `readStored()` dejara de devolver `nullopt`; el resto del
-  motor no cambiara.
+  Las leyes derivadas viven en AkaiS3KDerivedLaws y se declaran como
+  observacion externa reformulada, nunca como medicion propia. Aqui solo se
+  mantiene la API historica y el contrato `sin medir`: `readStored()` sigue
+  devolviendo std::nullopt. No hay puntos, tablas ni coeficientes del oraculo.
 */
 #include "AkaiS3KCurves.h"
+#include "AkaiS3KDerivedLaws.h"
 
 #include <algorithm>
 #include <cmath>
@@ -86,20 +86,17 @@ float ownDbGain(float db) noexcept
 
 float filterHz(int storedPanel) noexcept
 {
-    const auto& c = curveInfo(CurveId::FilterFrequency);
-    return ownExponential(c.storedLo, c.storedHi, storedPanel, c.domainLo, c.domainHi);
+    return derivedFilterHz(storedPanel);
 }
 
 float envelopeSeconds(int storedPanel) noexcept
 {
-    const auto& c = curveInfo(CurveId::EnvelopeTime);
-    return ownExponential(c.storedLo, c.storedHi, storedPanel, c.domainLo, c.domainHi);
+    return derivedEnvSeconds(1, 0, storedPanel); // ENV2 attack como tiempo generico
 }
 
 float lfoHz(int storedPanel) noexcept
 {
-    const auto& c = curveInfo(CurveId::LfoRate);
-    return ownExponential(c.storedLo, c.storedHi, storedPanel, c.domainLo, c.domainHi);
+    return derivedLfoHz(storedPanel);
 }
 
 float fineCents(int storedPanel) noexcept

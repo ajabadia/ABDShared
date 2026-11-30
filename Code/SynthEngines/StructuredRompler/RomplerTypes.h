@@ -32,7 +32,9 @@ enum class FilterModel : std::uint8_t
     Ms20Acid,
     LadderDrive,
     ZPlaneMorph,
-    RolandTc6116Tvf
+    RolandTc6116Tvf,
+    /** Derivado E-mu H-Chip reutilizado para EOS/E5B0; measured=false. */
+    EmuHChipDerived
 };
 
 enum class DrumMapMode : std::uint8_t

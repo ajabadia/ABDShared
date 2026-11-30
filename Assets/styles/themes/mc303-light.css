@@ -5,6 +5,7 @@
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #cfd5dc;
+  --color-bg-base-rgb:            207, 213, 220;
   --color-panel-bg:               rgba(222, 227, 233, 0.84);
   --color-panel-surface:          rgba(238, 241, 245, 0.90);
   --color-panel-surface-elevated: rgba(250, 251, 253, 0.96);
@@ -43,6 +44,8 @@
 
   /* Typography (Industrial Graphite Silk-Screen on Silver Alloy) */
   --color-text-main:              #161a20;
+  --color-text-main-rgb:          22, 26, 32;
+  --color-text-main-rgb:          22, 26, 32;
   --color-text-muted:             #46515e;
   --color-text-dim:               #6e7b8a;
 

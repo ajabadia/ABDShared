@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
+import './setup.js';
 import { createMemoryEngineBridge } from '../Contracts/enginePanelBridge.ts';
 import {
   AKAI_Z48_PARAM_LOOKUP,
@@ -62,17 +63,18 @@ describe('Akai Z4/Z8 dedicated engine panel', () => {
       'mod1.amount': 0.5,
     });
     const panel = new AkaiZ48EnginePanel(hostEl, bridge, { locale: 'es' });
-    expect(hostEl.querySelectorAll('.akaz48-cell')).toHaveLength(132);
+    expect(hostEl.querySelectorAll('.abd-kit-cell')).toHaveLength(132);
+    expect(hostEl.querySelector('.abd-skin--ms2000')).toBeTruthy();
     const cell = (id) => hostEl.querySelector(`[data-cdd-id="${id}"]`);
     expect(cell('zoneLowKey')?.dataset.paramId).toBe('kg0.z0.lowKey');
     expect(cell('modSlot1Amount')?.dataset.paramId).toBe('mod1.amount');
-    expect(cell('zoneLowKey')?.querySelector('.akaz48-val')?.textContent).toContain('36');
-    expect(cell('kgLevel')?.querySelector('.akaz48-val')?.textContent).toContain('99');
-    expect(cell('zonePan')?.querySelector('.akaz48-val')?.textContent).toContain('0');
-    expect(cell('modSlot1Amount')?.querySelector('.akaz48-val')?.textContent).toContain('50');
+    expect(cell('zoneLowKey')?.querySelector('.abd-kit-val')?.textContent).toContain('36');
+    expect(cell('kgLevel')?.querySelector('.abd-kit-val')?.textContent).toContain('99');
+    expect(cell('zonePan')?.querySelector('.abd-kit-val')?.textContent).toContain('0');
+    expect(cell('modSlot1Amount')?.querySelector('.abd-kit-val')?.textContent).toContain('50');
     expect(cell('modSlot1Amount')?.querySelector('input[type="range"]')?.value).toBe('50');
     panel.setParamVisual('mod1.amount', -0.5);
-    expect(cell('modSlot1Amount')?.querySelector('.akaz48-val')?.textContent).toContain('-50');
+    expect(cell('modSlot1Amount')?.querySelector('.abd-kit-val')?.textContent).toContain('-50');
     panel.destroy();
     expect(hostEl.children).toHaveLength(0);
   });
@@ -82,25 +84,25 @@ describe('Akai Z4/Z8 dedicated engine panel', () => {
     document.body.appendChild(hostEl);
     const panel = new AkaiZ48EnginePanel(hostEl, makeBridge(), { locale: 'es' });
     expect(AKAI_Z48_TOP_TABS.map((t) => t.id)).toEqual(['presets', 'program', 'voice', 'keygroup', 'sample', 'mod']);
-    expect(hostEl.querySelectorAll('[data-top-tab]')).toHaveLength(6);
+    expect(hostEl.querySelectorAll('[role="tab"][data-tab-id]')).toHaveLength(6);
     expect(hostEl.querySelectorAll('[data-page]')).toHaveLength(10);
-    expect(hostEl.querySelectorAll('.akaz48-cell')).toHaveLength(132);
-    const activeView = () => hostEl.querySelector('.akaz48-view:not([hidden])');
-    expect(activeView()?.dataset.view).toBe('program');
+    expect(hostEl.querySelectorAll('.abd-kit-cell')).toHaveLength(132);
+    const activeView = () => hostEl.querySelector('[data-pane-id]:not([hidden])');
+    expect(activeView()?.dataset.paneId).toBe('program');
     expect(activeView()?.querySelectorAll('[data-page]:not([hidden])')).toHaveLength(1);
     panel.switchTab('voice');
     panel.switchPage('voice', 'lfos');
-    expect(activeView()?.dataset.view).toBe('voice');
+    expect(activeView()?.dataset.paneId).toBe('voice');
     const page = activeView()?.querySelector('[data-page]:not([hidden])');
     expect(page?.dataset.page).toBe('lfos');
-    expect(page?.querySelectorAll('.akaz48-cell')).toHaveLength(8);
+    expect(page?.querySelectorAll('.abd-kit-cell')).toHaveLength(8);
     expect(page?.querySelectorAll('.abd-knob')).toHaveLength(8);
     panel.switchTab('mod');
     expect(activeView()?.querySelectorAll('[data-modrow]')).toHaveLength(8);
     const modPage = activeView()?.querySelector('[data-page]:not([hidden])');
     expect(modPage?.querySelectorAll('input[type="range"].akaz48-range')).toHaveLength(24);
     expect(modPage?.querySelectorAll('.abd-knob')).toHaveLength(0);
-    expect(hostEl.querySelectorAll('.akaz48-cell')).toHaveLength(132);
+    expect(hostEl.querySelectorAll('.abd-kit-cell')).toHaveLength(132);
     expect(Object.values(AKAI_Z48_PAGES).flat().length).toBe(10);
     panel.destroy();
   });

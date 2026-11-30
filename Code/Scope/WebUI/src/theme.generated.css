@@ -71,7 +71,7 @@
 /* ── theme: advanced ── */
 /* canonical: ABDSharedAssets/styles/themes/advanced.css */
 /* ABD Advanced / Cyberpunk -- Magenta & Void Theme */
-[data-theme="advanced"], body.skin-advanced,
+[data-theme="advanced"], [data-theme="advanced-dark"], body.skin-advanced, body.skin-advanced-dark,
 [data-theme="cyberpunk"], body.skin-cyberpunk {
   --color-bg-base:             #08080c;
   --color-bg-base-rgb:         8, 8, 12;
@@ -165,7 +165,7 @@
 /* ── theme: audiolab ── */
 /* canonical: ABDSharedAssets/styles/themes/audiolab.css */
 /* ABDAudioLab -- Scientific Dark / Nordic Theme */
-[data-theme="audiolab"], [data-theme="dark"], body.skin-audiolab, body.theme-dark, body.theme-audiolab {
+[data-theme="audiolab"], [data-theme="audiolab-dark"], [data-theme="dark"], body.skin-audiolab, body.skin-audiolab-dark, body.theme-dark, body.theme-audiolab {
   --color-bg-base:             #070a0e;
   --color-bg-base-rgb:         7, 10, 14;
   --abd-bg-tint:               #0b1d16;
@@ -265,7 +265,7 @@
 /* ── theme: cz101 ── */
 /* canonical: ABDSharedAssets/styles/themes/cz101.css */
 /* Casio CZ-101 -- Vintage Red & Slate Theme */
-[data-theme="cz101"], body.skin-cz101 {
+[data-theme="cz101"], [data-theme="cz101-dark"], body.skin-cz101, body.skin-cz101-dark, body.theme-cz101-dark {
   --color-bg-base:             #141416;
   --color-bg-base-rgb:         20, 20, 22;
   --abd-bg-tint:               #382c22;
@@ -294,32 +294,104 @@
   --color-scrollbar-track:        #121214;
 }
 
+/* ── theme: deepmind-light ── */
+/* canonical: ABDSharedAssets/styles/themes/deepmind-light.css */
+/* Behringer DeepMind 12 -- Warm Studio Silver & Deep Amber (Light Theme) */
+[data-theme="deepmind-light"], body.skin-deepmind-light, body.theme-deepmind-light {
+  --color-bg-base:                #e6e2dc;
+  --color-bg-base-rgb:            230, 226, 220;
+  --abd-bg-tint:                  #d4cec5;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(180, 83, 9, 0.10) 0%, rgba(230, 226, 220, 0.55) 100%);
+  --color-panel-bg:               #f3f0eb;
+  --color-panel-surface:          #ffffff;
+  --color-panel-surface-elevated: #ffffff;
+  --navbar-bg:                    #f3f0eb;
+  --navbar-shadow:                0 1px 3px rgba(30, 24, 18, 0.10);
+  --color-panel-border:           rgba(180, 83, 9, 0.20);
+  --color-panel-border-strong:    rgba(180, 83, 9, 0.42);
+  --color-panel-border-dim:       rgba(30, 24, 18, 0.08);
+  --shadow-card:                  0 4px 16px rgba(30, 24, 18, 0.07);
+  --shadow-card-hover:            0 6px 20px rgba(30, 24, 18, 0.12);
+  --color-accent:                 #b45309;
+  --color-accent-rgb:             180, 83, 9;
+  --color-accent-hover:           #d97706;
+  --color-accent-active:          #92400e;
+  --color-accent-dim:             rgba(180, 83, 9, 0.12);
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+  --color-text-main:              #1c1917;
+  --color-text-main-rgb:          28, 25, 23;
+  --color-text-muted:             #57534e;
+  --color-text-dim:               #78716c;
+  --color-lcd-bg:                 #181c20;
+  --color-lcd-text:               #ffaa33;
+  --color-lcd-border:             rgba(255, 170, 51, 0.40);
+  --color-scrollbar-thumb:        #c9c1b6;
+  --color-scrollbar-thumb-hover:  #afa597;
+  --color-scrollbar-thumb-active: #8f8475;
+  --color-scrollbar-track:        #f3f0eb;
+  --color-stick-pad-bg:           #e2ddd6;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #d4cec5 100%);
+  --color-stick-pad-border:       rgba(30, 24, 18, 0.20);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(30, 24, 18, 0.14);
+  --color-stick-crosshair:        rgba(180, 83, 9, 0.25);
+  --color-stick-ring:             rgba(180, 83, 9, 0.20);
+  --color-stick-pole-text:        #57534e;
+}
+
 /* ── theme: deepmind ── */
 /* canonical: ABDSharedAssets/styles/themes/deepmind.css */
-/* Behringer DeepMind 12 -- Amber & Charcoal Theme */
-[data-theme="deepmind"], body.skin-deepmind {
-  --color-bg-base:             #101012;
-  --color-panel-bg:            #18181c;
-  --color-panel-surface:       #222228;
+/* Behringer DeepMind 12 -- Amber & Charcoal Theme (Dark) */
+[data-theme="deepmind"], [data-theme="deepmind-dark"], body.skin-deepmind, body.skin-deepmind-dark, body.theme-deepmind {
+  --color-bg-base:                #101012;
+  --color-bg-base-rgb:            16, 16, 18;
+  --abd-bg-tint:                  #1b1814;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(255, 149, 0, 0.14) 0%, rgba(16, 16, 18, 0.55) 100%);
+  --color-panel-bg:               #18181c;
+  --color-panel-surface:          #222228;
   --color-panel-surface-elevated: #2e2e36;
-  --color-panel-border:        rgba(255, 149, 0, 0.28);
-  --color-panel-border-strong: rgba(255, 149, 0, 0.5);
-  --color-panel-border-dim:    rgba(255, 149, 0, 0.1);
-  --color-accent:        #ff9500;
-  --color-accent-rgb:    255, 149, 0;
-  --color-accent-hover:  #ffaa33;
-  --color-accent-active: #cc7700;
-  --color-accent-dim:    rgba(255, 149, 0, 0.15);
-  --color-text-main:  #f5f5f0;
-  --color-text-muted: #b5b0a0;
-  --color-text-dim:   #7a7566;
-  --color-lcd-bg:     #181c20;
-  --color-lcd-text:   #ffaa33;
-  --color-lcd-border: rgba(255, 170, 51, 0.3);
+  --navbar-bg:                    #151518;
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.48);
+  --color-panel-border:           rgba(255, 149, 0, 0.28);
+  --color-panel-border-strong:    rgba(255, 149, 0, 0.50);
+  --color-panel-border-dim:       rgba(255, 149, 0, 0.10);
+  --color-accent:                 #ff9500;
+  --color-accent-rgb:             255, 149, 0;
+  --color-accent-hover:           #ffaa33;
+  --color-accent-active:          #cc7700;
+  --color-accent-dim:             rgba(255, 149, 0, 0.15);
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #ffaa33;
+  --color-warning-rgb:            255, 170, 51;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+  --color-text-main:              #f5f5f0;
+  --color-text-main-rgb:          245, 245, 240;
+  --color-text-muted:             #b5b0a0;
+  --color-text-dim:               #7a7566;
+  --color-lcd-bg:                 #181c20;
+  --color-lcd-text:               #ffaa33;
+  --color-lcd-border:             rgba(255, 170, 51, 0.35);
   --color-scrollbar-thumb:        #3a3530;
   --color-scrollbar-thumb-hover:  #504a40;
   --color-scrollbar-thumb-active: #665e50;
   --color-scrollbar-track:        #0e0e10;
+  --color-stick-pad-bg:           #141418;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #24242a 0%, #101012 100%);
+  --color-stick-pad-border:       rgba(255, 149, 0, 0.28);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.7);
+  --color-stick-crosshair:        rgba(255, 149, 0, 0.28);
+  --color-stick-ring:             rgba(255, 149, 0, 0.22);
+  --color-stick-pole-text:        #b5b0a0;
 }
 
 /* ── theme: dr5-light ── */
@@ -331,6 +403,7 @@
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #dde2e8;
+  --color-bg-base-rgb:            221, 226, 232;
   --color-panel-bg:               rgba(232, 236, 241, 0.85);
   --color-panel-surface:          rgba(244, 247, 250, 0.92);
   --color-panel-surface-elevated: rgba(255, 255, 255, 0.97);
@@ -369,6 +442,7 @@
 
   /* Typography */
   --color-text-main:              #15181e;
+  --color-text-main-rgb:          21, 24, 30;
   --color-text-muted:             #475569;
   --color-text-dim:               #64748b;
 
@@ -397,11 +471,12 @@
 /* canonical: ABDSharedAssets/styles/themes/dr5.css */
 /* Boss DR-5 Dr. Rhythm Section -- Charcoal Slate & Amber Gold (Dark Theme) */
 /* Tints ABDShared bg_neutral.webp grain & lighting via soft-light blend */
-[data-theme="dr5"], body.skin-dr5, body.theme-dr5 {
+[data-theme="dr5"], [data-theme="dr5-dark"], body.skin-dr5, body.skin-dr5-dark, body.theme-dr5 {
   --abd-bg-tint:                  #15181e;
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #15181e;
+  --color-bg-base-rgb:            21, 24, 30;
   --color-panel-bg:               rgba(21, 24, 30, 0.88);
   --color-panel-surface:          rgba(31, 36, 45, 0.90);
   --color-panel-surface-elevated: rgba(42, 48, 60, 0.94);
@@ -440,6 +515,7 @@
 
   /* Typography */
   --color-text-main:              #f1f5f9;
+  --color-text-main-rgb:          241, 245, 249;
   --color-text-muted:             #94a3b8;
   --color-text-dim:               #64748b;
 
@@ -464,32 +540,104 @@
   --color-stick-pole-text:        #94a3b8;
 }
 
+/* ── theme: juno-light ── */
+/* canonical: ABDSharedAssets/styles/themes/juno-light.css */
+/* Roland Juno-106 -- Brushed Steel & Crimson Stripes (Light Theme) */
+[data-theme="juno-light"], body.skin-juno-light, body.theme-juno-light {
+  --color-bg-base:                #e3e6eb;
+  --color-bg-base-rgb:            227, 230, 235;
+  --abd-bg-tint:                  #cfd5de;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(204, 24, 62, 0.10) 0%, rgba(227, 230, 235, 0.55) 100%);
+  --color-panel-bg:               #eff2f6;
+  --color-panel-surface:          #ffffff;
+  --color-panel-surface-elevated: #ffffff;
+  --navbar-bg:                    #eff2f6;
+  --navbar-shadow:                0 1px 3px rgba(20, 25, 35, 0.10);
+  --color-panel-border:           rgba(20, 25, 35, 0.15);
+  --color-panel-border-strong:    rgba(204, 24, 62, 0.40);
+  --color-panel-border-dim:       rgba(20, 25, 35, 0.08);
+  --shadow-card:                  0 4px 16px rgba(20, 25, 35, 0.07);
+  --shadow-card-hover:            0 6px 20px rgba(20, 25, 35, 0.12);
+  --color-accent:                 #c4163b;
+  --color-accent-rgb:             196, 22, 59;
+  --color-accent-hover:           #e11d48;
+  --color-accent-active:          #9f1239;
+  --color-accent-dim:             rgba(196, 22, 59, 0.12);
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+  --color-text-main:              #141820;
+  --color-text-main-rgb:          20, 24, 32;
+  --color-text-muted:             #475569;
+  --color-text-dim:               #64748b;
+  --color-lcd-bg:                 #12161c;
+  --color-lcd-text:               #30d158;
+  --color-lcd-border:             rgba(48, 209, 88, 0.38);
+  --color-scrollbar-thumb:        #c0c7d1;
+  --color-scrollbar-thumb-hover:  #9aa4b2;
+  --color-scrollbar-thumb-active: #788496;
+  --color-scrollbar-track:        #eff2f6;
+  --color-stick-pad-bg:           #dfe3e8;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #cdd4dd 100%);
+  --color-stick-pad-border:       rgba(20, 25, 35, 0.22);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(20, 25, 35, 0.14);
+  --color-stick-crosshair:        rgba(196, 22, 59, 0.24);
+  --color-stick-ring:             rgba(196, 22, 59, 0.20);
+  --color-stick-pole-text:        #475569;
+}
+
 /* ── theme: juno ── */
 /* canonical: ABDSharedAssets/styles/themes/juno.css */
-/* Roland Juno-106 -- Multi-Color Heritage Theme */
-[data-theme="juno"], body.skin-juno {
-  --color-bg-base:             #121418;
-  --color-panel-bg:            #1b1e24;
-  --color-panel-surface:       #242932;
+/* Roland Juno-106 -- Multi-Color Heritage Theme (Dark) */
+[data-theme="juno"], [data-theme="juno-dark"], body.skin-juno, body.skin-juno-dark, body.theme-juno {
+  --color-bg-base:                #121418;
+  --color-bg-base-rgb:            18, 20, 24;
+  --abd-bg-tint:                  #171b22;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(255, 45, 85, 0.12) 0%, rgba(18, 20, 24, 0.55) 100%);
+  --color-panel-bg:               #1b1e24;
+  --color-panel-surface:          #242932;
   --color-panel-surface-elevated: #303744;
-  --color-panel-border:        rgba(255, 255, 255, 0.15);
-  --color-panel-border-strong: rgba(255, 255, 255, 0.25);
-  --color-panel-border-dim:    rgba(255, 255, 255, 0.07);
-  --color-accent:        #ff2d55;
-  --color-accent-rgb:    255, 45, 85;
-  --color-accent-hover:  #ff5477;
-  --color-accent-active: #cc2444;
-  --color-accent-dim:    rgba(255, 45, 85, 0.15);
-  --color-text-main:  #f0f2f5;
-  --color-text-muted: #a0a8b5;
-  --color-text-dim:   #666e7a;
-  --color-lcd-bg:     #12161c;
-  --color-lcd-text:   #30d158;
-  --color-lcd-border: rgba(48, 209, 88, 0.3);
+  --navbar-bg:                    #161920;
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.45);
+  --color-panel-border:           rgba(255, 255, 255, 0.15);
+  --color-panel-border-strong:    rgba(255, 255, 255, 0.25);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.07);
+  --color-accent:                 #ff2d55;
+  --color-accent-rgb:             255, 45, 85;
+  --color-accent-hover:           #ff5477;
+  --color-accent-active:          #cc2444;
+  --color-accent-dim:             rgba(255, 45, 85, 0.15);
+  --color-success:                #30d158;
+  --color-success-rgb:            48, 209, 88;
+  --color-warning:                #ff9f0a;
+  --color-warning-rgb:            255, 159, 10;
+  --color-danger:                 #ff453a;
+  --color-danger-rgb:             255, 69, 58;
+  --color-info:                   #0a84ff;
+  --color-info-rgb:               10, 132, 255;
+  --color-text-main:              #f0f2f5;
+  --color-text-main-rgb:          240, 242, 245;
+  --color-text-muted:             #a0a8b5;
+  --color-text-dim:               #666e7a;
+  --color-lcd-bg:                 #12161c;
+  --color-lcd-text:               #30d158;
+  --color-lcd-border:             rgba(48, 209, 88, 0.35);
   --color-scrollbar-thumb:        #2e3340;
   --color-scrollbar-thumb-hover:  #40455a;
   --color-scrollbar-thumb-active: #555a70;
   --color-scrollbar-track:        #10121a;
+  --color-stick-pad-bg:           #15181e;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #242932 0%, #121418 100%);
+  --color-stick-pad-border:       rgba(255, 45, 85, 0.28);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.7);
+  --color-stick-crosshair:        rgba(255, 45, 85, 0.25);
+  --color-stick-ring:             rgba(255, 45, 85, 0.2);
+  --color-stick-pole-text:        #a0a8b5;
 }
 
 /* ── theme: mc303-light ── */
@@ -501,6 +649,7 @@
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #cfd5dc;
+  --color-bg-base-rgb:            207, 213, 220;
   --color-panel-bg:               rgba(222, 227, 233, 0.84);
   --color-panel-surface:          rgba(238, 241, 245, 0.90);
   --color-panel-surface-elevated: rgba(250, 251, 253, 0.96);
@@ -539,6 +688,8 @@
 
   /* Typography (Industrial Graphite Silk-Screen on Silver Alloy) */
   --color-text-main:              #161a20;
+  --color-text-main-rgb:          22, 26, 32;
+  --color-text-main-rgb:          22, 26, 32;
   --color-text-muted:             #46515e;
   --color-text-dim:               #6e7b8a;
 
@@ -567,11 +718,12 @@
 /* canonical: ABDSharedAssets/styles/themes/mc303.css */
 /* Roland MC-303 Groovebox -- Graphite Titanium & Orange LED (Dark Theme) */
 /* Tints ABDShared bg_neutral.webp grain & lighting via soft-light blend */
-[data-theme="mc303"], body.skin-mc303, body.theme-mc303 {
+[data-theme="mc303"], [data-theme="mc303-dark"], body.skin-mc303, body.skin-mc303-dark, body.theme-mc303 {
   --abd-bg-tint:                  #1b1f26;
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #1b1f26;
+  --color-bg-base-rgb:            27, 31, 38;
   --color-panel-bg:               rgba(27, 31, 38, 0.86);
   --color-panel-surface:          rgba(37, 43, 52, 0.90);
   --color-panel-surface-elevated: rgba(48, 56, 68, 0.94);
@@ -610,6 +762,7 @@
 
   /* Typography */
   --color-text-main:              #eef2f6;
+  --color-text-main-rgb:          238, 242, 246;
   --color-text-muted:             #9aa6b5;
   --color-text-dim:               #687586;
 
@@ -634,32 +787,104 @@
   --color-stick-pole-text:        #9aa6b5;
 }
 
+/* ── theme: microkorg-light ── */
+/* canonical: ABDSharedAssets/styles/themes/microkorg-light.css */
+/* Korg microKORG -- Sand Alloy & Deep Ochre (Light Theme) */
+[data-theme="microkorg-light"], body.skin-microkorg-light, body.theme-microkorg-light {
+  --color-bg-base:                #e5dfd5;
+  --color-bg-base-rgb:            229, 223, 213;
+  --abd-bg-tint:                  #d3cabb;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(146, 111, 20, 0.10) 0%, rgba(229, 223, 213, 0.55) 100%);
+  --color-panel-bg:               #f1ece3;
+  --color-panel-surface:          #fdfaf5;
+  --color-panel-surface-elevated: #ffffff;
+  --navbar-bg:                    #f1ece3;
+  --navbar-shadow:                0 1px 3px rgba(32, 26, 18, 0.10);
+  --color-panel-border:           rgba(146, 111, 20, 0.22);
+  --color-panel-border-strong:    rgba(146, 111, 20, 0.44);
+  --color-panel-border-dim:       rgba(32, 26, 18, 0.08);
+  --shadow-card:                  0 4px 16px rgba(32, 26, 18, 0.07);
+  --shadow-card-hover:            0 6px 20px rgba(32, 26, 18, 0.12);
+  --color-accent:                 #8f6b14;
+  --color-accent-rgb:             143, 107, 20;
+  --color-accent-hover:           #ad8219;
+  --color-accent-active:          #70530d;
+  --color-accent-dim:             rgba(143, 107, 20, 0.12);
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+  --color-text-main:              #1f1a14;
+  --color-text-main-rgb:          31, 26, 20;
+  --color-text-muted:             #5e5548;
+  --color-text-dim:               #847a6c;
+  --color-lcd-bg:                 #180808;
+  --color-lcd-text:               #ff3b3b;
+  --color-lcd-border:             rgba(255, 59, 59, 0.40);
+  --color-scrollbar-thumb:        #c8bfb0;
+  --color-scrollbar-thumb-hover:  #afa492;
+  --color-scrollbar-thumb-active: #8d8270;
+  --color-scrollbar-track:        #f1ece3;
+  --color-stick-pad-bg:           #e1dbd0;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #d4ccc0 100%);
+  --color-stick-pad-border:       rgba(32, 26, 18, 0.22);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(32, 26, 18, 0.14);
+  --color-stick-crosshair:        rgba(143, 107, 20, 0.25);
+  --color-stick-ring:             rgba(143, 107, 20, 0.20);
+  --color-stick-pole-text:        #5e5548;
+}
+
 /* ── theme: microkorg ── */
 /* canonical: ABDSharedAssets/styles/themes/microkorg.css */
-/* Korg microKORG -- Amber Heritage Theme */
-[data-theme="microkorg"], body.skin-microkorg {
-  --color-bg-base:             #14110e;
-  --color-panel-bg:            #1f1b16;
-  --color-panel-surface:       #2b251f;
+/* Korg microKORG -- Amber Heritage Theme (Dark) */
+[data-theme="microkorg"], [data-theme="microkorg-dark"], body.skin-microkorg, body.skin-microkorg-dark, body.theme-microkorg {
+  --color-bg-base:                #14110e;
+  --color-bg-base-rgb:            20, 17, 14;
+  --abd-bg-tint:                  #241d15;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(212, 175, 55, 0.14) 0%, rgba(20, 17, 14, 0.55) 100%);
+  --color-panel-bg:               #1f1b16;
+  --color-panel-surface:          #2b251f;
   --color-panel-surface-elevated: #383028;
-  --color-panel-border:        rgba(212, 175, 55, 0.28);
-  --color-panel-border-strong: rgba(212, 175, 55, 0.5);
-  --color-panel-border-dim:    rgba(212, 175, 55, 0.12);
-  --color-accent:        #d4af37;
-  --color-accent-rgb:    212, 175, 55;
-  --color-accent-hover:  #e5c158;
-  --color-accent-active: #b38f2e;
-  --color-accent-dim:    rgba(212, 175, 55, 0.15);
-  --color-text-main:  #fcf8ee;
-  --color-text-muted: #a69888;
-  --color-text-dim:   #6d6350;
-  --color-lcd-bg:     #180808;
-  --color-lcd-text:   #ff2222;
-  --color-lcd-border: rgba(255, 34, 34, 0.3);
+  --navbar-bg:                    #191511;
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.48);
+  --color-panel-border:           rgba(212, 175, 55, 0.28);
+  --color-panel-border-strong:    rgba(212, 175, 55, 0.50);
+  --color-panel-border-dim:       rgba(212, 175, 55, 0.12);
+  --color-accent:                 #d4af37;
+  --color-accent-rgb:             212, 175, 55;
+  --color-accent-hover:           #e5c158;
+  --color-accent-active:          #b38f2e;
+  --color-accent-dim:             rgba(212, 175, 55, 0.15);
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #e5c158;
+  --color-warning-rgb:            229, 193, 88;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+  --color-text-main:              #fcf8ee;
+  --color-text-main-rgb:          252, 248, 238;
+  --color-text-muted:             #a69888;
+  --color-text-dim:               #6d6350;
+  --color-lcd-bg:                 #180808;
+  --color-lcd-text:               #ff2222;
+  --color-lcd-border:             rgba(255, 34, 34, 0.35);
   --color-scrollbar-thumb:        #3d342a;
   --color-scrollbar-thumb-hover:  #504638;
   --color-scrollbar-thumb-active: #665848;
   --color-scrollbar-track:        #100d0a;
+  --color-stick-pad-bg:           #181410;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #2b251f 0%, #14110e 100%);
+  --color-stick-pad-border:       rgba(212, 175, 55, 0.28);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.7);
+  --color-stick-crosshair:        rgba(212, 175, 55, 0.25);
+  --color-stick-ring:             rgba(212, 175, 55, 0.20);
+  --color-stick-pole-text:        #a69888;
 }
 
 /* ── theme: ms2000-light ── */
@@ -723,7 +948,7 @@
 /* ── theme: ms2000 ── */
 /* canonical: ABDSharedAssets/styles/themes/ms2000.css */
 /* Korg MS2000 & microKORG -- Teal Heritage Theme */
-[data-theme="ms2000"], body.skin-ms2000 {
+[data-theme="ms2000"], [data-theme="ms2000-dark"], body.skin-ms2000, body.skin-ms2000-dark, body.theme-ms2000-dark {
   --color-bg-base:             #0a1118;
   --color-bg-base-rgb:         10, 17, 24;
   --abd-bg-tint:               #1b5286;

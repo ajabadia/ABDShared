@@ -55,6 +55,9 @@ void OscVcoMinMg::updateDerived() noexcept
         minDuty = std::min(std::max(narrowest, oscMinPulseWidth), oscMaxPulseWidth);
     }
 
+    timingMinAmps = timingCurrentForFrequency(oscMinFrequencyHz);
+    timingMaxAmps = timingCurrentForFrequency(oscMaxFrequencyHz);
+
     updatePulseThresholds();
 }
 

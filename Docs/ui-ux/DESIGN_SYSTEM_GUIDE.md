@@ -1,6 +1,10 @@
 # Sistema de Diseño Visual y UX: Guía General de la Suite ABDSynths
 
-Esta guía define el **estándar oficial de diseño visual, arquitectura de interfaz y experiencia de usuario (UI/UX)** para toda la suite de instrumentos, emuladores y herramientas de **ABDSynths** (`ABDAudioLab`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDScope`, `ABDBankManager`).
+> **Tipo:** Estándar  
+> **Alcance:** Toda la suite `ABDSynths` (`ABDMCX0X`, `ABDAudioLab`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDAxionikVS`, `ABDNeural`, `ABDNeuModMakr`, `ABDBankManager`)  
+> **Estado:** ✅ Vigente (`2026-11-28` — incorpora `UnitKit` y las carcasas `StandaloneSynthShell` / `UnitEngineShell` / `UnitFxShell`)
+
+Esta guía define el **estándar oficial de diseño visual, arquitectura de interfaz y experiencia de usuario (UI/UX)** para toda la suite de instrumentos, emuladores y herramientas de **ABDSynths** (`ABDMCX0X`, `ABDAudioLab`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDAxionikVS`, `ABDNeural`, `ABDNeuModMakr`, `ABDBankManager`).
 
 Establece una identidad técnica común basada en sobriedad analítico-musical, tipografía de alta precisión, reducción de fatiga visual y ergonomía inspirada en el hardware de estudio profesional (*Audio Precision*, *Elektron*, *Teenage Engineering* y *Sonarworks SoundID Reference*).
 
@@ -35,11 +39,11 @@ Toda aplicación de la suite debe soportar **conmutación en caliente entre tema
 ### 2.1. Arquitectura de Tokens en Cascada
 
 ```
-[ Capa 1: Host / Skin del Sinte ]  (ej: Korg MS2000 azul cian, Casio CZ-101 rojo vintage, MCS-48 industrial)
+[ Capa 1: Host / Tema del Instrumento ] (Assets/styles/themes/*.css — ej: ms2000 / ms2000-light, juno, cz101, deepmind)
              ↓
-[ Capa 2: ABDShared Global Tokens ] (ABDShared/Assets/styles/tokens.css, audiolab.css, audiolab-light.css)
+[ Capa 2: ABDShared Global Tokens ]     (Assets/styles/tokens/*.css — única zona donde existen #hex y rgb/rgba)
              ↓
-[ Capa 3: Component Adapters ]      (panels.css, buttons.css, controls.css, navbar.css, scope.css, keyboard.css)
+[ Capa 3: UnitKit & Component Shells ]  (Assets/styles/components/unit-kit.css con @layer abd.kit.*, WebFrame, Scope, Keyboard)
 ```
 
 ### 2.2. Mapa Canónico de Variables CSS
@@ -142,14 +146,19 @@ const cleanupFit = mountFitStage(stage, {
 - Aloja el botón de estado de hardware Audio/MIDI (`AudioMidiStatusPill`), campana de avisos y el selector de tema claro/oscuro en el extremo derecho (`rightSlot`).
 - *Ver especificación completa en [SYNTH_NAVBAR.md](SYNTH_NAVBAR.md).*
 
-### 4.2. Controles de Síntesis e Interacción
-- **Potenciómetros Rotatorios (Knobs Vectoriales)**:
-  - Soporte de recorrido unipolar ($0 \dots 1$) y bipolar con marca de reposo en el centro (`bipolar: true`).
-  - Renderizado SVG limpio, sin texturas pseudo-3D anticuadas.
-- **Sliders y Faders**:
-  - Pistas delgadas con botón de agarre (*thumb*) plano y claro estado de foco.
-- **Pantalla LCD / Display Retro**:
-  - En instrumentos emulados, uso del contenedor estándar `.lcd-container` con fósforo sutil (*phosphor glow*) según [LCD_GUIDE.md](LCD_GUIDE.md).
+### 4.2. Controles Declarativos y Carcasas (`UnitKit` — `2026-11-28`)
+Todos los motores de sintetizador y faceplates de efectos construyen su superficie interna con **`UnitKit`** (`@abdsynths/shared/components/unit-kit` + `Assets/styles/components/unit-kit.css`):
+- **Potenciómetros Rotatorios (`mountKitKnob`):**
+  - Skin canónico por defecto `'ms2000'` con lectura numérica inferior siempre activa (`.abd-kit-val` con `tabular-nums`) y **4 únicas tallas semánticas**: `xs` (`28 px`), `sm` (`34 px`), `md` (`38 px`, defecto en sintes) y `lg` (`48 px`, mandos protagonistas y defecto en efectos).
+  - Soporte nativo unipolar, bipolar (`bipolar: true`) y logarítmico (`log: true`).
+- **Sliders, Faders y Selectores (`mountKitSlider`, `mountKitFader`, `mountKitSegmented`, `mountKitSelect`, `mountKitToggle`):**
+  - Elegidos declarativamente por `mountKitSpecCell` según el contrato del parámetro.
+- **Política de Identidad Visual (Homogeneidad vs Hardware Icónico):**
+  - En hosts multimotor (`ABDMCX0X`): **`0` overrides activos** (`skin: 'ms2000'` uniforme en todos los motores sobre `UnitEngineShell` y en todos los efectos sobre `UnitFxShell`).
+  - En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`): conservan su estética física distintiva mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` + su tema en `Assets/styles/themes/` sobre `StandaloneSynthShell`, sin bifurcar el motor DRY de `UnitKit`.
+  - En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`): emplean la Capa 1 de tokens + `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer`) sin imponer `UnitEngineShell`.
+- **Pantalla LCD / Display Retro (`.abd-kit-lcd` / `createKitLcdStrip`):**
+  - Prohibido usar `--color-text-main` sobre fondos de pantalla LCD (en temas `-light` el texto pasa a oscuro y pierde contraste). Siempre se emparejan `--color-lcd-bg`, `--color-lcd-text` y `--color-lcd-border` según [LCD_GUIDE.md](LCD_GUIDE.md) y [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 
 ### 4.3. Monitorización de Salida (`VuMeter`)
 - Ubicado en la sección derecha o panel master.
@@ -243,6 +252,8 @@ Sigue esta lista de comprobación exhaustiva organizada por capas técnicas:
 
 Para especificaciones técnicas de bajo nivel sobre cada componente individual, consulta los documentos complementarios en este directorio:
 
+* [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md) — Estándar y API de `UnitKit`, `UnitEngineShell`, `UnitFxShell`, tallas de controles, política de *overrides* y arquitectura compositiva.
+* [WEB_FRONTEND_FRAMEWORK.md](WEB_FRONTEND_FRAMEWORK.md) — Marco `WebFrame` para diálogos modales arrastrables (`ModalDialog`), `Drawer` y pila canónica de `z-index`.
 * [STYLES_GUIDE.md](STYLES_GUIDE.md) — Especificación exhaustiva de tokens CSS, escalas de espaciado, elevaciones y temas por sintetizador.
 * [ICONS_GUIDE.md](ICONS_GUIDE.md) — Estándar geométrico y catálogo de iconos vectoriales monocromáticos.
 * [SYNTH_NAVBAR.md](SYNTH_NAVBAR.md) — API y opciones del componente de barra superior desktop.

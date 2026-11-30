@@ -1,0 +1,59 @@
+/**
+ * ABDShared — Components/UnitKit/index.js
+ * Public barrel for the unified DRY UI Kit & Shells (Synth Engines & FX Faceplates).
+ * Strictly < 200 lines.
+ */
+
+export {
+  getUnitKitDefaults,
+  configureUnitKitDefaults,
+  registerUnitOverride,
+  unregisterUnitOverride,
+  getUnitOverride,
+  clearUnitOverrides,
+  resolveUnitContext,
+} from './unitKitRegistry.js';
+
+export {
+  kitRoundSym,
+  getSpecDefault,
+  kitSpecToNorm,
+  kitNormToRaw,
+  formatKitValue,
+  resolveSpecLabel,
+  resolveSpecKey,
+  safeSetBridgeParam,
+} from './unitKitParamMath.js';
+
+export {
+  UnitBindingScope,
+  runUnitBoundary,
+} from './unitBindingScope.js';
+
+export {
+  createKitCard,
+  createKitSubCard,
+  createKitSubTabs,
+  createKitStatusPill,
+  createKitLcdStrip,
+} from './unitKitCards.js';
+
+export {
+  mountKitKnob,
+  mountKitToggle,
+  mountKitSelect,
+  mountKitSegmented,
+  mountKitSlider,
+  mountKitSpecCell,
+  mountKitManifestSections,
+} from './unitKitControls.js';
+
+export {
+  mountKitFader,
+  mountKitNumberBox,
+  mountKitHardwareSwitch,
+} from './unitKitExtendedControls.js';
+
+export { UnitEngineShell, createManifestEnginePanel } from './unitEngineShell.js';
+export { UnitFxShell, createKitFxFaceplate } from './unitFxShell.js';
+export { StandaloneSynthShell, createStandaloneSynthShell } from './unitStandaloneShell.js';

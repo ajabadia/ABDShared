@@ -294,6 +294,8 @@ private:
     double riseBuffer  = 0.0;              // tension de separador a la que el rectangulo sube
     double minDuty     = oscMinPulseWidth; // el estrecho que este comparador da
     double maxDuty     = oscMaxPulseWidth;
+    double timingMinAmps = 0.0;
+    double timingMaxAmps = 0.0;
 };
 
 } // namespace abd::synth

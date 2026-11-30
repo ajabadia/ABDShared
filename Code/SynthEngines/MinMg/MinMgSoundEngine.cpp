@@ -109,9 +109,9 @@ bool MinMgSoundEngine::setParamByKey(std::string_view key, float value) noexcept
     if (key == "osc1.wave" || key == "osc1Wave")       p.oscWave[0] = std::clamp(static_cast<int>(value), 0, 2);
     else if (key == "osc2.wave" || key == "osc2Wave")  p.oscWave[1] = std::clamp(static_cast<int>(value), 0, 2);
     else if (key == "osc3.wave" || key == "osc3Wave")  p.oscWave[2] = std::clamp(static_cast<int>(value), 0, 2);
-    else if (key == "osc1.coarse" || key == "osc1Coarse") p.oscCoarse[0] = std::clamp(value, -24.0f, 24.0f);
-    else if (key == "osc2.coarse" || key == "osc2Coarse") p.oscCoarse[1] = std::clamp(value, -24.0f, 24.0f);
-    else if (key == "osc3.coarse" || key == "osc3Coarse") p.oscCoarse[2] = std::clamp(value, -24.0f, 24.0f);
+    else if (key == "osc1.coarse" || key == "osc1Coarse") p.oscCoarse[0] = std::clamp(value, -36.0f, 24.0f);
+    else if (key == "osc2.coarse" || key == "osc2Coarse") p.oscCoarse[1] = std::clamp(value, -36.0f, 24.0f);
+    else if (key == "osc3.coarse" || key == "osc3Coarse") p.oscCoarse[2] = std::clamp(value, -36.0f, 24.0f);
     else if (key == "osc1.fine" || key == "osc1Fine")  p.oscFine[0] = std::clamp(value, -1.0f, 1.0f);
     else if (key == "osc2.fine" || key == "osc2Fine")  p.oscFine[1] = std::clamp(value, -1.0f, 1.0f);
     else if (key == "osc3.fine" || key == "osc3Fine")  p.oscFine[2] = std::clamp(value, -1.0f, 1.0f);

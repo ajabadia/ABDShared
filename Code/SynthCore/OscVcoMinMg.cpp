@@ -230,8 +230,8 @@ void OscVcoMinMg::setTimingCurrent(double amps) noexcept
 {
     // La puerta del circuito se recorta al recorrido de la FAMILIA: la pieza no
     // sale con una frecuencia que su idioma no sabe pedir.
-    const double lo = timingCurrentForFrequency(oscMinFrequencyHz);
-    const double hi = timingCurrentForFrequency(oscMaxFrequencyHz);
+    const double lo = (timingMinAmps > 0.0) ? timingMinAmps : timingCurrentForFrequency(oscMinFrequencyHz);
+    const double hi = (timingMaxAmps > 0.0) ? timingMaxAmps : timingCurrentForFrequency(oscMaxFrequencyHz);
 
     double wanted = amps;
 

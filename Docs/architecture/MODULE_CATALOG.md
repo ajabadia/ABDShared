@@ -1,6 +1,10 @@
 # Catálogo de módulos compartidos: ABDShared
 
-Objetivo: tener un mapa de lo que ya hay, qué interfaz usa cada cosa, y qué sigue duplicado o fuera de shared, para poder añadir piezas nuevas (filtros, osciladores, sumadores, etc.) sin duplicar y con una forma compatible entre familias.
+> **Tipo:** Referencia  
+> **Alcance:** Inventario de módulos C++20 y WebUI en `ABDShared` (`Code/`, `Components/`, `Assets/`, `Contracts/`)  
+> **Estado:** 🟡 Vigente (`2026-11-28` — incorpora `Components/UnitKit` y el motor `MinMgSynth`; las secciones §1–§9 conservan el corte analítico original con marcas de entrega en línea)
+
+Objetivo: tener un mapa de lo que ya hay, qué interfaz usa cada cosa, y qué sigue duplicado o fuera de shared, para poder añadir piezas nuevas (filtros, osciladores, sumadores, carcasas UI, etc.) sin duplicar y con una forma compatible entre familias.
 
 Este fichero es REFERENCIA DE INVENTARIO, no especulación. Donde diga "cliente observable" o "shim", se refiere a lo que existe en esta rama, no a lo que se podría asumir. Donde no haya evidencia de consumo real, el catálogo lo deja como "no confirmado" en lugar de inventarlo.
 
@@ -22,7 +26,7 @@ Namespace: `abd::dsp`
 - `DspMidiBuffer.h`, `DspMidiMessage.h` — mensajes MIDI puros sin JUCE.
 - `DspResonantFilter.h` — filtro resonante TPT de etapa, con AGC de auto-oscilación.
 - `DspTb303DiodeLadder.h` — filtro escalera de diodos TB-303 de 4 polos sobremuestreado 2x con diezmador polifásico (`Tb303DiodeLadderFilter`, cumple `IsFilterStage`).
-- `DspEmaxHChipFilter.h` — filtro dual cascada biquad `Q2.14` H-Chip del E-mu Emax II con LUT `512` `cos(theta)` @ `39.0625 kHz` y *slew* hardware `>> 6` (`EmaxHChipFilter`, cumple `IsFilterStage`).
+- `DspEmaxHChipFilter.h` — filtro dual cascada biquad `Q2.14` H-Chip compartido por Emax II y EOS, con LUT `512` `cos(theta)` @ `39.0625 kHz`, *slew* `>> 6` en dominio logarítmico propio (radio/ángulo) y ganancia DC unitaria (`EmaxHChipFilter`, cumple `IsFilterStage`).
 
 **Contrato clave (leyendo el header):**
 
@@ -476,7 +480,7 @@ Interfaz compartida: `abd::dsp::ResonantFilterStage` — ver firma en §1.1.
 - **Filtros en general:** no hay interfaz unificada que englobe etapa TPT, tabla LUT y ecuación en tiempo real; cada familia está en su propio sitio con sus propias firmas.
 - **Osciladores:** no hay interfaz unificada de VCO/DCO/wavetable/phase-distortion en shared. **(ENTREGADO el 2026-10-06: la familia de osciladores y sus dos miembros, ver §6.4.)**
 - **Sumadores/mixers:** no hay interfaz unificada de mezcla de señales; cada voz arma su propia mezcla de osc/ruido.
-- **UI de controles:** no hay un componente compartido de "control de panel" reutilizable entre synths.
+- **UI de controles:** no hay un componente compartido de "control de panel" reutilizable entre synths. **(ENTREGADO el `2026-11-28`: `Components/UnitKit` + `Assets/styles/components/unit-kit.css`, con `UnitEngineShell`, `UnitFxShell`, `createManifestEnginePanel`, `createKitFxFaceplate`, `mountKitSpecCell` y `UnitBindingScope`; ver §13 y [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md).)**
 
 ---
 
@@ -684,9 +688,9 @@ Criterio general: **estandarizar INTERFAZ POR FAMILIA, con el algoritmo/hardware
 
 **Lo que no está en shared y está fuera de este catálogo:**
 
-- Interfaz unificada de filtro/oscilador/VCA/noise/mixer. **(De esa lista, el oscilador ya la tiene desde el 2026-10-06: ver §6.4.)**
-- Componente compartido de panel/knobs/switches.
-- El modelo de circuito de MinMg (solo existe en el recurso externo).
+- Interfaz unificada de filtro/oscilador/VCA/noise/mixer. **(De esa lista, el oscilador ya la tiene desde el 2026-10-06 — ver §6.4 — y los filtros cuentan con `IsFilterStage<T>` en `DspCore`.)**
+- Componente compartido de panel/knobs/switches. **(ENTREGADO el `2026-11-28` en `Components/UnitKit/` — ver §13.)**
+- El modelo de circuito de MinMg (solo existe en el recurso externo). **(ENTREGADO en `SynthCore/OscVcoMinMg.h` y `Code/SynthEngines/MinMg/` como `minmg_synth`, clean-room C++20.)**
 
 ---
 
@@ -749,7 +753,19 @@ Restricción cumplida: **100 % C++20 JUCE-free**, compatible con Nativo Headless
 
 ### Módulo: `ABDShared::EmaxSynth` (`emax_synth` — E-mu Emax II Player, `37/37`)
 - **Ubicación C++ / CMake:** `Code/SynthEngines/Emax/` (`EmaxSoundEngine.h`, `EmaxWaveSincReader.h`, `EmaxSoundEngine.cpp`, `EmaxSoundEngineParams.cpp`, `EmaxSoundEngineRender.cpp`, todos `< 300` lín., target `ABDShared::EmaxSynth`, vinculado con `ABDShared::StructuredRompler` para compartir `RomplerWavePool`).
-- **Filtro promovido a `DspCore`:** `Code/DspCore/DspEmaxHChipFilter.h` (`abd::dsp::EmaxHChipFilter`, cascada dual biquad `Q2.14` con entrada `cos(theta)` en LUT `512` `Q1.15`).
+- **Filtro promovido a `DspCore`:** `Code/DspCore/DspEmaxHChipFilter.h` (`abd::dsp::EmaxHChipFilter`, cascada dual biquad `Q2.14` con LUT `512` `Q1.15`, interpolación logarítmica propia de radio/ángulo y DC unitaria; compartido con EOS).
 - **Tipo de motor (`ISoundEngine`):** `abd::emax::EmaxSoundEngine` (`typeId = "emax_synth"`, hasta `32` voces / `88` zonas, `8` presets internos + bancos `.abdbank`), con publicación semántica completa y alias físicos de host (`cutoffHz`/`p1.cutoffHz`, `p1.amp.t1Ms..t4Ms`, `p1.fine`, `lfo1.*`, `p1.pan`/`p1.level`).
 - **Contratos y capa aséptica JS/TS:** `Contracts/emu_emax2_parameter_spec.json` (`37` parámetros) + `Contracts/emu_emax2.json` (`37` controles); `Components/SynthEngines/Emax/EmaxEnginePanel.js`, `emaxSynthStageView.js`, `emaxMenuView.js`, `emaxParamSpecs.js` (conversores `emaxWireToNorm`, `emaxNormToWire`, `emaxNormToPhysicalDomain`), `emaxTypes.d.ts` y `emax-panel.css` (carátula host `/assets/models/emu-emax2.webp`).
 - **Verificación y guía:** suites `ABDShared_EmaxEngine_Tests` + Vitest `tests/emaxEnginePanel.test.js` + `Contracts/Contracts.test.js` y procedimiento maestro [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md).
+
+---
+
+## 13. UnitKit — Kit UI Declarativo y Carcasas Canónicas (`UnitEngineShell` / `UnitFxShell`) (`2026-11-28`)
+
+Ruta: `Components/UnitKit/` y `Assets/styles/components/unit-kit.css` (`@abdsynths/shared/components/unit-kit` y reexportado en `@abdsynths/shared/components`)  
+Guía normativa: [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · Hoja de ruta de adopción: [`Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)
+
+- **Registro y política de temas/overrides (`unitKitRegistry.js`):** skin global por defecto `'ms2000'`, 4 tallas semánticas de knob (`xs: 28`, `sm: 34`, `md: 38`, `lg: 48` con `showKnobValue: true`), `0` overrides activos en hosts multimotor (`ABDMCX0X`) y `registerUnitOverride(unitId, { skin, knobSizes, components })` para preservar la estética icónica en plugins standalone (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`).
+- **Matemática de parámetros, alcance y seguridad (`unitKitParamMath.js`, `unitBindingScope.js`):** normalización lineal/logarítmica (`kitSpecToNorm`, `kitNormToRaw`), formateo con unidades (`formatKitValue`), sanitizador `safeSetBridgeParam` (bloquea `NaN`/`Infinity` antes del bridge C++/WASM), `UnitBindingScope` (registro, `sync()` masivo y `destroy()` sin fugas) y frontera de errores `runUnitBoundary`.
+- **Tarjetas, controles y carcasas (`unitKitCards.js`, `unitKitControls.js`, `unitEngineShell.js`, `unitFxShell.js`):** `createKitCard`, `createKitSubCard`, `createKitSubTabs`, `createKitStatusPill`, `createKitLcdStrip` (`.abd-kit-lcd` inmune a inversión de texto en temas `-light`), `mountKitSpecCell` (`Knob`, `Toggle`, `Select`, `Segmented`, `Slider`), `UnitEngineShell` + `createManifestEnginePanel` para motores `ISoundEngine`, y `UnitFxShell` + `createKitFxFaceplate` para algoritmos del rack de efectos.
+- **Verificación:** suite `tests/unitKitAndShell.test.js` + guardia `Components/q2-guard-test.test.js` (`< 200` líneas en todos los ficheros, `0` `#hex`/`rgb`).

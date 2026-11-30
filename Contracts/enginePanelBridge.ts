@@ -7,6 +7,7 @@
 import type {
   EngineBrowserItem,
   EngineBrowserSource,
+  EngineLibraryMode,
   EnginePatchMeta,
   EnginePresetSaveMeta,
   EngineWaveBank,
@@ -14,8 +15,10 @@ import type {
 } from './engineBrowserTypes';
 
 export type {
+  EngineBankProfile,
   EngineBrowserItem,
   EngineBrowserSource,
+  EngineLibraryMode,
   EnginePatchDrumSlotMeta,
   EnginePatchMeta,
   EnginePatchPartialMeta,
@@ -30,6 +33,9 @@ export interface EnginePanelDescriptor {
   supportsDrumMode: boolean;
   supportsBankArchives: boolean;
   maxRecommendedInstances: number;
+  libraryMode?: EngineLibraryMode;
+  bankFormats?: string[];
+  bankSectionLabel?: string;
 }
 
 export interface EngineParamSpec {

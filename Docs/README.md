@@ -96,15 +96,15 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [BUILD_AND_PACKAGING_GUIDE.md](integration/BUILD_AND_PACKAGING_GUIDE.md) | Guía | 🟡 | Parcialmente superada según [`ADR-003`](decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: credenciales en CLI, WiX 3, generador fijado y binario no universal |
 | [COVER_POPUP_INTEGRATION.md](integration/COVER_POPUP_INTEGRATION.md) | Guía | ✅ | Hover preview (`role="tooltip"`) y modal ampliado de carátulas y frontales 19'' |
 | [DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md](integration/DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) | Guía | ✅ | Sonda diagnóstica 440 Hz (`ABDShared::DiagnosticProbe`) |
-| [FX_FACEPLATES_AND_MODAL_INTEGRATION.md](integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md) | Guía y catálogo | ✅ | Rack multibus, carátulas 19'' y catálogo completo de los 72 efectos (`1..73`) + motores dedicados |
+| [FX_FACEPLATES_AND_MODAL_INTEGRATION.md](integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md) | Guía y catálogo | ✅ | Rack multibus, carátulas 19'' sobre `UnitFxShell` / `createKitFxFaceplate` y catálogo de 72 efectos (`1..73`) |
 | [LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md](integration/LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md) | Guía | ✅ | Motor LA-32 (`la50_synth`), D-50/MT-32 y efectos reutilizables Roland |
 | [KEYBED_WEBVIEW2_INTEGRATION.md](integration/KEYBED_WEBVIEW2_INTEGRATION.md) | Guía | 🟡 | Teclado compartido; falta cerrar `pointercancel`/`blur` y watchdog nativo |
 | [PARAMETER_GESTURES.md](integration/PARAMETER_GESTURES.md) | Contrato de suite | ✅ | Un arrastre = un gesto del host, de punta a punta |
-| [SYNTH_ENGINE_INTEGRATION_GUIDE.md](integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md) | Procedimiento | ✅ | Checklist oficial de 4 capas asépticas y 10 pasos para integrar motores `ISoundEngine` |
+| [SYNTH_ENGINE_INTEGRATION_GUIDE.md](integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md) | Procedimiento | ✅ | Checklist oficial de 4 capas asépticas y 10 pasos para integrar motores `ISoundEngine` sobre `UnitEngineShell` |
 | [SCOPE_INTEGRATION_GUIDE.md](integration/SCOPE_INTEGRATION_GUIDE.md) | Guía | 🟡 | `ScopeCore` y taps SPSC; falta fijar techo de trama y decimación |
 | [THREE_TIER_HARDWARE_ARCHITECTURE.md](integration/THREE_TIER_HARDWARE_ARCHITECTURE.md) | Guía | 🟡 | Contratos JSON → drivers → fachadas. Numeración y rutas de contratos corregidas el 2026-11-10; la prosa aún nombra repositorios fusionados |
 | [WASM_DSP_BUILD_GUIDE.md](integration/WASM_DSP_BUILD_GUIDE.md) | Guía | 🟡 | Ya prohíbe copiar JUCE y exige `DspSources.cmake`; falta el gate de paridad en CI |
-| [WEBUI_COMPONENT_WRAPPERS.md](integration/WEBUI_COMPONENT_WRAPPERS.md) | Guía | ✅ | 0..127 ↔ 0..1, `paramStore` + `bridge` y gestos |
+| [WEBUI_COMPONENT_WRAPPERS.md](integration/WEBUI_COMPONENT_WRAPPERS.md) | Guía (legado) | 🟡 | Wrappers locales `ABDMS2000`; **superado el 2026-11-28** por `UnitKit` (`UNIT_UI_KIT_AND_SHELL_GUIDE.md`) para nuevos sintes y migraciones |
 | [WEBVIEW_BRIDGE_PROTOCOL.md](integration/WEBVIEW_BRIDGE_PROTOCOL.md) | Contrato | 🟡 | Mensajes y sincronización; faltan `.d.ts` generado y acuse en mutaciones |
 
 ### 3.4 `specs/` — protocolos y datos
@@ -121,8 +121,11 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
-| [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, cuatro áreas y `mountFitStage` obligatorio |
+| [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, cuatro áreas, `mountFitStage` obligatorio y carcasas `UnitKit` |
+| [UNIT_UI_KIT_AND_SHELL_GUIDE.md](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) | Estándar y guía de componente | ✅ | Kit UI declarativo DRY (`UnitKit`), `UnitEngineShell`, `UnitFxShell`, tallas `xs..lg`, overrides y arquitectura compositiva |
+| [WEB_FRONTEND_FRAMEWORK.md](ui-ux/WEB_FRONTEND_FRAMEWORK.md) | Guía de componente | ✅ | Marco `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer` y escala canónica `z-index`) |
 | [STYLES_GUIDE.md](ui-ux/STYLES_GUIDE.md) | Estándar | ✅ | Tokens en cascada, temas por instrumento y texturas |
+| [CONTROLS_CATALOG_REFERENCE.md](ui-ux/CONTROLS_CATALOG_REFERENCE.md) | Referencia | ✅ | Contrato detallado de la familia de 27 controles base (`Knob`, `Slider`, `XYPad`, `EnvelopePad`, `LcdMachine`, `ModMatrix`, a11y) |
 | [ICONS_GUIDE.md](ui-ux/ICONS_GUIDE.md) | Estándar | ✅ | Iconografía SVG monocromática y cero emojis |
 | [SYNTH_NAVBAR.md](ui-ux/SYNTH_NAVBAR.md) | Guía de componente | ✅ | Menús, ranuras, canal MIDI, dispositivo de audio y diagnóstico 440 Hz |
 | [ABOUT_DIALOG.md](ui-ux/ABOUT_DIALOG.md) | Guía de componente | ✅ | Versión, build, créditos y `AutoUpdater` (incluye el caso sin red) |
@@ -143,6 +146,8 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [ADR-004](decisions/ADR-004-2026-specs-cdd-wire-bipolar.md) | 2026-11-07 | CDD v2.0 y dominio bipolar | ✅ Adoptado |
 | [ADR-005](decisions/ADR-005-2026-ui-ux-design-tokens.md) | 2026-11-07 | Sistema de diseño y tokens | ✅ Adoptado y ejecutado |
 | [ADR-006](decisions/ADR-006-2026-ui-ux-critica-auditoria-externa.md) | 2026-11-08 | Crítica externa de UI/UX | ✅ Aceptado y clasificado |
+| [ADR-008](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) | 2026-11-28 | `UnitKit`, identidad por arquetipo y Dual-Kit compositivo | ✅ Adoptado |
+| [ADR-009](decisions/ADR-009-2026-contrato-modulacion-abdeep.md) | 2026-10-06 | Etiquetas honestas `Dest N` en matriz `abdeep` (rescatado `2026-11-28`) | ✅ Adoptado |
 
 Índice detallado, con el resumen de cada decisión: [decisions/README.md](decisions/README.md).
 
@@ -164,6 +169,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [ROADMAP_COMPONENTES_TRANSVERSALES.md](status/ROADMAP_COMPONENTES_TRANSVERSALES.md) | Adopción de componentes compartidos | 📋 Vivo; matriz sin reverificar |
 | [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | 📋 Fases 2–6 cerradas; Fase 1 abierta |
 | [HOJA_RUTA_CONSOLIDACION_SCOPE.md](status/HOJA_RUTA_CONSOLIDACION_SCOPE.md) | Consolidación de Scope en `Code/Scope` y registro de `ABDShared::Scope*` | ✅ Fases 2–4 completadas (2026-11-10) |
+| [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados` y migración de motores, efectos y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | 📋 Núcleo `UnitKit` entregado (`2026-11-28`); migración lista paso a paso |
 
 Reglas de la carpeta: [status/README.md](status/README.md).
 

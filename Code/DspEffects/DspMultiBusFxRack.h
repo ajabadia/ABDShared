@@ -19,6 +19,9 @@
 
 #pragma once
 
+#include "DspAkaiDerivedChorus.h"
+#include "DspAkaiDerivedDelay.h"
+#include "DspAkaiDerivedReverb.h"
 #include "DspFlanger.h"
 #include "DspSaturation.h"
 #include "DspStereoChorus.h"
@@ -29,6 +32,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <memory>
 
 namespace abd::dsp
@@ -48,7 +52,11 @@ public:
     static constexpr int kMaxChunk = 256;
 
     enum class Topology : int { ParallelSends = 0, CascadeInjection = 1, HybridSendInsert = 2, SerialMaster = 3 };
-    enum class SlotEngine : int { Bypass = 0, ReverbZita = 1, ChorusStereo = 2, FlangerStereo = 3, DelayStereo = 4, Saturation = 5 };
+    enum class SlotEngine : int {
+        Bypass = 0, ReverbZita = 1, ChorusStereo = 2, FlangerStereo = 3,
+        DelayStereo = 4, Saturation = 5,
+        AkaiDerivedReverb = 6, AkaiDerivedChorus = 7, AkaiDerivedDelay = 8
+    };
 
     struct Telemetry
     {
@@ -72,6 +80,9 @@ public:
         buf_->chorus.prepare(sampleRate_);
         buf_->flanger.prepare(sampleRate_);
         buf_->delay.prepare(sampleRate_);
+        buf_->akaiReverb.prepare(sampleRate_);
+        buf_->akaiChorus.prepare(sampleRate_);
+        buf_->akaiDelay.prepare(sampleRate_);
         buf_->limiter.prepare(sampleRate_);
         reset();
     }
@@ -83,6 +94,9 @@ public:
         buf_->chorus.reset();
         buf_->flanger.reset();
         buf_->delay.reset();
+        buf_->akaiReverb.reset();
+        buf_->akaiChorus.reset();
+        buf_->akaiDelay.reset();
         buf_->limiter.reset();
         telemetry_ = {};
     }
@@ -112,7 +126,19 @@ public:
     [[nodiscard]] auto& getChorus() noexcept { return buf_->chorus; } [[nodiscard]] const auto& getChorus() const noexcept { return buf_->chorus; }
     [[nodiscard]] auto& getFlanger() noexcept { return buf_->flanger; } [[nodiscard]] const auto& getFlanger() const noexcept { return buf_->flanger; }
     [[nodiscard]] auto& getDelay() noexcept { return buf_->delay; } [[nodiscard]] const auto& getDelay() const noexcept { return buf_->delay; }
+    [[nodiscard]] auto& getAkaiReverb() noexcept { return buf_->akaiReverb; } [[nodiscard]] const auto& getAkaiReverb() const noexcept { return buf_->akaiReverb; }
+    [[nodiscard]] auto& getAkaiChorus() noexcept { return buf_->akaiChorus; } [[nodiscard]] const auto& getAkaiChorus() const noexcept { return buf_->akaiChorus; }
+    [[nodiscard]] auto& getAkaiDelay() noexcept { return buf_->akaiDelay; } [[nodiscard]] const auto& getAkaiDelay() const noexcept { return buf_->akaiDelay; }
     [[nodiscard]] auto& getLimiter() noexcept { return buf_->limiter; } [[nodiscard]] const auto& getLimiter() const noexcept { return buf_->limiter; }
+
+    void setAkaiDerivedReverbParams(float decaySeconds, float damping,
+                                    float preDelayMs, float diffusion) noexcept
+    { if (buf_) buf_->akaiReverb.setParameters(decaySeconds, damping, preDelayMs, diffusion, 1.0f); }
+    void setAkaiDerivedChorusParams(float rateHz, float depthMs, float spread) noexcept
+    { if (buf_) buf_->akaiChorus.setParameters(rateHz, depthMs, spread, 1.0f); }
+    void setAkaiDerivedDelayParams(float timeSeconds, float feedback,
+                                   float damping, int mode) noexcept
+    { if (buf_) buf_->akaiDelay.setParameters(timeSeconds, feedback, damping, mode, 1.0f); }
 
     void processMultiBus(float* dryL, float* dryR,
                          const float* sendAL, const float* sendAR,
@@ -144,6 +170,9 @@ private:
         DspStereoChorus chorus {};
         DspFlanger flanger {};
         DspStereoDelay delay {};
+        DspAkaiDerivedReverb akaiReverb {};
+        DspAkaiDerivedChorus akaiChorus {};
+        DspAkaiDerivedDelay akaiDelay {};
         MasterSafetyLimiter limiter {};
         std::array<float, kMaxChunk> wet1L {}, wet1R {}, wet2L {}, wet2R {};
         std::array<float, kMaxChunk> wet3L {}, wet3R {}, wet4L {}, wet4R {};
@@ -160,6 +189,42 @@ private:
     float choToRev_ { 0.25f }, delToRev_ { 0.15f };
     mutable Telemetry telemetry_ {};
     std::unique_ptr<RackBuffers> buf_;
+
+    void processSlotEngine(int slot, const float* inL, const float* inR,
+                           float* outL, float* outR, int n) noexcept
+    {
+        auto& b = *buf_;
+        const SlotEngine engine = engines_[static_cast<std::size_t>(slot)];
+        if (engine == SlotEngine::ReverbZita) { b.reverb.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::AkaiDerivedReverb) { b.akaiReverb.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::ChorusStereo) { b.chorus.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::FlangerStereo) { b.flanger.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::AkaiDerivedChorus) { b.akaiChorus.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::DelayStereo) { b.delay.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::AkaiDerivedDelay) { b.akaiDelay.process(inL, inR, outL, outR, n); return; }
+        if (engine == SlotEngine::Bypass && outL != inL && outR != inR && inL && inR)
+        {
+            std::memcpy(outL, inL, static_cast<std::size_t>(n) * sizeof(float));
+            std::memcpy(outR, inR, static_cast<std::size_t>(n) * sizeof(float));
+        }
+    }
+
+    [[nodiscard]] bool isModulationEngine(int slot) const noexcept
+    {
+        const SlotEngine e = engines_[static_cast<std::size_t>(slot)];
+        return e == SlotEngine::ChorusStereo || e == SlotEngine::FlangerStereo
+            || e == SlotEngine::AkaiDerivedChorus;
+    }
+    [[nodiscard]] bool isDelayEngine(int slot) const noexcept
+    {
+        const SlotEngine e = engines_[static_cast<std::size_t>(slot)];
+        return e == SlotEngine::DelayStereo || e == SlotEngine::AkaiDerivedDelay;
+    }
+    [[nodiscard]] bool isReverbEngine(int slot) const noexcept
+    {
+        const SlotEngine e = engines_[static_cast<std::size_t>(slot)];
+        return e == SlotEngine::ReverbZita || e == SlotEngine::AkaiDerivedReverb;
+    }
 
     void processChunk(float* dryL, float* dryR,
                       const float* sAL, const float* sAR, const float* sBL, const float* sBR,
@@ -190,18 +255,15 @@ private:
         telemetry_.peakSendD = std::max(pD, telemetry_.peakSendD * 0.90f);
 
         // Slot 2 (Modulation) - 0% CPU if muted or zero return
-        if (!busMuted_[1] && effB > 0.001f && sBL && sBR)
-        {
-            if (engines_[1] == SlotEngine::ChorusStereo) b.chorus.process(sBL, sBR, b.wet2L.data(), b.wet2R.data(), n);
-            else if (engines_[1] == SlotEngine::FlangerStereo) b.flanger.process(sBL, sBR, b.wet2L.data(), b.wet2R.data(), n);
-        }
+        if (!busMuted_[1] && effB > 0.001f && sBL && sBR && isModulationEngine(1))
+            processSlotEngine(1, sBL, sBR, b.wet2L.data(), b.wet2R.data(), n);
 
         // Slot 3 (Delay) - 0% CPU if muted or zero return
-        if (!busMuted_[2] && effC > 0.001f && sCL && sCR && engines_[2] == SlotEngine::DelayStereo)
-            b.delay.process(sCL, sCR, b.wet3L.data(), b.wet3R.data(), n);
+        if (!busMuted_[2] && effC > 0.001f && sCL && sCR && isDelayEngine(2))
+            processSlotEngine(2, sCL, sCR, b.wet3L.data(), b.wet3R.data(), n);
 
         // Slot 1 (Reverb + Injections) - 0% CPU if muted
-        if (!busMuted_[0] && effA > 0.001f && engines_[0] == SlotEngine::ReverbZita)
+        if (!busMuted_[0] && effA > 0.001f && isReverbEngine(0))
         {
             const float* revInL = sAL;
             const float* revInR = sAR;
@@ -215,7 +277,7 @@ private:
                 revInL = b.tmpInL.data(); revInR = b.tmpInR.data();
             }
             if (revInL && revInR)
-                b.reverb.process(revInL, revInR, b.wet1L.data(), b.wet1R.data(), n);
+                processSlotEngine(0, revInL, revInR, b.wet1L.data(), b.wet1R.data(), n);
             if (ctrl.gates[1] > 0.5f) { b.wet1L.fill(0.0f); b.wet1R.fill(0.0f); } // Gated Reverb cut
         }
 
@@ -247,7 +309,7 @@ private:
                     dryL[i] += b.wet1L[i] * effA + b.wet2L[i] * effB;
                     dryR[i] += b.wet1R[i] * effA + b.wet2R[i] * effB;
                 }
-                if (engines_[2] == SlotEngine::DelayStereo) b.delay.process(dryL, dryR, dryL, dryR, n);
+                if (isDelayEngine(2)) processSlotEngine(2, dryL, dryR, dryL, dryR, n);
                 if (engines_[3] == SlotEngine::Saturation)
                 {
                     for (int i = 0; i < n; ++i)
@@ -260,9 +322,9 @@ private:
             }
             else if (topology_ == Topology::SerialMaster)
             {
-                if (engines_[0] == SlotEngine::ReverbZita) b.reverb.process(dryL, dryR, dryL, dryR, n);
-                if (engines_[1] == SlotEngine::ChorusStereo) b.chorus.process(dryL, dryR, dryL, dryR, n);
-                if (engines_[2] == SlotEngine::DelayStereo) b.delay.process(dryL, dryR, dryL, dryR, n);
+                if (isReverbEngine(0)) processSlotEngine(0, dryL, dryR, dryL, dryR, n);
+                if (isModulationEngine(1)) processSlotEngine(1, dryL, dryR, dryL, dryR, n);
+                if (isDelayEngine(2)) processSlotEngine(2, dryL, dryR, dryL, dryR, n);
                 if (engines_[3] == SlotEngine::Saturation)
                 {
                     for (int i = 0; i < n; ++i)

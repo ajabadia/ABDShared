@@ -67,6 +67,34 @@ int main()
     check(near(fineCents(0), -50.0f, 1e-5f) && near(fineCents(99), 50.0f, 1e-5f),
           "Own fine-tune law spans the declared cents domain");
 
+    check(kDerivedFromExternalObservation && !kDerivedIsOwnMeasurement,
+          "Derived laws declare external observation, never own measurement");
+    const auto filterReading = derivedReading(DerivedId::FilterCornerHz, 70);
+    check(filterReading.value.has_value() && !filterReading.measured
+          && std::string(filterReading.tolerance).find("sin medicion propia") != std::string::npos,
+          "Derived reading carries an explicit non-measured tolerance");
+    check(derivedCount() > 20 && derivedFilterHz(0) < derivedFilterHz(70)
+          && derivedFilterHz(70) < derivedFilterHz(99),
+          "Derived filter law is populated and monotone");
+    check(derivedEnvSeconds(0, 0, 0) < derivedEnvSeconds(0, 0, 99)
+          && derivedLfoHz(0) < derivedLfoHz(99),
+          "Derived envelope and LFO laws are monotone");
+    check(fxPanelFromByte(204) == 205 && fxPanelFromByte(999) == 205
+          && fxBusFromProgramSelector(3) == kFxBusRv3
+          && fxBusFromKeygroupSelector(0) == -1
+          && fxBusFromKeygroupSelector(2) == kFxBusFx1,
+          "FX selector mapping is bounded and structure-only");
+
+    AkaiS3KFilter2 filter2;
+    filter2.prepare(44100.0);
+    filter2.set(AkaiS3KFilter2::kModeLpLp, 1000.0f, 0.1f);
+    float filtered = 1.0f;
+    for (int i = 0; i < 64; ++i) filtered = filter2.process(filtered);
+    check(std::isfinite(filtered) && filtered > 0.0f && filtered < 1.0f,
+          "Filter 2 attenuates a constant input without instability");
+    filter2.set(AkaiS3KFilter2::kModeBypass, 1000.0f, 0.1f);
+    check(filter2.process(0.5f) == 0.5f, "Filter 2 bypass is transparent");
+
     abd::rompler::RomplerWavePool pool;
     AkaiS3KSoundEngine engine;
     engine.loadFactoryPreset(0);
@@ -115,6 +143,25 @@ int main()
     check(engine.getParamByKey("kg0.z0.loopEnd", got) && near(got, 1023.0f, 1e-6f),
           "Indexed zone keys round-trip");
     check(!engine.getParamByKey("kg99.z3.noField", got), "Unknown indexed key is rejected");
+    engine.setParamByKey("kg0.z0.filterEnvDepth", 60.0f);
+    engine.setParamByKey("kg0.z0.lfoToPitch", -12.0f);
+    engine.setParamByKey("kg0.z0.lfoToFilter", 45.0f);
+    check(engine.getParamByKey("kg0.z0.filterEnvDepth", got) && near(got, 60.0f, 1e-6f)
+          && engine.getParamByKey("kg0.z0.lfoToPitch", got) && near(got, -12.0f, 1e-6f)
+          && engine.getParamByKey("kg0.z0.lfoToFilter", got) && near(got, 45.0f, 1e-6f),
+          "Zone modulation depths round-trip in the declared cents domains");
+
+    engine.setParamByKey("fxSend", 0.6f);
+    engine.setParamByKey("fxBus", 1);
+    check(engine.getParamByKey("partReverbSend", got) && near(got, 0.6f, 1e-5f),
+          "Program FX1 bus feeds the host reverb send");
+    engine.setParamByKey("fxBus", 2);
+    check(engine.getParamByKey("partChorusSend", got) && near(got, 0.6f, 1e-5f),
+          "Program FX2 bus feeds the host chorus send");
+    engine.setParamByKey("kg0.fxBus", 5);
+    engine.setParamByKey("kg0.fxSend", 0.3f);
+    check(engine.getParamByKey("partReverbSend", got) && near(got, 0.3f, 1e-5f),
+          "Keygroup RV4 override folds into the host reverb send");
 
     KeygroupArray groups {};
     groups[0].configured = true;

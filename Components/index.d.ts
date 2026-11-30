@@ -13,6 +13,7 @@ export * from './Arpeggiator/grooveArpeggiatorContract';
 export * from './GrooveShuffle/grooveShuffleModal';
 export * from './GrooveShuffle/grooveShuffleContract';
 export * from './FxFaceplates/index';
+export * from './UnitKit/index';
 export * from './MidiFaceplates/index';
 export * from './CoverPopup/coverPopup';
 export * from './PerformanceDeck/performanceDeck';
@@ -66,3 +67,15 @@ export declare class PianoRollModal {
 }
 
 export * from './WebFrame/index.d.ts';
+
+export interface ThemeFamilySpec {
+  readonly family: string;
+  readonly label: string;
+  readonly darkId: string;
+  readonly lightId: string;
+  readonly legacyDarkAlias?: string;
+  readonly legacyLightAlias?: string;
+}
+export declare const THEME_FAMILIES: readonly ThemeFamilySpec[];
+export declare function getThemeFamily(id: string): ThemeFamilySpec | null;
+export declare function listThemeIds(): string[];

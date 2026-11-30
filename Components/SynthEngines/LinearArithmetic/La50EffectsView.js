@@ -1,129 +1,109 @@
 /**
  * ABDShared — Components/SynthEngines/LinearArithmetic/La50EffectsView.js
- * Vista dedicada de efectos internos D-50 / LA-50: EQ 2 bandas + Multi-Chorus BBD por Tone
- * (Upper/Lower) y Reverb Digital Master MB87136 (32 algoritmos) + Output Mode.
- * Strict line limit: < 200 lines. 100% tokens CSS.
+ * Vista UnitKit de Efectos Roland LA-50: EQ 2 bandas + Multi-Chorus BBD por Tone + Master Digital Reverb.
+ * Strict line limit: < 200 lines. 0 overrides (hereda contexto 'ms2000').
  */
 
-import { Select } from '../../select.js';
-import { applyKnobModulation, mountRomplerKnob, syncKeyMap } from '../StructuredRompler/romplerParamSpecs.js';
 import {
-  LA50_CHORUS_MODES, LA50_I18N, LA50_OUTPUT_MODES, LA50_PARAM_SPECS, LA50_REVERB_TYPES,
+  UnitBindingScope,
+  createKitCard,
+  createKitSubCard,
+  mountKitKnob,
+  mountKitSelect,
+  resolveUnitContext,
+} from '../../UnitKit/index.js';
+import {
+  LA50_CHORUS_MODES,
+  LA50_I18N,
+  LA50_OUTPUT_MODES,
+  LA50_PARAM_SPECS,
+  LA50_REVERB_TYPES,
 } from './la50ParamSpecs.js';
 
 const TONE_FX_KNOBS = [
-  ['lowEqFreq', LA50_PARAM_SPECS.lowEqFreq],
-  ['lowEqGain', LA50_PARAM_SPECS.lowEqGain],
-  ['highEqFreq', LA50_PARAM_SPECS.highEqFreq],
-  ['highEqQ', LA50_PARAM_SPECS.highEqQ],
-  ['highEqGain', LA50_PARAM_SPECS.highEqGain],
-  ['chorusRate', LA50_PARAM_SPECS.chorusRate],
-  ['chorusDepth', LA50_PARAM_SPECS.chorusDepth],
-  ['chorusBalance', LA50_PARAM_SPECS.chorusBalance],
+  'lowEqFreq', 'lowEqGain', 'highEqFreq', 'highEqQ', 'highEqGain',
+  'chorusRate', 'chorusDepth', 'chorusBalance',
 ];
-
 const MASTER_FX_KNOBS = [
-  ['reverbBalance', LA50_PARAM_SPECS.reverbBalance],
-  ['upperBalance', LA50_PARAM_SPECS.upperBalance],
-  ['totalVolume', LA50_PARAM_SPECS.totalVolume],
+  'reverbBalance', 'totalVolume', 'upperBalance', 'splitPoint', 'portaTime', 'bendRange',
 ];
 
 export class La50EffectsView {
-  constructor(paneEl, bridge, options = {}) {
-    this.paneEl = paneEl;
+  constructor(container, bridge, options = {}) {
+    this.container = typeof container === 'string' ? document.querySelector(container) : container;
     this.bridge = bridge;
     this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.skin = options.skin || 'vector';
-    this.controls = [];
-    this.keyMap = new Map();
-    this.render();
-  }
+    this.context = options.context || resolveUnitContext(options.engineTypeId || 'la50_synth', options);
+    this.scope = new UnitBindingScope();
 
-  track(ctrl, key = null, setter = null) {
-    this.controls.push(ctrl);
-    if (key) this.keyMap.set(key, { ctrl, setter });
-    return ctrl;
+    this.el = document.createElement('div');
+    this.el.className = 'la50-fx-view abd-kit-pane-body';
+    this.render();
+    if (this.container) this.container.appendChild(this.el);
   }
 
   render() {
-    this.destroy();
-    const t = LA50_I18N[this.locale] || LA50_I18N.en;
-    this.paneEl.innerHTML = `
-      <div class="abd-engine-pane-inner">
-        <div class="abd-engine-grid-2">
-          <div class="abd-engine-card">
-            <div class="abd-engine-row abd-engine-row--between abd-engine-row--wrap">
-              <h4 class="abd-engine-card-title">[UPPER TONE] ${t.fxToneEqChorus}</h4>
-              <div data-el="u-chorus-mode"></div>
-            </div>
-            <div class="abd-engine-knob-row" data-el="u-fx-knobs"></div>
-          </div>
-          <div class="abd-engine-card">
-            <div class="abd-engine-row abd-engine-row--between abd-engine-row--wrap">
-              <h4 class="abd-engine-card-title">[LOWER TONE] ${t.fxToneEqChorus}</h4>
-              <div data-el="l-chorus-mode"></div>
-            </div>
-            <div class="abd-engine-knob-row" data-el="l-fx-knobs"></div>
-          </div>
-        </div>
-        <div class="abd-engine-card">
-          <div class="abd-engine-row abd-engine-row--between abd-engine-row--wrap">
-            <h4 class="abd-engine-card-title">[PATCH MASTER] ${t.fxMasterReverb}</h4>
-            <div class="abd-engine-row abd-engine-row--wrap">
-              <div data-el="reverb-type"></div>
-              <div data-el="output-mode"></div>
-            </div>
-          </div>
-          <div class="abd-engine-knob-row" data-el="master-fx-knobs"></div>
-        </div>
-      </div>`;
+    this.scope.destroy();
+    this.el.replaceChildren();
+    const txt = LA50_I18N[this.locale] || LA50_I18N.en;
+    const es = this.locale === 'es';
+    const opts = { locale: this.locale, context: this.context };
 
-    const knobOpts = { locale: this.locale, skin: this.skin, size: 36 };
+    const eqCard = createKitCard(this.el, { id: 'la50-fx-eq', title: txt.fxToneEqChorus });
+    const grid = document.createElement('div');
+    grid.className = 'abd-kit-grid-2';
+    eqCard.bodyEl.appendChild(grid);
+
     for (const tp of ['u', 'l']) {
-      const chrSel = new Select(this.paneEl.querySelector(`[data-el="${tp}-chorus-mode"]`), {
-        label: t.chorusMode, options: LA50_CHORUS_MODES, value: 0, skin: this.skin,
-        onChange: (i) => this.bridge.setParam(`${tp}.chorusType`, i),
-      });
-      this.track(chrSel, `${tp}.chorusType`, (v) => chrSel.setValue(Math.round(v)));
-      const kHost = this.paneEl.querySelector(`[data-el="${tp}-fx-knobs"]`);
-      for (const [sub, spec] of TONE_FX_KNOBS) {
-        mountRomplerKnob(kHost, this.bridge, `${tp}.${sub}`, spec, knobOpts, this.controls, this.keyMap);
+      const title = tp === 'u'
+        ? (es ? 'Upper Tone · EQ y Multi-Chorus' : 'Upper Tone · EQ & Multi-Chorus')
+        : (es ? 'Lower Tone · EQ y Multi-Chorus' : 'Lower Tone · EQ & Multi-Chorus');
+      const sub = createKitSubCard(grid, { id: `la50-fx-${tp}`, title });
+      const chrSel = mountKitSelect(sub.bodyEl, this.scope, this.bridge, {
+        key: `${tp}.chorusType`, label: txt.chorusMode, choices: LA50_CHORUS_MODES, default: 0,
+      }, opts);
+      chrSel.cell.dataset.el = `${tp}-chorus-mode`;
+      for (const k of TONE_FX_KNOBS) {
+        mountKitKnob(sub.bodyEl, this.scope, this.bridge, {
+          ...LA50_PARAM_SPECS[k], key: `${tp}.${k}`,
+        }, { ...opts, size: 'sm' });
       }
     }
 
-    const revSel = new Select(this.paneEl.querySelector('[data-el="reverb-type"]'), {
-      label: t.reverbAlgo, options: LA50_REVERB_TYPES, value: 0, skin: this.skin,
-      onChange: (i) => this.bridge.setParam('reverbType', i),
+    const masterCard = createKitCard(this.el, {
+      id: 'la50-fx-master',
+      title: `[PATCH MASTER] · ${txt.fxMasterReverb}`,
     });
-    this.track(revSel, 'reverbType', (v) => revSel.setValue(Math.round(v)));
+    const selRow = document.createElement('div');
+    selRow.className = 'abd-kit-row';
+    masterCard.bodyEl.appendChild(selRow);
 
-    const outSel = new Select(this.paneEl.querySelector('[data-el="output-mode"]'), {
-      label: t.outputRouting, options: LA50_OUTPUT_MODES, value: 0, skin: this.skin,
-      onChange: (i) => this.bridge.setParam('outputMode', i),
-    });
-    this.track(outSel, 'outputMode', (v) => outSel.setValue(Math.round(v)));
+    const revSel = mountKitSelect(selRow, this.scope, this.bridge, {
+      key: 'reverbType', label: txt.reverbAlgo, choices: LA50_REVERB_TYPES, default: 0,
+    }, opts);
+    revSel.cell.dataset.el = 'reverb-type';
 
-    const mHost = this.paneEl.querySelector('[data-el="master-fx-knobs"]');
-    for (const [key, spec] of MASTER_FX_KNOBS) {
-      mountRomplerKnob(mHost, this.bridge, key, spec, knobOpts, this.controls, this.keyMap);
+    const outSel = mountKitSelect(selRow, this.scope, this.bridge, {
+      key: 'outputMode', label: txt.outputRouting, choices: LA50_OUTPUT_MODES, default: 0,
+    }, opts);
+    outSel.cell.dataset.el = 'output-mode';
+
+    const knobRow = document.createElement('div');
+    knobRow.className = 'abd-kit-controls';
+    masterCard.bodyEl.appendChild(knobRow);
+    for (const k of MASTER_FX_KNOBS) {
+      mountKitKnob(knobRow, this.scope, this.bridge, {
+        ...LA50_PARAM_SPECS[k], key: k,
+      }, { ...opts, size: 'sm' });
     }
   }
 
   sync(state = {}) {
-    syncKeyMap(this.keyMap, this.bridge, state);
-  }
-
-  setParamVisual(key, value) {
-    if (Number.isFinite(value)) this.keyMap.get(key)?.setter?.(value);
-  }
-
-  setModulation(key, normDelta) {
-    applyKnobModulation(this.keyMap, key, normDelta);
+    this.scope.sync(state, this.bridge);
   }
 
   destroy() {
-    this.controls.forEach((c) => c.destroy?.());
-    this.controls = [];
-    this.keyMap.clear();
+    this.scope.destroy();
+    this.el.remove();
   }
 }

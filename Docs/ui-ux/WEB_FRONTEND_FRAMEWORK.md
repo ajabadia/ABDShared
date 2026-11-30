@@ -1,6 +1,10 @@
 # Web Frontend Framework (`@abdsynths/shared/WebFrame`)
 
-Guía canónica de arquitectura e integración de frontales web compartidos para todos los proyectos de la suite ABDSynths (ABDMCX0X, ABDNeuModMakr, ABDAudioLab y plugins VST3/Web).
+> **Tipo:** Guía de componente  
+> **Alcance:** Marco de ventanas, barras superiores y cajones (`Components/WebFrame/`) en toda la suite `ABDSynths`  
+> **Estado:** ✅ Vigente (`2026-11-28` — complementa a [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md), que rige las carcasas y controles internos de sintetizadores y efectos)
+
+Guía canónica de arquitectura e integración de frontales web compartidos para todos los proyectos de la suite ABDSynths (`ABDMCX0X`, `ABDNeuModMakr`, `ABDAudioLab`, `ABDBankManager` y plugins VST3/Web).
 
 ---
 
@@ -17,6 +21,28 @@ El módulo **WebFrame** consolida una base única y reutilizable bajo la estrict
 * **Accesibilidad estándar:** Atributos `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco y cierre inmediato con tecla `Escape`.
 * **Arrastre fluido por puntero:** Manejo unificado con `PointerEvent` (`attachDialogDrag`).
 * **Elevación automática de profundidad:** `bringToFront` para que el último diálogo interactuado pase al frente de manera determinista.
+* **Reparto limpio `WebFrame` vs `UnitKit`:** **`WebFrame`** aporta el marco exterior compartido (diálogos `ModalDialog`, barra `SynthNavBar` y cajones `Drawer`), mientras **`UnitKit`** (`@abdsynths/shared/components/unit-kit`) gobierna el interior de tarjetas, pestañas y controles de sintetizadores y efectos. Véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
+
+---
+
+## 1.1 Componentes Exportados (`@abdsynths/shared/components/webframe`)
+
+```javascript
+import {
+  createModalDialog,
+  MODAL_ICON_CLOSE,
+  attachDialogDrag,
+  bringToFront,
+  createSynthNavBar,
+  createDrawer,
+} from '@abdsynths/shared/components/webframe';
+import '@abdsynths/shared/components/webframe/modal-dialog.css';
+```
+
+- **`ModalDialog` (`createModalDialog`):** Diálogo flotante o modal sobre `<dialog>` nativo con cabecera estándar (`.abd-modal-head`), badge mono, subtítulo, acciones contextuales y botón de cierre universal de 26×26px con SVG monocromático.
+- **`SynthNavBar` (`createSynthNavBar`):** Barra superior compartida con menús de aplicación, gestión de presets, marca/modelo y dock de transporte (especificación detallada en [`SYNTH_NAVBAR.md`](SYNTH_NAVBAR.md)).
+- **`DialogDragCore` (`attachDialogDrag` / `bringToFront`):** Arrastre desacoplado por Pointer Events con *clamp* a los bordes del viewport y elevación automática de `z-index`.
+- **`Drawer` (`createDrawer`):** Cajón deslizante modeless acoplado al workspace.
 
 ---
 
@@ -38,14 +64,16 @@ Para evitar que los menús desplegables queden cortados por drawers o ventanas f
 
 ## 3. Uso de `createModalDialog`
 
-### A. Creación Básica
+### A. Creación Básica y Opciones (`ModalDialogOptions`)
 ```javascript
-import { createModalDialog } from '@abdsynths/shared';
-import '@abdsynths/shared/styles/components/modal-dialog.css';
+import { createModalDialog } from '@abdsynths/shared/components/webframe';
+import '@abdsynths/shared/components/webframe/modal-dialog.css';
 
 const modal = createModalDialog({
+  id: 'my-studio-tool',
   title: 'MOTOR DE GROOVE & SHUFFLE',
   badge: 'P01', // Opcional (ej: P01, EXPORT, FX)
+  subtitle: '64 Bandas · FFT 2048',
   width: 520,
   draggable: true,
   closeOnEsc: true,
@@ -59,9 +87,26 @@ modal.close();
 modal.toggle();
 modal.setTitle('NUEVO TÍTULO');
 modal.setBadge('LIVE');
+modal.setSubtitle('120 BPM');
 modal.setContent(document.createElement('div'));
 modal.destroy();
 ```
+
+| Opción | Tipo | Defecto | Descripción |
+|---|---|---|---|
+| `id` | `string` | auto | Identificador DOM y prefijo ARIA. |
+| `className` | `string` | `''` | Clases CSS adicionales. |
+| `title` | `string` | `''` | Título en mayúsculas (Sans 12px 800). |
+| `badge` | `string` | `''` | Etiqueta mono izquierda (ej. `P01`, `DSP`, `CHORD`). |
+| `subtitle` | `string` | `''` | Subtítulo mono descriptivo a la derecha del título. |
+| `actions` | `HTMLElement\|string` | `null` | Botones o controles adicionales en cabecera. |
+| `content` | `HTMLElement\|string` | `null` | Nodo o HTML inyectado en el cuerpo de la modal. |
+| `draggable` | `boolean` | `true` | Habilita arrastre con ratón/táctil desde la cabecera. |
+| `modal` | `boolean` | `false` | `true` abre con backdrop modal (`showModal`); `false` modeless (`show`). |
+| `backdropClose` | `boolean` | `false` | Si `true`, un clic en el backdrop exterior cierra la ventana. |
+| `closeOnEsc` | `boolean` | `true` | Cierra la modal al pulsar Escape. |
+| `width` / `maxWidth` | `number\|string` | auto | Anchura en píxeles o porcentaje CSS. |
+| `onOpen` / `onClose` | `Function` | `null` | Callbacks de ciclo de vida. |
 
 ### B. Cabecera con Acciones Contextuales
 Si la modal requiere controles en la barra de título (como `Q: 1B` o `BPM: LOCK` en Megamix):

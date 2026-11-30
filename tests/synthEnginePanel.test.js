@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import './setup.js';
 import { createMemoryEngineBridge } from '../Contracts/enginePanelBridge.ts';
 import {
   EnginePanelHost,
@@ -31,6 +32,7 @@ describe('EnginePanelHost & StructuredRomplerPanel Contextual Architecture', () 
     const p1 = host.mount(makeRomplerBridge());
     expect(p1).toBeInstanceOf(StructuredRomplerPanel);
     expect(hostEl.querySelector('.abd-ehb')).toBeTruthy();
+    expect(hostEl.querySelector('.abd-skin--ms2000')).toBeTruthy();
 
     const genericBridge = createMemoryEngineBridge(
       { typeId: 'future_spectral_synth', displayName: 'Future Spectral', supportsDrumMode: false, supportsBankArchives: false, maxRecommendedInstances: 8 },
@@ -78,13 +80,13 @@ describe('EnginePanelHost & StructuredRomplerPanel Contextual Architecture', () 
     mount.querySelector('[data-act="init-menu-btn"]').click();
     mount.querySelector('[data-init="drum_map"]').click();
     expect(bridge.getParam('mode.drum')).toBe(1);
-    const tabsDrum = [...mount.querySelectorAll('.abd-engine-tab-label')].map((el) => el.textContent);
+    const tabsDrum = [...mount.querySelectorAll('[role="tab"]')].map((el) => el.textContent.trim());
     expect(tabsDrum).toEqual(['Browse', 'Kit Pads', 'Kit Filter & Drive']);
     expect(mount.querySelector('[data-el="chrom-vec-wrap"]').hidden).toBe(true);
     expect(mount.querySelector('[data-el="chrom-lfos-wrap"]').hidden).toBe(true);
 
     bridge.setExternalState({ 'mode.drum': 0 }, 'TB-303 Acid Bass');
-    const tabsChrom = [...mount.querySelectorAll('.abd-engine-tab-label')].map((el) => el.textContent);
+    const tabsChrom = [...mount.querySelectorAll('[role="tab"]')].map((el) => el.textContent.trim());
     expect(tabsChrom).toEqual(['Browse', 'Partials P1-P4', 'Vector & Mod']);
     expect(mount.querySelector('[data-el="chrom-vec-wrap"]').hidden).toBe(false);
     panel.destroy();
@@ -113,7 +115,7 @@ describe('EnginePanelHost & StructuredRomplerPanel Contextual Architecture', () 
     await Promise.resolve();
     expect(mount.querySelector('.abd-pad-card[aria-pressed="true"]')?.dataset.drumNote).toBe('38');
     panel.setLocale('es');
-    expect([...mount.querySelectorAll('.abd-engine-tab-label')].map((el) => el.textContent)).toEqual(['Explorar', 'Pads del Kit', 'Filtro y Satur. Kit']);
+    expect([...mount.querySelectorAll('[role="tab"]')].map((el) => el.textContent.trim())).toEqual(['Explorar', 'Pads del Kit', 'Filtro y Satur. Kit']);
     panel.destroy();
   });
 

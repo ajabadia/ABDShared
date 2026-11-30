@@ -82,8 +82,7 @@ void MinMgCore::setPerformance(float pitchBendSemitones, float modWheel01) noexc
 
 int MinMgCore::lowestHeldNote() const noexcept
 {
-    for (int i = 0; i < 128; ++i)
-        if (held_[static_cast<std::size_t>(i)]) return i;
+    for (int i = 0; i < 128; ++i) if (held_[static_cast<std::size_t>(i)]) return i;
     return -1;
 }
 
@@ -167,8 +166,7 @@ bool MinMgCore::render(float* outL, float* outR, int numSamples) noexcept
         filter_.setCutoff(std::clamp(params_.cutoffHz * std::exp2(cutOffset), 30.0f, maxCutoff));
 
         const float pitch = glide_.getNextPitchSemitones();
-        const double baseCurrent = timingAtA4_
-                                   * std::exp2((static_cast<double>(pitch) - 69.0 + bend_) / 12.0);
+        const double baseCurrent = timingAtA4_ * std::exp2((static_cast<double>(pitch) - 69.0 + bend_) / 12.0);
         for (std::size_t v = 0; v < osc_.size(); ++v)
             osc_[v].setTimingCurrent(baseCurrent * detuneRatio_[v]);
 
@@ -177,12 +175,13 @@ bool MinMgCore::render(float* outL, float* outR, int numSamples) noexcept
         const double mixed = osc_[0].processSample() * params_.oscLevel[0]
                              + osc_[1].processSample() * params_.oscLevel[1]
                              + osc3 * params_.oscLevel[2];
-        const float filtered = filter_.process(static_cast<float>(mixed * 0.45));
+        const float filtered = filter_.process(static_cast<float>(mixed * 0.40));
         const float amp = ampEnv_.nextSample() * velocity_ * params_.masterLevel;
         const float sample = filtered * amp;
-        outL[i] = sample * leftGain;
-        outR[i] = sample * rightGain;
-        peak = std::max(peak, std::fabs(sample));
+        const float saturated = std::tanh(sample * 0.70f) * 1.15f;
+        outL[i] = saturated * leftGain;
+        outR[i] = saturated * rightGain;
+        peak = std::max(peak, std::fabs(saturated));
     }
 
     if (!ampEnv_.isActive() && !filterEnv_.isActive() && peak <= kSilenceThreshold)

@@ -3,9 +3,9 @@
 
   UBICACION CANONICA: ABDShared/Code/SynthEngines/AkaiS3K/.
 
-  QUE ES. aqui se declaran las leyes que el motor S3K usara para filtro,
-  envolventes, LFO, afinacion, loudness y pan. Ningun otro fichero del motor
-  repite una ley ni guarda un punto del oraculo.
+  QUE ES. aqui se declara la API canonica de conversion del motor S3K. Las
+  leyes derivadas estan en AkaiS3KDerivedLaws; ningun otro fichero repite una
+  ley ni guarda un punto del oraculo.
 
   QUE NO ES. no contiene puntos medidos, tablas de ROM, coeficientes copiados ni
   desensamblado. `measured = false` y `readStored()` devuelve `std::nullopt`
@@ -64,13 +64,13 @@ struct CurveReading
 CurveReading readStored(CurveId id, int stored) noexcept;
 std::optional<float> physicalValue(CurveId id, int stored) noexcept;
 
-/** Leyes propias, genericas y sin puntos copiados. Se usan en preparacion, no por muestra. */
+/** Primitivas propias sin puntos copiados. Se usan en preparacion, no por muestra. */
 float ownLinear(int lo, int hi, int stored, float start, float end) noexcept;
 float ownExponential(int lo, int hi, int stored, float start, float end) noexcept;
 float ownBipolar(int lo, int hi, int stored, float extent) noexcept;
 float ownDbGain(float db) noexcept;
 
-/** Atajos derivados, declarados como `sin medir` en el contrato. */
+/** Atajos derivados de observacion externa; no afirman medicion propia. */
 float filterHz(int storedPanel) noexcept;
 float envelopeSeconds(int storedPanel) noexcept;
 float lfoHz(int storedPanel) noexcept;

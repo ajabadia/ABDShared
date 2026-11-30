@@ -48,14 +48,57 @@ float hzToPanel(float hz) noexcept
     if (hz >= 16000.0f) return 99.0f;
     return std::clamp(99.0f * std::log(hz / 40.0f) / std::log(400.0f), 0.0f, 99.0f);
 }
+
+/** Inversas de la ley VCA S950: t = 5.4 / (n+0.1) s aprox.
+    Wire = round(5.4 / ms * 1000 - 0.1). Panel crece = tiempo decrece. */
+int msToVcaWire(float ms) noexcept
+{
+    // Ley: attackS = 5.4 / (panel + 0.1) → panel = 5.4/(ms/1000) - 0.1
+    // Clamp: panel 0 → ~54 s; panel 99 → ~54 ms
+    if (!(ms > 0.0f)) return 99; // ms→0 → wire máximo (rápido)
+    const float secs = ms / 1000.0f;
+    const float wire = 5.4f / secs - 0.1f;
+    return std::clamp(static_cast<int>(std::lround(wire)), 0, 99);
+}
 } // namespace
 
 bool AkaiS950SoundEngine::setParamByKey(std::string_view key, float value) noexcept
 {
-    if (key == "cutoffHz")
+    if (key == "cutoffHz" || key == "p1.cutoffHz")
     {
         params_[static_cast<std::size_t>(ParamId::SoftFilter)] = hzToPanel(value);
         params_[static_cast<std::size_t>(ParamId::LoudFilter)] = hzToPanel(value);
+        return true;
+    }
+    if (key == "p1.amp.t1Ms" || key == "attackMs")
+    {
+        // Pivot .abdbank ms → wire S950 VCA
+        params_[static_cast<std::size_t>(ParamId::VcaAttack)] =
+            std::clamp(static_cast<float>(msToVcaWire(value)), 0.0f, 99.0f);
+        return true;
+    }
+    if (key == "p1.amp.t2Ms" || key == "decayMs")
+    {
+        params_[static_cast<std::size_t>(ParamId::VcaDecay)] =
+            std::clamp(static_cast<float>(msToVcaWire(value)), 0.0f, 99.0f);
+        return true;
+    }
+    if (key == "p1.amp.l2" || key == "sustain")
+    {
+        // Sustain normalizado 0-1 → wire 0-99
+        params_[static_cast<std::size_t>(ParamId::VcaSustain)] =
+            std::clamp(value * 99.0f, 0.0f, 99.0f);
+        return true;
+    }
+    if (key == "p1.amp.t4Ms" || key == "releaseMs")
+    {
+        params_[static_cast<std::size_t>(ParamId::VcaRelease)] =
+            std::clamp(static_cast<float>(msToVcaWire(value)), 0.0f, 99.0f);
+        return true;
+    }
+    if (key == "p1.resonance" || key == "resonance")
+    {
+        // S950 no tiene control de resonancia — ignorar silenciosamente
         return true;
     }
     if (key == "level")

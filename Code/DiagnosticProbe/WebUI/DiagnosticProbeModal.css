@@ -33,30 +33,60 @@ dialog.abd-probe-dialog::backdrop {
 
 .abd-probe-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: var(--space-4, 8px);
   border-bottom: 1px solid var(--color-panel-border-dim);
-  padding-bottom: var(--space-5);
+  padding: var(--space-2, 6px) var(--space-3, 10px);
+  background: var(--color-panel-surface);
   cursor: grab;
   user-select: none;
   touch-action: none;
 }
 dialog.abd-probe-dialog.is-dragging .abd-probe-header { cursor: grabbing; }
 
+.abd-probe-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 6px);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.abd-probe-badge {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 9px);
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs, 3px);
+  background: var(--color-accent-dim);
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
 .abd-probe-title {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-sm, 12px);
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--color-text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .abd-probe-subtitle {
-  margin: 3px 0 0;
-  font-size: var(--text-base);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs, 9.5px);
+  font-weight: 600;
   color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .abd-probe-close {

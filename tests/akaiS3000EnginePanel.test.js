@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import './setup.js';
 import { getEngineMetadata, getEnginePanelFactory } from '../Components/SynthEngines/enginePanelRegistry.js';
 import { EnginePanelHost } from '../Components/SynthEngines/enginePanelRegistry.js';
 import { AKAI_S3K_PARAM_SPECS } from '../Components/SynthEngines/AkaiS3000/akaiS3000ParamSpecs.js';
@@ -56,18 +57,23 @@ describe('Akai S3000/S3000XL Engine Panel & Specifications', () => {
       },
     });
 
-    host.mount(fakeBridge);
+    const panel = host.mount(fakeBridge);
     expect(container.querySelector('.akai-s3k-panel')).not.toBeNull();
-    expect(container.querySelector('.s3k-model-badge')?.textContent).toContain('S3000XL');
+    expect(container.querySelector('.abd-kit-pill')?.textContent).toContain('S3000XL');
+    expect(container.querySelector('.abd-kit-lcd')).not.toBeNull();
+    expect(container.querySelector('.abd-skin--ms2000')).not.toBeNull();
+    expect(container.querySelectorAll('.abd-kit-card').length).toBe(8);
 
-    const cutoffInput = container.querySelector('input[data-param="filter1Cutoff"]');
-    expect(cutoffInput).not.toBeNull();
-    expect(cutoffInput.value).toBe('82');
+    const cutoffVal = container.querySelector('[data-param-id="filter1Cutoff"] .abd-kit-val');
+    expect(cutoffVal?.textContent).toBe('82');
 
-    cutoffInput.value = '90';
-    cutoffInput.dispatchEvent(new Event('input'));
+    panel.setParamVisual('filter1Cutoff', 90);
+    expect(cutoffVal?.textContent).toBe('90');
+    expect(container.querySelector('.abd-kit-lcd-line--sub')?.textContent).toContain('90');
+
+    fakeBridge.setParam('filter1Cutoff', 91);
     expect(touchedKey).toBe('filter1Cutoff');
-    expect(touchedVal).toBe(90);
+    expect(touchedVal).toBe(91);
 
     host.destroy();
   });

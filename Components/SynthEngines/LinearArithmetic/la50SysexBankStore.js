@@ -129,7 +129,7 @@ export function createLa50BrowserBridge(baseBridge, engineTypeId = baseBridge?.g
     return Boolean(baseBridge.selectBrowserItem?.(item));
   };
   const wrapped = {
-    getDescriptor: () => ({ ...(baseBridge.getDescriptor?.() || { typeId: engineTypeId }), supportsBankArchives: true }),
+    getDescriptor: () => ({ ...(baseBridge.getDescriptor?.() || { typeId: engineTypeId }), supportsBankArchives: true, libraryMode: 'sysex', bankFormats: ['.syx', '.d50'] }),
     getPresetName: () => baseBridge.getPresetName?.() || cfg.factoryNames[0],
     getState: () => baseBridge.getState?.() || {},
     listFactoryPresets: getFactoryList,

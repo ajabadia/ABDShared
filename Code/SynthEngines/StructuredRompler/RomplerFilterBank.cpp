@@ -27,6 +27,7 @@ void RomplerFilterBank::prepare(double sampleRate) noexcept
     zplaneStageB_.prepare(sampleRate_);
     zplaneStageA_.setMode(abd::dsp::FilterMode::BandPass);
     zplaneStageB_.setMode(abd::dsp::FilterMode::LowPass);
+    hchip_.prepare(sampleRate_);
 
     reset();
     setParameters(model_, filterMode_, cutoffHz_, resonance_, morph_, drive_);
@@ -40,6 +41,7 @@ void RomplerFilterBank::reset() noexcept
     ladderDrive_.reset();
     zplaneStageA_.reset();
     zplaneStageB_.reset();
+    hchipState_ = {};
     tcLpState_ = 0.0f;
     tcBpState_ = 0.0f;
     coeffsValid_ = false;
@@ -122,6 +124,10 @@ void RomplerFilterBank::setParameters(FilterModel model,
             break;
         }
 
+        case FilterModel::EmuHChipDerived:
+            hchip_.computeTargets(clampedCutoff, 0.55f + clampedRes * 4.95f, hchipState_);
+            break;
+
         case FilterModel::RolandTvfZdf:
         default:
             break;
@@ -194,6 +200,9 @@ float RomplerFilterBank::processSample(float input) noexcept
 
         case FilterModel::ZPlaneMorph:
             return processZPlaneMorph(driven);
+
+        case FilterModel::EmuHChipDerived:
+            return abd::dsp::EmaxHChipFilter::processDual(driven, hchipState_);
 
         case FilterModel::RolandTc6116Tvf:
         default:

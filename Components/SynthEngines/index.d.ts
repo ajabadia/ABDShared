@@ -194,6 +194,8 @@ export declare function extractRomplerPatchMeta(stateJson: string): EnginePatchM
 export declare function resolveTrDigitalP4Cover(name?: string, presetIndex?: number): string;
 
 export * from './Emax/emaxTypes';
+export * from './Eos/eosTypes';
 export * from './Tb303/tb303Types';
+export * from './RolandS7xx/rolandS7xxTypes';
 export * from '../CoverPopup/coverPopup';
 

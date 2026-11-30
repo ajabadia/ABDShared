@@ -1,10 +1,8 @@
 /**
  * ABDShared — Components/SynthEngines/StructuredRompler/romplerParamSpecs.js
- * Shared descriptors, range curves, EN/ES labels & control helpers mirroring C++ RomplerParamCodec.
- * Strict line limit: < 200 lines.
+ * Shared descriptors, range curves, EN/ES labels mirroring C++ RomplerParamCodec.
+ * Strictly < 200 lines.
  */
-
-import { Knob } from '../../knob.js';
 
 export const ROMPLER_STRUCTURES = Object.freeze(['PAR', 'RING', 'BOOST', 'VEC']);
 export const ROMPLER_SOURCES = Object.freeze(['DDSP', 'PCM', 'VA', 'FM', 'AX', 'DWGS']);
@@ -123,34 +121,4 @@ export function formatSpecValue(spec, norm) {
   if (Math.abs(raw) >= 1000) return `${(raw / 1000).toFixed(1)}k`;
   if (Math.abs(raw) >= 100) return `${Math.round(raw)}`;
   return raw.toFixed(2);
-}
-
-export function mountRomplerKnob(grid, bridge, key, spec, opts, controls, keyMap) {
-  const cell = document.createElement('div');
-  cell.className = 'abd-engine-knob-cell';
-  grid.appendChild(cell);
-  const knob = new Knob(cell, {
-    size: opts.size || 38, skin: opts.skin || 'vector', bipolar: Boolean(spec.bipolar),
-    label: opts.locale === 'es' ? (spec.labelEs || spec.label) : spec.label,
-    value: normFromSpec(spec, spec.defaultValue),
-    format: (n) => formatSpecValue(spec, n),
-    onDragStart: () => bridge.beginGesture?.(key),
-    onDragEnd: () => bridge.endGesture?.(key),
-    onChange: (n) => bridge.setParam(key, rawFromSpec(spec, n)),
-  });
-  controls.push(knob);
-  keyMap.set(key, { ctrl: knob, setter: (v) => knob.setValue(normFromSpec(spec, v)) });
-  return knob;
-}
-
-export function syncKeyMap(keyMap, bridge, state) {
-  for (const [key, entry] of keyMap.entries()) {
-    const raw = Object.prototype.hasOwnProperty.call(state, key) ? state[key] : bridge.getParam(key);
-    if (Number.isFinite(raw)) entry.setter?.(raw);
-  }
-}
-
-export function applyKnobModulation(keyMap, key, normDelta) {
-  const entry = keyMap.get(key);
-  if (entry?.ctrl instanceof Knob) entry.ctrl.setModulation(normDelta);
 }

@@ -1,5 +1,5 @@
 /* ABDAudioLab -- Scientific Dark / Nordic Theme */
-[data-theme="audiolab"], [data-theme="dark"], body.skin-audiolab, body.theme-dark, body.theme-audiolab {
+[data-theme="audiolab"], [data-theme="audiolab-dark"], [data-theme="dark"], body.skin-audiolab, body.skin-audiolab-dark, body.theme-dark, body.theme-audiolab {
   --color-bg-base:             #070a0e;
   --color-bg-base-rgb:         7, 10, 14;
   --abd-bg-tint:               #0b1d16;

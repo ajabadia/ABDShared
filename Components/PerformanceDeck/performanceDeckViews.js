@@ -100,7 +100,7 @@ export function buildDeckShellHtml(opts, state, slots, xyState) {
       </div>
       <div class="abd-perf-deck-actions">
         ${pinHtml}${autoHtml}${voicesHtml}${editBtn}
-        <button type="button" class="btn btn-xs btn-outline" data-act="close">✕ Close</button>
+        <button type="button" class="abd-modal-close-btn" data-act="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
     </div>
     ${editBar}

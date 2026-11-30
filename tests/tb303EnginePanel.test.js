@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
+import './setup.js';
 import { createMemoryEngineBridge } from '../Contracts/enginePanelBridge.ts';
 import {
   EnginePanelHost,
@@ -78,13 +79,16 @@ describe('Tb303EnginePanel & Metadata Registry', () => {
     const panel = host.mount(bridge);
 
     expect(panel).toBeInstanceOf(Tb303EnginePanel);
-    expect(mount.querySelectorAll('.tb303-knob-cell').length).toBe(12);
+    expect(mount.querySelectorAll('.abd-knob').length).toBe(12);
+    expect(mount.querySelector('.abd-skin--ms2000')).toBeTruthy();
+    expect(mount.querySelector('[data-param-id="cutoff"] svg')?.getAttribute('width')).toBe('48');
+    expect(mount.querySelector('[data-param-id="resonance"] svg')?.getAttribute('width')).toBe('48');
     expect(mount.querySelector('.abd-ehb')).toBeTruthy();
 
-    mount.querySelectorAll('[data-el="wave-sel"] .abd-segmented__segment')[1].click();
+    mount.querySelectorAll('[data-param-id="wave"] .abd-segmented__segment')[1].click();
     expect(bridge.getParam('wave')).toBe(1);
 
-    mount.querySelectorAll('[data-el="drive-sel"] .abd-segmented__segment')[2].click();
+    mount.querySelectorAll('[data-param-id="driveType"] .abd-segmented__segment')[2].click();
     expect(bridge.getParam('driveType')).toBe(2);
 
     const led = mount.querySelector('[data-el="gate-led"]');
@@ -93,10 +97,10 @@ describe('Tb303EnginePanel & Metadata Registry', () => {
     expect(led.classList.contains('is-lit')).toBe(true);
 
     panel.setLocale('es');
-    expect(mount.querySelector('[data-tab="0"]')?.textContent?.trim()).toBe('Explorar Presets');
+    expect(mount.querySelector('[data-tab-idx="0"]')?.textContent?.trim()).toBe('Explorar Presets');
 
-    mount.querySelector('[data-tab="0"]').click();
-    expect(mount.querySelector('[data-el="pane-0"]')?.hidden).toBe(false);
+    mount.querySelector('[data-tab-idx="0"]').click();
+    expect(mount.querySelector('[data-pane-id="presets"]')?.hidden).toBe(false);
 
     host.destroy();
     expect(mount.children.length).toBe(0);

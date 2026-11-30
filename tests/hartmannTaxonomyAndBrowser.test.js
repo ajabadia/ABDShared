@@ -169,7 +169,7 @@ describe('Taxonomy & Shared Dynamic Faceted Preset Browser', () => {
     const drum = new RomplerDrumView(drumMount, bridge, { locale: 'en' });
     const jump = drumMount.querySelector('[data-el="drum-note-jump"]');
     jump.value = '40'; jump.dispatchEvent(new Event('change'));
-    expect(drumMount.querySelector('.abd-engine-card-title')?.textContent).toContain('MIDI Note 40');
+    expect(drumMount.querySelector('.abd-kit-card-title')?.textContent).toContain('MIDI Note 40');
     expect(drumMount.querySelectorAll('[data-el="drum-knobs"] .abd-knob').length).toBe(11);
     drum.destroy(); header.destroy();
   });

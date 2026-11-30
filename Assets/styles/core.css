@@ -1,0 +1,13 @@
+/**
+ * ABDShared — Core Lightweight CSS Bundle (@abdsynths/shared/styles/core)
+ * Use alongside your instrument's dark/light theme pair (@abdsynths/shared/themes/<model>.css)
+ * when the app does not require all 18 suite themes or heavyweight studio modal stylesheets.
+ */
+@import './tokens.css';
+@import './components/panels.css';
+@import './components/buttons.css';
+@import './components/controls.css';
+@import './components/widgets.css';
+@import './components/navbar.css';
+@import './components/modal-dialog.css';
+@import './components/unit-kit.css';

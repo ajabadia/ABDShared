@@ -1,8 +1,8 @@
 # Roadmap de componentes transversales — Ecosistema ABDSynths
 
-> **Tipo:** seguimiento (no normativo) · **Alcance:** estado y adopción de los componentes compartidos de `ABDShared` (`Scope`, `AutoUpdater`, `BankManager`, `MidiKeyboard`, `FitStage`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`, `PerformanceDeck`, `CompactTransportBar`).
-> **Qué NO es:** la norma de cada componente. El contrato de `Scope` está en [`SCOPE_INTEGRATION_GUIDE.md`](../integration/SCOPE_INTEGRATION_GUIDE.md), el de los componentes de interfaz en [`ui-ux/`](../ui-ux/) y el inventario C++ en [`MODULE_CATALOG.md`](../architecture/MODULE_CATALOG.md).
-> **Estado (2026-11-25):** Matriz actualizada con la adopción verificada en `ABDMCX0X` y `ABDAxionikVS` (`PerformanceDeck`, `CompactTransportBar`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`, `BankManager`); el resto de filas (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`) conservan su estado histórico pendiente de auditoría contra cada repo.
+> **Tipo:** seguimiento (no normativo) · **Alcance:** estado y adopción de los componentes compartidos de `ABDShared` (`UnitKit` / `Shells`, `WebFrame`, `Scope`, `AutoUpdater`, `BankManager`, `MidiKeyboard`, `FitStage`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`, `PerformanceDeck`, `CompactTransportBar`).
+> **Qué NO es:** la norma de cada componente. El contrato de `Scope` está en [`SCOPE_INTEGRATION_GUIDE.md`](../integration/SCOPE_INTEGRATION_GUIDE.md), el de `UnitKit` en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), el de los componentes de interfaz en [`ui-ux/`](../ui-ux/) y el inventario C++ en [`MODULE_CATALOG.md`](../architecture/MODULE_CATALOG.md).
+> **Estado (2026-11-28):** Entregado el núcleo DRY `Components/UnitKit` (`UnitEngineShell`, `UnitFxShell`, `createManifestEnginePanel`, `createKitFxFaceplate`, `unit-kit.css`), con su hoja de ruta secuencial `T0.1`..`T3.6` en [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](MASTER_EXECUTION_PLAYBOOK_UNITKIT.md). La matriz de §5 refleja la adopción previa en `ABDMCX0X` y `ABDAxionikVS` (`2026-11-25`) y queda pendiente de actualización conforme avancen los bloques `T1`–`T3`.
 > **Propósito original:** definir el estado, plan de adopción y especificación de los componentes compartidos reutilizables en `ABDShared`, para que los sintetizadores no reinicien la rueda.
 
 ---
@@ -71,12 +71,13 @@ Los sintetizadores de la suite (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`
   - 100% consolidado con suite de pruebas pasando.
   - Textura vintage de marfil, ruedas filmstrip de pitch/modulación con físicas reales (`wheel.js`), Aftertouch, Velocity, selector de octavas y motor `parameterLookup.js` para 15 sintetizadores.
 
-### 2.5 Escalado y Widgets UI: `FitStage & Controls`
-* **Ubicación:** `ABDShared/Components/FitStage/` y `ABDShared/Components/Controls/`.
-* **Estado:**
+### 2.5 Escalado, Widgets y Carcasas Declarativas: `FitStage`, `Controls` y `UnitKit`
+* **Ubicación:** `ABDShared/Components/fitStage.js`, `ABDShared/Components/Controls/`, `ABDShared/Components/UnitKit/` y `ABDShared/Assets/styles/components/unit-kit.css`.
+* **Estado (`2026-11-28`):**
   - `fitStage.js`: Escalado matricial uniforme sin distorsión ni barras de desplazamiento para cualquier tamaño de ventana del DAW.
   - `createOverlayFocus`: Trampa de foco accesible para diálogos y modales.
-  - Widgets Vanilla CSS: `Knob`, `Slider`, `Toggle`, `Segmented`, `Select`, `XYPad`.
+  - Widgets Vanilla CSS: `Knob`, `Slider`, `Toggle`, `Segmented`, `Select`, `XYPad`, `NumberBox`, `Switch`, `EffectLEDButton`.
+  - **`UnitKit` y Carcasas Canónicas (`✅ Entregado en ABDShared`):** `UnitEngineShell`, `UnitFxShell`, `createManifestEnginePanel`, `createKitFxFaceplate`, `mountKitSpecCell`, `UnitBindingScope`, `safeSetBridgeParam` y `runUnitBoundary` (norma en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md); plan de migración `T0.1`..`T3.6` en [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)).
 
 ---
 

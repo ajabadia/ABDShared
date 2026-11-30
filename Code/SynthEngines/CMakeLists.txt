@@ -201,6 +201,42 @@ target_link_libraries(ABDShared_EmaxSynth PUBLIC
 )
 
 # ==============================================================================
+# E-mu EOS / E5B0 Player Engine (clean-room vertical slice, E5P1 mapping)
+# ==============================================================================
+add_library(ABDShared_EosSynth STATIC
+    Eos/EmuEosSoundEngine.cpp
+    Eos/EmuEosSoundEngineParams.cpp
+    Eos/EmuEosBankLoader.cpp
+    Eos/EmuEosZoneRules.cpp
+    Eos/EmuEosEnvelopeMap.cpp
+    Eos/EmuEosCordRouter.cpp
+    Eos/EmuEosRealtimeRouter.cpp
+)
+add_library(ABDShared::EosSynth ALIAS ABDShared_EosSynth)
+add_library(abd_eos_synth ALIAS ABDShared_EosSynth)
+
+target_sources(ABDShared_EosSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosSoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosBankLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosZoneRules.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosEnvelopeMap.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosCordRouter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Eos/EmuEosRealtimeRouter.h
+)
+target_include_directories(ABDShared_EosSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Eos"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_EosSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_EosSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+)
+
+# ==============================================================================
 # Akai S5000/S6000 Curves (Fase 0.5: unico punto de calibracion derivada)
 # ==============================================================================
 add_library(ABDShared_AkaiS56Curves STATIC
@@ -312,11 +348,13 @@ target_link_libraries(ABDShared_AkaiS950Synth PUBLIC
 # ==============================================================================
 add_library(ABDShared_AkaiS3KCurves STATIC
     AkaiS3K/AkaiS3KCurves.cpp
+    AkaiS3K/AkaiS3KDerivedLaws.cpp
 )
 add_library(ABDShared::AkaiS3KCurves ALIAS ABDShared_AkaiS3KCurves)
 add_library(abd_akai_s3k_curves ALIAS ABDShared_AkaiS3KCurves)
 target_sources(ABDShared_AkaiS3KCurves PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KCurves.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KDerivedLaws.h
 )
 target_include_directories(ABDShared_AkaiS3KCurves PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -338,6 +376,7 @@ add_library(abd_akai_s3k_synth ALIAS ABDShared_AkaiS3KSynth)
 target_sources(ABDShared_AkaiS3KSynth PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KCore.h
     ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KBankLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KFilter2.h
     ${CMAKE_CURRENT_SOURCE_DIR}/AkaiS3K/AkaiS3KSoundEngine.h
 )
 target_include_directories(ABDShared_AkaiS3KSynth PUBLIC
@@ -402,6 +441,37 @@ target_link_libraries(ABDShared_AkaiZ48Synth PUBLIC
     ABDShared::SynthCore
     ABDShared::DspCore
     ABDShared::AkaiZ48Curves
+)
+
+# ==============================================================================
+# Roland S-7xx / S-5xx Clean-Room Sampler Engine
+# ==============================================================================
+add_library(ABDShared_RolandS7xxSynth STATIC
+    RolandS7xx/RolandS7xxCore.cpp
+    RolandS7xx/RolandS7xxSoundEngine.cpp
+    RolandS7xx/RolandS7xxSoundEngineParams.cpp
+    RolandS7xx/RolandS7xxSoundEngineState.cpp
+    RolandS7xx/RolandS7xxBankLoader.cpp
+)
+add_library(ABDShared::RolandS7xxSynth ALIAS ABDShared_RolandS7xxSynth)
+add_library(abd_roland_s7xx_synth ALIAS ABDShared_RolandS7xxSynth)
+target_sources(ABDShared_RolandS7xxSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/RolandS7xx/RolandS7xxCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RolandS7xx/RolandS7xxFilter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RolandS7xx/RolandS7xxSoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/RolandS7xx/RolandS7xxBankLoader.h
+)
+target_include_directories(ABDShared_RolandS7xxSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/RolandS7xx"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_RolandS7xxSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_RolandS7xxSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
 )
 
 # ==============================================================================
@@ -470,6 +540,27 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
     target_link_libraries(ABDShared_EmaxEngine_Tests PRIVATE ABDShared::EmaxSynth)
     target_compile_features(ABDShared_EmaxEngine_Tests PRIVATE cxx_std_20)
     add_test(NAME ABDShared_EmaxEngine_Tests COMMAND ABDShared_EmaxEngine_Tests)
+
+    add_executable(ABDShared_EosEngine_Tests
+        Tests/EmuEosSoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_EosEngine_Tests PRIVATE ABDShared::EosSynth)
+    target_compile_features(ABDShared_EosEngine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_EosEngine_Tests COMMAND ABDShared_EosEngine_Tests)
+
+    add_executable(ABDShared_EosBankLoader_Tests
+        Tests/EmuEosBankLoaderTests.cpp
+    )
+    target_link_libraries(ABDShared_EosBankLoader_Tests PRIVATE ABDShared::EosSynth)
+    target_compile_features(ABDShared_EosBankLoader_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_EosBankLoader_Tests COMMAND ABDShared_EosBankLoader_Tests)
+
+    add_executable(ABDShared_EosFidelity_Tests
+        Tests/EmuEosFidelityTests.cpp
+    )
+    target_link_libraries(ABDShared_EosFidelity_Tests PRIVATE ABDShared::EosSynth)
+    target_compile_features(ABDShared_EosFidelity_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_EosFidelity_Tests COMMAND ABDShared_EosFidelity_Tests)
 
     add_executable(ABDShared_AkaiS56Equivalence_Tests
         Tests/AkaiS56EquivalenceTests.cpp
@@ -549,6 +640,15 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
             target_link_libraries(ABDShared_AkaiZ48BankLoader_Tests PRIVATE ABDShared::AkaiZ48Synth)
             target_compile_features(ABDShared_AkaiZ48BankLoader_Tests PRIVATE cxx_std_20)
             add_test(NAME ABDShared_AkaiZ48BankLoader_Tests COMMAND ABDShared_AkaiZ48BankLoader_Tests)
+        endif()
+
+        if(TARGET ABDShared_RolandS7xxSynth)
+            add_executable(ABDShared_RolandS7xxSoundEngine_Tests
+                Tests/RolandS7xxSoundEngineTests.cpp
+            )
+            target_link_libraries(ABDShared_RolandS7xxSoundEngine_Tests PRIVATE ABDShared::RolandS7xxSynth)
+            target_compile_features(ABDShared_RolandS7xxSoundEngine_Tests PRIVATE cxx_std_20)
+            add_test(NAME ABDShared_RolandS7xxSoundEngine_Tests COMMAND ABDShared_RolandS7xxSoundEngine_Tests)
         endif()
     endif()
 endif()

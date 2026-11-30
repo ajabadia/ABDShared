@@ -1,10 +1,11 @@
 /* Boss DR-5 Dr. Rhythm Section -- Charcoal Slate & Amber Gold (Dark Theme) */
 /* Tints ABDShared bg_neutral.webp grain & lighting via soft-light blend */
-[data-theme="dr5"], body.skin-dr5, body.theme-dr5 {
+[data-theme="dr5"], [data-theme="dr5-dark"], body.skin-dr5, body.skin-dr5-dark, body.theme-dr5 {
   --abd-bg-tint:                  #15181e;
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #15181e;
+  --color-bg-base-rgb:            21, 24, 30;
   --color-panel-bg:               rgba(21, 24, 30, 0.88);
   --color-panel-surface:          rgba(31, 36, 45, 0.90);
   --color-panel-surface-elevated: rgba(42, 48, 60, 0.94);
@@ -43,6 +44,7 @@
 
   /* Typography */
   --color-text-main:              #f1f5f9;
+  --color-text-main-rgb:          241, 245, 249;
   --color-text-muted:             #94a3b8;
   --color-text-dim:               #64748b;
 

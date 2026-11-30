@@ -5,6 +5,7 @@
  */
 
 import { bytesToHex, dt1Checksum } from './la50SysexCodec.js';
+import { decodeCm32Name as decodeCm32NameCanon } from '../../../Code/BankManager/Contracts/Models/roland-cm32.ts';
 
 export const CM32_TONES = [
   { label: 'Partials 1-2', value: 'u' },
@@ -31,12 +32,9 @@ export const CM32_FACTORY_NAMES = Object.freeze([
 ]);
 
 export function decodeCm32Name(bytes, start = 0, len = 10) {
-  let s = '';
-  for (let i = 0; i < len; i++) {
-    const ch = bytes[start + i] || 32;
-    s += (ch >= 32 && ch < 127) ? String.fromCharCode(ch) : ' ';
-  }
-  return s.replace(/\s+$/g, '');
+  if (!bytes) return '';
+  const slice = bytes.subarray ? bytes.subarray(start, start + len) : bytes.slice(start, start + len);
+  return decodeCm32NameCanon(slice);
 }
 
 const CM32_PARTIAL_MAP = [

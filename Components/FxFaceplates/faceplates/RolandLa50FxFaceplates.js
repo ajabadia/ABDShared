@@ -1,10 +1,11 @@
 /**
  * ABDShared -- Components/FxFaceplates/faceplates/RolandLa50FxFaceplates.js
- * Bespoke 19'' Faceplates for Roland LA-50 / MT-32 / CM-32L Rack Effects.
- * Strict line limit: < 200 lines. 100% tokenized.
+ * Bespoke 19'' Faceplates for Roland LA-50 / MT-32 / CM-32L Rack Effects sobre UnitFxShell + UnitKit.
+ * Base declarativa compartida por los 21 algoritmos de RolandLa50, RolandJvGs, Ms2000, Neuron y BoutiqueClones.
+ * Strict line limit: < 200 lines. 0 overrides (skin 'ms2000'), 0 #hex/rgb.
  */
 
-import { Knob } from '../../Controls/Knob.js';
+import { UnitFxShell, mountKitSegmented } from '../../UnitKit/index.js';
 
 const LOW_HZ = [63, 75, 88, 105, 125, 150, 175, 210, 250, 300, 350, 420, 500, 600, 700, 1000];
 const HIGH_HZ = [250, 300, 350, 420, 500, 600, 700, 840, 1000, 1200, 1400, 1700, 2000, 2400, 2800, 3400, 4000, 4800, 5600, 6700, 8000, 8400];
@@ -72,118 +73,51 @@ const ROLAND_FX_SPECS = {
   },
 };
 
-/** Interactive faceplate controller shared across the four Roland LA-50/Boss FX units. */
+/** Interactive UnitFxShell controller shared across the 21 declarative rack FX faceplates. */
 export class RolandLa50FxFaceplate {
   constructor(container, bridge, options = {}) {
-    this.container = typeof container === 'string' ? document.querySelector(container) : container;
-    this.bridge = bridge;
-    this.options = options;
-    const desc = bridge.getDescriptor?.() || {};
+    const desc = bridge?.getDescriptor?.() || {};
     this.algoId = options.algoId || desc.algoId || 'roland_boss_reverb';
-    this.spec = options.spec || ROLAND_FX_SPECS[this.algoId] || ROLAND_FX_SPECS.roland_boss_reverb;
-    this.knobs = new Map();
-    this.fmts = new Map(this.spec.knobs.map(([k, , def, fmt]) => [k, { def, fmt }]));
-    this.el = document.createElement('div');
-    this.el.className = `abd-fx-chassis-shell ${this.spec.cls}`;
-    this.render();
-    this.bindEvents();
-    this.syncFromBridge();
+    const spec = options.spec || ROLAND_FX_SPECS[this.algoId] || ROLAND_FX_SPECS.roland_boss_reverb;
+
+    this.shell = new UnitFxShell(container, bridge, {
+      algoId: this.algoId,
+      className: `abd-fx-chassis-shell ${spec.cls}`,
+      title: spec.banner,
+      subtitle: spec.sub,
+      modeKey: spec.modeKey,
+      modes: spec.modes,
+      knobSize: 'md',
+      onParamInput: (k, v, sh) => sh.scope.setParamVisual(k, v),
+      params: (spec.knobs || []).map(([key, label, defaultValue, format]) => ({
+        key, label, min: 0, max: 1, defaultValue, format, size: 'md',
+      })),
+      mountVisual: (visHost, sh) => {
+        const img = document.createElement('img');
+        img.src = spec.image;
+        img.alt = spec.banner;
+        img.style.cssText = 'width:100%;max-height:110px;object-fit:contain;display:block;border-radius:var(--abd-kit-radius-sm);';
+        visHost.appendChild(img);
+        if (spec.chipToggle) {
+          const row = document.createElement('div');
+          row.className = 'abd-kit-row';
+          visHost.appendChild(row);
+          mountKitSegmented(row, sh.scope, bridge, {
+            key: 'chipMode', label: 'CHIP', variant: 'led', defaultValue: 1,
+            choices: [{ label: 'CM-32L', value: 0 }, { label: 'MT-32', value: 1 }],
+          }, { locale: sh.locale, context: sh.context, onParamInput: (k, v) => sh.scope.setParamVisual(k, v) });
+        }
+      },
+    }, options);
+
+    this.el = this.shell.el;
   }
 
-  render() {
-    const modeRow = this.spec.modes ? `
-      <div class="abd-fx-modes-row">
-        ${this.spec.modes.map(([lbl, val]) => `<button type="button" class="abd-fx-mode-btn" data-key="${this.spec.modeKey}" data-val="${val}">${lbl}</button>`).join('')}
-        ${this.spec.chipToggle ? '<button type="button" class="abd-fx-mode-btn" data-key="chipMode" data-val="0">CM-32L</button><button type="button" class="abd-fx-mode-btn" data-key="chipMode" data-val="1">MT-32</button>' : ''}
-      </div>` : '';
-
-    this.el.innerHTML = `
-      <div class="abd-fx-chassis-bezel">
-        <span class="abd-fx-brand-legend">${this.spec.banner}</span>
-        <span class="abd-fx-brand-legend" style="color:var(--fx-accent-color)">${this.spec.sub}</span>
-      </div>
-      <div class="abd-fx-banner-wrap"><img src="${this.spec.image}" alt="${this.spec.banner}" style="width:100%;max-height:110px;object-fit:contain;display:block;border-radius:4px;" /></div>
-      ${modeRow}
-      <div class="abd-fx-controls-grid">
-        ${this.spec.knobs.map(([key, label, def, fmt]) => `
-          <div class="abd-fx-knob-col">
-            <span class="abd-fx-knob-lbl">${label}</span>
-            <div class="abd-fx-knob-mount" id="mount-${key}"></div>
-            <span class="abd-fx-knob-val" id="val-${key}">${fmt(def)}</span>
-          </div>`).join('')}
-      </div>
-    `;
-    this.container?.appendChild(this.el);
-
-    this.spec.knobs.forEach(([key, , def, fmt]) => {
-      const mount = this.el.querySelector(`#mount-${key}`);
-      if (!mount) return;
-      const knob = new Knob(mount, {
-        size: 52,
-        value: def,
-        format: fmt,
-        onChange: (v) => {
-          this.bridge.setParam(key, v);
-          this.updateDisplay(key, v);
-          this.syncButtons(this.bridge.getState?.() || {});
-        },
-      });
-      this.knobs.set(key, knob);
-    });
-  }
-
-  updateDisplay(key, val) {
-    const valEl = this.el.querySelector(`#val-${key}`);
-    const entry = this.fmts.get(key);
-    if (valEl && entry) valEl.textContent = entry.fmt(val);
-  }
-
-  bindEvents() {
-    this.el.querySelectorAll('.abd-fx-mode-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const key = e.currentTarget.dataset.key;
-        const val = parseFloat(e.currentTarget.dataset.val || '0');
-        if (!key || !Number.isFinite(val)) return;
-        this.bridge.setParam(key, val);
-        this.syncFromBridge();
-      });
-    });
-  }
-
-  syncButtons(st) {
-    this.el.querySelectorAll('.abd-fx-mode-btn').forEach((btn) => {
-      const key = btn.dataset.key;
-      const target = parseFloat(btn.dataset.val || '0');
-      const cur = st[key] ?? this.fmts.get(key)?.def ?? 0;
-      const active = key === 'chipMode' ? ((cur >= 0.5) === (target >= 0.5)) : (Math.abs(cur - target) < 0.06);
-      btn.classList.toggle('is-active', active);
-    });
-  }
-
-  syncFromBridge() {
-    const st = this.bridge.getState?.() || {};
-    this.syncButtons(st);
-    this.knobs.forEach((knob, key) => {
-      const val = st[key] ?? this.fmts.get(key)?.def ?? 0.5;
-      knob.setValue(val);
-      this.updateDisplay(key, val);
-    });
-  }
-
-  setParamVisual(key, value) {
-    const knob = this.knobs.get(key);
-    if (knob) knob.setValue(value);
-    this.updateDisplay(key, value);
-    this.syncButtons(this.bridge.getState?.() || {});
-  }
-
-  setLocale(_locale) {}
-
-  destroy() {
-    this.knobs.forEach((k) => k.destroy?.());
-    this.knobs.clear();
-    this.el.remove();
-  }
+  syncFromBridge() { this.shell.syncFromBridge(); }
+  setParamVisual(key, value) { this.shell.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
+  setLocale(locale) { this.shell.setLocale(locale); }
+  destroy() { this.shell.destroy(); }
 }
 
 export const createRolandBossReverbFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'roland_boss_reverb' });

@@ -369,7 +369,7 @@ panel de B3 y es dato de formato. Los puntos, ninguno.
 
 | Curva | Unidad | Rango de panel | Sube con el byte |
 |---|---|---|---|
-| Tiempo de envolvente | s | 0..99 | **No** (más byte, más lento) |
+| Tiempo de envolvente | s | 0..99 | Sí (más byte, etapa más larga) |
 | Velocidad del LFO | Hz | 0..99 | Sí, y **lineal** |
 | Tiempo de WARP | s | 0..99 | Sí |
 | Corte del filtro | Hz | 0..99 | Sí |
@@ -488,10 +488,20 @@ nadie mire es un hueco con números inventados dentro.
 B4 dejó la tabla de curvas declarada y **vacía a propósito**, y esa es una
 decisión que se entiende mucho mejor cuando se ve lo que un panel puede hacer
 con ella. Este paso es el que convierte `SynthCore/S950Calibration.h` en
-`ABDSharedAssets/contracts/s950_calibration.json`, generado por
-`scripts/generate_s950_calibration_contract.py` con el mismo patrón que el
-catálogo: **el C++ manda, el JSON se genera, y `--check` devuelve 1 si está
-desfasado.**
+`ABDShared/Contracts/s950_calibration.json`: **el C++ manda, y el contrato se
+comprueba contra él.**
+
+El generador que se citó aquí (`scripts/generate_s950_calibration_contract.py`
+con `--check`) **no existe en el árbol**, y el chequeo lo hace ahora
+`Contracts/s950CalibrationContract.test.js`: parsea `calibrationCurves[]`
+columna a columna y compara el contrato entero, las cotas de panel y las
+unidades del esquema, y la frase que dice qué curvas suben con el byte —en el
+`description` del esquema y en las `notes` del contrato—. No se escribe el
+generador por dos motivos. Uno: la mitad del problema está en el esquema, y un
+generador del contrato no lo mira. Dos: el contrato es un documento con prosa
+que ningún generador puede deducir del C++, y esa prosa es justo donde las tres
+copias se separaron. Un test corre en el mismo `npm test` que ya corre CI, sin
+un segundo lenguaje ni un paso que alguien tenga que acordarse de ejecutar.
 
 Lo que sale son las seis curvas con su unidad, su rango de panel, su sentido y
 su escala —y con `measured: false`, `pointCount: 0`, `points: []` y

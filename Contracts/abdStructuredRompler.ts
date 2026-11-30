@@ -18,6 +18,7 @@ export type McxWaveSourceKind =
 export type McxPlayMode = 'oneshot' | 'forward' | 'pingpong';
 
 import type { DrumMapMode, DrumNoteRemapper, DrumTriggerMode } from './abdDrumMapProfiles.ts';
+import type { EngineBankProfile } from './engineBrowserTypes.ts';
 
 export type McxFilterModel =
   | 'svf_clean'
@@ -161,6 +162,8 @@ export interface AbdStructuredRomplerBank {
   coverWebpDataUrl?: string;
   author?: string;
   targetHardwareFamily?: string;
+  bankProfile?: EngineBankProfile;
+  compatibleEngines?: string[];
   wavePool: McxWaveDescriptor[];
   tones: McxTonePatch[];
   drumKits?: McxDrumKitPatch[];

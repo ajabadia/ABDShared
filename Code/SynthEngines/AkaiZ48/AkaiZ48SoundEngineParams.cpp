@@ -135,9 +135,46 @@ bool AkaiZ48SoundEngine::setParamByKey(std::string_view key, float value) noexce
     else if (key == "pan" || key == "partPan")
         value = static_cast<float>(ownBipolar(0, 99, rounded(
             std::clamp(value, -1.0f, 1.0f) * 49.0f + 50.0f), 49.0f)) + 50.0f;
-    else if (key == "cutoffHz")
+    else if (key == "cutoffHz" || key == "p1.cutoffHz")
         value = static_cast<float>(hzToPanel(value));
-    else if (key == "partReverbSend" || key == "partChorusSend")
+    else if (key == "p1.amp.t1Ms" || key == "attackMs") {
+        // Pivot .abdbank ms → wire Z48: ley S3K compartida 2ms*2^(w/12)
+        const int w = std::clamp(static_cast<int>(std::lround(
+            12.0f * std::log2(std::max(value, 2.0f) / 2.0f))), 0, 99);
+        const int idx = globalParamIndex("env1Attack");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.t2Ms" || key == "decayMs") {
+        // 10ms*2^(w/14)
+        const int w = std::clamp(static_cast<int>(std::lround(
+            14.0f * std::log2(std::max(value, 10.0f) / 10.0f))), 0, 99);
+        const int idx = globalParamIndex("env1Decay");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.l2" || key == "sustain") {
+        // 0-1 → 0-99
+        const int w = static_cast<int>(std::lround(std::clamp(value, 0.0f, 1.0f) * 99.0f));
+        const int idx = globalParamIndex("env1Sustain");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.amp.t4Ms" || key == "releaseMs") {
+        const int w = std::clamp(static_cast<int>(std::lround(
+            14.0f * std::log2(std::max(value, 10.0f) / 10.0f))), 0, 99);
+        const int idx = globalParamIndex("env1Release");
+        if (idx < 0) return false;
+        globalParams_[static_cast<std::size_t>(idx)] =
+            std::clamp(static_cast<float>(w), kGlobalParamInfo[idx].lo, kGlobalParamInfo[idx].hi);
+        refreshRenderConfig(); return true;
+    } else if (key == "p1.resonance" || key == "resonance") {
+        // Z48 no tiene control resonancia panel — ignorar silenciosamente
+        return true;
+    } else if (key == "partReverbSend" || key == "partChorusSend")
         value = std::clamp(value, 0.0f, 1.0f) * 99.0f;
 
     const int index = globalParamIndex(key);

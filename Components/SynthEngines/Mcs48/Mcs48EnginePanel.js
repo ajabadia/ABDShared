@@ -1,128 +1,80 @@
 /**
  * ABDShared — Components/SynthEngines/Mcs48/Mcs48EnginePanel.js
- * Interfaz Canónica Completa de ABDMCS48SE: Toolbar, Panel de Voz, Master Scope, Matriz 8 Pasos y LCD.
- * Sin keybed virtual (el teclado y flujo de notas lo gestiona el host globalmente).
- * Strict line limit: < 200 lines. 100% tokens CSS.
+ * Panel UnitKit unificado para MCS-48 Micro-Synth (ABDMCX0X embebido + ABDMCS48SE standalone).
+ * Strictly < 200 lines. 0 overrides (skin 'ms2000' estándar).
  */
 
-import './mcs48-panel.css';
-import { Mcs48ToolbarView } from './mcs48ToolbarView.js';
+import { UnitEngineShell, createKitStatusPill } from '../../UnitKit/index.js';
+import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { Mcs48VoiceView } from './mcs48VoiceView.js';
 import { Mcs48MatrixView } from './mcs48MatrixView.js';
-import { registerEnginePanel } from '../enginePanelRegistry.js';
-
-let mcs48PanelUid = 0;
 
 export class Mcs48EnginePanel {
   constructor(container, bridge, options = {}) {
-    this.container = typeof container === 'string' ? document.querySelector(container) : container;
     this.bridge = bridge;
     this.options = options;
-    this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.uid = `mcs48-panel-${++mcs48PanelUid}`;
-    this.toolbarView = null;
     this.voiceView = null;
     this.matrixView = null;
-    this.unsub = null;
 
-    this.el = document.createElement('section');
-    this.el.className = 'abd-engine-panel mcs48-panel';
-    this.render();
-    if (this.container) this.container.appendChild(this.el);
-    this.syncFromBridge();
+    const showHeader = options.showHeaderBar !== false && !options.hideHeader;
+    this.shell = new UnitEngineShell(container, bridge, {
+      engineTypeId: 'mcs48_synth',
+      locale: options.locale,
+      initialTab: 'mcs48',
+      showHeaderBar: showHeader,
+      ...(options.skin ? { skin: options.skin } : {}),
+      panelClass: 'mcs48-panel',
+      defaultPresetName: 'Init',
+      tabs: [{ id: 'mcs48', label: 'MCS-48 Synth', labelEs: 'Panel MCS-48' }],
+      onBuild: (shell) => this._buildContent(shell),
+      onSync: (state) => {
+        this.voiceView?.sync(state);
+        this.matrixView?.sync(state);
+      },
+      onParamVisual: (key, value) => this.voiceView?.setParamVisual(key, value),
+      onModulation: (key, normDelta) => this.voiceView?.setModulation(key, normDelta),
+      onDestroyChildren: () => {
+        this.voiceView?.destroy(); this.voiceView = null;
+        this.matrixView?.destroy(); this.matrixView = null;
+      },
+    });
 
-    if (typeof bridge.onStateChange === 'function') {
-      this.unsub = bridge.onStateChange(() => this.syncFromBridge());
+    this.el = this.shell.el;
+    this.shell.syncFromBridge();
+  }
+
+  _buildContent(shell) {
+    const opts = { locale: shell.locale, context: shell.context };
+    createKitStatusPill(shell.auxEl, { label: 'INTEL 8048 / 8049 · 8-BIT DAC', lit: true });
+
+    const resetHandler = this.bridge?.resetCpu || this.bridge?.reset || this.bridge?.resetMachine;
+    if (typeof resetHandler === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-xs btn-outline';
+      btn.dataset.el = 'reset-cpu-btn';
+      btn.textContent = 'RESET CPU';
+      btn.addEventListener('click', () => resetHandler.call(this.bridge));
+      shell.auxEl.appendChild(btn);
     }
+
+    const pane = shell.getPane('mcs48');
+    this.voiceView = new Mcs48VoiceView(pane, this.bridge, opts);
+    this.matrixView = new Mcs48MatrixView(pane, this.bridge, opts);
   }
 
-  render() {
-    this.toolbarView?.destroy();
-    this.voiceView?.destroy();
-    this.matrixView?.destroy();
-
-    const showHeader = !this.options.hideHeader;
-
-    this.el.innerHTML = `
-      ${showHeader ? `
-      <header class="abd-engine-header">
-        <div class="abd-engine-title-wrap">
-          <span class="abd-engine-badge mcs48-badge">MCS-48</span>
-          <h3 class="abd-engine-title">MCS-48 Micro-Synth</h3>
-        </div>
-      </header>
-      <div class="mcs48-toolbar-mount" data-mount="toolbar"></div>
-      ` : ''}
-      <div class="mcs48-stage-container" data-mount="stage"></div>
-    `;
-
-    if (showHeader) {
-      const tbMount = this.el.querySelector('[data-mount="toolbar"]');
-      if (tbMount) {
-        this.toolbarView = new Mcs48ToolbarView(tbMount, this.bridge, {
-          locale: this.locale,
-        });
-      }
-    }
-
-    const stageMount = this.el.querySelector('[data-mount="stage"]');
-    if (stageMount) {
-      this.voiceView = new Mcs48VoiceView(stageMount, this.bridge, {
-        locale: this.locale,
-        skin: this.options.skin,
-      });
-      this.matrixView = new Mcs48MatrixView(stageMount, this.bridge, {
-        locale: this.locale,
-      });
-    }
-  }
-
-  syncFromBridge() {
-    const state = this.bridge.getState?.() || {};
-    this.toolbarView?.sync(state);
-    this.voiceView?.sync(state);
-    this.matrixView?.sync(state);
-  }
-
-  setParamVisual(key, value) {
-    this.voiceView?.setParamVisual(key, value);
-  }
-
-  setModulation(key, normDelta) {
-    // Delegar modulación si procede
-  }
-
-  randomizeMatrix() {
-    this.matrixView?.randomizeMatrix();
-  }
-
-  resetMatrix() {
-    this.matrixView?.resetMatrix();
-  }
-
-  setLocale(locale) {
-    this.locale = locale === 'es' ? 'es' : 'en';
-    this.toolbarView?.setLocale(this.locale);
-    this.voiceView?.setLocale?.(this.locale);
-    this.matrixView?.setLocale?.(this.locale);
-  }
-
-  destroy() {
-    this.unsub?.();
-    this.unsub = null;
-    this.toolbarView?.destroy();
-    this.toolbarView = null;
-    this.voiceView?.destroy();
-    this.voiceView = null;
-    this.matrixView?.destroy();
-    this.matrixView = null;
-    this.el.remove();
-  }
+  syncFromBridge() { this.shell.syncFromBridge(); }
+  setParamVisual(key, value) { this.shell.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
+  randomizeMatrix() { this.matrixView?.randomizeMatrix(); }
+  resetMatrix() { this.matrixView?.resetMatrix(); }
+  setLocale(locale) { this.shell.setLocale(locale); }
+  refreshBrowser() { this.shell.refreshBrowser(); }
+  destroy() { this.shell.destroy(); }
 }
 
 export function createMcs48EnginePanel(container, bridge, options = {}) {
   return new Mcs48EnginePanel(container, bridge, options);
 }
 
-// Auto-registro en el catálogo de paneles embebidos
 registerEnginePanel('mcs48_synth', createMcs48EnginePanel);

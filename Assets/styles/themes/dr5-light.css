@@ -5,6 +5,7 @@
   --abd-bg-blend:                 soft-light;
 
   --color-bg-base:                #dde2e8;
+  --color-bg-base-rgb:            221, 226, 232;
   --color-panel-bg:               rgba(232, 236, 241, 0.85);
   --color-panel-surface:          rgba(244, 247, 250, 0.92);
   --color-panel-surface-elevated: rgba(255, 255, 255, 0.97);
@@ -43,6 +44,7 @@
 
   /* Typography */
   --color-text-main:              #15181e;
+  --color-text-main-rgb:          21, 24, 30;
   --color-text-muted:             #475569;
   --color-text-dim:               #64748b;
 

@@ -48,13 +48,56 @@ float hzToParam(float hz) noexcept
     if (hz >= 20000.0f) return 100.0f;
     return std::clamp(100.0f * std::log(hz / 20.0f) / 6.907755278982137f, 0.0f, 100.0f);
 }
+
+float msToEnvParam(float ms) noexcept
+{
+    const float sec = std::clamp(ms * 0.001f, 0.001f, 20.0f);
+    return std::clamp(100.0f * std::log(sec / 0.001f) / 9.903487552536127f, 0.0f, 100.0f);
+}
+
+float qToResoParam(float q) noexcept
+{
+    if (!(q > 0.7f)) return 0.0f;
+    if (q >= 20.0f) return 100.0f;
+    return std::clamp(100.0f * std::sqrt((q - 0.7f) / 19.3f), 0.0f, 100.0f);
+}
 } // namespace
 
 bool AkaiS56SoundEngine::setParamByKey(std::string_view key, float value) noexcept
 {
-    if (key == "cutoffHz")
+    if (key == "cutoffHz" || key == "p1.cutoffHz")
     {
         params_[static_cast<int>(ParamId::CutoffFreq)] = hzToParam(value);
+        return true;
+    }
+    if (key == "resonance" || key == "p1.resonance")
+    {
+        params_[static_cast<int>(ParamId::Resonance)] = (value > 1.0f) ? qToResoParam(value) : std::clamp(value * 100.0f, 0.0f, 100.0f);
+        return true;
+    }
+    if (key == "p1.amp.t1Ms" || key == "amp.t1Ms" || key == "attackMs")
+    {
+        params_[static_cast<int>(ParamId::AmpAttack)] = msToEnvParam(value);
+        return true;
+    }
+    if (key == "p1.amp.t2Ms" || key == "amp.t2Ms" || key == "decayMs")
+    {
+        params_[static_cast<int>(ParamId::AmpDecay)] = msToEnvParam(value);
+        return true;
+    }
+    if (key == "p1.amp.l2" || key == "amp.l2" || key == "sustain")
+    {
+        params_[static_cast<int>(ParamId::AmpSustain)] = std::clamp(value * 100.0f, 0.0f, 100.0f);
+        return true;
+    }
+    if (key == "p1.amp.t4Ms" || key == "amp.t4Ms" || key == "releaseMs")
+    {
+        params_[static_cast<int>(ParamId::AmpRelease)] = msToEnvParam(value);
+        return true;
+    }
+    if (key == "fine" || key == "fineCents" || key == "p1.fine")
+    {
+        params_[static_cast<int>(ParamId::TuneFine)] = std::clamp(64.0f + (value * 63.0f / 50.0f), 0.0f, 127.0f);
         return true;
     }
     if (key == "level")

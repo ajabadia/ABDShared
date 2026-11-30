@@ -6,6 +6,7 @@
   "description": "Núcleo universal transversal para la suite ABDSynths: C++, contratos, componentes WebUI y assets.",
   "exports": {
     "./styles": "./Assets/styles/index.css",
+    "./styles/core": "./Assets/styles/core.css",
     "./styles/*": "./Assets/styles/*",
     "./themes/*": "./Assets/styles/themes/*",
     "./contracts": {
@@ -84,6 +85,15 @@
       "types": "./Components/SynthEngines/index.d.ts",
       "default": "./Components/SynthEngines/index.js"
     },
+    "./components/unit-kit": {
+      "types": "./Components/UnitKit/index.d.ts",
+      "default": "./Components/UnitKit/index.js"
+    },
+    "./components/webframe": {
+      "types": "./Components/WebFrame/index.d.ts",
+      "default": "./Components/WebFrame/index.js"
+    },
+    "./components/webframe/modal-dialog.css": "./Components/WebFrame/modal-dialog.css",
     "./components/fx-faceplates": {
       "types": "./Components/FxFaceplates/index.d.ts",
       "default": "./Components/FxFaceplates/index.js"
@@ -149,7 +159,7 @@
     "Components",
     "Assets",
     "Utils",
-    "docs"
+    "Docs"
   ],
   "scripts": {
     "test": "vitest run"

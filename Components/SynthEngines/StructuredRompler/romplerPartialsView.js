@@ -1,16 +1,21 @@
 /**
  * ABDShared — Components/SynthEngines/StructuredRompler/romplerPartialsView.js
- * Chromatic Partials P1..P4 editor: Structure, Oscillator Source, contextual PW/PCM WavePicker,
- * VCF1 with contextual Z-PLN Morph, and [ Amp | Filter | Pitch ] 4T4L envelope switcher.
- * Strictly < 200 lines.
+ * Chromatic Partials P1..P4 UnitKit editor: Structure, Osc Source, PW/PCM WavePicker, VCF1 & [Amp|Filter|Pitch] Env.
+ * Strictly < 200 lines. 0 overrides (hereda contexto 'ms2000').
  */
 
-import { Segmented } from '../../segmented.js';
-import { Toggle } from '../../toggle.js';
+import {
+  UnitBindingScope,
+  createKitCard,
+  createKitSubCard,
+  mountKitKnob,
+  mountKitSegmented,
+  mountKitToggle,
+  resolveUnitContext,
+} from '../../UnitKit/index.js';
 import {
   ROMPLER_FILTER_MODELS, ROMPLER_FILTER_MODES, ROMPLER_I18N, ROMPLER_PARAM_SPECS,
   ROMPLER_SOURCES, ROMPLER_STRUCTURES, ROMPLER_VA_WAVES,
-  applyKnobModulation, mountRomplerKnob, syncKeyMap,
 } from './romplerParamSpecs.js';
 import { RomplerWavePicker } from './romplerWavePicker.js';
 
@@ -21,95 +26,113 @@ const ENV_KINDS = ['amp', 'flt', 'pit'];
 
 export class RomplerPartialsView {
   constructor(paneEl, bridge, options = {}) {
-    this.paneEl = paneEl; this.bridge = bridge;
-    this.locale = options.locale === 'es' ? 'es' : 'en'; this.skin = options.skin || 'vector';
-    this.activePartial = 1; this.activeEnv = 'amp';
-    this.controls = []; this.envControls = []; this.keyMap = new Map();
-    this.wavePicker = null; this.pwCell = null; this.morphCell = null;
+    this.paneEl = paneEl;
+    this.bridge = bridge;
+    this.locale = options.locale === 'es' ? 'es' : 'en';
+    this.context = options.context || resolveUnitContext(options.engineTypeId || bridge.getDescriptor?.()?.typeId || 'structured_rompler', options);
+    this.activePartial = 1;
+    this.activeEnv = 'amp';
+    this.scope = new UnitBindingScope();
+    this.envScope = new UnitBindingScope();
+    this.wavePicker = null;
+    this.pwCell = null;
+    this.morphCell = null;
     this.render();
   }
 
-  track(ctrl, key = null, setter = null) {
-    this.controls.push(ctrl);
-    if (key) this.keyMap.set(key, { ctrl, setter });
-    return ctrl;
-  }
+  get keyMap() { return this.scope.keyMap; }
 
   render() {
     this.destroy();
-    const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en, pPrefix = `p${this.activePartial}`;
-    this.paneEl.innerHTML = `
-      <div class="abd-engine-pane-inner">
-        <div class="abd-engine-grid-2">
-          <div class="abd-engine-card">
-            <h4 class="abd-engine-card-title">${t.structure} &amp; ${t.partial} P1&ndash;P4</h4>
-            <div class="abd-engine-row" data-el="struct-mount"></div>
-            <div class="abd-engine-row abd-engine-row--wrap" data-el="partial-sel"></div>
-            <div class="abd-engine-row abd-engine-row--wrap"><div data-el="p-enabled"></div><div data-el="p-src" class="abd-engine-flex-1"></div></div>
-            <div class="abd-engine-row abd-engine-row--wrap" data-el="va-row"></div>
-            <div class="abd-engine-row abd-engine-row--wrap" data-el="pcm-row" hidden><div class="abd-engine-flex-1" data-el="pcm-wave-mount"></div><div class="abd-engine-row" data-el="pcm-toggles"></div></div>
-          </div>
-          <div class="abd-engine-card">
-            <h4 class="abd-engine-card-title">${t.filterModel} &amp; ${t.partialsSection} (P${this.activePartial})</h4>
-            <div class="abd-engine-row abd-engine-row--wrap"><div data-el="p-fmodel" class="abd-engine-flex-1"></div><div data-el="p-fmode"></div></div>
-            <div class="abd-engine-synth-sub"><h5 class="abd-engine-sub-title">${this.locale === 'es' ? 'Osc & Tono' : 'Osc & Tone'}</h5><div class="abd-engine-knob-row" data-el="osc-knobs"></div></div>
-          </div>
-        </div>
-        <div class="abd-engine-grid-2">
-          <div class="abd-engine-card"><h5 class="abd-engine-sub-title">${this.locale === 'es' ? 'Filtro 1 & Prof. Envolventes' : 'Filter 1 & Env Depths'}</h5><div class="abd-engine-knob-row" data-el="filt-knobs"></div></div>
-          <div class="abd-engine-card">
-            <div class="abd-engine-row abd-engine-row--between abd-engine-row--wrap"><h5 class="abd-engine-sub-title">${this.locale === 'es' ? 'Envolventes P' : 'Envelopes P'}${this.activePartial}</h5><div data-el="env-tabs"></div></div>
-            <div class="abd-engine-knob-row" data-el="env-knobs"></div>
-          </div>
-        </div>
-      </div>`;
-
+    const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
+    const pPrefix = `p${this.activePartial}`;
     const isJv = this.bridge.getDescriptor?.()?.typeId === 'jv880_synth';
-    const vaRow = this.paneEl.querySelector('[data-el="va-row"]'), pcmRow = this.paneEl.querySelector('[data-el="pcm-row"]');
-    const applySrcVis = (srcIdx) => { const isVa = !isJv && Math.round(srcIdx) === 2; if (vaRow) vaRow.hidden = !isVa; if (pcmRow) pcmRow.hidden = isVa; };
+    const opts = { locale: this.locale, context: this.context };
+
+    this.paneEl.innerHTML = `<div class="abd-kit-pane-body"><div class="abd-kit-grid-2" data-el="g1"></div><div class="abd-kit-grid-2" data-el="g2"></div></div>`;
+    const g1 = this.paneEl.querySelector('[data-el="g1"]');
+    const g2 = this.paneEl.querySelector('[data-el="g2"]');
+
+    const cOsc = createKitCard(g1, { id: 'rompler-struct', title: `${t.structure} & ${t.partial} P1–P4` });
+    const row1 = document.createElement('div'); row1.className = 'abd-kit-row'; row1.dataset.el = 'struct-mount';
+    const row2 = document.createElement('div'); row2.className = 'abd-kit-row'; row2.dataset.el = 'partial-sel';
+    const row3 = document.createElement('div'); row3.className = 'abd-kit-row';
+    const vaRow = document.createElement('div'); vaRow.className = 'abd-kit-row'; vaRow.dataset.el = 'va-row';
+    const pcmRow = document.createElement('div'); pcmRow.className = 'abd-kit-row'; pcmRow.dataset.el = 'pcm-row'; pcmRow.hidden = true;
+    const pcmWave = document.createElement('div'); pcmWave.className = 'abd-engine-flex-1'; pcmWave.dataset.el = 'pcm-wave-mount';
+    const pcmTogs = document.createElement('div'); pcmTogs.className = 'abd-kit-row'; pcmTogs.dataset.el = 'pcm-toggles';
+    pcmRow.append(pcmWave, pcmTogs);
+    cOsc.bodyEl.append(row1, row2, row3, vaRow, pcmRow);
+
+    const applySrcVis = (srcIdx) => { const isVa = !isJv && Math.round(srcIdx) === 2; vaRow.hidden = !isVa; pcmRow.hidden = isVa; };
     const updPwVis = (wIdx) => { const w = Math.round(wIdx); if (this.pwCell) this.pwCell.hidden = isJv || !(w === 1 || w === 4); };
     const updMorphVis = (fmIdx) => { if (this.morphCell) this.morphCell.hidden = isJv || Math.round(fmIdx) !== 4; };
 
-    const struct = new Segmented(this.paneEl.querySelector('[data-el="struct-mount"]'), { label: t.structure, options: ROMPLER_STRUCTURES.map((l, i) => ({ label: l, disabled: isJv && i === 3 })), value: 0, skin: this.skin, onChange: (i) => this.bridge.setParam('structure', i) });
-    this.track(struct, 'structure', (v) => struct.setValue(Math.round(v)));
-    this.track(new Segmented(this.paneEl.querySelector('[data-el="partial-sel"]'), {
-      label: t.partial, options: ['P1', 'P2', 'P3', 'P4'], value: this.activePartial - 1, skin: this.skin,
-      onChange: (idx) => { this.activePartial = idx + 1; this.render(); this.sync(this.bridge.getState?.() || {}); },
-    }));
-    const pEn = new Toggle(this.paneEl.querySelector('[data-el="p-enabled"]'), { label: t.active, value: this.activePartial === 1, onChange: (on) => this.bridge.setParam(`${pPrefix}.enabled`, on ? 1 : 0) });
-    this.track(pEn, `${pPrefix}.enabled`, (v) => pEn.setValue(v >= 0.5));
-    const pSrc = new Segmented(this.paneEl.querySelector('[data-el="p-src"]'), { label: t.source, options: ROMPLER_SOURCES.map((l, i) => ({ label: l, disabled: isJv && i !== 1 })), value: isJv ? 1 : 2, skin: this.skin, onChange: (i) => { applySrcVis(i); this.bridge.setParam(`${pPrefix}.source`, i); } });
-    this.track(pSrc, `${pPrefix}.source`, (v) => { pSrc.setValue(Math.round(v)); applySrcVis(v); });
-    const pWave = new Segmented(vaRow, { label: t.vaWave, options: ROMPLER_VA_WAVES, value: 0, skin: this.skin, onChange: (i) => { updPwVis(i); this.bridge.setParam(`${pPrefix}.wave`, i); } });
-    this.track(pWave, `${pPrefix}.wave`, (v) => { pWave.setValue(Math.round(v)); updPwVis(v); });
+    mountKitSegmented(row1, this.scope, this.bridge, {
+      key: 'structure', label: t.structure, default: 0,
+      choices: ROMPLER_STRUCTURES.map((l, i) => ({ label: l, value: i, disabled: isJv && i === 3 })),
+    }, opts);
 
-    this.wavePicker = new RomplerWavePicker(this.paneEl.querySelector('[data-el="pcm-wave-mount"]'), this.bridge, { locale: this.locale, targetKind: 'partial_wave', targetIndex: this.activePartial - 1 });
-    const pcmTogs = this.paneEl.querySelector('[data-el="pcm-toggles"]');
-    const pOneShot = new Toggle(pcmTogs, { label: t.oneShot, value: false, onChange: (on) => this.bridge.setParam(`${pPrefix}.oneShot`, on ? 1 : 0) });
-    this.track(pOneShot, `${pPrefix}.oneShot`, (v) => pOneShot.setValue(v >= 0.5));
-    const pPingPong = new Toggle(pcmTogs, { label: t.pingPong, value: false, onChange: (on) => this.bridge.setParam(`${pPrefix}.pingPong`, on ? 1 : 0) });
-    this.track(pPingPong, `${pPrefix}.pingPong`, (v) => pPingPong.setValue(v >= 0.5));
+    const pSel = mountKitSegmented(row2, null, null, {
+      key: '', label: t.partial, choices: ['P1', 'P2', 'P3', 'P4'], default: this.activePartial - 1,
+    }, { ...opts, onParamInput: (_k, i) => { this.activePartial = Number(i) + 1; this.render(); this.sync(this.bridge.getState?.() || {}); } });
+    this.scope.register('', pSel.control);
 
-    const fModel = new Segmented(this.paneEl.querySelector('[data-el="p-fmodel"]'), { label: t.filterModel, options: ROMPLER_FILTER_MODELS.map((l, i) => ({ label: l, disabled: isJv && i !== 1 })), value: isJv ? 1 : 5, skin: this.skin, onChange: (i) => { updMorphVis(i); this.bridge.setParam(`${pPrefix}.filterModel`, i); } });
-    this.track(fModel, `${pPrefix}.filterModel`, (v) => { fModel.setValue(Math.round(v)); updMorphVis(v); });
-    const fMode = new Segmented(this.paneEl.querySelector('[data-el="p-fmode"]'), { label: t.filterMode, options: ROMPLER_FILTER_MODES, value: 0, skin: this.skin, onChange: (i) => this.bridge.setParam(`${pPrefix}.filterMode`, i) });
-    this.track(fMode, `${pPrefix}.filterMode`, (v) => fMode.setValue(Math.round(v)));
+    const enWrap = document.createElement('div'); enWrap.dataset.el = 'p-enabled';
+    const srcWrap = document.createElement('div'); srcWrap.dataset.el = 'p-src';
+    row3.append(enWrap, srcWrap);
+    mountKitToggle(enWrap, this.scope, this.bridge, { key: `${pPrefix}.enabled`, label: t.active, default: this.activePartial === 1 ? 1 : 0 }, opts);
+    mountKitSegmented(srcWrap, this.scope, this.bridge, {
+      key: `${pPrefix}.source`, label: t.source, default: isJv ? 1 : 2,
+      choices: ROMPLER_SOURCES.map((l, i) => ({ label: l, value: i, disabled: isJv && i !== 1 })),
+    }, { ...opts, onParamInput: (_k, v) => applySrcVis(v) });
+    this.scope.keyMap.get(`${pPrefix}.source`)?.push({ setter: (v) => applySrcVis(v) });
 
-    const knobOpts = { locale: this.locale, skin: this.skin, size: 38 };
-    const oscEl = this.paneEl.querySelector('[data-el="osc-knobs"]'), filtEl = this.paneEl.querySelector('[data-el="filt-knobs"]');
+    mountKitSegmented(vaRow, this.scope, this.bridge, {
+      key: `${pPrefix}.wave`, label: t.vaWave, choices: ROMPLER_VA_WAVES, default: 0,
+    }, { ...opts, onParamInput: (_k, v) => updPwVis(v) });
+    this.scope.keyMap.get(`${pPrefix}.wave`)?.push({ setter: (v) => updPwVis(v) });
+
+    this.wavePicker = new RomplerWavePicker(pcmWave, this.bridge, { locale: this.locale, targetKind: 'partial_wave', targetIndex: this.activePartial - 1 });
+    mountKitToggle(pcmTogs, this.scope, this.bridge, { key: `${pPrefix}.oneShot`, label: t.oneShot, default: 0 }, opts);
+    mountKitToggle(pcmTogs, this.scope, this.bridge, { key: `${pPrefix}.pingPong`, label: t.pingPong, default: 0 }, opts);
+
+    const cTon = createKitCard(g1, { id: 'rompler-tone', title: `${t.filterModel} & ${t.partialsSection} (P${this.activePartial})` });
+    const fTop = document.createElement('div'); fTop.className = 'abd-kit-row';
+    const fModW = document.createElement('div'); fModW.dataset.el = 'p-fmodel';
+    const fModeW = document.createElement('div'); fModeW.dataset.el = 'p-fmode';
+    fTop.append(fModW, fModeW);
+    cTon.bodyEl.appendChild(fTop);
+
+    mountKitSegmented(fModW, this.scope, this.bridge, {
+      key: `${pPrefix}.filterModel`, label: t.filterModel, default: isJv ? 1 : 5,
+      choices: ROMPLER_FILTER_MODELS.map((l, i) => ({ label: l, value: i, disabled: isJv && i !== 1 })),
+    }, { ...opts, onParamInput: (_k, v) => updMorphVis(v) });
+    this.scope.keyMap.get(`${pPrefix}.filterModel`)?.push({ setter: (v) => updMorphVis(v) });
+    mountKitSegmented(fModeW, this.scope, this.bridge, { key: `${pPrefix}.filterMode`, label: t.filterMode, choices: ROMPLER_FILTER_MODES, default: 0 }, opts);
+
+    const subOsc = createKitSubCard(cTon.bodyEl, { id: 'rompler-osc', title: this.locale === 'es' ? 'Osc & Tono' : 'Osc & Tone' });
+    subOsc.bodyEl.dataset.el = 'osc-knobs';
     for (const [sfx, sp] of OSC_KNOBS) {
-      const k = mountRomplerKnob(oscEl, this.bridge, `${pPrefix}.${sfx}`, sp, knobOpts, this.controls, this.keyMap);
-      if (sfx === 'pw') this.pwCell = k.el?.parentElement || oscEl.lastElementChild;
-    }
-    for (const [sfx, sp] of FILT_KNOBS) {
-      const k = mountRomplerKnob(filtEl, this.bridge, `${pPrefix}.${sfx}`, sp, knobOpts, this.controls, this.keyMap);
-      if (sfx === 'morph') this.morphCell = k.el?.parentElement || filtEl.lastElementChild;
+      const { cell } = mountKitKnob(subOsc.bodyEl, this.scope, this.bridge, { ...sp, key: `${pPrefix}.${sfx}` }, { ...opts, size: 'sm' });
+      if (sfx === 'pw') this.pwCell = cell;
     }
 
-    this.track(new Segmented(this.paneEl.querySelector('[data-el="env-tabs"]'), {
-      options: [t.envAmp, t.envFlt, t.envPit], value: Math.max(0, ENV_KINDS.indexOf(this.activeEnv)), skin: this.skin,
-      onChange: (idx) => { this.activeEnv = ENV_KINDS[idx] || 'amp'; this.renderEnvKnobs(); this.sync(this.bridge.getState?.() || {}); },
-    }));
+    const cFlt = createKitCard(g2, { id: 'rompler-flt', title: this.locale === 'es' ? 'Filtro 1 & Prof. Envolventes' : 'Filter 1 & Env Depths' });
+    cFlt.bodyEl.dataset.el = 'filt-knobs';
+    for (const [sfx, sp] of FILT_KNOBS) {
+      const { cell } = mountKitKnob(cFlt.bodyEl, this.scope, this.bridge, { ...sp, key: `${pPrefix}.${sfx}` }, { ...opts, size: 'sm' });
+      if (sfx === 'morph') this.morphCell = cell;
+    }
+
+    const cEnv = createKitCard(g2, { id: 'rompler-env', title: `${this.locale === 'es' ? 'Envolventes P' : 'Envelopes P'}${this.activePartial}`, hasHeaderActions: true });
+    cEnv.actionsEl.dataset.el = 'env-tabs';
+    cEnv.bodyEl.dataset.el = 'env-knobs';
+    const envSeg = mountKitSegmented(cEnv.actionsEl, null, null, {
+      key: '', choices: [t.envAmp, t.envFlt, t.envPit], default: Math.max(0, ENV_KINDS.indexOf(this.activeEnv)),
+    }, { ...opts, onParamInput: (_k, i) => { this.activeEnv = ENV_KINDS[Number(i)] || 'amp'; this.renderEnvKnobs(); this.sync(this.bridge.getState?.() || {}); } });
+    this.scope.register('', envSeg.control);
+
     this.renderEnvKnobs();
     applySrcVis(isJv ? 1 : (this.bridge.getParam?.(`${pPrefix}.source`) ?? 2));
     updPwVis(this.bridge.getParam?.(`${pPrefix}.wave`) ?? 0);
@@ -117,14 +140,19 @@ export class RomplerPartialsView {
   }
 
   renderEnvKnobs() {
-    this.envControls.forEach((c) => c.destroy?.()); this.envControls = [];
-    const host = this.paneEl.querySelector('[data-el="env-knobs"]'); if (!host) return; host.innerHTML = '';
-    const pPrefix = `p${this.activePartial}`, knobOpts = { locale: this.locale, skin: this.skin, size: 36 };
-    for (const [sub, sp] of ENV_SUBKEYS) mountRomplerKnob(host, this.bridge, `${pPrefix}.${this.activeEnv}.${sub}`, sp, knobOpts, this.envControls, this.keyMap);
+    this.envScope.destroy();
+    const host = this.paneEl.querySelector('[data-el="env-knobs"]');
+    if (!host) return;
+    host.replaceChildren();
+    const pPrefix = `p${this.activePartial}`;
+    for (const [sub, sp] of ENV_SUBKEYS) {
+      mountKitKnob(host, this.envScope, this.bridge, { ...sp, key: `${pPrefix}.${this.activeEnv}.${sub}` }, { locale: this.locale, context: this.context, size: 'xs' });
+    }
   }
 
-  sync(state) {
-    syncKeyMap(this.keyMap, this.bridge, state);
+  sync(state = {}) {
+    this.scope.sync(state, this.bridge);
+    this.envScope.sync(state, this.bridge);
     this.paneEl.querySelectorAll('[data-el="partial-sel"] .abd-segmented__segment').forEach((seg, i) => {
       const key = `p${i + 1}.enabled`;
       const on = (Object.prototype.hasOwnProperty.call(state, key) ? state[key] : this.bridge.getParam?.(key)) >= 0.5;
@@ -133,13 +161,13 @@ export class RomplerPartialsView {
   }
 
   syncMeta(patchMeta) { const pt = patchMeta?.partials?.[this.activePartial - 1]; if (pt) this.wavePicker?.setMeta(pt); }
-  setParamVisual(key, value) { if (Number.isFinite(value)) this.keyMap.get(key)?.setter?.(value); }
-  setModulation(key, normDelta) { applyKnobModulation(this.keyMap, key, normDelta); }
+  setParamVisual(key, value) { this.scope.setParamVisual(key, value); this.envScope.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.scope.setModulation(key, normDelta); this.envScope.setModulation(key, normDelta); }
   setLocale(locale) { this.locale = locale === 'es' ? 'es' : 'en'; this.render(); }
 
   destroy() {
     this.wavePicker?.destroy(); this.wavePicker = null;
-    this.envControls.forEach((c) => c.destroy?.()); this.envControls = [];
-    this.controls.forEach((c) => c.destroy?.()); this.controls = []; this.keyMap.clear();
+    this.envScope.destroy();
+    this.scope.destroy();
   }
 }

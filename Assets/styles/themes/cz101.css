@@ -1,5 +1,5 @@
 ﻿/* Casio CZ-101 -- Vintage Red & Slate Theme */
-[data-theme="cz101"], body.skin-cz101 {
+[data-theme="cz101"], [data-theme="cz101-dark"], body.skin-cz101, body.skin-cz101-dark, body.theme-cz101-dark {
   --color-bg-base:             #141416;
   --color-bg-base-rgb:         20, 20, 22;
   --abd-bg-tint:               #382c22;

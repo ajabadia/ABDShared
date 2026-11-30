@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
+import './setup.js';
 import { createMemoryEngineBridge } from '../Contracts/enginePanelBridge.ts';
 import {
   EnginePanelHost,
@@ -94,13 +95,15 @@ describe('Emax SSOT & EnginePanel contract', () => {
     expect(getEngineDrawerCapabilities('emax_synth').cutoffOffset).toBe(true);
     expect(EMAX_FACTORY_PRESETS).toHaveLength(8);
     expect(mount.querySelector('.abd-ehb')).toBeTruthy();
-    expect(mount.querySelector('[data-el="pane-0"]')).toBeTruthy();
+    expect(mount.querySelector('[data-pane-id="presets"]')).toBeTruthy();
     expect(mount.querySelector('input[accept*=".abdbank"]')).toBeTruthy();
     expect(mount.querySelector('.abd-keybed, [data-el="keybed"], .kbd')).toBeNull();
     expect(mount.querySelector('[data-act="record"], [data-el="record"]')).toBeNull();
-    expect(mount.querySelector('[data-tab="1"]').getAttribute('aria-selected')).toBe('true');
+    expect(mount.querySelector('[data-tab-idx="1"]').getAttribute('aria-selected')).toBe('true');
+    expect(mount.querySelector('.abd-kit-lcd')).toBeTruthy();
+    expect(mount.querySelector('.abd-skin--ms2000')).toBeTruthy();
     expect(mount.querySelectorAll('.emax-param-row')).toHaveLength(10);
-    expect(mount.querySelectorAll('.emax-stage [data-param-id]')).toHaveLength(34);
+    expect(mount.querySelectorAll('.emax-stage .abd-knob')).toHaveLength(34);
     panel.destroy();
   });
 
@@ -136,7 +139,7 @@ describe('Emax SSOT & EnginePanel contract', () => {
     expect(mount.querySelector('[data-el="telemetry-voice"]').textContent).toBe('#4');
 
     panel.setLocale('es');
-    expect(mount.querySelector('[data-tab="0"]').textContent.trim()).toBe('Explorar');
+    expect(mount.querySelector('[data-tab-idx="0"]').textContent.trim()).toBe('Explorar');
     expect(mount.querySelector('[data-el="page-title"]').textContent).toBe('13 Config. Filtro');
     panel.destroy();
   });

@@ -4,10 +4,13 @@
  * for multi-engine panels (StructuredRompler, MCS-48, AbyssMind, Juno, MS2000).
  */
 
+export type EngineBankProfile = 'pcm_multisample' | 'rompler_patch' | 'drum_kit';
+export type EngineLibraryMode = 'presets' | 'sysex' | 'abdbank' | 'sampler';
+
 export interface EngineBrowserSource {
   id: string;
   label: string;
-  kind: 'factory' | 'user' | 'abdbank';
+  kind: 'factory' | 'user' | 'abdbank' | 'sysex' | 'sampler';
   count: number;
   coverUrl?: string;
   isLoaded?: boolean;
@@ -18,6 +21,8 @@ export interface EngineBrowserSource {
   toneCount?: number;
   drumKitCount?: number;
   waveCount?: number;
+  bankProfile?: EngineBankProfile;
+  compatibleEngines?: string[];
 }
 
 export interface EngineBrowserItem {

@@ -12,7 +12,7 @@ class TrDigitalPcmBanks final
 {
 public:
     // 0..3 = TR-707/727/505/626; 4..6 = P4 (SP-12/DMX/RZ-1), ley 12 bits derivada.
-    static constexpr int kModelCount = 7;
+    static constexpr int kModelCount = 8;
     static constexpr int kPadCount = 16;
     static constexpr int kMaxFrames = 4096;
     static constexpr int kMaxVoices = 16;

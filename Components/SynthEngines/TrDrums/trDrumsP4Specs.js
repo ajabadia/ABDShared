@@ -37,7 +37,8 @@ function specsFor(cutoff) {
 export const SP12_SPECS = specsFor(12500);
 export const DMX_SPECS = specsFor(13500);
 export const RZ1_SPECS = specsFor(11500);
-export const P4_SPECS = Object.freeze([SP12_SPECS, DMX_SPECS, RZ1_SPECS]);
+export const DX_SPECS = specsFor(14000);
+export const P4_SPECS = Object.freeze([SP12_SPECS, DMX_SPECS, RZ1_SPECS, DX_SPECS]);
 
 export function getP4Specs(model) {
   return P4_SPECS[model - 4] || SP12_SPECS;

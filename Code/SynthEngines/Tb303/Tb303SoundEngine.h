@@ -64,7 +64,7 @@ public:
     void reset() noexcept override;
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override { return "tb303_synth"; }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABD TB-303 Acid Bassline"; }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "TB-303 Acid Bassline"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override
     {

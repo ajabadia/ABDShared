@@ -42,7 +42,7 @@ public:
     void reset() noexcept override;
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override { return "minimoog_synth"; }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABD MinMg Analog Mono"; }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "MinMg Analog Mono"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override
     {

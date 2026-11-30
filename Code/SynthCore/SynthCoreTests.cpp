@@ -75,6 +75,7 @@ void operator delete(void* ptr, std::size_t) noexcept
 #include "StickPlayer.h"
 #include "VelocitySensitivityCurves.h"
 #include "PatternSequencerEngine.h"
+#include "ChordEngine.h"
 #include "GrooveShuffleEngine.h"
 
 namespace abd::synth::tests
@@ -172,6 +173,7 @@ static void check(bool condition, const char* testName)
 // autocontenido y solo depende de la cabecera de SynthCore que prueba.
 #include "tests/ArpeggiatorTests.inc"
 #include "tests/GrooveArpeggiatorTests.inc"
+#include "tests/ChordEngineTests.inc"
 #include "tests/ControlSequencerTests.inc"
 #include "tests/DriftEngineTests.inc"
 #include "tests/EnvelopeAnalogTests.inc"
@@ -1377,6 +1379,7 @@ int main(int argc, char* argv[])
     RUN_TEST(testArpeggiatorGateAndZeroAlloc);
     RUN_TEST(testArpeggiatorRetrigger);
     RUN_TEST(testGrooveArpeggiator);
+    RUN_TEST(testChordEngine);
 
     RUN_TEST(testControlSequencerBipolarSteps);
     RUN_TEST(testControlSequencerClockTable);

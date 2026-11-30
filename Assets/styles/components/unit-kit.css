@@ -185,4 +185,11 @@
   .abd-kit-mod-tag { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 800; color: var(--abd-kit-accent); }
   .abd-kit-range-row { display: flex; align-items: center; gap: var(--space-1); inline-size: 100%; min-inline-size: 0; }
   .abd-kit-range-row input[type="range"] { flex: 1 1 auto; min-inline-size: 0; }
+  .abd-kit-block-body { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; }
+  .abd-kit-block-expanded { padding-block-start: var(--space-2); border-block-start: 1px dashed var(--abd-kit-border); }
+  .abd-kit-block-expanded[hidden] { display: none; }
+  .abd-kit-block-expand-btn { display: inline-flex; align-items: center; justify-content: center; padding: 2px 6px; }
+  .abd-kit-block-expand-btn svg { transition: transform 140ms ease; }
+  .abd-kit-block-expand-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .abd-kit-block-expand-btn.is-active { background: var(--abd-kit-accent); border-color: var(--abd-kit-accent); color: var(--color-panel-bg); }
 }

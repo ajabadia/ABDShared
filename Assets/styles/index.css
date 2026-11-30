@@ -77,6 +77,7 @@
 @import './components/synth-engine-panel.css';   /* EnginePanelHost & StructuredRomplerPanel */
 @import './components/synth-engine-browser.css'; /* EngineHeaderBar, EnginePresetBrowser & WavePicker */
 @import './components/unit-kit.css';             /* UnitKit: DRY UI Kit & Shells (Synths & FX) */
+@import './components/abyssmind-panel.css';      /* AbyssMind unified responsive 2-row panel */
 @import './components/fx-faceplates.css';        /* FxFaceplateModal & 19'' modular FX faceplates */
 @import './components/mpc-pad-modal.css';        /* MpcPadModal: modal flotante de 16 pads MPC */
 @import './components/groove-arpeggiator-modal.css'; /* GrooveArpeggiatorModal: modal flotante de arpegiador */

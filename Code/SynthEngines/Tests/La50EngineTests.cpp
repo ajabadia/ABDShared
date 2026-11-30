@@ -85,7 +85,7 @@ void testLa50EngineCore()
 {
     abd::engines::La50SoundEngine eng;
     check(std::string(eng.getEngineTypeId()) == "la50_synth", "typeId == la50_synth");
-    check(std::string(eng.getEngineDisplayName()) == "ABD Linear LA-50", "displayName == ABD Linear LA-50");
+    check(std::string(eng.getEngineDisplayName()) == "Linear LA-50", "displayName == Linear LA-50");
     check(!eng.supportsDrumMode(), "supportsDrumMode == false");
     check(eng.getFactoryPresetCount() == 64, "Exposes 64 D-50 factory presets");
     check(std::string(eng.getFactoryPresetName(0)) == "Fantasia", "Preset 0 is Fantasia");

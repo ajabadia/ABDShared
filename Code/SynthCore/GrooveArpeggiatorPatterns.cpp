@@ -91,6 +91,7 @@ int GrooveArpeggiator::selectStepNotes(int* outNotes, int maxNotes) noexcept
     }
 
     poolCursor_ = std::clamp(poolCursor_, 0, poolCount_ - 1);
+    const int step = motifStep_++;
     int chosen = pool_[0].note;
 
     switch (motif_)
@@ -133,21 +134,20 @@ int GrooveArpeggiator::selectStepNotes(int* outNotes, int maxNotes) noexcept
             break;
 
         case GrooveArpMotif::AsPlayed:
-            chosen = (playCount_ > 0) ? playOrder_[poolCursor_ % playCount_].note
-                                      : pool_[poolCursor_ % poolCount_].note;
-            ++poolCursor_;
+            chosen = (playCount_ > 0) ? playOrder_[step % playCount_].note
+                                      : pool_[step % poolCount_].note;
             break;
 
         case GrooveArpMotif::UpDownInv:
         {
             const int period = std::max(1, 2 * poolCount_ - 2);
-            const int p = (poolCursor_++) % period;
+            const int p = step % period;
             chosen = pool_[p < poolCount_ ? p : period - p].note;
             break;
         }
 
         case GrooveArpMotif::BassPlusChord:
-            if ((poolCursor_++ % 2) == 0)
+            if ((step % 2) == 0)
             {
                 chosen = pool_[0].note;
             }
@@ -162,8 +162,43 @@ int GrooveArpeggiator::selectStepNotes(int* outNotes, int maxNotes) noexcept
 
         case GrooveArpMotif::OctaveJump:
         {
-            const int base = pool_[(poolCursor_ / 2) % poolCount_].note;
-            chosen = (poolCursor_++ % 2 == 0) ? base : std::min(127, base + 12);
+            const int base = pool_[(step / 2) % poolCount_].note;
+            chosen = (step % 2 == 0) ? base : std::min(127, base + 12);
+            break;
+        }
+
+        case GrooveArpMotif::UpInv:
+        {
+            const int period = std::max(1, 2 * poolCount_ - 2);
+            const int idx = ((step / period) % 2) % poolCount_;
+            chosen = pool_[idx].note;
+            break;
+        }
+
+        case GrooveArpMotif::DownInv:
+        {
+            const int period = std::max(1, 2 * poolCount_ - 2);
+            const int p = step % period;
+            const int base = (p < poolCount_) ? (poolCount_ - 1 - p) : (p - poolCount_ + 1);
+            chosen = pool_[base % poolCount_].note;
+            break;
+        }
+
+        case GrooveArpMotif::UpAlt:
+        {
+            const int idx = ((step % 2) == 0)
+                ? ((step / 2) % poolCount_)
+                : (poolCount_ - 1 - ((step / 2) % poolCount_));
+            chosen = pool_[idx].note;
+            break;
+        }
+
+        case GrooveArpMotif::DownAlt:
+        {
+            const int idx = ((step % 2) == 0)
+                ? (poolCount_ - 1 - ((step / 2) % poolCount_))
+                : ((step / 2) % poolCount_);
+            chosen = pool_[idx].note;
             break;
         }
 

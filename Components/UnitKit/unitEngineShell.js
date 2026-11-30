@@ -23,7 +23,7 @@ export class UnitEngineShell {
     this.desc = bridge?.getDescriptor?.() || {};
     this.engineTypeId = config.engineTypeId || this.desc.typeId || 'generic_engine';
     this.uid = `abd-ues-${++shellUid}`;
-    this.context = resolveUnitContext(this.engineTypeId, config);
+    this.context = config.context || resolveUnitContext(config.unitId || this.engineTypeId, config);
     this.scope = new UnitBindingScope();
 
     const synthTabs = config.tabs?.length

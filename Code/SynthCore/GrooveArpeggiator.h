@@ -55,6 +55,8 @@ public:
     [[nodiscard]] float getTempoBPM() const noexcept { return bpm_; }
     void setSyncResolution(int idx0to15) noexcept;
     [[nodiscard]] int getSyncResolution() const noexcept { return syncResolutionIdx_; }
+    void setStepRateHz(float hz) noexcept;
+    [[nodiscard]] float getStepRateHz() const noexcept { return directStepRateHz_; }
     void setSwingPercent(float swingMinus100To100) noexcept;
     [[nodiscard]] float getSwingPercent() const noexcept { return swingPercent_; }
     void setAccentAmount(float accent0to1) noexcept;
@@ -234,6 +236,7 @@ private:
     float gateTime_ { 0.8f };
     float bpm_ { 120.0f };
     int syncResolutionIdx_ { 3 };
+    float directStepRateHz_ { 0.0f };
     float swingPercent_ { 0.0f };
     float accentAmount_ { 0.35f };
     float strumMs_ { 8.0f };
@@ -245,6 +248,7 @@ private:
     double samplesToNextStep_ { 0.0 };
     std::uint32_t totalStepsExecuted_ { 0 };
     int currentPatternStep_ { 0 };
+    int motifStep_ { 0 };
     int poolCursor_ { 0 };
     bool pingPongForward_ { true };
 

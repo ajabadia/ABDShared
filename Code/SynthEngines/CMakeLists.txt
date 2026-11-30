@@ -117,6 +117,62 @@ if(EXISTS "${ABDMCS48SE_ROOT_DIR}/source")
 endif()
 
 # ==============================================================================
+# AbyssMind Analog Poly Engine (Direct link to ABDEep pure C++20 core - 100% DRY)
+# ==============================================================================
+set(ABDEEP_ROOT_DIR "D:/desarrollos/ABDSynths/ABDEep" CACHE PATH "Root path to ABDEep repository")
+if(EXISTS "${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice.cpp")
+    add_library(ABDShared_AbyssMindSynth STATIC
+        AbyssMind/AbyssMindSoundEngine.cpp
+        AbyssMind/AbyssMindSoundEngineParams.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Process.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Filter.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Filter_Models.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Pitch.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Pitch_Mod.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Lifecycle.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_VCA.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Diagnostics.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice_Process_Mod.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/OSC1.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/OSC2.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/Filter.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/JunoVCF_ZDF.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/JunoVCF_ZDF_Process.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/KorgMS20VCF.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/MoogLadderVCF.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/Envelope.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/LFO.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/DriftEngine.cpp
+        ${ABDEEP_ROOT_DIR}/Source/DSP/ModulationMatrix.cpp
+    )
+    add_library(ABDShared::AbyssMindSynth ALIAS ABDShared_AbyssMindSynth)
+    add_library(abd_abyssmind_synth ALIAS ABDShared_AbyssMindSynth)
+
+    target_sources(ABDShared_AbyssMindSynth PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/AbyssMind/AbyssMindSoundEngine.h
+    )
+    target_compile_definitions(ABDShared_AbyssMindSynth PUBLIC
+        ABDEEP_CORE_PURE_CPP=1
+        DEEP_TARGET_MODEL=2
+    )
+    target_include_directories(ABDShared_AbyssMindSynth PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/AbyssMind
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+        ${ABDEEP_ROOT_DIR}/Source
+        ${ABDEEP_ROOT_DIR}/Source/DSP
+    )
+    target_compile_features(ABDShared_AbyssMindSynth PUBLIC cxx_std_20)
+    target_link_libraries(ABDShared_AbyssMindSynth PUBLIC
+        ABDShared::SynthEngines
+        ABDShared::SynthCore
+        ABDShared::DspCore
+        ABDShared::DspEffects
+    )
+endif()
+
+# ==============================================================================
 # Linear Arithmetic (D-50 / D-550 / MT-32 / CM-32L / D-110 LA32 Engine)
 # ==============================================================================
 add_library(ABDShared_LinearArithmetic STATIC

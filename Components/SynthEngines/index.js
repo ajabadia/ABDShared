@@ -66,7 +66,14 @@ export { TR808_SPECS, TR909_SPECS, getTrDigitalSpecs } from './TrDrums/trDrumsPa
 export { SP12_SPECS, DMX_SPECS, RZ1_SPECS, getP4Specs } from './TrDrums/trDrumsP4Specs.js';
 export { TR_DIGITAL_P4_COVERS, resolveTrDigitalP4Cover } from './TrDrums/trDrumsP4Covers.js';
 
-export { ABYSSMIND_MANIFEST, createAbyssMindEnginePanel } from './AbyssMind/AbyssMindEnginePanel.js';
+export {
+  AbyssMindEnginePanel, createAbyssMindEnginePanel, createAbyssMindSynthSurface, ABYSSMIND_MANIFEST,
+} from './AbyssMind/AbyssMindEnginePanel.js';
+export { AbyssMindSynthView } from './AbyssMind/abyssMindSynthView.js';
+export { AbyssMindModMatrixView } from './AbyssMind/abyssMindModMatrixView.js';
+export {
+  ABYSSMIND_SYNTH_ROWS, ABYSSMIND_PARAM_SPECS, ABYSSMIND_ARCHETYPES, randomizeAbyssMindPatch,
+} from './AbyssMind/abyssMindParamSpecs.js';
 
 export { MinMgEnginePanel, createMinMgEnginePanel } from './MinMg/MinMgEnginePanel.js';
 export { MINMG_PARAM_SPECS } from './MinMg/minMgParamSpecs.js';

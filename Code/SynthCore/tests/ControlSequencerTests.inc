@@ -232,4 +232,59 @@ static void testControlSequencerSwingAndSlew()
         }
         check(mono, "el glide es monótono (nunca rebasa ni retrocede)");
     }
+
+    // ── Modos asépticos: stepQuarters, straightSwing, dirección, OneShot y SmoothLinear ──
+    {
+        abd::synth::ControlSequencer cs;
+        cs.prepare(44100.0);
+        cs.setEnabled(true);
+        cs.setStraightSwing(true);
+        cs.setStepQuarters(0.5f); // 1/8 = 11025 muestras @ 120 BPM
+        cs.setMasterBpm(120.0f);
+        cs.setLength(3);
+        cs.setMotion(abd::synth::ControlSeqMotion::Step);
+        cs.setStep(1, 0.0f);
+        cs.setStep(2, 0.5f);
+        cs.setStep(3, 1.0f);
+
+        int dur = 0;
+        while (cs.getCurrentStep() == 0 && dur < 50000) { cs.nextSample(); ++dur; }
+        check(dur == 11025, "straightSwing=true da paso recto exacto (11025) con setStepQuarters(0.5)");
+
+        // Bounce on 3 steps: 0 -> 1 -> 2 -> 1 -> 0
+        cs.reset();
+        cs.setDirection(abd::synth::ControlSeqDirection::Bounce);
+        int seq[5] = {};
+        seq[0] = cs.getCurrentStep();
+        for (int s = 1; s < 5; ++s) { cs.advanceBlock(11025); seq[s] = cs.getCurrentStep(); }
+        check(seq[0] == 0 && seq[1] == 1 && seq[2] == 2 && seq[3] == 1 && seq[4] == 0,
+              "Bounce recorre [0,1,2,1,0] en 3 pasos");
+
+        // Backward + OneShot holdLastValue=true
+        cs.reset();
+        cs.setDirection(abd::synth::ControlSeqDirection::Backward);
+        cs.setOneShot(false, true);
+        cs.advanceBlock(11025);
+        check(cs.getCurrentStep() == 2, "Backward salta de 0 a length-1 en bucle");
+
+        cs.reset();
+        cs.setDirection(abd::synth::ControlSeqDirection::Forward);
+        cs.setOneShot(true, true);
+        for (int s = 0; s < 5; ++s) cs.advanceBlock(11025);
+        check(cs.getCurrentStep() == 2 && std::abs(cs.getCurrentValue() - 1.0f) < 1.0e-5f,
+              "OneShot holdLast=true retiene el último paso");
+
+        // SmoothLinear a mitad de paso entre step 0 (0.0) y step 1 (0.5)
+        abd::synth::ControlSequencer sm;
+        sm.prepare(44100.0);
+        sm.setEnabled(true);
+        sm.setStraightSwing(true);
+        sm.setStepRateHz(4.0f); // 11025 muestras/paso independientemente del BPM
+        sm.setLength(2);
+        sm.setMotion(abd::synth::ControlSeqMotion::SmoothLinear);
+        sm.setStep(1, 0.0f);
+        sm.setStep(2, 1.0f);
+        const float mid = sm.advanceBlock(5512);
+        check(std::abs(mid - 0.5f) < 0.01f, "SmoothLinear + setStepRateHz interpola linealmente (~0.5 a mitad de paso)");
+    }
 }

@@ -24,7 +24,7 @@ function makeTb303Bridge() {
   return createMemoryEngineBridge(
     {
       typeId: 'tb303_synth',
-      displayName: 'ABD TB-303 Acid Bassline',
+      displayName: 'TB-303 Acid Bassline',
       supportsDrumMode: false,
       supportsBankArchives: false,
       maxRecommendedInstances: 16,

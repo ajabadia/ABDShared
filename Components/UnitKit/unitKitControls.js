@@ -174,7 +174,8 @@ export function mountKitSlider(host, scope, bridge, spec, options = {}) {
 }
 
 export function mountKitSpecCell(host, scope, bridge, spec, options = {}) {
-  const kind = spec.kind || (spec.isSwitch ? 'toggle' : (spec.choices ? (spec.choices.length <= 4 && spec.segmented ? 'segmented' : 'select') : 'knob'));
+  const ctx = options.context || resolveUnitContext(options.unitId, options);
+  const kind = ctx.resolveControlKind ? ctx.resolveControlKind(spec) : (spec.kind || 'knob');
   if (kind === 'toggle' || kind === 'switch') return mountKitToggle(host, scope, bridge, spec, options);
   if (kind === 'select') return mountKitSelect(host, scope, bridge, spec, options);
   if (kind === 'segmented' || kind === 'wave' || kind === 'range') return mountKitSegmented(host, scope, bridge, spec, options);

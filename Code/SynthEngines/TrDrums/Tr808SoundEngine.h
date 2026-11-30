@@ -84,7 +84,7 @@ public:
     void reset() noexcept override;
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override { return "tr808_synth"; }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "ABD TR-808 Rhythm Composer"; }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return "TR-808 Rhythm Composer"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return true; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override
     {

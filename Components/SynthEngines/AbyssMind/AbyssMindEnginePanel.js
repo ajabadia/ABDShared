@@ -1,65 +1,180 @@
 /**
  * ABDShared — Components/SynthEngines/AbyssMind/AbyssMindEnginePanel.js
- * Declarative UnitEngineShell panel for AbyssMind Analog Synthesizer (abyssmind_synth).
- * Strictly < 200 lines. 0 overrides (default 'ms2000' skin + xs..lg knobs).
+ * Single unified responsive UnitKit panel for AbyssMind (abyssmind_synth).
+ * Used identically by ABDMCX0X (with compact telemetry strip) and ABDEep standalone (host surface).
+ * Strictly < 200 lines. 0 #hex/rgb literals.
  */
 
-import { createManifestEnginePanel } from '../../UnitKit/index.js';
+import { UnitEngineShell } from '../../UnitKit/index.js';
 import { registerEnginePanel } from '../enginePanelRegistry.js';
+import { ABYSSMIND_ARCHETYPES, ABYSSMIND_MANIFEST, randomizeAbyssMindPatch } from './abyssMindParamSpecs.js';
+import { AbyssMindSynthView } from './abyssMindSynthView.js';
+import { AbyssMindModMatrixView } from './abyssMindModMatrixView.js';
 
-export const ABYSSMIND_MANIFEST = Object.freeze({
-  engineTypeId: 'abyssmind_synth',
-  panelClass: 'abyssmind-panel',
-  defaultPresetName: 'AbyssMind Init',
-  defaultCategoryId: 2,
-  tabs: [{ id: 'synth', label: 'AbyssMind Synth', labelEs: 'Sintesis AbyssMind' }],
-  sections: [
-    {
-      id: 'dco',
-      title: 'DCO / Pitch',
-      titleEs: 'DCO / Afinacion',
-      params: [
-        { key: 'pulseWidth', label: 'Pulse W', labelEs: 'Ancho Pulso', min: 0.05, max: 0.95, defaultValue: 0.5 },
-        { key: 'portaTime', label: 'Glide', labelEs: 'Portamento', unit: 'ms', min: 0, max: 2000, defaultValue: 0 },
-      ],
-    },
-    {
-      id: 'vcf',
-      title: 'VCF / Drive',
-      titleEs: 'Filtro VCF / Drive',
-      params: [
-        { key: 'cutoffHz', label: 'Cutoff', labelEs: 'Corte VCF', unit: 'Hz', min: 20, max: 20000, log: true, defaultValue: 8000, size: 'lg' },
-        { key: 'resonance', label: 'Reso', labelEs: 'Resonancia', min: 0, max: 1, defaultValue: 0.2, size: 'lg' },
-        { key: 'filterEnvOct', label: 'Env Mod', labelEs: 'Prof. Env', min: -4, max: 4, bipolar: true, defaultValue: 1.5 },
-        { key: 'drive', label: 'Drive', labelEs: 'Saturacion', min: 0, max: 1, defaultValue: 0.1 },
-      ],
-    },
-    {
-      id: 'env',
-      title: 'Envelope (ADSR)',
-      titleEs: 'Envolvente (ADSR)',
-      params: [
-        { key: 'attack', label: 'Attack', labelEs: 'Ataque', unit: 's', min: 0.001, max: 5, log: true, defaultValue: 0.01 },
-        { key: 'decay', label: 'Decay', labelEs: 'Decaimiento', unit: 's', min: 0.005, max: 5, log: true, defaultValue: 0.3 },
-        { key: 'sustain', label: 'Sustain', labelEs: 'Sosten', min: 0, max: 1, defaultValue: 0.7 },
-        { key: 'release', label: 'Release', labelEs: 'Relevo', unit: 's', min: 0.01, max: 8, log: true, defaultValue: 0.35 },
-      ],
-    },
-    {
-      id: 'mod_out',
-      title: 'LFO & Output',
-      titleEs: 'LFO y Salida',
-      params: [
-        { key: 'lfoRate', label: 'LFO Rate', labelEs: 'Tasa LFO', unit: 'Hz', min: 0.05, max: 20, log: true, defaultValue: 2 },
-        { key: 'lfoDepth', label: 'LFO Depth', labelEs: 'Prof. LFO', min: 0, max: 1, defaultValue: 0.1 },
-        { key: 'chorusSend', label: 'Chorus', labelEs: 'Chorus', min: 0, max: 1, defaultValue: 0.3 },
-        { key: 'level', label: 'Level', labelEs: 'Nivel', unit: 'dB', min: -60, max: 0, defaultValue: -6, size: 'lg' },
-        { key: 'pan', label: 'Pan', labelEs: 'Panorama', min: -1, max: 1, bipolar: true, defaultValue: 0 },
-      ],
-    },
-  ],
-});
+export { ABYSSMIND_MANIFEST };
 
-export const createAbyssMindEnginePanel = createManifestEnginePanel(ABYSSMIND_MANIFEST);
+export class AbyssMindEnginePanel {
+  constructor(container, bridge, options = {}) {
+    this.bridge = bridge;
+    this.options = options;
+    this.synthView = null;
+    this.modView = null;
+    this.lcdEl = null;
+    this.voiceLeds = [];
+    this.compareBtn = null;
+    this.compareSavedPatch = null;
+
+    const showHeader = options.showHeaderBar !== false && !options.hideHeader;
+    this.shell = new UnitEngineShell(container, bridge, {
+      engineTypeId: 'abyssmind_synth',
+      locale: options.locale,
+      initialTab: options.initialTab || 'synth',
+      showHeaderBar: showHeader,
+      ...(options.unitId ? { unitId: options.unitId } : {}),
+      ...(options.context ? { context: options.context } : {}),
+      ...(options.skin ? { skin: options.skin } : {}),
+      ...(options.controlMap ? { controlMap: options.controlMap } : {}),
+      ...(options.expandMode ? { expandMode: options.expandMode } : {}),
+      panelClass: 'abyssmind-panel',
+      defaultPresetName: ABYSSMIND_MANIFEST.defaultPresetName,
+      defaultCategoryId: ABYSSMIND_MANIFEST.defaultCategoryId,
+      tabs: [
+        { id: 'synth', label: 'Synthesis', labelEs: 'Sintesis' },
+        { id: 'modmatrix', label: 'Mod Matrix', labelEs: 'Mod Matrix' },
+      ],
+      onBuild: (shell) => this._buildContent(shell),
+      onSync: (state) => {
+        this.synthView?.sync(state);
+        this.modView?.sync(state);
+        if (Array.isArray(state?.voices)) this.setVoiceStates(state.voices);
+        const presetName = bridge?.getPresetName?.() || state?.presetName;
+        if (presetName && this.lcdEl) this.lcdEl.textContent = presetName;
+      },
+      onParamVisual: (key, value) => this.synthView?.setParamVisual(key, value),
+      onModulation: (key, normDelta) => this.synthView?.setModulation(key, normDelta),
+      onDestroyChildren: () => {
+        this.synthView?.destroy(); this.synthView = null;
+        this.modView?.destroy(); this.modView = null;
+        this.lcdEl = null;
+        this.voiceLeds = [];
+        this.compareBtn = null;
+      },
+    });
+
+    this.el = this.shell.el;
+    this.shell.syncFromBridge();
+  }
+
+  _buildContent(shell) {
+    const opts = { locale: shell.locale, context: shell.context };
+    if (this.options.showTelemetryStrip !== false && shell.auxEl) {
+      this._buildTelemetryStrip(shell.auxEl);
+    }
+    this.synthView = new AbyssMindSynthView(shell.getPane('synth'), this.bridge, {
+      ...opts,
+      onParamTouch: (lbl, fmt) => {
+        if (this.lcdEl) this.lcdEl.textContent = `${lbl}: ${fmt}`;
+      },
+    });
+    this.modView = new AbyssMindModMatrixView(shell.getPane('modmatrix'), this.bridge, opts);
+  }
+
+  _buildTelemetryStrip(hostEl) {
+    const strip = document.createElement('div');
+    strip.className = 'abyssmind-telemetry-bar';
+
+    this.lcdEl = document.createElement('div');
+    this.lcdEl.className = 'abyssmind-lcd';
+    this.lcdEl.dataset.el = 'abyssmind-lcd';
+    this.lcdEl.textContent = this.bridge?.getPresetName?.() || ABYSSMIND_MANIFEST.defaultPresetName;
+
+    const leds = document.createElement('div');
+    leds.className = 'abyssmind-voice-leds';
+    leds.setAttribute('aria-label', 'Voice activity');
+    this.voiceLeds = [];
+    for (let i = 0; i < 12; i++) {
+      const led = document.createElement('span');
+      led.className = 'abyssmind-voice-led';
+      led.dataset.el = `voice-led-${i}`;
+      led.textContent = String(i + 1);
+      leds.appendChild(led);
+      this.voiceLeds.push(led);
+    }
+
+    const archSel = document.createElement('select');
+    archSel.className = 'abd-engine-select abyssmind-arch-select';
+    archSel.dataset.el = 'archetype-select';
+    archSel.setAttribute('aria-label', 'Sound Archetype');
+    archSel.innerHTML = ABYSSMIND_ARCHETYPES.map((a) => `<option value="${a}">${a.toUpperCase()}</option>`).join('');
+
+    const rndBtn = document.createElement('button');
+    rndBtn.type = 'button';
+    rndBtn.className = 'abd-engine-btn';
+    rndBtn.dataset.el = 'rnd-patch-btn';
+    rndBtn.textContent = 'RND PTCH';
+    rndBtn.addEventListener('click', () => {
+      const next = randomizeAbyssMindPatch(archSel.value);
+      this.compareSavedPatch = null;
+      this.compareBtn?.setAttribute('aria-pressed', 'false');
+      this.synthView?.applyPatch(next);
+      if (this.lcdEl) this.lcdEl.textContent = `RND: ${archSel.value.toUpperCase()}`;
+    });
+
+    this.compareBtn = document.createElement('button');
+    this.compareBtn.type = 'button';
+    this.compareBtn.className = 'abd-engine-btn';
+    this.compareBtn.dataset.el = 'compare-btn';
+    this.compareBtn.setAttribute('aria-pressed', 'false');
+    this.compareBtn.textContent = 'Compare';
+    this.compareBtn.addEventListener('click', () => this._toggleCompare());
+
+    strip.append(this.lcdEl, leds, archSel, rndBtn, this.compareBtn);
+    hostEl.appendChild(strip);
+  }
+
+  _toggleCompare() {
+    if (!this.synthView || !this.compareBtn) return;
+    const current = this.synthView.getSnapshot();
+    if (!this.compareSavedPatch) {
+      this.compareSavedPatch = current;
+      const initPatch = randomizeAbyssMindPatch('any');
+      Object.keys(initPatch).forEach((k) => { initPatch[k] = current[k]; });
+      this.compareBtn.setAttribute('aria-pressed', 'true');
+      if (this.lcdEl) this.lcdEl.textContent = 'COMPARE: A';
+      return;
+    }
+    const restored = this.compareSavedPatch;
+    this.compareSavedPatch = current;
+    this.synthView.applyPatch(restored);
+    const active = this.compareBtn.getAttribute('aria-pressed') === 'true';
+    this.compareBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
+    if (this.lcdEl) this.lcdEl.textContent = active ? 'COMPARE: B' : 'COMPARE: A';
+  }
+
+  setVoiceStates(states = []) {
+    for (let i = 0; i < this.voiceLeds.length; i++) {
+      this.voiceLeds[i].classList.toggle('is-active', Boolean(states[i]));
+    }
+  }
+
+  syncFromBridge() { this.shell.syncFromBridge(); }
+  setParamVisual(key, value) { this.shell.setParamVisual(key, value); }
+  setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
+  setLocale(locale) { this.shell.setLocale(locale); }
+  refreshBrowser() { this.shell.refreshBrowser(); }
+  destroy() { this.shell.destroy(); }
+}
+
+export function createAbyssMindEnginePanel(container, bridge, options = {}) {
+  return new AbyssMindEnginePanel(container, bridge, options);
+}
+
+export function createAbyssMindSynthSurface(container, bridge, options = {}) {
+  return new AbyssMindEnginePanel(container, bridge, {
+    ...options,
+    showHeaderBar: false,
+    showTelemetryStrip: false,
+  });
+}
 
 registerEnginePanel('abyssmind_synth', createAbyssMindEnginePanel);

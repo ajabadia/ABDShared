@@ -25,9 +25,18 @@ const CANONICAL_COMPONENTS = Object.freeze({
   ledButton: EffectLEDButton,
 });
 
+const DEFAULT_CONTROL_MAP = Object.freeze({
+  continuous: 'knob',
+  toggle: 'toggle',
+  choice: 'segmented',
+  discrete: 'select',
+});
+
 const DEFAULT_STATE = {
   skin: 'ms2000',
   showKnobValue: true,
+  expandMode: 'inline',
+  controlMap: { ...DEFAULT_CONTROL_MAP },
   knobSizes: {
     xs: 28,
     sm: 34,
@@ -47,6 +56,8 @@ export function getUnitKitDefaults() {
   return {
     skin: DEFAULT_STATE.skin,
     showKnobValue: DEFAULT_STATE.showKnobValue,
+    expandMode: DEFAULT_STATE.expandMode,
+    controlMap: { ...DEFAULT_STATE.controlMap },
     knobSizes: { ...DEFAULT_STATE.knobSizes },
     faderSizes: { ...DEFAULT_STATE.faderSizes },
   };
@@ -55,6 +66,10 @@ export function getUnitKitDefaults() {
 export function configureUnitKitDefaults(partial = {}) {
   if (typeof partial.skin === 'string' && partial.skin) DEFAULT_STATE.skin = partial.skin;
   if (typeof partial.showKnobValue === 'boolean') DEFAULT_STATE.showKnobValue = partial.showKnobValue;
+  if (typeof partial.expandMode === 'string' && partial.expandMode) DEFAULT_STATE.expandMode = partial.expandMode;
+  if (partial.controlMap && typeof partial.controlMap === 'object') {
+    DEFAULT_STATE.controlMap = { ...DEFAULT_STATE.controlMap, ...partial.controlMap };
+  }
   if (partial.knobSizes && typeof partial.knobSizes === 'object') {
     for (const k of ['xs', 'sm', 'md', 'lg']) {
       if (Number.isFinite(partial.knobSizes[k]) && partial.knobSizes[k] > 0) {
@@ -93,6 +108,12 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
   const reg = (unitId && unitOverrides.get(unitId)) || {};
   const skin = callOptions.skin || reg.skin || DEFAULT_STATE.skin;
   const showKnobValue = callOptions.showKnobValue ?? reg.showKnobValue ?? DEFAULT_STATE.showKnobValue;
+  const expandMode = callOptions.expandMode || reg.expandMode || DEFAULT_STATE.expandMode;
+  const controlMap = {
+    ...DEFAULT_STATE.controlMap,
+    ...(reg.controlMap || {}),
+    ...(callOptions.controlMap || {}),
+  };
   const knobSizes = {
     ...DEFAULT_STATE.knobSizes,
     ...(reg.knobSizes || {}),
@@ -112,8 +133,21 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
     unitId,
     skin,
     showKnobValue,
+    expandMode,
+    controlMap,
     knobSizes,
     faderSizes,
+    resolveControlKind(spec = {}) {
+      if (spec.kind) return spec.kind;
+      const inferredRole = spec.isSwitch
+        ? 'toggle'
+        : (spec.choices ? (spec.choices.length <= 4 && (spec.segmented || spec.role === 'choice') ? 'choice' : 'discrete') : 'continuous');
+      const role = spec.role || inferredRole;
+      let resolved = controlMap[role];
+      if (!resolved) resolved = controlMap[inferredRole] || 'knob';
+      if (resolved === 'segmented' && Array.isArray(spec.choices) && spec.choices.length > 4) return 'select';
+      return resolved;
+    },
     resolveKnobSize(sizeOrVariant = 'md') {
       if (typeof sizeOrVariant === 'number' && Number.isFinite(sizeOrVariant) && sizeOrVariant > 0) {
         return sizeOrVariant;

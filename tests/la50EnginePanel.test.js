@@ -36,7 +36,7 @@ function createMockLa50Bridge(initialState = {}) {
   return {
     getDescriptor: () => ({
       typeId: 'la50_synth',
-      displayName: 'ABD Linear LA-50',
+      displayName: 'Linear LA-50',
       supportsDrumMode: false,
       supportsChromaticMode: true,
       maxPolyphony: 16,
@@ -70,7 +70,7 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
     expect(panel).toBeInstanceOf(La50EnginePanel);
     expect(panel.engineTypeId).toBe('la50_synth');
     expect(host.querySelector('.la50-panel')).not.toBeNull();
-    expect(host.querySelector('.abd-engine-badge')?.textContent).toContain('ABD Linear LA-50');
+    expect(host.querySelector('.abd-engine-badge')?.textContent).toContain('Linear LA-50');
     panel.destroy();
   });
 

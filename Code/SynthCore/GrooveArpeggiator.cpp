@@ -22,6 +22,7 @@ void GrooveArpeggiator::reset() noexcept
     samplesToNextStep_ = 0.0;
     totalStepsExecuted_ = 0;
     currentPatternStep_ = 0;
+    motifStep_ = 0;
     poolCursor_ = 0;
     pingPongForward_ = true;
     pendingCount_ = 0;
@@ -61,6 +62,12 @@ void GrooveArpeggiator::setTempoBPM(float bpm) noexcept
 void GrooveArpeggiator::setSyncResolution(int idx0to15) noexcept
 {
     syncResolutionIdx_ = std::clamp(idx0to15, 0, 15);
+    updateTiming();
+}
+
+void GrooveArpeggiator::setStepRateHz(float hz) noexcept
+{
+    directStepRateHz_ = (hz > 0.0f) ? std::clamp(hz, 0.01f, 500.0f) : 0.0f;
     updateTiming();
 }
 
@@ -140,6 +147,7 @@ void GrooveArpeggiator::noteOn(int midiNote, float velocity) noexcept
     {
         samplesToNextStep_ = 0.0;
         poolCursor_ = 0;
+        motifStep_ = 0;
         pingPongForward_ = true;
         currentPatternStep_ = 0;
     }
@@ -168,12 +176,18 @@ void GrooveArpeggiator::allNotesOff() noexcept
     samplesToNextStep_ = 0.0;
     totalStepsExecuted_ = 0;
     currentPatternStep_ = 0;
+    motifStep_ = 0;
     poolCursor_ = 0;
     pingPongForward_ = true;
 }
 
 void GrooveArpeggiator::updateTiming() noexcept
 {
+    if (directStepRateHz_ > 0.0f)
+    {
+        samplesPerStep_ = sampleRate_ / static_cast<double>(directStepRateHz_);
+        return;
+    }
     const double secondsPerBeat = 60.0 / static_cast<double>(bpm_);
     const double stepsPerBeat = static_cast<double>(kResolutionStepsPerBeat[syncResolutionIdx_]);
     samplesPerStep_ = (secondsPerBeat / stepsPerBeat) * sampleRate_;

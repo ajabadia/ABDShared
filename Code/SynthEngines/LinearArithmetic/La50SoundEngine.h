@@ -65,7 +65,7 @@ public:
     }
     [[nodiscard]] const char* getEngineDisplayName() const noexcept override
     {
-        return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "ABD Linear CM-32L" : "ABD Linear LA-50";
+        return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "Linear CM-32L" : "Linear LA-50";
     }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override;

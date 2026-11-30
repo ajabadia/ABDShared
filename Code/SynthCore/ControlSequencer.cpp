@@ -4,75 +4,186 @@
 
 namespace abd::synth
 {
-//==============================================================================
-/**
- * NEGRAS POR PASO de cada divisor de reloj del manual.
- *
- * La tabla del manual da el valor como razón en notas enteras --"Four whole
- * notes", "Sixteenth note"-- y aquí se convierte a negras, que es la unidad
- * con la que se trabaja: una negra dura 60/BPM segundos, y un paso de R
- * notas enteras son 4R negras.
- *
- * SOLO LOS DIECISÉIS PRIMEROS: el rango de control NRPN es 0-15.
- */
-float ControlSequencer::quartersPerStep(int div)
+float ControlSequencer::quartersPerStep(int div) noexcept
 {
-    static const float quarters[16] = {
-        16.0f,        // 0   4 notas enteras
-        12.0f,        // 1   3 notas enteras
-        8.0f,         // 2   2 notas enteras
-        4.0f,         // 3   1 nota entera
-        2.0f,         // 4   1/2
-        1.5f,         // 5   3/8 (negra con puntillo)
-        4.0f / 3.0f,  // 6   1/3
-        1.0f,         // 7   1/4
-        0.75f,        // 8   3/16
-        2.0f / 3.0f,  // 9   1/6
-        0.5f,         // 10  1/8
-        0.375f,       // 11  3/32
-        1.0f / 3.0f,  // 12  1/12
-        0.25f,        // 13  1/16 (el valor por defecto)
-        3.0f / 16.0f, // 14  3/64
-        1.0f / 6.0f   // 15  1/24
+    static constexpr float kQuarters[16] = {
+        16.0f, 12.0f, 8.0f, 4.0f, 2.0f, 1.5f, 4.0f / 3.0f, 1.0f,
+        0.75f, 2.0f / 3.0f, 0.5f, 0.375f, 1.0f / 3.0f, 0.25f, 3.0f / 16.0f, 1.0f / 6.0f
     };
-    return quarters[div < 0 ? 0 : (div > 15 ? 15 : div)];
+    return kQuarters[std::clamp(div, 0, 15)];
 }
 
-//==============================================================================
-void ControlSequencer::prepare(double rate)
+void ControlSequencer::prepare(double rate) noexcept
 {
-    sampleRate     = rate > 0.0 ? rate : 44100.0;
-    phase          = 0.0;
-    stepIndex      = 0;
-    corrio         = false;
-    targetValue    = steps[0];
-    currentValue   = steps[0];
-    samplesPerStep = quartersPerStep(clockDivider) * 60.0 / masterBpm * sampleRate;
+    sampleRate    = rate > 0.0 ? rate : 44100.0;
+    phase         = 0.0;
+    stepIndex     = 0;
+    corrio        = false;
+    bounceForward = true;
+    targetValue   = steps[0];
+    currentValue  = steps[0];
 }
 
-//==============================================================================
-void ControlSequencer::setStep(int stepOneBased, float bipolar)
+void ControlSequencer::setStepQuarters(float quarters) noexcept
+{
+    stepQuarters = std::max(0.01f, quarters);
+    directStepRateHz = 0.0f;
+}
+
+void ControlSequencer::setStepRateHz(float hz) noexcept
+{
+    directStepRateHz = (hz > 0.0f) ? std::clamp(hz, 0.01f, 500.0f) : 0.0f;
+}
+
+void ControlSequencer::setStep(int stepOneBased, float bipolar) noexcept
 {
     if (stepOneBased < 1 || stepOneBased > 32)
         return;
     steps[stepOneBased - 1] = std::clamp(bipolar, -1.0f, 1.0f);
-
-    // Editar el paso actual actualiza inmediatamente targetValue
     if (stepOneBased - 1 == stepIndex)
-        targetValue = steps[stepIndex];
+        updateTargetFromStep();
 }
 
-//==============================================================================
-void ControlSequencer::reset()
+void ControlSequencer::reset() noexcept
 {
-    stepIndex   = 0;
-    phase       = 0.0;
-    corrio      = false;
-    targetValue = steps[0];
+    stepIndex     = 0;
+    phase         = 0.0;
+    corrio        = false;
+    bounceForward = true;
+    targetValue   = steps[0];
+    currentValue  = steps[0];
 }
 
-//==============================================================================
-float ControlSequencer::nextSample()
+double ControlSequencer::computeStepDuration(int stepIdx) const noexcept
+{
+    const double base = (directStepRateHz > 0.0f)
+        ? (sampleRate / static_cast<double>(directStepRateHz))
+        : (static_cast<double>(stepQuarters) * 60.0 / static_cast<double>(masterBpm) * sampleRate);
+
+    if (straightSwing)
+    {
+        const double factor = 1.0 + 0.5 * static_cast<double>(swingAmount) * ((stepIdx % 2 == 0) ? 1.0 : -1.0);
+        return std::max(1.0, base * factor);
+    }
+    const double r = 0.5 + 0.25 * static_cast<double>(swingAmount);
+    return std::max(1.0, base * ((stepIdx % 2 == 0) ? r : (2.0 - r)));
+}
+
+int ControlSequencer::peekNextStepIndex() const noexcept
+{
+    const int cur = std::clamp(stepIndex, 0, length - 1);
+    switch (direction)
+    {
+        case ControlSeqDirection::Forward:
+            return (oneShot && cur >= length - 1) ? (length - 1) : ((cur + 1) % length);
+        case ControlSeqDirection::Backward:
+            return (oneShot && cur <= 0) ? 0 : ((cur - 1 + length) % length);
+        case ControlSeqDirection::Bounce:
+            if (bounceForward)
+                return (cur + 1 >= length) ? std::max(0, length - 1) : (cur + 1);
+            return (oneShot && cur <= 0) ? 0 : std::max(0, cur - 1);
+        case ControlSeqDirection::Random:
+        default:
+            return cur;
+    }
+}
+
+void ControlSequencer::updateTargetFromStep() noexcept
+{
+    if (oneShot && !holdLastOnOneShot && corrio)
+    {
+        targetValue = 0.0f;
+        return;
+    }
+    targetValue = steps[std::clamp(stepIndex, 0, length - 1)];
+}
+
+void ControlSequencer::advanceStepIndex() noexcept
+{
+    switch (direction)
+    {
+        case ControlSeqDirection::Forward:
+            if (oneShot && !holdLastOnOneShot)
+            {
+                ++stepIndex;
+                if (stepIndex >= length)
+                {
+                    if (!corrio)
+                        stepIndex = 0;
+                    else
+                        stepIndex = length - 1;
+                    corrio = true;
+                }
+            }
+            else if (oneShot)
+            {
+                if (stepIndex < length - 1) ++stepIndex;
+                else { stepIndex = length - 1; corrio = true; }
+            }
+            else
+            {
+                stepIndex = (stepIndex + 1) % length;
+            }
+            break;
+
+        case ControlSeqDirection::Backward:
+            if (oneShot && stepIndex <= 0)
+            {
+                stepIndex = 0;
+                corrio = true;
+            }
+            else
+            {
+                stepIndex = (stepIndex - 1 + length) % length;
+            }
+            break;
+
+        case ControlSeqDirection::Bounce:
+            if (length <= 1)
+            {
+                stepIndex = 0;
+            }
+            else if (bounceForward)
+            {
+                if (++stepIndex >= length - 1)
+                {
+                    stepIndex = length - 1;
+                    bounceForward = false;
+                }
+            }
+            else
+            {
+                if (oneShot && stepIndex <= 0)
+                {
+                    stepIndex = 0;
+                    corrio = true;
+                }
+                else if (--stepIndex <= 0)
+                {
+                    stepIndex = 0;
+                    if (!oneShot)
+                        bounceForward = true;
+                    else
+                        corrio = true;
+                }
+            }
+            break;
+
+        case ControlSeqDirection::Random:
+        {
+            std::uint32_t x = rngState;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            rngState = (x != 0u) ? x : 0x12345678u;
+            stepIndex = static_cast<int>(rngState % static_cast<std::uint32_t>(length));
+            break;
+        }
+    }
+    updateTargetFromStep();
+}
+
+float ControlSequencer::nextSample() noexcept
 {
     if (!enabled)
     {
@@ -81,48 +192,101 @@ float ControlSequencer::nextSample()
         return 0.0f;
     }
 
-    const double duracionBase = quartersPerStep(clockDivider) * 60.0 / masterBpm * sampleRate;
-
-    // El swing reparte el paso: una mitad larga y otra corta que suman el
-    // paso entero. Con 0 las dos valen la mitad.
-    const double r        = 0.5 + 0.25 * static_cast<double>(swingAmount);
-    const double duracion = duracionBase * ((stepIndex % 2 == 0) ? r : (2.0 - r));
-
+    const double duracion = computeStepDuration(stepIndex);
     phase += 1.0;
     if (phase >= duracion)
     {
         phase = 0.0;
-        ++stepIndex;
-
-        if (stepIndex >= length)
-        {
-            // Modo 1 del manual: "Key Sync On -- restarts on key press, does NOT loop"
-            if (keyLoopMode == 1 && corrio)
-            {
-                targetValue = 0.0f;
-            }
-            else
-            {
-                stepIndex = 0;
-            }
-            corrio = true;
-        }
-
-        targetValue = steps[stepIndex];
+        advanceStepIndex();
     }
 
-    // El slew suma el mando y la modulación de la matriz antes de recortar
-    const float s = std::clamp(slewRate + slewMod, 0.0f, 1.0f);
-
-    if (s <= 0.0f)
+    if (motion == ControlSeqMotion::Step)
     {
         currentValue = targetValue;
     }
+    else if (motion == ControlSeqMotion::SmoothLinear)
+    {
+        if (direction == ControlSeqDirection::Random)
+        {
+            const float coef = 1.0f - std::exp(-1.0f / (0.035f * static_cast<float>(sampleRate)));
+            currentValue += (targetValue - currentValue) * coef;
+        }
+        else
+        {
+            const float v0 = steps[std::clamp(stepIndex, 0, length - 1)];
+            const float v1 = steps[peekNextStepIndex()];
+            const float p = static_cast<float>(std::clamp(phase / computeStepDuration(stepIndex), 0.0, 1.0));
+            currentValue = v0 + (v1 - v0) * p;
+        }
+    }
     else
     {
-        const float tau  = s * 1.0f; // segundos
-        const float coef = 1.0f - std::exp(-1.0f / (tau * static_cast<float>(sampleRate)));
-        currentValue += (targetValue - currentValue) * coef;
+        const float s = std::clamp(slewRate + slewMod, 0.0f, 1.0f);
+        if (s <= 0.0f)
+        {
+            currentValue = targetValue;
+        }
+        else
+        {
+            const float coef = 1.0f - std::exp(-1.0f / (s * static_cast<float>(sampleRate)));
+            currentValue += (targetValue - currentValue) * coef;
+        }
+    }
+
+    return currentValue;
+}
+
+float ControlSequencer::advanceBlock(int numSamples) noexcept
+{
+    if (!enabled)
+    {
+        currentValue = 0.0f;
+        targetValue  = 0.0f;
+        return 0.0f;
+    }
+    if (numSamples <= 0)
+        return currentValue;
+
+    phase += static_cast<double>(numSamples);
+    double dur = computeStepDuration(stepIndex);
+    while (phase >= dur)
+    {
+        phase -= dur;
+        advanceStepIndex();
+        dur = computeStepDuration(stepIndex);
+    }
+
+    if (motion == ControlSeqMotion::Step)
+    {
+        currentValue = targetValue;
+    }
+    else if (motion == ControlSeqMotion::SmoothLinear)
+    {
+        if (direction == ControlSeqDirection::Random)
+        {
+            const float bf = std::clamp(1.0f - std::exp(-static_cast<float>(numSamples) / (0.035f * static_cast<float>(sampleRate))), 0.01f, 1.0f);
+            currentValue += (targetValue - currentValue) * bf;
+        }
+        else
+        {
+            const float v0 = steps[std::clamp(stepIndex, 0, length - 1)];
+            const float v1 = steps[peekNextStepIndex()];
+            const float p = (dur > 1.0) ? static_cast<float>(std::clamp(phase / dur, 0.0, 1.0)) : 0.0f;
+            currentValue = v0 + (v1 - v0) * p;
+        }
+    }
+    else
+    {
+        const float s = std::clamp(slewRate + slewMod, 0.0f, 1.0f);
+        if (s <= 0.0f)
+        {
+            currentValue = targetValue;
+        }
+        else
+        {
+            const float bf = 1.0f - std::exp(-static_cast<float>(numSamples) / (s * static_cast<float>(sampleRate)));
+            currentValue += (targetValue - currentValue) * bf;
+        }
     }
 
     return currentValue;

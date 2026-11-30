@@ -158,8 +158,82 @@ static void testGrooveArpeggiatorSwingAndLatch()
     check(maskOns >= 2 && maskOns <= 6, "Step mask skips rested steps cleanly");
 }
 
+static void testGrooveArpeggiatorExtendedMotifsAndDirectRate()
+{
+    printf("=== GrooveArpeggiator: UpInv/DownInv/UpAlt/DownAlt motifs & direct step rate ===\n");
+
+    auto collect = [](abd::synth::GrooveArpMotif motif, int* out, int maxN) -> int
+    {
+        abd::synth::GrooveArpeggiator arp;
+        arp.prepare(44100.0);
+        arp.setEnabled(true);
+        arp.setStepRateHz(12.0f);
+        arp.setGateTime(0.5f);
+        arp.setMotif(motif);
+        arp.noteOn(60, 1.0f);
+        arp.noteOn(64, 0.9f);
+        arp.noteOn(67, 0.8f);
+
+        GrooveArpCollector c;
+        arp.generate(44100, c);
+        int count = 0;
+        for (int i = 0; i < c.n && count < maxN; ++i)
+            if (c.ev[i].isNoteOn) out[count++] = c.ev[i].note;
+        return count;
+    };
+
+    int seq[16] {};
+    // UpAlt on [60, 64, 67]: 60, 67, 64, 64, 67, 60
+    const int nUpAlt = collect(abd::synth::GrooveArpMotif::UpAlt, seq, 16);
+    const int expUpAlt[6] = { 60, 67, 64, 64, 67, 60 };
+    bool okUpAlt = (nUpAlt >= 6);
+    for (int i = 0; okUpAlt && i < 6; ++i) okUpAlt = (seq[i] == expUpAlt[i]);
+    check(okUpAlt, "GrooveArpeggiator UpAlt reproduces [60,67,64,64,67,60]");
+
+    // DownAlt on [60, 64, 67]: 67, 60, 64, 64, 60, 67
+    const int nDnAlt = collect(abd::synth::GrooveArpMotif::DownAlt, seq, 16);
+    const int expDnAlt[6] = { 67, 60, 64, 64, 60, 67 };
+    bool okDnAlt = (nDnAlt >= 6);
+    for (int i = 0; okDnAlt && i < 6; ++i) okDnAlt = (seq[i] == expDnAlt[i]);
+    check(okDnAlt, "GrooveArpeggiator DownAlt reproduces [67,60,64,64,60,67]");
+
+    // DownInv on [60, 64, 67]: period=4 -> 67, 64, 60, 64, 67
+    const int nDnInv = collect(abd::synth::GrooveArpMotif::DownInv, seq, 16);
+    const int expDnInv[5] = { 67, 64, 60, 64, 67 };
+    bool okDnInv = (nDnInv >= 5);
+    for (int i = 0; okDnInv && i < 5; ++i) okDnInv = (seq[i] == expDnInv[i]);
+    check(okDnInv, "GrooveArpeggiator DownInv reproduces [67,64,60,64,67]");
+
+    // UpInv on [60, 64, 67]: period=4 -> (step/4)%2 -> [60,60,60,60,64,64,64,64]
+    const int nUpInv = collect(abd::synth::GrooveArpMotif::UpInv, seq, 16);
+    const int expUpInv[8] = { 60, 60, 60, 60, 64, 64, 64, 64 };
+    bool okUpInv = (nUpInv >= 8);
+    for (int i = 0; okUpInv && i < 8; ++i) okUpInv = (seq[i] == expUpInv[i]);
+    check(okUpInv, "GrooveArpeggiator UpInv alternates period chunks [60x4, 64x4]");
+
+    // Direct stepRateHz override ignores BPM when > 0 and reverts when <= 0
+    abd::synth::GrooveArpeggiator rateArp;
+    rateArp.prepare(44100.0);
+    rateArp.setEnabled(true);
+    rateArp.setTempoBPM(60.0f);
+    rateArp.setSyncResolution(9);
+    rateArp.setStepRateHz(10.0f);
+    rateArp.setGateTime(0.5f);
+    rateArp.noteOn(60, 0.9f);
+    GrooveArpCollector rc;
+    rateArp.generate(44100, rc);
+    int directOns = 0;
+    for (int i = 0; i < rc.n; ++i)
+        if (rc.ev[i].isNoteOn) ++directOns;
+    check(directOns == 10, "GrooveArpeggiator setStepRateHz(10.0f) emits 10 steps in 1s");
+
+    rateArp.setStepRateHz(0.0f);
+    check(rateArp.getStepRateHz() == 0.0f, "GrooveArpeggiator setStepRateHz(0) reverts to BPM+sync");
+}
+
 static void testGrooveArpeggiator()
 {
     testGrooveArpeggiatorMotifsAndZeroAlloc();
     testGrooveArpeggiatorSwingAndLatch();
+    testGrooveArpeggiatorExtendedMotifsAndDirectRate();
 }

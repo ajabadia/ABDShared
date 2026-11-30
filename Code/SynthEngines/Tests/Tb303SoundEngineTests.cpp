@@ -32,7 +32,7 @@ int main()
 
     // 1. Identity & Descriptor
     check(std::string(engine.getEngineTypeId()) == "tb303_synth", "Engine typeId is tb303_synth");
-    check(std::string(engine.getEngineDisplayName()) == "ABD TB-303 Acid Bassline", "Display name matches spec");
+    check(std::string(engine.getEngineDisplayName()) == "TB-303 Acid Bassline", "Display name matches spec");
     check(!engine.supportsDrumMode(), "Monophonic TB-303 has drum mode disabled");
     check(!engine.getDescriptor().supportsBankArchives, "Does not expose PCM bank archives");
 

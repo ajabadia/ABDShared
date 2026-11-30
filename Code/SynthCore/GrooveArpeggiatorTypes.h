@@ -19,7 +19,11 @@ enum class GrooveArpMotif : std::uint8_t
     BassPlusChord,
     OctaveJump,
     StrumUp,
-    StrumDown
+    StrumDown,
+    UpInv,
+    DownInv,
+    UpAlt,
+    DownAlt
 };
 
 enum class GrooveLatchMode : std::uint8_t

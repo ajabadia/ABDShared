@@ -144,7 +144,7 @@ describe('ABDShared Super JV-880 (jv880_synth) Engine, Codec & Curated Banks', (
     expect(resolveUnifiedEngineControls('jv880_synth').find((s) => s.id === 'pulseWidth')?.disabled).toBe(true);
 
     const gBridge = {
-      getDescriptor: () => ({ typeId: 'abyssmind_synth', displayName: 'AbyssMind', supportsDrumMode: false, supportsBankArchives: false }),
+      getDescriptor: () => ({ typeId: 'generic_synth', displayName: 'Generic Synth', supportsDrumMode: false, supportsBankArchives: false }),
       getState: () => ({ cutoffHz: 4200, resonance: 0.4, level: 0.9, pan: 0 }),
       getParam: (k) => (k === 'cutoffHz' ? 4200 : 0),
       setParam: vi.fn(),

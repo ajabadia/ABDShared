@@ -60,7 +60,7 @@ public:
     void reset() noexcept override;
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override { return jv880Mode_ ? "jv880_synth" : "structured_rompler"; }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return jv880Mode_ ? "ABD Super JV-880" : "ABD Structured Rompler"; }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return jv880Mode_ ? "Super JV-880" : "Structured Rompler"; }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return !jv880Mode_; }
     [[nodiscard]] abd::engines::EngineDescriptor getDescriptor() const noexcept override;
 

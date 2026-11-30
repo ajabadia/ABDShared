@@ -2,7 +2,7 @@
 
 > **Tipo:** Seguimiento (plan maestro del repositorio `ABDShared`)  
 > **Alcance:** Suite `ABDSynths` (`ABDMCX0X`, `ABDOmegaUnified`, `ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`)  
-> **Estado (`2026-11-30`):** Unificación `UnitKit` **completa** — Bloques 0, 1, 2 y 3 (`T0.0`..`T3.6`) cerrados y verificados  
+> **Estado (`2026-11-30`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.5`) en planificación** (unificación aséptica de motores `SynthCore` + contratos hardware)  
 > **Documentos de referencia:** [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · [`Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md`](Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) · [`Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)
 
 ---
@@ -56,3 +56,28 @@
 - [x] **`T3.4`** — `ABDCZ101` (`cz101UnitKit.js` 42L + `unit-kit.css` + `cz101-unitkit.test.js` 53L + `live-sysex-inspector.css` sincronizado; `52/52` suites / `401/401` tests y `npm run bundle` `335` módulos en verde) (`2026-11-30`)
 - [x] **`T3.5`** — `ABDEep` (`abdeep_unitkit.js` 59L + `unit-kit.css` en `fit-stage.js`/`vite.build.config.js` + `abdeepUnitKit.test.js` 49L; `AbyssMindEnginePanel.js` 65L para `abyssmind_synth` en `ABDShared`; `4/4` suites `ABDShared`, `4/4` suites `ABDEep`, `npm run bundle` y build `ABDMCX0X` en verde) (`2026-11-30`)
 - [x] **`T3.6`** — `ABDJUNiO601` (`pnpm-workspace.yaml` + `package.json` + Vite `18L` + `junio-unitkit.js` `80L` con `skin: 'junio'`, faders verticales, `EffectLEDButton`, `SevenSegmentDisplay` y maderas J6/J60/J106 intactas; `2/2` suites / `6/6` tests y `vite build` `301` módulos en verde) (`2026-11-30`)
+
+---
+
+### Bloque 4 — Unificación Aséptica de Motores Transversales (`SynthCore` + Contratos por Hardware)
+
+> **Principio rector:** Todo motor canónico en `ABDShared::SynthCore` debe ser **100 % aséptico** (agnóstico de dispositivo, sin tablas SysEx/NRPN ni nombres de sintes). Cada sintetizador (`ABDEep`, `ABDMS2000`, `ABDMCX0X`, etc.) aporta su **capa de contrato/adaptador** que traduce sus bytes SysEx/NRPN y restricciones de modo hardware vs. modo ampliado (`AbyssMind`, `MS2000+`, etc.).
+
+- [x] **`T4.0` — Unificación de nomenclatura de motores (`ABD ...` vs. sin prefijo):** aplicar el criterio acordado en `getEngineDisplayName()` (C++ `ABDShared::SynthEngines`), `engineMetadata.js` y `McxEngineCatalogDefaults.ts`, y recompilar WASM + bundle `ABDMCX0X`. (`2026-11-30`)
+- [x] **`T4.1` — Arpegiador canónico aséptico (`abd::synth::GrooveArpeggiator`):** (`2026-11-30`)
+  - Añadidos los 4 motivos DeepMind 12 (`UpInv`, `DownInv`, `UpAlt`, `DownAlt`) y override opcional `setStepRateHz(float)` agnóstico (sin tablas NRPN).
+  - Mantenido intacto el adaptador existente de `ABDMS2000` ([`ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h`](../ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h)).
+  - Migrado [`ABDEep/Source/DSP/Arpeggiator.h`](../ABDEep/Source/DSP/Arpeggiator.h) a contrato hardware `DeepMindArpAdapter` sobre `GrooveArpeggiator` (NRPN `155–164`, 11 modos, `arp_pattern` 0–64 conectado en `SynthEngine_Parameters_Synth.cpp`, y corrección de timing sample-accurate sin retraso de bloque ni paso 0 recortado a la mitad). El antiguo `abd::synth::Arpeggiator` permanece como header de compatibilidad hasta completar `T4.2`.
+- [x] **`T4.2` — Secuenciador de modulación aséptico (`abd::synth::ControlSequencer`):** (`2026-11-30`)
+  - Desacoplado el núcleo con `setStepQuarters(float)` y `setStepRateHz(float)` agnósticos, `setStraightSwing(bool)`, direcciones (`Forward`, `Backward`, `Bounce`, `Random`), `SmoothLinear` / `Step` / `SlewExponential`, `OneShot` configurable y `advanceBlock(int)`.
+  - Migrado [`ABDEep/Source/DSP/ControlSequencer.h`](../ABDEep/Source/DSP/ControlSequencer.h) a contrato hardware `DeepMindControlSeqAdapter` (tabla NRPN `117–154`, 16 divisores, 1–32 pasos bipolares).
+  - Migrado [`ABDMS2000/Source/DSP/Sequencer/ModSequencer.h`](../ABDMS2000/Source/DSP/Sequencer/ModSequencer.h) y [`ModSequencer.cpp`](../ABDMS2000/Source/DSP/Sequencer/ModSequencer.cpp) para delegar sus 6 pistas (2 timbres × 3 filas A/B/C, 1–16 pasos) en `abd::synth::ControlSequencer`, conservando intacto su contrato hardware (`ModSeqDest` de 31 destinos, `KeySync`, bytes `52..107`).
+- [x] **`T4.3` — Motor de acordes canónico aséptico (`abd::synth::ChordEngine`):** (`2026-11-30`)
+  - Promovido `McxChordEngine` a [`ABDShared/Code/SynthCore/ChordEngine.h`](Code/SynthCore/ChordEngine.h) y [`ChordEngine.cpp`](Code/SynthCore/ChordEngine.cpp) (C++20 puro, RT-safe, aséptico), añadiendo `expandIntervals(...)` para intervalos libres y mapa por tecla `setKeyTriggerSlot` / `getKeyTriggerSlot`.
+  - Convertido [`ABDMCX0X/Source/Sequencer/McxChordEngine.h`](../ABDMCX0X/Source/Sequencer/McxChordEngine.h) y [`McxChordEngine.cpp`](../ABDMCX0X/Source/Sequencer/McxChordEngine.cpp) en shim fino hacia `abd::synth::ChordEngine`.
+  - Creado el contrato hardware [`ABDEep/Source/DSP/DeepMindChordAdapter.h`](../ABDEep/Source/DSP/DeepMindChordAdapter.h) (`Memory` / `Major`..`7th`, captura y acceso al motor ampliado para `AbyssMind`, listo también para `ABDMS2000`).
+- [x] **`T4.4` — Completar paridad en `AbyssMindSoundEngine` (`ABDShared::AbyssMindSynth` / `ABDMCX0X`):** (`2026-11-30`)
+  - Integrado el BBD Stereo Chorus puro (`abd::dsp::Chorus` de `ABDShared::DspEffects`) en `renderBlock`, matriz de modulación de 8 buses (`mod.<0..7>.{source,destination,depth}`), 12 presets de fábrica y cargador de SysEx DeepMind 12 (`loadDeepMindSysEx`) sin depender de JUCE.
+- [x] **`T4.5` — Sub-pestañas profundas `Edit` (`osc`, `vcf`, `env`, `lfo`, `poly`) en `AbyssMind`:** (`2026-11-30`)
+  - Añadida pestaña `Edit` en `AbyssMindEnginePanel` con 5 sub-pestañas `UnitKit` (`createKitSubTabs`) y enlazados en `AbyssMindSoundEngine` los parámetros profundos de `SynthVoiceParams` (`oscSync`, `osc1Range`/`osc2Range`, `vcfVoicingMode`, `vcfMoogSubMode`/`vcfKorgSubMode`, `vcfOversample`, `env3*`, `triggerMode`, `lfo2*`, `portaMode`, `pitchBendUp/Down`, `vcaVelSens`, `driftRate`), manteniendo intacto el panel hardware de `ABDEep`.
+- [ ] **`T4.6` — Gestión de librerías externas de presets (`.syx` / `.abdbank`):** importar, previsualizar y organizar bancos de terceros sobre el navegador de presets `UnitKit`.

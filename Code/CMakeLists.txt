@@ -85,6 +85,7 @@ add_library(ABDShared_SynthCore STATIC
     SynthCore/GrooveArpeggiator.cpp
     SynthCore/GrooveArpeggiatorPatterns.cpp
     SynthCore/ControlSequencer.cpp
+    SynthCore/ChordEngine.cpp
     SynthCore/LfoAnalog.cpp
     SynthCore/EnvelopeAnalog.cpp
     SynthCore/DriftEngine.cpp
@@ -104,6 +105,7 @@ target_compile_features(ABDShared_SynthCore PUBLIC cxx_std_20)
 # de los consumidores.
 target_sources(ABDShared_SynthCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/GrooveArpeggiator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ChordEngine.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/JunoLfoProfile.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/JunoDcoLfoDepth.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/StickPlayer.h

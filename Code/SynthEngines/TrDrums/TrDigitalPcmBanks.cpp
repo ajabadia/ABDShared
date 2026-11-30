@@ -1,5 +1,5 @@
 #include "TrDigitalPcmBanks.h"
-#include "TrP4PcmGenerators.h"
+#include "TrDrumsRomSampleLoader.h"
 
 #include <algorithm>
 #include <cmath>
@@ -23,16 +23,9 @@ void TrDigitalPcmBanks::prepare(double sampleRate) noexcept
 {
     if (!pcm_) pcm_ = std::make_unique<PcmTable>();
     sampleRate_ = (sampleRate > 1000.0) ? sampleRate : 44100.0;
-    generate707(sampleRate_);
-    generate727(sampleRate_);
-    generate505(sampleRate_);
-    generate626(sampleRate_);
-    for (int p = 0; p < kPadCount; ++p)
-    {
-        generateSp12Pad((*pcm_)[4][p].data(), p, sampleRate_);
-        generateDmxPad((*pcm_)[5][p].data(), p, sampleRate_);
-        generateRz1Pad((*pcm_)[6][p].data(), p, sampleRate_);
-    }
+    for (int m = 0; m < kModelCount; ++m)
+        for (int p = 0; p < kPadCount; ++p)
+            loadTrDrumsRomSample(m, p, (*pcm_)[m][p].data(), kMaxFrames, sampleRate_);
     reset();
 }
 

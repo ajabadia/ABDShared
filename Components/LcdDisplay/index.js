@@ -14,3 +14,8 @@ export {
 export {
   SevenSegmentDisplay,
 } from './SevenSegmentDisplay.js';
+
+export {
+  createDisplayStateBus,
+  midiNoteToName,
+} from './displayStateBus.js';

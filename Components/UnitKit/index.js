@@ -58,7 +58,14 @@ export {
   evaluateWhen,
   mountKitBlock,
 } from './unitKitBlocks.js';
+export {
+  resolveBlocksForLayout,
+  mountKitBlockGroup,
+  mountKitBlockSubTabs,
+} from './unitKitBlockLayout.js';
 
 export { UnitEngineShell, createManifestEnginePanel } from './unitEngineShell.js';
 export { UnitFxShell, createKitFxFaceplate } from './unitFxShell.js';
 export { StandaloneSynthShell, createStandaloneSynthShell } from './unitStandaloneShell.js';
+export { createDisplayStateBus, midiNoteToName } from '../LcdDisplay/displayStateBus.js';
+export { mountKitVoiceLeds, mountKitTrafficCounters, bindDisplayBusToLcd } from './unitKitMetrology.js';

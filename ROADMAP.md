@@ -2,7 +2,7 @@
 
 > **Tipo:** Seguimiento (plan maestro del repositorio `ABDShared`)  
 > **Alcance:** Suite `ABDSynths` (`ABDMCX0X`, `ABDOmegaUnified`, `ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`)  
-> **Estado (`2026-11-30`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.6`) completado** · **Bloque 5 (`T5.1`..`T5.5`) en curso**  
+> **Estado (`2026-12-01`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.6`) completado** · **Bloque 5 (`T5.1`..`T5.6`) en curso**  
 > **Documentos de referencia:** [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · [`Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md`](Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) · [`Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)
 
 ---
@@ -90,7 +90,8 @@
 ### Bloque 5 — Adopción del Sistema de Bloques `UnitKit`, Integración Viva `ABDBankManager` y Consolidación de Suite
 
 - [x] **`T5.1`** — Materialización de `ABDBankManager` (`WebUI/abdbank/root.html`, `sync:abdbank`) e hidratación automática de bancos SysEx desde `<workingDirectory>/Banks/` en `ABDMCX0X` (`McxNativeSysexBankHydrator.ts`). (`2026-11-30`)
-- [ ] **`T5.2`** — Activación visual del sistema de bloques `UnitKit` (`abyssMindBlocks.js` + `abdeep_abyssmind_host.js`) en el panel principal de `ABDEep` (faders verticales + drawer lateral `EDIT`).
-- [ ] **`T5.3`** — Adopción de bloques declarativos expandibles (`unitKitBlocks.js` con chevron SVG + `when`) en los motores principales de `ABDMCX0X` (`MS2000`, `LA-50`/`CM-32L`, `JV-880`, `TB-303`, `Minimoog`).
-- [ ] **`T5.4`** — Puentes CRUD `ABDBankManager` para el resto de motores SysEx (`JV-880`, `MS2000`, `CZ-101`, `JUNiO601`) y pruebas E2E de ida y vuelta `.syx`/`.abdbank`.
-- [ ] **`T5.5`** — Auditoría final de suite: límites `< 200L`, `0 #hex`/`rgb` en CSS, paridad Claro/Oscuro y smoke tests de build.
+- [x] **`T5.2`** — **(Parte 1)** Rediseño semántico `UnitKit v2` (taxonomía completa `continuous`/`boolean`/`choice`/`select`/`meter`/`display`/`action`, sub-instancias con `instanceLayout: 'switcher' | 'split'` e infraestructura de sub-pestañas lista para futuros sintes, icono SVG de 2 estados `Sliders / Ajuste fino`) + unificación 1:1 de los 7 bloques de síntesis de `AbyssMind` / `ABDEep` (`osc`, `vcf`, `vca`, `hpf`, `env`, `lfo`, `poly`). (`2026-12-01`)
+- [x] **`T5.3`** — **(Parte 3)** Bus de estados de pantalla (`DisplayStateBus` con los 7 estados del LCD de `ABDEep` sobre `LcdDisplay`) + bloque `Programmer` e indicadores de metrología (`mountKitVoiceLeds`, `mountKitTrafficCounters`, `bindDisplayBusToLcd`, `abdeep_display_host.js`). (`2026-12-01`)
+- [ ] **`T5.4`** — **(Parte 2)** Ampliación de los componentes generales de performance en `ABDShared` (`GrooveArpeggiatorModal` con rejilla 32 pasos y 64 patrones, `ControlSequencerModal` 32 pasos bipolares DOM/Canvas, `ChordModal`) para cubrir al 100 % la funcionalidad de `ABDEep` antes de sustituir sus modales particulares.
+- [ ] **`T5.5`** — Adopción de bloques declarativos `UnitKit v2` en el resto de motores principales de `ABDMCX0X` (`MS2000`, `LA-50`/`CM-32L`, `JV-880`, `TB-303`, `Minimoog`) y puentes CRUD `ABDBankManager`.
+- [ ] **`T5.6`** — Auditoría final de suite: límites `< 200L`, `0 #hex`/`rgb` en CSS, paridad Claro/Oscuro y smoke tests de build.

@@ -10,10 +10,18 @@ export { ABYSSMIND_BLOCK_ROWS };
 
 export const ABYSSMIND_ARCHETYPES = Object.freeze(['any', 'pad', 'bass', 'lead', 'brass', 'keys']);
 
+const flattenBlockSpecs = (sec) => [
+  ...(sec.basic || []),
+  ...(sec.sharedBasic || []),
+  ...(sec.expanded || []),
+  ...(sec.sharedExpanded || []),
+  ...((sec.instances || []).flatMap((i) => [...(i.basic || []), ...(i.expanded || [])])),
+];
+
 export const ABYSSMIND_SYNTH_ROWS = Object.freeze(
   ABYSSMIND_BLOCK_ROWS.map((row) => ({
     row: row.row,
-    sections: row.sections.map((b) => ({ ...b, params: b.basic })),
+    sections: row.sections.map((b) => ({ ...b, params: flattenBlockSpecs(b) })),
   })),
 );
 
@@ -27,10 +35,7 @@ export const ABYSSMIND_MANIFEST = Object.freeze({
 });
 
 export const ABYSSMIND_PARAM_SPECS = Object.freeze(
-  ABYSSMIND_MANIFEST.sections.flatMap((s) => [
-    ...s.basic,
-    ...(s.expanded || []),
-  ]),
+  ABYSSMIND_MANIFEST.sections.flatMap((s) => s.params),
 );
 
 const rnd = (min, max) => min + Math.random() * (max - min);

@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /**
  * ABDShared — tests/abyssMindEnginePanel.test.js
- * Verifies unified responsive AbyssMind UI (7 synthesis modules, 8 Mod Matrix buses, telemetry strip, standalone mode).
- * Strictly < 200 lines.
+ * Verifies unified 7-module AbyssMind UnitKit v2 UI (3 top + 4 bottom, sub-instances,
+ * 2-state tune-sliders button, 8 Mod Matrix buses, telemetry strip, standalone mode).
+ * Strictly < 150 lines.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -17,8 +18,10 @@ function createMockAbyssMindBridge() {
   const state = {
     pulseWidth: 0.5, osc1Saw: 1, osc1Pulse: 1, osc2Level: 0.45, osc2Pitch: 0, subLevel: 0, noiseLevel: 0,
     vcfModel: 0, cutoffHz: 4200, resonance: 0.35, filterEnvOct: 1.5, drive: 0.1,
-    hpfCutoff: 40, level: -6, pan: 0, attack: 0.01, decay: 0.3, sustain: 0.7, release: 0.35,
-    lfoRate: 2, lfoDepth: 0.1, lfo1Bipolar: 1, lfo2Bipolar: 1, chorusSend: 0.3, portaTime: 0, voiceDrift: 0.08, paramDrift: 0.05,
+    hpfBassBoost: 0, hpfCutoff: 40, vcaMode: 0, level: -6, pan: 0,
+    attack: 0.01, decay: 0.3, sustain: 0.7, release: 0.35,
+    lfoRate: 2, lfo1Depth: 1, lfoDepth: 0.1, lfo1Bipolar: 1, lfo2Bipolar: 1, chorusSend: 0.3,
+    portaTime: 0, voiceDrift: 0.08, paramDrift: 0.05,
   };
   return {
     getDescriptor: () => ({ typeId: 'abyssmind_synth', displayName: 'AbyssMind', supportsDrumMode: false, supportsBankArchives: false }),
@@ -31,26 +34,18 @@ function createMockAbyssMindBridge() {
   };
 }
 
-describe('AbyssMindEnginePanel (Unified Responsive UnitKit SSOT)', () => {
+describe('AbyssMindEnginePanel (Unified 7-Module UnitKit v2 SSOT)', () => {
   let host;
 
-  beforeEach(() => {
-    host = document.createElement('div');
-    document.body.appendChild(host);
-  });
+  beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); });
+  afterEach(() => { host.remove(); });
 
-  afterEach(() => {
-    host.remove();
-  });
+  it('mounts 7 real synthesis modules in 2 rows (3 top + 4 bottom), 8 Mod Matrix buses, telemetry & 0 keyboards', () => {
+    const panel = mountEnginePanel(host, createMockAbyssMindBridge(), { locale: 'es' });
 
-  it('mounts 11 synthesis blocks in 3 rows (4+4+3), 8 Mod Matrix buses, telemetry strip and 0 embedded keyboards', () => {
-    const bridge = createMockAbyssMindBridge();
-    const panel = mountEnginePanel(host, bridge, { locale: 'es' });
-
-    expect(host.querySelector('[data-row="top"]')?.querySelectorAll('.abyssmind-module-card')).toHaveLength(4);
-    expect(host.querySelector('[data-row="mid"]')?.querySelectorAll('.abyssmind-module-card')).toHaveLength(4);
-    expect(host.querySelector('[data-row="bottom"]')?.querySelectorAll('.abyssmind-module-card')).toHaveLength(3);
-    expect(host.querySelectorAll('.abyssmind-module-card')).toHaveLength(11);
+    expect(host.querySelector('[data-row="top"]')?.querySelectorAll('.abyssmind-module-card')).toHaveLength(3);
+    expect(host.querySelector('[data-row="bottom"]')?.querySelectorAll('.abyssmind-module-card')).toHaveLength(4);
+    expect(host.querySelectorAll('.abyssmind-module-card')).toHaveLength(7);
     expect(host.querySelectorAll('.abyssmind-mod-row')).toHaveLength(8);
     expect(host.querySelector('[data-el="abyssmind-lcd"]')?.textContent).toBe('AbyssMind Init');
     expect(host.querySelectorAll('.abyssmind-voice-led')).toHaveLength(12);
@@ -63,7 +58,7 @@ describe('AbyssMindEnginePanel (Unified Responsive UnitKit SSOT)', () => {
     panel.destroy();
   });
 
-  it('updates LCD on control touch, sends Mod Matrix bus edits cleanly, and randomizes via RND PTCH', () => {
+  it('updates LCD on control touch, sends Mod Matrix bus edits, and randomizes via RND PTCH', () => {
     const bridge = createMockAbyssMindBridge();
     const panel = createAbyssMindEnginePanel(host, bridge, { locale: 'en' });
 
@@ -81,30 +76,37 @@ describe('AbyssMindEnginePanel (Unified Responsive UnitKit SSOT)', () => {
     panel.destroy();
   });
 
-  it('mounts clean hostless synth surface without header or telemetry strip for ABDEep standalone reuse', () => {
-    const bridge = createMockAbyssMindBridge();
-    const surface = createAbyssMindSynthSurface(host, bridge, { locale: 'en' });
+  it('mounts clean hostless synth surface without header or telemetry strip for ABDEep reuse', () => {
+    const surface = createAbyssMindSynthSurface(host, createMockAbyssMindBridge(), { locale: 'en' });
     expect(host.querySelector('[data-shell="header"]')).toBeNull();
     expect(host.querySelector('.abyssmind-telemetry-bar')).toBeNull();
-    expect(surface.synthView.el.querySelectorAll('.abyssmind-module-card')).toHaveLength(11);
+    expect(surface.synthView.el.querySelectorAll('.abyssmind-module-card')).toHaveLength(7);
     surface.destroy();
   });
 
-  it('expands blocks inline via SVG chevron and toggles reactive `when` controls on vcfModel change', () => {
-    const bridge = createMockAbyssMindBridge();
-    const panel = createAbyssMindEnginePanel(host, bridge, { locale: 'es' });
+  it('switches internal instances (OSC 1/2, ENV VCA/VCF/MOD), toggles 2-state detail button & evaluates vcfModel `when`', () => {
+    const panel = createAbyssMindEnginePanel(host, createMockAbyssMindBridge(), { locale: 'es' });
 
-    const hpfExpandBtn = host.querySelector('[data-block="hpf"] [data-block-expand="hpf"]');
-    const hpfExpanded = host.querySelector('[data-block="hpf"] .abd-kit-block-expanded');
-    expect(hpfExpandBtn).not.toBeNull();
-    expect(hpfExpandBtn.querySelector('svg')).not.toBeNull();
-    expect(hpfExpanded.hidden).toBe(true);
+    const oscBlock = host.querySelector('[data-block="osc"]');
+    expect(oscBlock.querySelector('[data-instance-pane="osc1"]').hidden).toBe(false);
+    expect(oscBlock.querySelector('[data-instance-pane="osc2"]').hidden).toBe(true);
+    oscBlock.querySelector('[data-instance-id="osc2"]').click();
+    expect(oscBlock.querySelector('[data-instance-pane="osc1"]').hidden).toBe(true);
+    expect(oscBlock.querySelector('[data-instance-pane="osc2"]').hidden).toBe(false);
+    expect(oscBlock.querySelector('[data-param-id="noiseLevel"]')).not.toBeNull();
 
-    hpfExpandBtn.click();
-    expect(hpfExpanded.hidden).toBe(false);
-    const bassBoostCell = hpfExpanded.querySelector('[data-param-id="hpfBassBoost"] input[type="checkbox"], [data-param-id="hpfBassBoost"] button');
-    bassBoostCell.click();
-    expect(bridge.setParam).toHaveBeenCalledWith('hpfBassBoost', expect.any(Number));
+    const envBlock = host.querySelector('[data-block="env"]');
+    envBlock.querySelector('[data-instance-id="env2"]').click();
+    expect(envBlock.querySelector('[data-instance-pane="env2"]').hidden).toBe(false);
+
+    const vcfBtn = host.querySelector('[data-block="vcf"] [data-block-expand="vcf"]');
+    const vcfExpanded = host.querySelector('[data-block="vcf"] .abd-kit-block-expanded');
+    expect(vcfBtn.dataset.iconState).toBe('closed');
+    expect(vcfExpanded.hidden).toBe(true);
+
+    vcfBtn.click();
+    expect(vcfBtn.dataset.iconState).toBe('open');
+    expect(vcfExpanded.hidden).toBe(false);
 
     const vcfVoicing = host.querySelector('[data-block="vcf"] [data-param-id="vcfVoicingMode"]');
     const vcfMoog = host.querySelector('[data-block="vcf"] [data-param-id="vcfMoogSubMode"]');

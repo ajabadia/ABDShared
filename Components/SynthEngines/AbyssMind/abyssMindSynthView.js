@@ -8,7 +8,7 @@ import {
   UnitBindingScope,
   formatKitValue,
   getSpecDefault,
-  mountKitBlock,
+  mountKitBlockGroup,
   resolveSpecKey,
   resolveSpecLabel,
   resolveUnitContext,
@@ -60,7 +60,10 @@ export class AbyssMindSynthView {
     const opts = {
       locale: this.locale,
       context: this.context,
+      cardIdPrefix: 'abyssmind-',
+      cardClass: 'abyssmind-module-card',
       onOpenDrawer: this.options.onOpenDrawer,
+      onInstanceChange: this.options.onInstanceChange,
       onParamInput: (key, wire, spec) => {
         this.lastValues.set(key, wire);
         this._evaluateAllConditions();
@@ -74,15 +77,11 @@ export class AbyssMindSynthView {
       const rowEl = document.createElement('div');
       rowEl.className = rowDef.row === 'bottom' ? 'abyssmind-row-bottom' : 'abyssmind-row-top';
       rowEl.dataset.row = rowDef.row;
-      for (const sec of rowDef.sections) {
-        const blockApi = mountKitBlock(rowEl, this.scope, this.bridge, sec, {
-          ...opts,
-          cardId: `abyssmind-${sec.id}`,
-          cardClass: 'abyssmind-module-card',
-        });
-        blockApi.card.cardEl.dataset.module = sec.id;
-        this.blocks.push(blockApi);
+      const grp = mountKitBlockGroup(rowEl, this.scope, this.bridge, rowDef.sections, opts);
+      for (const blockApi of grp.blocks) {
+        blockApi.card.cardEl.dataset.module = blockApi.card.cardEl.dataset.block || '';
       }
+      this.blocks.push(...grp.blocks);
       this.el.appendChild(rowEl);
     }
     this._evaluateAllConditions();

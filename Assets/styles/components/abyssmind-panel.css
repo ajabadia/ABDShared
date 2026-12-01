@@ -16,8 +16,8 @@
   align-items: stretch;
 }
 
-.abyssmind-row-top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.abyssmind-row-bottom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.abyssmind-row-top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.abyssmind-row-bottom { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .abyssmind-module-card .abd-kit-controls {
   justify-content: center;

@@ -75,7 +75,6 @@ export function mountKitKnob(host, scope, bridge, spec, options = {}) {
   }, (delta) => knob.setModulation?.(delta));
   return { cell, knob, valEl };
 }
-
 export function mountKitToggle(host, scope, bridge, spec, options = {}) {
   const locale = options.locale === 'es' ? 'es' : 'en';
   const ctx = options.context || resolveUnitContext(options.unitId, options);
@@ -95,7 +94,6 @@ export function mountKitToggle(host, scope, bridge, spec, options = {}) {
   scope?.register(key, tog, (v) => tog.setValue?.(fromEng(v) >= 0.5));
   return { cell, control: tog };
 }
-
 export function mountKitSelect(host, scope, bridge, spec, options = {}) {
   const locale = options.locale === 'es' ? 'es' : 'en';
   const ctx = options.context || resolveUnitContext(options.unitId, options);
@@ -175,7 +173,7 @@ export function mountKitSlider(host, scope, bridge, spec, options = {}) {
 
 export function mountKitSpecCell(host, scope, bridge, spec, options = {}) {
   const ctx = options.context || resolveUnitContext(options.unitId, options);
-  const kind = ctx.resolveControlKind ? ctx.resolveControlKind(spec) : (spec.kind || 'knob');
+  const kind = ctx.resolveControlKind ? ctx.resolveControlKind(spec, options.zone) : (spec.kind || 'knob');
   if (kind === 'toggle' || kind === 'switch') return mountKitToggle(host, scope, bridge, spec, options);
   if (kind === 'select') return mountKitSelect(host, scope, bridge, spec, options);
   if (kind === 'segmented' || kind === 'wave' || kind === 'range') return mountKitSegmented(host, scope, bridge, spec, options);

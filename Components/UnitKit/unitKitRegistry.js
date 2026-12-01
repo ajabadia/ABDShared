@@ -27,16 +27,23 @@ const CANONICAL_COMPONENTS = Object.freeze({
 
 const DEFAULT_CONTROL_MAP = Object.freeze({
   continuous: 'knob',
+  boolean: 'toggle',
   toggle: 'toggle',
   choice: 'segmented',
+  select: 'select',
   discrete: 'select',
+  meter: 'status-pill',
+  display: 'lcd',
+  action: 'button',
 });
 
 const DEFAULT_STATE = {
   skin: 'ms2000',
   showKnobValue: true,
   expandMode: 'inline',
+  instanceLayout: 'switcher',
   controlMap: { ...DEFAULT_CONTROL_MAP },
+  expandedControlMap: {},
   knobSizes: {
     xs: 28,
     sm: 34,
@@ -57,7 +64,9 @@ export function getUnitKitDefaults() {
     skin: DEFAULT_STATE.skin,
     showKnobValue: DEFAULT_STATE.showKnobValue,
     expandMode: DEFAULT_STATE.expandMode,
+    instanceLayout: DEFAULT_STATE.instanceLayout,
     controlMap: { ...DEFAULT_STATE.controlMap },
+    expandedControlMap: { ...DEFAULT_STATE.expandedControlMap },
     knobSizes: { ...DEFAULT_STATE.knobSizes },
     faderSizes: { ...DEFAULT_STATE.faderSizes },
   };
@@ -67,8 +76,12 @@ export function configureUnitKitDefaults(partial = {}) {
   if (typeof partial.skin === 'string' && partial.skin) DEFAULT_STATE.skin = partial.skin;
   if (typeof partial.showKnobValue === 'boolean') DEFAULT_STATE.showKnobValue = partial.showKnobValue;
   if (typeof partial.expandMode === 'string' && partial.expandMode) DEFAULT_STATE.expandMode = partial.expandMode;
+  if (typeof partial.instanceLayout === 'string' && partial.instanceLayout) DEFAULT_STATE.instanceLayout = partial.instanceLayout;
   if (partial.controlMap && typeof partial.controlMap === 'object') {
     DEFAULT_STATE.controlMap = { ...DEFAULT_STATE.controlMap, ...partial.controlMap };
+  }
+  if (partial.expandedControlMap && typeof partial.expandedControlMap === 'object') {
+    DEFAULT_STATE.expandedControlMap = { ...DEFAULT_STATE.expandedControlMap, ...partial.expandedControlMap };
   }
   if (partial.knobSizes && typeof partial.knobSizes === 'object') {
     for (const k of ['xs', 'sm', 'md', 'lg']) {
@@ -109,10 +122,16 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
   const skin = callOptions.skin || reg.skin || DEFAULT_STATE.skin;
   const showKnobValue = callOptions.showKnobValue ?? reg.showKnobValue ?? DEFAULT_STATE.showKnobValue;
   const expandMode = callOptions.expandMode || reg.expandMode || DEFAULT_STATE.expandMode;
+  const instanceLayout = callOptions.instanceLayout || reg.instanceLayout || DEFAULT_STATE.instanceLayout;
   const controlMap = {
     ...DEFAULT_STATE.controlMap,
     ...(reg.controlMap || {}),
     ...(callOptions.controlMap || {}),
+  };
+  const expandedControlMap = {
+    ...DEFAULT_STATE.expandedControlMap,
+    ...(reg.expandedControlMap || {}),
+    ...(callOptions.expandedControlMap || {}),
   };
   const knobSizes = {
     ...DEFAULT_STATE.knobSizes,
@@ -134,17 +153,20 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
     skin,
     showKnobValue,
     expandMode,
+    instanceLayout,
     controlMap,
+    expandedControlMap,
     knobSizes,
     faderSizes,
-    resolveControlKind(spec = {}) {
+    resolveControlKind(spec = {}, zone = 'basic') {
       if (spec.kind) return spec.kind;
       const inferredRole = spec.isSwitch
         ? 'toggle'
         : (spec.choices ? (spec.choices.length <= 4 && (spec.segmented || spec.role === 'choice') ? 'choice' : 'discrete') : 'continuous');
       const role = spec.role || inferredRole;
-      let resolved = controlMap[role];
-      if (!resolved) resolved = controlMap[inferredRole] || 'knob';
+      const alias = role === 'boolean' ? 'toggle' : (role === 'select' ? 'discrete' : role);
+      const map = zone === 'expanded' ? { ...controlMap, ...expandedControlMap } : controlMap;
+      const resolved = map[role] || map[alias] || map[inferredRole] || 'knob';
       if (resolved === 'segmented' && Array.isArray(spec.choices) && spec.choices.length > 4) return 'select';
       return resolved;
     },

@@ -5,7 +5,12 @@
  * Strictly < 200 lines. 0 #hex/rgb literals.
  */
 
-import { UnitEngineShell } from '../../UnitKit/index.js';
+import {
+  UnitEngineShell,
+  bindDisplayBusToLcd,
+  createDisplayStateBus,
+  mountKitVoiceLeds,
+} from '../../UnitKit/index.js';
 import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { ABYSSMIND_ARCHETYPES, ABYSSMIND_MANIFEST, randomizeAbyssMindPatch } from './abyssMindParamSpecs.js';
 import { AbyssMindSynthView } from './abyssMindSynthView.js';
@@ -22,7 +27,11 @@ export class AbyssMindEnginePanel {
     this.synthView = null;
     this.modView = null;
     this.lcdEl = null;
-    this.voiceLeds = [];
+    this.displayBus = createDisplayStateBus({
+      idleTitle: this.bridge?.getPresetName?.() || ABYSSMIND_MANIFEST.defaultPresetName,
+    });
+    this.unsubLcd = null;
+    this.voiceLedsApi = null;
     this.compareBtn = null;
     this.compareSavedPatch = null;
 
@@ -38,6 +47,7 @@ export class AbyssMindEnginePanel {
       ...(options.skin ? { skin: options.skin } : {}),
       ...(options.controlMap ? { controlMap: options.controlMap } : {}),
       ...(options.expandMode ? { expandMode: options.expandMode } : {}),
+      ...(options.instanceLayout ? { instanceLayout: options.instanceLayout } : {}),
       panelClass: 'abyssmind-panel',
       defaultPresetName: ABYSSMIND_MANIFEST.defaultPresetName,
       defaultCategoryId: ABYSSMIND_MANIFEST.defaultCategoryId,
@@ -51,15 +61,16 @@ export class AbyssMindEnginePanel {
         this.modView?.sync(state);
         if (Array.isArray(state?.voices)) this.setVoiceStates(state.voices);
         const presetName = this.bridge?.getPresetName?.() || state?.presetName;
-        if (presetName && this.lcdEl) this.lcdEl.textContent = presetName;
+        if (presetName) this.displayBus?.setIdle(presetName);
       },
       onParamVisual: (key, value) => this.synthView?.setParamVisual(key, value),
       onModulation: (key, normDelta) => this.synthView?.setModulation(key, normDelta),
       onDestroyChildren: () => {
         this.synthView?.destroy(); this.synthView = null;
         this.modView?.destroy(); this.modView = null;
+        this.unsubLcd?.(); this.unsubLcd = null;
+        this.voiceLedsApi?.destroy(); this.voiceLedsApi = null;
         this.lcdEl = null;
-        this.voiceLeds = [];
         this.compareBtn = null;
       },
     });
@@ -75,8 +86,10 @@ export class AbyssMindEnginePanel {
     }
     this.synthView = new AbyssMindSynthView(shell.getPane('synth'), this.bridge, {
       ...opts,
+      onOpenDrawer: this.options.onOpenDrawer,
+      onInstanceChange: this.options.onInstanceChange,
       onParamTouch: (lbl, fmt) => {
-        if (this.lcdEl) this.lcdEl.textContent = `${lbl}: ${fmt}`;
+        this.displayBus?.showParam('SYNTH', lbl, fmt);
       },
     });
     this.modView = new AbyssMindModMatrixView(shell.getPane('modmatrix'), this.bridge, opts);
@@ -89,20 +102,10 @@ export class AbyssMindEnginePanel {
     this.lcdEl = document.createElement('div');
     this.lcdEl.className = 'abyssmind-lcd';
     this.lcdEl.dataset.el = 'abyssmind-lcd';
-    this.lcdEl.textContent = this.bridge?.getPresetName?.() || ABYSSMIND_MANIFEST.defaultPresetName;
+    this.unsubLcd?.();
+    this.unsubLcd = bindDisplayBusToLcd(this.displayBus, this.lcdEl, { variant: 'compact' });
 
-    const leds = document.createElement('div');
-    leds.className = 'abyssmind-voice-leds';
-    leds.setAttribute('aria-label', 'Voice activity');
-    this.voiceLeds = [];
-    for (let i = 0; i < 12; i++) {
-      const led = document.createElement('span');
-      led.className = 'abyssmind-voice-led';
-      led.dataset.el = `voice-led-${i}`;
-      led.textContent = String(i + 1);
-      leds.appendChild(led);
-      this.voiceLeds.push(led);
-    }
+    this.voiceLedsApi = mountKitVoiceLeds(null, { count: 12 });
 
     const archSel = document.createElement('select');
     archSel.className = 'abd-engine-select abyssmind-arch-select';
@@ -120,7 +123,7 @@ export class AbyssMindEnginePanel {
       this.compareSavedPatch = null;
       this.compareBtn?.setAttribute('aria-pressed', 'false');
       this.synthView?.applyPatch(next);
-      if (this.lcdEl) this.lcdEl.textContent = `RND: ${archSel.value.toUpperCase()}`;
+      this.displayBus?.showClipboard('RND', archSel.value.toUpperCase());
     });
 
     this.compareBtn = document.createElement('button');
@@ -131,7 +134,7 @@ export class AbyssMindEnginePanel {
     this.compareBtn.textContent = 'Compare';
     this.compareBtn.addEventListener('click', () => this._toggleCompare());
 
-    strip.append(this.lcdEl, leds, archSel, rndBtn, this.compareBtn);
+    strip.append(this.lcdEl, this.voiceLedsApi.el, archSel, rndBtn, this.compareBtn);
     hostEl.appendChild(strip);
   }
 
@@ -140,10 +143,8 @@ export class AbyssMindEnginePanel {
     const current = this.synthView.getSnapshot();
     if (!this.compareSavedPatch) {
       this.compareSavedPatch = current;
-      const initPatch = randomizeAbyssMindPatch('any');
-      Object.keys(initPatch).forEach((k) => { initPatch[k] = current[k]; });
       this.compareBtn.setAttribute('aria-pressed', 'true');
-      if (this.lcdEl) this.lcdEl.textContent = 'COMPARE: A';
+      this.displayBus?.showClipboard('COMPARE', 'A');
       return;
     }
     const restored = this.compareSavedPatch;
@@ -151,13 +152,11 @@ export class AbyssMindEnginePanel {
     this.synthView.applyPatch(restored);
     const active = this.compareBtn.getAttribute('aria-pressed') === 'true';
     this.compareBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
-    if (this.lcdEl) this.lcdEl.textContent = active ? 'COMPARE: B' : 'COMPARE: A';
+    this.displayBus?.showClipboard('COMPARE', active ? 'B' : 'A');
   }
 
   setVoiceStates(states = []) {
-    for (let i = 0; i < this.voiceLeds.length; i++) {
-      this.voiceLeds[i].classList.toggle('is-active', Boolean(states[i]));
-    }
+    this.voiceLedsApi?.setStates(states);
   }
 
   syncFromBridge() { this.shell.syncFromBridge(); }
@@ -165,7 +164,11 @@ export class AbyssMindEnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createAbyssMindEnginePanel(container, bridge, options = {}) {

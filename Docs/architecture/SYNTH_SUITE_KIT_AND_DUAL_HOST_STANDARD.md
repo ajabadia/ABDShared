@@ -79,7 +79,30 @@ Todo motor o migración hacia este estándar debe cumplir las siguientes compuer
 
 ---
 
-## 5. Guías Relacionadas
+## 5. Guía Práctica de Integración en un Sintetizador Standalone (Lecciones de Referencia)
+
+Las siguientes reglas recogen lo resuelto durante la adopción real en un sinte standalone (`ABDEep`) y son de cumplimiento obligatorio para cualquier nueva integración (`ABDMS2000`, `ABDJUNiO601`, `ABDCZ101` o futuros instrumentos):
+
+1. **Barra superior (`SynthNavBar`) y temas Oscuro/Claro por familia:**
+   - Montar `createSynthNavBar` con `rightSlot` para HUD/telemetría y `brandPosition: 'right'` cuando la marca deba cerrar el borde derecho.
+   - Separar siempre la **polaridad (`Dark / Light`)** de la **familia de tema** (`parseThemeId` / `resolvePolarityToggle` / `resolveFamilyChange`): cambiar de familia conserva la polaridad vigente, y `View -> Theme` ofrece un conmutador directo Oscuro/Claro más las familias de `themeCatalog.js` (también recomendable un botón rápido Sol/Luna en barra).
+   - Aplicar `data-theme` en `<html>` y `<body>` simultáneamente y mapear los tokens semánticos del host a `--color-*`.
+   - **Regla de `<dialog>` flotantes:** componentes modales sobre `document.body` (`GrooveArpeggiatorModal`, `ControlSequencerModal`, `ModMatrix`) **no** deben congelar su propio `data-theme` (evitar `setAttribute('data-theme', ...)`; usar `removeAttribute('data-theme')` en `syncTheme()`) para heredar cambios de tema en caliente mientras están abiertos.
+2. **`FitStage`, escala CSS y colisiones de estilos legados:**
+   - **Coordenadas escaladas:** los widgets con arrastre (`HardwareFader`) calculan el desplazamiento desde `getBoundingClientRect()` (píxeles en pantalla), pero deben convertir/limitar sus topes visuales con `clientHeight`/`clientWidth` (coordenadas CSS locales) cuando viven dentro de un `FitStage` transformado.
+   - **Modales internos del chasis:** cualquier backdrop contenido dentro del chasis escalado debe usar `position: absolute; inset: 0; width: 100%; height: 100%;` (no `position: fixed; 100vw/100vh`) para centrarse sin salirse del marco.
+   - **Aislamiento de botones y `<select>`:** los estilos globales del host deben excluir explícitamente los prefijos compartidos (`:not([class*="abd-"]):not([class*="nav-"])`), y los `<select>`/`<option>` compartidos deben declararse estilizados con tokens oscuros/claros (`unit-kit-controls.css`, `mod-matrix.css`).
+3. **Gating dinámico Hardware Clásico vs. Modo Extendido:**
+   - Cuando un sinte convive entre fidelidad hardware clásica (`8` slots Mod Matrix, arpegiador sin step-grid ni `Latch`) y un modo ampliado (`32` slots, step-grid 32 pasos), los componentes compartidos se configuran de forma aséptica vía opciones (`ModMatrix.setSlotCount(n)`, `GrooveArpeggiatorModal.setModeOptions({ motifs, rates, maxOctaves, latchModes, showStepGrid })`) sin bifurcar la vista.
+   - Botones de acción opcionales en modales compartidos (`Print -> SEQ`, `Load`, `Save`) deben ocultarse automáticamente si el host no proporciona su callback.
+4. **Persistencia completa de presets, eliminación de parpadeo (FOUC) y build híbrido Vite:**
+   - **Guardado dual (`Save` / `Save As`):** en hosts con parámetros extendidos por encima del SysEx clásico del hardware, persistir `patch.params = { ...parameterCache }` y `patch.model` junto a los bytes `unpackedBytes` hardware.
+   - **Arranque sin flash legado:** vaciar las plantillas HTML antiguas de los Web Components ya migrados (dejando únicamente el contenedor vacío con su `id` y proporción `flex`) y ocultar con `hidden` / `display: none` los nodos proxy legados desde el fotograma 0.
+   - **Empaquetado mixto (`<script>` clásico + ESM):** cada nuevo módulo ESM puente que importe `@abdsynths/shared/*` debe añadirse a `EXTRA_MODULE_ENTRIES` en `vite.build.config.js` para que `vite build` lo incluya en `dist/` y no se copie crudo con bare imports sin resolver.
+
+---
+
+## 6. Guías Relacionadas
 
 - [UNIT_UI_KIT_AND_SHELL_GUIDE.md](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) — API y taxonomía semántica de `UnitKit v2`, shells y `registerUnitOverride`.
 - [LCD_GUIDE.md](../ui-ux/LCD_GUIDE.md) — Estándar `DisplayStateBus` (`P0..P4`) y presentaciones de `mountUniversalLcd`.

@@ -5,18 +5,18 @@
  */
 
 export const ARP_MOTIFS = [
-  { id: 0, code: 'UP', name: 'Up', desc: 'Ascendente' },
-  { id: 1, code: 'DOWN', name: 'Down', desc: 'Descendente' },
-  { id: 2, code: 'ALT1', name: 'Up / Down (Inc)', desc: 'Arriba y Abajo con extremos' },
-  { id: 3, code: 'ALT2', name: 'Up / Down (Exc)', desc: 'Arriba y Abajo sin extremos' },
-  { id: 4, code: 'RANDOM', name: 'Random', desc: 'Aleatorio' },
-  { id: 5, code: 'CHORD', name: 'Chord', desc: 'Acorde Rítmico' },
-  { id: 6, code: 'ORDER', name: 'As Played', desc: 'En orden de pulsación' },
-  { id: 7, code: 'INVERT', name: 'Up / Down Inv', desc: 'Invertido' },
-  { id: 8, code: 'BASS_CHORD', name: 'Bass + Chord', desc: 'Bajo más Acorde' },
-  { id: 9, code: 'OCT_JUMP', name: 'Octave Jump', desc: 'Salto de Octava' },
-  { id: 10, code: 'STRUM_UP', name: 'Strum Up', desc: 'Rasgueo Arriba' },
-  { id: 11, code: 'STRUM_DN', name: 'Strum Down', desc: 'Rasgueo Abajo' },
+  { id: 0, code: 'UP', name: 'Up', desc: 'Ascendente', descEn: 'Ascending' },
+  { id: 1, code: 'DOWN', name: 'Down', desc: 'Descendente', descEn: 'Descending' },
+  { id: 2, code: 'ALT1', name: 'Up / Down (Inc)', desc: 'Arriba y Abajo con extremos', descEn: 'Up & Down (inclusive)' },
+  { id: 3, code: 'ALT2', name: 'Up / Down (Exc)', desc: 'Arriba y Abajo sin extremos', descEn: 'Up & Down (exclusive)' },
+  { id: 4, code: 'RANDOM', name: 'Random', desc: 'Aleatorio', descEn: 'Random order' },
+  { id: 5, code: 'CHORD', name: 'Chord', desc: 'Acorde Rítmico', descEn: 'Rhythmic Chord' },
+  { id: 6, code: 'ORDER', name: 'As Played', desc: 'En orden de pulsación', descEn: 'As played order' },
+  { id: 7, code: 'INVERT', name: 'Up / Down Inv', desc: 'Invertido', descEn: 'Inverted' },
+  { id: 8, code: 'BASS_CHORD', name: 'Bass + Chord', desc: 'Bajo más Acorde', descEn: 'Bass + Chord' },
+  { id: 9, code: 'OCT_JUMP', name: 'Octave Jump', desc: 'Salto de Octava', descEn: 'Octave Jump' },
+  { id: 10, code: 'STRUM_UP', name: 'Strum Up', desc: 'Rasgueo Arriba', descEn: 'Strum Up' },
+  { id: 11, code: 'STRUM_DN', name: 'Strum Down', desc: 'Rasgueo Abajo', descEn: 'Strum Down' },
 ];
 
 export const ARP_RATES = [

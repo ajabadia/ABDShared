@@ -58,6 +58,21 @@ describe('Shared Performance Modals (T5.4 — ABDEep 100% coverage)', () => {
     arp.el.querySelector('[data-act="arp-reset"]').click();
     expect(arp.state.steps[4]).toBe(1);
     expect(arp.state.pattern).toBe(0);
+
+    document.documentElement.setAttribute('data-theme', 'deepmind-light');
+    arp.open(0);
+    expect(arp.el.hasAttribute('data-theme')).toBe(false);
+    expect(arp.el.querySelector('[data-act="print-seq"]')).toBeNull();
+    expect(arp.el.querySelector('[data-act="load-preset"]')).toBeNull();
+
+    arp.setModeOptions({
+      showStepGrid: false,
+      latchModes: [{ id: 0, code: 'OFF', label: 'Off' }, { id: 1, code: 'HOLD', label: 'Hold' }],
+    });
+    expect(arp.el.querySelectorAll('[data-act="arp-step"]')).toHaveLength(0);
+    expect(arp.el.querySelector('[data-act="keySync"]')).not.toBeNull();
+    expect(arp.el.querySelectorAll('[data-act="latch"]')).toHaveLength(2);
+    document.documentElement.removeAttribute('data-theme');
   });
 
   it('ControlSequencerModal supports 32 bipolar steps, Length mute, DOM/Canvas toggle, presets & reset', () => {

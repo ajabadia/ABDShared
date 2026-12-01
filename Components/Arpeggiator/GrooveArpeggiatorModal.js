@@ -120,11 +120,12 @@ export class GrooveArpeggiatorModal {
   }
 
   syncLcd() {
-    const curMotif = ARP_MOTIFS.find((m) => m.id === this.state.motif) || ARP_MOTIFS[0];
+    const motifs = Array.isArray(this.opts.motifs) && this.opts.motifs.length ? this.opts.motifs : ARP_MOTIFS;
+    const curMotif = motifs.find((m) => m.id === this.state.motif) || motifs[0];
     const mEl = this.el.querySelector('#abd-arp-lcd-motif');
     if (mEl) mEl.textContent = `${curMotif.name.toUpperCase()} · ${this.state.rate}`;
     const hEl = this.el.querySelector('#abd-arp-lcd-hint');
-    if (hEl) hEl.textContent = curMotif.desc;
+    if (hEl) hEl.textContent = this.locale === 'es' ? curMotif.desc : (curMotif.descEn || curMotif.desc);
     const swEl = this.el.querySelector('.abd-arp-lcd-swing');
     if (swEl) swEl.textContent = `SWING: ${this.state.swing}%`;
   }
@@ -178,8 +179,12 @@ export class GrooveArpeggiatorModal {
   }
 
   syncTheme() {
-    const theme = document.documentElement.getAttribute('data-theme');
-    if (theme) this.el.setAttribute('data-theme', theme);
+    this.el.removeAttribute('data-theme');
+  }
+
+  setModeOptions(patch = {}) {
+    this.opts = { ...this.opts, ...patch };
+    this.render();
   }
 
   setLocale(locale) { this.locale = locale; this.render(); }

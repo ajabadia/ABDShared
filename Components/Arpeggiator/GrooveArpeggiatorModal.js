@@ -1,11 +1,11 @@
 /**
  * ABDShared — Arpeggiator/GrooveArpeggiatorModal.js
- * Universal Floating Modeless Groove Arpeggiator Dialog.
- * Strict line limit: < 200 lines. 100% tokenized.
+ * Universal Floating Modeless Groove Arpeggiator Dialog (12 motifs, 32-step gate, 64 patterns).
+ * Strictly < 190 lines. 100% tokenized.
  */
 
 import { buildArpeggiatorHtml } from './grooveArpeggiatorViews.js';
-import { DEFAULT_ARP_STATE, ARP_MOTIFS } from './grooveArpeggiatorContract.js';
+import { ARP_MOTIFS, DEFAULT_ARP_STATE, createDefaultArpSteps } from './grooveArpeggiatorContract.js';
 import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
 
 export class GrooveArpeggiatorModal {
@@ -13,7 +13,12 @@ export class GrooveArpeggiatorModal {
     this.opts = options;
     this.partIndex = options.partIndex ?? 0;
     this.locale = options.locale || 'es';
-    this.state = { ...DEFAULT_ARP_STATE, ...options.initialState };
+    this.stepCount = [8, 16, 32].includes(options.stepCount) ? options.stepCount : 32;
+    this.state = {
+      ...DEFAULT_ARP_STATE,
+      ...options.initialState,
+      steps: Array.isArray(options.initialState?.steps) ? options.initialState.steps.slice(0, this.stepCount) : createDefaultArpSteps(this.stepCount),
+    };
     this.opened = false;
 
     this.el = document.createElement('dialog');
@@ -27,83 +32,91 @@ export class GrooveArpeggiatorModal {
       window.removeEventListener('keydown', this._onKeyDown);
       if (wasOpen) this.opts.onClose?.();
     });
-
     this.render();
   }
 
   render() {
-    this.el.innerHTML = buildArpeggiatorHtml({ ...this.state, partIndex: this.partIndex }, this.locale);
+    this.el.innerHTML = buildArpeggiatorHtml({ ...this.state, partIndex: this.partIndex }, this.locale, this.opts);
     const handle = this.el.querySelector('.abd-arp-head');
     if (handle) attachDialogDrag(this.el, handle);
     this.bindEvents();
   }
 
   bindEvents() {
-    this.el.querySelector('[data-act="close"]')?.addEventListener('click', () => this.close());
-    this.el.querySelector('[data-act="print-seq"]')?.addEventListener('click', () => {
-      this.opts.onPrintToSeq?.(this.partIndex, { ...this.state });
-    });
+    const q = (sel) => this.el.querySelector(sel);
+    q('[data-act="close"]')?.addEventListener('click', () => this.close());
+    q('[data-act="print-seq"]')?.addEventListener('click', () => this.opts.onPrintToSeq?.(this.partIndex, { ...this.state }));
+    q('[data-act="load-preset"]')?.addEventListener('click', () => this.opts.onLoadPreset?.(this.partIndex, this.state.pattern));
+    q('[data-act="save-preset"]')?.addEventListener('click', () => this.opts.onSavePreset?.(this.partIndex, { ...this.state }));
+    q('[data-act="arp-reset"]')?.addEventListener('click', () => this.reset());
 
-    // Power Toggle
-    this.el.querySelector('[data-act="toggle-power"]')?.addEventListener('click', () => {
+    q('[data-act="toggle-power"]')?.addEventListener('click', () => {
       this.state.enabled = !this.state.enabled;
       this.render();
       this.emitChange('enabled', this.state.enabled);
     });
+    q('[data-act="keySync"]')?.addEventListener('click', () => {
+      this.state.keySync = !this.state.keySync;
+      this.render();
+      this.emitChange('keySync', this.state.keySync);
+    });
 
-    // Motif Selection
-    this.el.querySelectorAll('[data-act="motif"]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = parseInt(btn.dataset.motifId, 10);
-        this.state.motif = id;
-        this.render();
-        this.emitChange('motif', id);
+    this.el.querySelectorAll('[data-act="motif"]').forEach((btn) => btn.addEventListener('click', () => {
+      this.state.motif = parseInt(btn.dataset.motifId, 10);
+      this.render();
+      this.emitChange('motif', this.state.motif);
+    }));
+    this.el.querySelectorAll('[data-act="latch"]').forEach((btn) => btn.addEventListener('click', () => {
+      this.state.latch = parseInt(btn.dataset.latchId, 10);
+      this.render();
+      this.emitChange('latch', this.state.latch);
+    }));
+    this.el.querySelectorAll('[data-act="arp-step"]').forEach((btn) => btn.addEventListener('click', () => {
+      const stepIdx = parseInt(btn.dataset.step, 10);
+      const next = this.state.steps[stepIdx] ? 0 : 1;
+      this.state.steps[stepIdx] = next;
+      btn.classList.toggle('is-on', Boolean(next));
+      btn.setAttribute('aria-pressed', String(Boolean(next)));
+      this.opts.onStepChange?.(this.partIndex, stepIdx, next);
+      this.emitChange('steps', [...this.state.steps]);
+    }));
+
+    const bindSelect = (act, key, parseIntVal = false) => {
+      q(`[data-act="${act}"]`)?.addEventListener('change', (e) => {
+        this.state[key] = parseIntVal ? parseInt(e.target.value, 10) : e.target.value;
+        this.syncLcd();
+        this.emitChange(key, this.state[key]);
       });
-    });
+    };
+    bindSelect('rate', 'rate', false);
+    bindSelect('octaves', 'octaves', true);
+    bindSelect('pattern', 'pattern', true);
+    bindSelect('velGate', 'velGate', true);
 
-    // Rate / Division
-    this.el.querySelector('[data-act="rate"]')?.addEventListener('change', (e) => {
-      this.state.rate = e.target.value;
-      this.syncLcd();
-      this.emitChange('rate', this.state.rate);
-    });
-
-    // Octaves
-    this.el.querySelector('[data-act="octaves"]')?.addEventListener('change', (e) => {
-      this.state.octaves = parseInt(e.target.value, 10);
-      this.syncLcd();
-      this.emitChange('octaves', this.state.octaves);
-    });
-
-    // Gate Length Slider
-    const gateSlider = this.el.querySelector('[data-act="gate"]');
-    gateSlider?.addEventListener('input', (e) => {
-      this.state.gate = parseInt(e.target.value, 10);
-      const valEl = this.el.querySelector('#abd-arp-gate-val');
-      if (valEl) valEl.textContent = `${this.state.gate}%`;
-      this.syncLcd();
-      this.emitChange('gate', this.state.gate);
-    });
-
-    // Swing Slider
-    const swingSlider = this.el.querySelector('[data-act="swing"]');
-    swingSlider?.addEventListener('input', (e) => {
-      this.state.swing = parseInt(e.target.value, 10);
-      const valEl = this.el.querySelector('#abd-arp-swing-val');
-      if (valEl) valEl.textContent = `${this.state.swing}%`;
-      this.syncLcd();
-      this.emitChange('swing', this.state.swing);
-    });
-
-    // Latch Mode
-    this.el.querySelectorAll('[data-act="latch"]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = parseInt(btn.dataset.latchId, 10);
-        this.state.latch = id;
-        this.render();
-        this.emitChange('latch', id);
+    const bindRange = (act, key, valId) => {
+      q(`[data-act="${act}"]`)?.addEventListener('input', (e) => {
+        this.state[key] = parseInt(e.target.value, 10);
+        const valEl = q(`#${valId}`);
+        if (valEl) valEl.textContent = `${this.state[key]}%`;
+        this.syncLcd();
+        this.emitChange(key, this.state[key]);
       });
+    };
+    bindRange('gate', 'gate', 'abd-arp-gate-val');
+    bindRange('swing', 'swing', 'abd-arp-swing-val');
+  }
+
+  setActiveStep(stepIdx = -1) {
+    this.state.activeStep = Number.isFinite(stepIdx) ? stepIdx : -1;
+    this.el.querySelectorAll('[data-act="arp-step"]').forEach((btn, i) => {
+      btn.classList.toggle('is-playing', i === this.state.activeStep);
     });
+  }
+
+  reset() {
+    this.state = { ...DEFAULT_ARP_STATE, steps: createDefaultArpSteps(this.stepCount) };
+    this.render();
+    this.opts.onReset?.(this.partIndex);
   }
 
   syncLcd() {
@@ -116,9 +129,7 @@ export class GrooveArpeggiatorModal {
     if (swEl) swEl.textContent = `SWING: ${this.state.swing}%`;
   }
 
-  emitChange(paramKey, val) {
-    this.opts.onParamChange?.(this.partIndex, paramKey, val);
-  }
+  emitChange(paramKey, val) { this.opts.onParamChange?.(this.partIndex, paramKey, val); }
 
   open(partIdx = this.partIndex) {
     this.partIndex = partIdx;
@@ -156,7 +167,13 @@ export class GrooveArpeggiatorModal {
 
   syncPart(partIdx, statePatch) {
     this.partIndex = partIdx;
-    if (statePatch) this.state = { ...this.state, ...statePatch };
+    if (statePatch) {
+      this.state = {
+        ...this.state,
+        ...statePatch,
+        steps: Array.isArray(statePatch.steps) ? [...statePatch.steps] : this.state.steps,
+      };
+    }
     this.render();
   }
 
@@ -165,10 +182,7 @@ export class GrooveArpeggiatorModal {
     if (theme) this.el.setAttribute('data-theme', theme);
   }
 
-  setLocale(locale) {
-    this.locale = locale;
-    this.render();
-  }
+  setLocale(locale) { this.locale = locale; this.render(); }
 
   destroy() {
     window.removeEventListener('keydown', this._onKeyDown);

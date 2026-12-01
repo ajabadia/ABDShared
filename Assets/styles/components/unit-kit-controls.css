@@ -1,0 +1,142 @@
+/* ABDShared — Assets/styles/components/unit-kit-controls.css
+ * Canonical DRY base typography, layout and active states for UnitKit standard controls
+ * (Segmented, Select, Toggle, Switch) when mounted in any host faceplate or drawer.
+ * Zero hardcoded colors. Strictly < 115 lines.
+ */
+
+.abd-kit-cell,
+.abd-segmented,
+.abd-select,
+.abd-toggle {
+  font-family: var(--font-ui, var(--font-sans, sans-serif));
+  font-size: var(--text-xs, 11px);
+  color: var(--text-primary, var(--color-text-main));
+}
+
+.abd-kit-label,
+.abd-segmented__label,
+.abd-select__label,
+.abd-toggle__label,
+.abd-switch__label {
+  font-family: var(--font-ui, var(--font-sans, sans-serif));
+  font-size: var(--text-2xs, 10px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-labels, var(--color-text-muted));
+}
+
+.abd-segmented {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.abd-segmented__group {
+  display: flex;
+  width: 100%;
+  gap: 4px;
+}
+
+.abd-segmented__group:has(> :nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.abd-segmented__segment {
+  flex: 1 1 0;
+  min-width: 0;
+  font-family: var(--font-ui, var(--font-sans, sans-serif));
+  font-size: var(--text-2xs, 10px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 5px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border-dim, var(--color-panel-border));
+  background: var(--bg-hover, var(--color-panel-surface));
+  color: var(--text-labels, var(--color-text-muted));
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.abd-segmented__segment:hover:not(:disabled) {
+  color: var(--text-primary, var(--color-text-main));
+  border-color: var(--border-strong, var(--color-panel-border-strong));
+}
+
+.abd-segmented__segment[aria-checked="true"],
+.abd-segmented__segment.is-active {
+  border-color: var(--brand-accent, var(--color-accent));
+  color: var(--brand-accent, var(--color-accent));
+  background: color-mix(in srgb, var(--accent-primary, var(--color-accent)) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--brand-accent, var(--color-accent));
+}
+
+.abd-select {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.abd-select__field {
+  width: 100%;
+  font-family: var(--font-ui, var(--font-sans, sans-serif));
+  font-size: var(--text-xs, 11px);
+  font-weight: 600;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border-dim, var(--color-panel-border));
+  background: var(--bg-panel, var(--color-panel-surface));
+  color: var(--text-primary, var(--color-text-main));
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.abd-select__field:focus {
+  outline: none;
+  border-color: var(--brand-accent, var(--color-accent));
+}
+
+.abd-select__field option {
+  background: var(--bg-elevated, var(--color-panel-bg));
+  color: var(--text-primary, var(--color-text-main));
+}
+
+.abd-kit-block-instances {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.abd-kit-inst-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 6px;
+  font-family: var(--font-ui, var(--font-sans, sans-serif));
+  font-size: var(--text-2xs, 10px);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 3px;
+  border: 1px solid var(--border-dim, var(--color-panel-border));
+  background: var(--bg-hover, var(--color-panel-surface));
+  color: var(--text-labels, var(--color-text-muted));
+  cursor: pointer;
+}
+
+.abd-kit-inst-btn[aria-selected="true"],
+.abd-kit-inst-btn.is-active {
+  border-color: var(--brand-accent, var(--color-accent));
+  color: var(--brand-accent, var(--color-accent));
+  background: color-mix(in srgb, var(--accent-primary, var(--color-accent)) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--brand-accent, var(--color-accent));
+}
+
+.abd-kit-inst-pane[hidden] {
+  display: none !important;
+}

@@ -69,6 +69,8 @@ export { createOverlayFocus, focusableWithin } from './overlayFocus.js';
 export { createLcdMachine, formatValue } from './lcdMachine.js';
 export { createLcdScreen } from './lcdScreen.js';
 export { createLcdPanel } from './lcdPanel.js';
+export { createDisplayStateBus, formatDisplayLines } from './LcdDisplay/displayStateBus.js';
+export { mountUniversalLcd } from './LcdDisplay/universalLcd.js';
 export { buildS950Catalogue, formatS950Name, isS950Bipolar, S950_ENCODINGS, S950_GROUPS } from './s950PatchFields.js';
 export { buildS950Calibration, s950AxisFor, s950Coverage, S950_UNITS } from './s950Calibration.js';
 export { enhanceRangeInputs, destroyEnhancedRangeInputs } from '../Utils/index.js';
@@ -170,7 +172,9 @@ export { GlobalLfoModal, GLOBAL_LFO_WAVES, LFO_SYNC_DIVISIONS, GLOBAL_LFO1_TARGE
 export { PianoRollModal } from './PianoRoll/pianoRollModal.js';
 export { MpcPadModal } from './Pads/MpcPadModal.js';
 export { GrooveArpeggiatorModal } from './Arpeggiator/GrooveArpeggiatorModal.js';
-export { ARP_MOTIFS, ARP_RATES, ARP_LATCH_MODES, DEFAULT_ARP_STATE } from './Arpeggiator/grooveArpeggiatorContract.js';
+export { ARP_MOTIFS, ARP_RATES, ARP_CLOCK_DIVIDERS, ARP_VEL_GATE_MODES, ARP_PATTERNS, ARP_LATCH_MODES, DEFAULT_ARP_STATE, createDefaultArpSteps } from './Arpeggiator/grooveArpeggiatorContract.js';
+export * from './ControlSequencer/index.js';
+export * from './ChordMemory/index.js';
 export { GrooveShuffleModal } from './GrooveShuffle/grooveShuffleModal.js';
 export { GROOVE_ALGORITHMS, GROOVE_RESOLUTIONS, GROOVE_MODES, calculateGrooveTick } from './GrooveShuffle/grooveShuffleContract.js';
 export {

@@ -5,6 +5,8 @@
  * Strictly < 130 lines. 0 #hex/rgb literals. Zero emojis.
  */
 
+import { formatDisplayLines } from '../LcdDisplay/displayStateBus.js';
+
 export function mountKitVoiceLeds(host, options = {}) {
   const count = Math.max(1, Math.min(32, Number(options.count) || 12));
   const ledClass = options.ledClass || 'abyssmind-voice-led';
@@ -82,25 +84,6 @@ export function mountKitTrafficCounters(host, options = {}) {
   };
 }
 
-function formatStateLines(s) {
-  if (s.kind === 'param') return { top: s.section || 'SYNTH', mid: s.label, bot: s.valueText, compact: `${s.label}: ${s.valueText}` };
-  if (s.kind === 'note') return { top: 'NOTE IN', mid: `${s.noteName} (MIDI ${s.midiNote})`, bot: `Vel ${s.velocityPct}%`, compact: `${s.noteName} (${s.velocityPct}%)` };
-  if (s.kind === 'clipboard') {
-    const compact = s.detail ? `${s.action}: ${s.detail}` : s.action;
-    return { top: 'MEMORY', mid: s.action, bot: s.detail, compact };
-  }
-  if (s.kind === 'chord') {
-    const list = s.notes?.length ? s.notes.join(' ') : 'EMPTY';
-    return { top: s.learning ? 'CHORD LEARN' : 'CHORD MEM', mid: s.mode, bot: list, compact: `${s.mode}: ${list}` };
-  }
-  if (s.kind === 'midi_learn') return { top: 'MIDI LEARN', mid: s.targetLabel || 'SELECT CTRL', bot: s.status || 'WAIT CC...', compact: `LEARN: ${s.targetLabel || s.status}` };
-  if (s.kind === 'sysex') {
-    const pct = s.progress !== null && s.progress !== undefined ? ` ${Math.round(Number(s.progress) * 100)}%` : '';
-    return { top: 'SYSEX', mid: s.phase, bot: `${s.detail}${pct}`.trim(), compact: `${s.phase}: ${s.detail}${pct}`.trim() };
-  }
-  return { top: s.bankLabel || '', mid: s.title || 'INITIAL PATCH', bot: s.subtitle || '', compact: s.dirty ? `${s.title} *` : s.title };
-}
-
 export function bindDisplayBusToLcd(bus, targetEl, options = {}) {
   const variant = options.variant === 'oled' ? 'oled' : 'compact';
   if (!bus || !targetEl) return () => {};
@@ -118,7 +101,7 @@ export function bindDisplayBusToLcd(bus, targetEl, options = {}) {
     targetEl.appendChild(mid);
     if (lines.bot) {
       const bot = document.createElement('span');
-      bot.className = 'lcd-val';
+      bot.className = 'lcd-val lcd-value';
       bot.textContent = lines.bot;
       targetEl.append(document.createElement('br'), bot);
     }
@@ -126,7 +109,7 @@ export function bindDisplayBusToLcd(bus, targetEl, options = {}) {
 
   return bus.subscribe((state) => {
     targetEl.dataset.displayKind = state.kind;
-    const lines = formatStateLines(state);
+    const lines = formatDisplayLines(state);
     if (variant === 'oled') renderOled(lines);
     else targetEl.textContent = lines.compact;
   });

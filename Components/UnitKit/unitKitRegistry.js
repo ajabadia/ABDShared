@@ -40,6 +40,7 @@ const DEFAULT_CONTROL_MAP = Object.freeze({
 const DEFAULT_STATE = {
   skin: 'ms2000',
   showKnobValue: true,
+  showFaderValue: true,
   expandMode: 'inline',
   instanceLayout: 'switcher',
   controlMap: { ...DEFAULT_CONTROL_MAP },
@@ -63,6 +64,7 @@ export function getUnitKitDefaults() {
   return {
     skin: DEFAULT_STATE.skin,
     showKnobValue: DEFAULT_STATE.showKnobValue,
+    showFaderValue: DEFAULT_STATE.showFaderValue,
     expandMode: DEFAULT_STATE.expandMode,
     instanceLayout: DEFAULT_STATE.instanceLayout,
     controlMap: { ...DEFAULT_STATE.controlMap },
@@ -75,6 +77,7 @@ export function getUnitKitDefaults() {
 export function configureUnitKitDefaults(partial = {}) {
   if (typeof partial.skin === 'string' && partial.skin) DEFAULT_STATE.skin = partial.skin;
   if (typeof partial.showKnobValue === 'boolean') DEFAULT_STATE.showKnobValue = partial.showKnobValue;
+  if (typeof partial.showFaderValue === 'boolean') DEFAULT_STATE.showFaderValue = partial.showFaderValue;
   if (typeof partial.expandMode === 'string' && partial.expandMode) DEFAULT_STATE.expandMode = partial.expandMode;
   if (typeof partial.instanceLayout === 'string' && partial.instanceLayout) DEFAULT_STATE.instanceLayout = partial.instanceLayout;
   if (partial.controlMap && typeof partial.controlMap === 'object') {
@@ -121,6 +124,7 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
   const reg = (unitId && unitOverrides.get(unitId)) || {};
   const skin = callOptions.skin || reg.skin || DEFAULT_STATE.skin;
   const showKnobValue = callOptions.showKnobValue ?? reg.showKnobValue ?? DEFAULT_STATE.showKnobValue;
+  const showFaderValue = callOptions.showFaderValue ?? reg.showFaderValue ?? DEFAULT_STATE.showFaderValue;
   const expandMode = callOptions.expandMode || reg.expandMode || DEFAULT_STATE.expandMode;
   const instanceLayout = callOptions.instanceLayout || reg.instanceLayout || DEFAULT_STATE.instanceLayout;
   const controlMap = {
@@ -152,6 +156,7 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
     unitId,
     skin,
     showKnobValue,
+    showFaderValue,
     expandMode,
     instanceLayout,
     controlMap,

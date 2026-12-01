@@ -2,10 +2,10 @@
 
 > **Tipo:** Estándar y guía de componente  
 > **Alcance:** Todos los motores de síntesis embebidos (`Components/SynthEngines/`), faceplates de efectos (`Components/FxFaceplates/`) y sintetizadores standalone de la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-11-28`)  
+> **Estado:** Vigente (`2026-12-01` — actualizado con `UnitKit v2`, bloques semánticos, sub-instancias y metrología compartida)  
 > **Propósito:** Definir el lenguaje visual común, los componentes declarativos DRY, las carcasas (*Shells*) unificadas para motores de sintetizador, efectos de rack y plugins standalone, la política de identidad visual (homogeneidad en hosts multimotor vs estética icónica en plugins bandera) y la arquitectura compositiva para unidades propias y de terceros (*ABD Unit Framework*).
 >
-> **Hoja de ruta y playbook operativo (`T0.1`..`T3.6`):** ver [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
+> **Estandar dual-host relacionado:** [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) · **Hoja de ruta operativa:** [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
 
 ---
 
@@ -28,7 +28,10 @@
 | `Components/UnitKit/unitKitParamMath.js` | Normalización lineal/logarítmica (`kitSpecToNorm`, `kitNormToRaw`), redondeo simétrico (`kitRoundSym`), formateo uniforme con unidades/signo (`formatKitValue`) y `safeSetBridgeParam`. |
 | `Components/UnitKit/unitBindingScope.js` | `UnitBindingScope` (registro, sincronización `sync()`, modulación en vivo y `destroy()` automático sin fugas) + frontera de error `runUnitBoundary`. |
 | `Components/UnitKit/unitKitCards.js` | Constructores DOM canónicos: `createKitCard`, `createKitSubCard`, `createKitSubTabs`, `createKitStatusPill`, `createKitLcdStrip`. |
-| `Components/UnitKit/unitKitControls.js` | Montadores declarativos `mountKitKnob`, `mountKitToggle`, `mountKitSelect`, `mountKitSegmented`, `mountKitSlider`, `mountKitSpecCell` y `mountKitManifestSections`. |
+| `Components/UnitKit/unitKitControls.js` | Montadores declarativos `mountKitKnob`, `mountKitToggle`, `mountKitSelect`, `mountKitSegmented`, `mountKitSlider`, `mountKitFader`, `mountKitSpecCell` y `mountKitManifestSections`. |
+| `Components/UnitKit/unitKitBlocks.js` | Bloques declarativos `UnitKit v2` (`mountKitBlock`): vista primaria/ampliada, sub-instancias (`instances`), condiciones `when` / `whenMode` e icono SVG de 2 estados (`Sliders / Ajuste fino`, `data-icon-state="closed"|"open"`). |
+| `Components/UnitKit/unitKitBlockLayout.js` | Disposición por layout de instancias (`resolveBlocksForLayout`, `mountKitBlockGroup`) e infraestructura de sub-pestañas (`mountKitBlockSubTabs`). |
+| `Components/UnitKit/unitKitMetrology.js` | Indicadores de metrología (`mountKitVoiceLeds`, `mountKitTrafficCounters`) y enlace LCD seguro (`bindDisplayBusToLcd`). |
 | `Components/UnitKit/unitEngineShell.js` | `UnitEngineShell` + `createManifestEnginePanel`: cabecera `EngineHeaderBar`, pestañas WAI-ARIA + slot auxiliar, tira superior opcional, `EnginePresetBrowser` en pestaña 0 y sincronización con el bridge. |
 | `Components/UnitKit/unitFxShell.js` | `UnitFxShell` + `createKitFxFaceplate`: carcasa unificada para efectos del rack usando las mismas tarjetas, selectores de modo y celdas de parámetros que los sintetizadores. |
 | `Components/UnitKit/index.js` / `index.d.ts` | Barrel público exportado en `@abdsynths/shared/components` y `@abdsynths/shared/components/unit-kit`. |
@@ -61,6 +64,47 @@ Todos los motores y efectos comparten por defecto `skin: 'ms2000'` y lectura num
 - **`createKitSubTabs(host, { tabs, activeId, onChange })`**: Sub-pestañas accesibles con navegación por teclado (`ArrowLeft`/`ArrowRight`/`Home`/`End`), p. ej. `Partials 1-2` / `Partials 3-4` o páginas de sampler.
 - **`createKitStatusPill(host, { label, value, hasLed, lit })`**: Píldora compacta con LED reactivo para telemetría (voces activas, polifonía, banco cargado).
 - **`createKitLcdStrip(host, { lines })`**: Tira informativa estilo LCD segura en modo claro y oscuro.
+
+### 3.4 Taxonomía Semántica y Bloques `UnitKit v2` (`unitKitBlocks.js`, `unitKitBlockLayout.js`)
+
+En `UnitKit v2`, los specs de un sintetizador declaran **intención semántica (`role`)** en lugar de acoplarse a un widget visual concreto. De ese modo, el mismo bloque SSOT se renderiza con knobs `'ms2000'` y expansión inline en `ABDMCX0X`, o con faders verticales `vector` y cajón lateral en `ABDEep`:
+
+| Rol (`spec.role`) | Significado semántico | Control por defecto (`ABDMCX0X`) | Override típico (`ABDEep`) |
+|---|---|---|---|
+| `'continuous'` | Parámetro continuo (`min`, `max`, `log`, `unit`, `bipolar`) | `'knob'` | `'fader'` (`mountKitFader` vertical) |
+| `'boolean'` / `'toggle'` | Estado binario ON/OFF | `'toggle'` | `'hw-switch'` (`Switch`) |
+| `'choice'` | Selector corto mutuamente excluyente (`<= 4` opciones) | `'segmented'` | `'segmented'` |
+| `'select'` / `'discrete'` | Lista discreta (`> 4` opciones o catálogo) | `'select'` | `'select'` |
+| `'meter'` | Lectura o LED de actividad/metrología | `'status-pill'` | `'status-pill'` |
+| `'display'` | Superficie de texto/estado (`universalLcd`) | `'lcd'` | `'oled'` |
+| `'action'` | Disparador puntual sin estado persistente | `'button'` | `'button'` |
+
+1. **Bloques con sub-instancias (`instances`):** Un bloque lógico (p. ej. `osc` con `osc1`/`osc2`, `lfo` con `lfo1`/`lfo2`, o `env` con `env1`/`env2`/`env3`) declara sus instancias, controles comunes (`sharedBasic`, `sharedExpanded`) y reglas dinámicas (`when`, `whenMode`).
+2. **Modos de disposición (`instanceLayout`):** `'switcher'` monta un selector interno compacto dentro de la tarjeta (por defecto en `AbyssMind` / `ABDEep`); `'split'` expande cada instancia en tarjeta separada (`resolveBlocksForLayout`). Para futuros sintes multipágina, `mountKitBlockSubTabs` agrupa bloques bajo sub-pestañas WAI-ARIA.
+3. **Expansión inline vs cajón lateral (`expandMode`):** El botón de detalle del bloque usa el icono SVG de dos estados `Sliders / Ajuste fino` (`data-icon-state="closed"|"open"`). Con `expandMode: 'inline'`, despliega `.abd-kit-block-expanded` dentro de la tarjeta; con `expandMode: 'drawer'`, invoca `onBlockExpand(blockSpec, instance)` para abrir el cajón lateral del host (`mountAbdeepBlockDrawer`).
+4. **Proyección por host (`registerUnitOverride`):** Cada producto declara su proyección mediante `controlMap`, `expandedControlMap`, `skin`, `expandMode`, `instanceLayout`, `knobSizes` y `faderSizes`.
+
+```js
+// Host standalone icónico (ABDEep/WebUI/js/abdeep_unitkit.js)
+registerUnitOverride('abdeep_standalone', {
+  skin: 'vector',
+  expandMode: 'drawer',
+  instanceLayout: 'switcher',
+  controlMap: {
+    continuous: 'fader',
+    boolean: 'hw-switch',
+    choice: 'segmented',
+    select: 'select',
+  },
+  faderSizes: { sm: 88, md: 120, lg: 156 },
+});
+```
+
+### 3.5 Metrología compartida (`unitKitMetrology.js`)
+
+- **`mountKitVoiceLeds(host, { count, ledClass, label })`**: Monta una tira de LEDs de actividad polifónica (p. ej. `12` voces en `AbyssMind`) con `.setStates(boolArray)` y `.clear()`.
+- **`mountKitTrafficCounters(host, { showNrpn })`**: Contadores tabulares `TX B`, `RX B` y `NRPN` con `.update({ txBytes, rxBytes, nrpnCount })` y `.reset()`.
+- **`bindDisplayBusToLcd(bus, targetEl, { variant: 'compact' | 'oled' })`**: Conector sin `innerHTML` (XSS-safe) entre `DisplayStateBus` y un elemento DOM existente.
 
 ---
 

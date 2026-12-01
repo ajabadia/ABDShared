@@ -77,8 +77,13 @@
 @import './components/synth-engine-panel.css';   /* EnginePanelHost & StructuredRomplerPanel */
 @import './components/synth-engine-browser.css'; /* EngineHeaderBar, EnginePresetBrowser & WavePicker */
 @import './components/unit-kit.css';             /* UnitKit: DRY UI Kit & Shells (Synths & FX) */
+@import './components/unit-kit-controls.css';    /* UnitKit: Standard Control Typography & States */
+@import './components/unit-kit-tooltip.css';     /* UnitKit: Technical Tooltip & Hardware Toggle */
 @import './components/abyssmind-panel.css';      /* AbyssMind unified responsive 2-row panel */
+@import './components/mod-matrix.css';           /* ModMatrix v2: 8/32 slots, List + Bezier Graph */
 @import './components/fx-faceplates.css';        /* FxFaceplateModal & 19'' modular FX faceplates */
 @import './components/mpc-pad-modal.css';        /* MpcPadModal: modal flotante de 16 pads MPC */
 @import './components/groove-arpeggiator-modal.css'; /* GrooveArpeggiatorModal: modal flotante de arpegiador */
+@import './components/control-sequencer-modal.css';  /* ControlSequencerModal: secuenciador 32 pasos bipolares */
+@import './components/chord-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
 @import './components/cover-popup.css';          /* CoverPopup: previsualización hover y visor ampliado de carátulas */

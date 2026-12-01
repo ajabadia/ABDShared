@@ -128,6 +128,11 @@ export function createLcdMachine(rootItems = [], hooks = {}) {
   };
 
   machine.currentItem = currentItem;
+  machine.setMenu = (nextItems = []) => {
+    rootItems = Array.isArray(nextItems) ? nextItems : [];
+    exitToIdle();
+    return snapshot(machine);
+  };
   machine.snapshot = () => snapshot(machine);
 
   return machine;

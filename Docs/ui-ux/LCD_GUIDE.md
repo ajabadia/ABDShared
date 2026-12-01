@@ -1,22 +1,27 @@
 # GUÍA DEL LCD UNIVERSAL — pantalla + máquina de menú + D-pad
 
-> ✅ **Resuelto 2026-11-08 (ADR-005 P5).** Política de fuente y `tabular-nums` fijadas en §1.1.
+> **Tipo:** Estándar y guía de componente  
+> **Alcance:** Pantallas LCD/OLED/7-segmentos, arbitraje de estado y menús en toda la suite `ABDSynths`  
+> **Estado:** Vigente (`2026-12-01` — actualizado con `Components/LcdDisplay/`, `DisplayStateBus` `P0..P4` y `mountUniversalLcd`)
 
-> Un solo mecanismo para toda la suite: NEURONiK (8.3), CZ101, MS2000 y
-> ABDEep comparten la MECÁNICA; cada synth aporta sus DATOS (árbol de menú,
-> líneas de reposo, formato de valores) y sus EFECTOS (callbacks).
-> Herencia: NEURONiK nativo (máquina + preview), CZ101 (scroller + menú como
-> datos), ABDEep (cola de mensajes con prioridad).
+> Un solo mecanismo para toda la suite: NEURONiK (8.3), CZ101, MS2000, ABDMCX0X y
+> ABDEep comparten la MECÁNICA y el bus de arbitraje; cada synth aporta sus DATOS
+> (árbol de menú, líneas de reposo, formato de valores) y sus EFECTOS (callbacks).
 
 ---
 
-## 1. Las tres piezas JS (`Components/`)
+## 1. Piezas JS (`Components/LcdDisplay/` y shims en `Components/`)
 
-| Fichero | Qué es | Hereda de |
+Los módulos canónicos viven en `Components/LcdDisplay/` (los archivos históricos `Components/lcd*.js` y `Components/sevenSegmentDisplay.js` se conservan como shims de reexportación de una línea):
+
+| Fichero | Qué es | Hereda / Unifica |
 |---|---|---|
-| `lcdMachine.js` | Máquina de estados PURA (sin DOM): Idle / Navigation / Edit, árbol inyectado, `onMenuPress/onOkPress/onEncoderRotate/onArrow` | `LcdMenuManager.h` de NEURONiK |
-| `lcdScreen.js` | Pantalla DOM de N líneas: autoscroll **ping-pong** carácter a carácter, `preview()` con timeout, `message()` con **cola de prioridad** | `lcdScroller.js` de CZ101 + `LcdDisplay.h` + `script_lcd_core.js` de ABDEep |
-| `lcdPanel.js` | Composición: pantalla + máquina + **D-pad** (MENU/OK/‹›^v) con hold-repeat | keypad de CZ101 + D-pad del 8.3 |
+| `LcdDisplay/LcdMachine.js` | Máquina de estados PURA (sin DOM): Idle / Navigation / Edit, árbol inyectado, `setMenu()`, `onMenuPress/onOkPress/onEncoderRotate/onArrow` | `LcdMenuManager.h` de NEURONiK |
+| `LcdDisplay/LcdScreen.js` | Pantalla DOM de N líneas: autoscroll **ping-pong** carácter a carácter, `preview()` con timeout, `message()` con **cola de prioridad** | `lcdScroller.js` de CZ101 + `LcdDisplay.h` + `script_lcd_core.js` de ABDEep |
+| `LcdDisplay/LcdPanel.js` | Composición: pantalla + máquina + **D-pad** (`MENU`/`OK`/‹›^v) con hold-repeat | keypad de CZ101 + D-pad del 8.3 |
+| `LcdDisplay/SevenSegmentDisplay.js` | Visualizador vectorial/tipográfico de 7 segmentos (`tabular-nums`) | Consolas y displays numéricos hardware |
+| `LcdDisplay/displayStateBus.js` | Bus universal de arbitraje de 7 estados (`P0..P4`), filtro anti-eco y `formatDisplayLines()` | Estandarización `DisplayStateBus` (Bloque 5) |
+| `LcdDisplay/universalLcd.js` | Factoría `mountUniversalLcd(container, options)` con las 4 presentaciones (`strip`, `character`, `oled`, `seven-segment`) | Unificación LCD/OLED/Strip en toda la suite |
 
 ```js
 import { createLcdPanel } from '@abdsynths/shared/components';
@@ -323,3 +328,47 @@ motor, ruteo de timbres, voice assign, edición de timbre).
 - [ ] ¿El aviso se ve completo en el standalone (no lo pisa el eco de parámetros)?
 - [ ] ¿Al expirar, la pantalla vuelve a su estado normal?
 - [ ] ¿Test unitario del contrato + guarda de literales duplicados?
+
+---
+
+## 6. Estándar Universal de Entrada de Datos (`DisplayStateBus` y `mountUniversalLcd`)
+
+Para evitar lógica ad-hoc en cada sintetizador sobre qué mensaje gana la pantalla y cuándo debe volver al estado de reposo, todo display nuevo o migrado consume **`createDisplayStateBus()`** (`Components/LcdDisplay/displayStateBus.js`) acoplado a **`mountUniversalLcd()`** (`Components/LcdDisplay/universalLcd.js`).
+
+### 6.1 Los 7 estados y jerarquía de arbitraje `P0..P4`
+
+| Nivel | Prioridad | Tipo(s) `state.kind` | Método(s) de entrada en `bus` | Regla de permanencia / arbitraje |
+|---|---|---|---|---|
+| **P4** | Máxima (bloqueante) | `midi_learn`, `sysex` (`sticky: true`), `chord` (`learning: true`), `menu` | `setMidiLearn()`, `showSysEx(..., { sticky: true })`, `showChord(..., { learning: true })`, `syncMenuState()` | Permanece fijado (`sticky`) hasta desactivarse explícitamente (`false` / salida de menú). |
+| **P3** | Aviso confirmado | `clipboard` / `notice` | `flashNotice(action, detail, opts)`, `showClipboard(...)` | Bloquea **P1** y **P2** mientras dura `timeoutMs`; devuelve al reposo al expirar. |
+| **P2** | Performance / evento | `note`, `chord` (no learning), `sysex` (transitorio) | `showNote()`, `showChord()`, `showSysEx()` | Se descarta si hay bloqueo **P3** o `enablePerformance === false`; auto-revierte a `P0`. |
+| **P1** | Edición de control | `param` | `showParam(section, label, valueText, opts)` | Se descarta si existe bloqueo **P3** o si llega marcado como eco (`origin: 'engine_echo'` o `echo: true`). |
+| **P0** | Reposo | `idle` | `setIdle(title, meta)`, `setIdleLines(lines)` | Base permanente: nombre de patch, banco, badge de modo y flag `dirty`. |
+
+**Regla anti-eco obligatoria:** Cuando el puente C++/WASM reenvía valores de sincronización o carga de preset (`sync()` / `stateUpdate`), los consumidores deben omitir `showParam` o pasar `{ origin: 'engine_echo' }`. `DisplayStateBus` descarta silenciosamente cualquier `engine_echo` para que jamás pise un aviso `P3` ni simule una edición manual en reposo.
+
+### 6.2 Reglas de presentación y las 4 variantes de `mountUniversalLcd`
+
+`formatDisplayLines(state)` transforma cualquiera de los estados anteriores en cuatro formatos canónicos sin HTML inline: `top`, `mid`, `bot`, `line1`, `line2`, `compact` y `seg`. `mountUniversalLcd(container, options)` selecciona el formato según `options.variant`:
+
+| Variante (`variant`) | Renderizado DOM | Uso recomendado en la suite |
+|---|---|---|
+| `'strip'` (defecto) | 1 o 2 líneas compactas `.abd-kit-lcd` (`lines: 1 \| 2`, o `inPlace: true` sobre elemento existente). | Tira superior compacta en motores embebidos dentro de `ABDMCX0X` (`UnitEngineShell`, p. ej. `AbyssMind`). |
+| `'character'` | Pantalla matricial de caracteres (`createLcdScreen` o `createLcdPanel` si se aporta `menu`). Conecta `syncMenuState` con el D-pad. | Sintetizadores hardware con LCD clásico de 2x16 / 2x20 y árbol de menú (`MS2000`, `CZ101`, `NEURONiK`). |
+| `'oled'` | Consola estructurada en 3 bandas (`span.lcd-label` + `strong` + `span.lcd-val`), atributos `data-display-kind`. | Plugins standalone de alta densidad con panel de estado OLED (`ABDEep` via `abdeep_display_host.js`). |
+| `'seven-segment'` | Envoltorio sobre `SevenSegmentDisplay` (`digits`, `idleCode` / `getIdleCode`, fallback a `seg`). | Pantallas numéricas tipo programa/banco (`Juno`, displays de 2–4 dígitos). |
+
+```js
+import { createDisplayStateBus, mountUniversalLcd } from '@abdsynths/shared/components';
+
+const bus = createDisplayStateBus({
+  idleTitle: 'AbyssMind Init',
+  timeoutMs: 1800,
+  onHostForward: (snap) => bridge.forwardDisplay?.(snap),
+});
+
+const lcd = mountUniversalLcd(hostEl, { variant: 'oled', bus });
+bus.showParam('VCF', 'Cutoff', '4200 Hz', { origin: 'user' });
+bus.flashNotice('PATCH SAVED', 'Bank A-01', { timeoutMs: 2000 });
+bus.showParam('VCF', 'Cutoff', '4200 Hz', { origin: 'engine_echo' }); // ignorado
+```

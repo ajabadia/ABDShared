@@ -38,13 +38,22 @@ void applyFactoryPatch(AbyssMindPatchState& p, int idx) noexcept
 
 bool parseModSlotKey(std::string_view key, int& outSlot, std::string_view& outField) noexcept
 {
-    if (key.size() < 8 || key.substr(0, 4) != "mod." || key[5] != '.')
+    if (key.size() < 8 || key.substr(0, 4) != "mod.")
         return false;
-    const char idxCh = key[4];
-    if (idxCh < '0' || idxCh > '7')
+    const std::size_t dotPos = key.find('.', 4);
+    if (dotPos == std::string_view::npos || dotPos == 4 || dotPos > 6)
         return false;
-    outSlot = idxCh - '0';
-    outField = key.substr(6);
+    int idx = 0;
+    for (std::size_t i = 4; i < dotPos; ++i)
+    {
+        if (key[i] < '0' || key[i] > '9')
+            return false;
+        idx = idx * 10 + (key[i] - '0');
+    }
+    if (idx < 0 || idx >= AbyssMindSoundEngine::kModSlotCount)
+        return false;
+    outSlot = idx;
+    outField = key.substr(dotPos + 1);
     return outField == "source" || outField == "destination" || outField == "depth";
 }
 } // namespace
@@ -520,7 +529,8 @@ bool AbyssMindSoundEngine::loadDeepMindSysEx(const std::uint8_t* data, std::size
     patch_.portaOscBal = std::clamp(static_cast<float>(static_cast<int>(raw[91]) - 128), -128.0f, 127.0f);
     patch_.oscKeyReset = (raw[92] != 0u);
 
-    for (int i = 0; i < kModSlotCount; ++i)
+    const int syxSlots = std::min(kModSlotCount, kSysexModSlotCount);
+    for (int i = 0; i < syxSlots; ++i)
     {
         const std::size_t b = 93u + static_cast<std::size_t>(i) * 3u;
         auto& s = modSlots_[static_cast<std::size_t>(i)];
@@ -528,6 +538,11 @@ bool AbyssMindSoundEngine::loadDeepMindSysEx(const std::uint8_t* data, std::size
         s.destination = std::clamp<int>(raw[b + 1u], 0, static_cast<int>(ABD::ModDestination::kMaxDestinations) - 1);
         s.depth = std::clamp(static_cast<float>(static_cast<int>(raw[b + 2u]) - 128), -128.0f, 127.0f);
         modMatrix_.setRoute(i, static_cast<ABD::ModSource>(s.source), static_cast<ABD::ModDestination>(s.destination), std::clamp(s.depth / 127.0f, -1.0f, 1.0f));
+    }
+    for (int i = syxSlots; i < kModSlotCount; ++i)
+    {
+        modSlots_[static_cast<std::size_t>(i)] = {};
+        modMatrix_.setRoute(i, ABD::ModSource::kNone, ABD::ModDestination::kNone, 0.0f);
     }
 
     char nameBuf[17] {};

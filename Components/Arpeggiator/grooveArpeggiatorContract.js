@@ -1,7 +1,7 @@
 /**
  * ABDShared — Arpeggiator/grooveArpeggiatorContract.js
- * Canonical motifs, sync divisions, latch modes and defaults for GrooveArpeggiator.
- * Strict line limit: < 200 lines.
+ * Canonical motifs, sync divisions, 64 patterns, 32-step gate & latch modes.
+ * Strictly < 100 lines.
  */
 
 export const ARP_MOTIFS = [
@@ -28,18 +28,41 @@ export const ARP_RATES = [
   { id: '1/32', label: '1/32', stepsPerBeat: 8.0 },
 ];
 
+export const ARP_CLOCK_DIVIDERS = [
+  '1/2', '3/8', '1/3', '1/4', '3/16', '1/6', '1/8', '3/32', '1/12', '1/16', '1/24', '1/32', '1/48',
+].map((label, id) => ({ id, label }));
+
+export const ARP_VEL_GATE_MODES = [
+  { id: 0, label: 'Gate' },
+  { id: 1, label: 'Velocity' },
+  { id: 2, label: 'Seq' },
+];
+
+export const ARP_PATTERNS = [
+  { id: 0, label: 'None', kind: 'none' },
+  ...Array.from({ length: 32 }, (_, i) => ({ id: i + 1, label: `Preset ${i + 1}`, kind: 'factory' })),
+  ...Array.from({ length: 32 }, (_, i) => ({ id: i + 33, label: `User ${i + 1}`, kind: 'user' })),
+];
+
 export const ARP_LATCH_MODES = [
   { id: 0, code: 'OFF', label: 'Off' },
   { id: 1, code: 'HOLD', label: 'Hold' },
   { id: 2, code: 'LATCH', label: 'Latch' },
 ];
 
+export const createDefaultArpSteps = (count = 32) => Array.from({ length: count }, () => 1);
+
 export const DEFAULT_ARP_STATE = {
   enabled: false,
+  keySync: false,
+  velGate: 0,
   motif: 0,
+  pattern: 0,
   rate: '1/16',
   octaves: 1,
-  gate: 80, // %
-  swing: 50, // %
+  gate: 80,
+  swing: 50,
   latch: 0,
+  activeStep: -1,
+  steps: createDefaultArpSteps(32),
 };

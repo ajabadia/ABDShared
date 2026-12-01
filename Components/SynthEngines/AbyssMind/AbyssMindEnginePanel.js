@@ -7,9 +7,9 @@
 
 import {
   UnitEngineShell,
-  bindDisplayBusToLcd,
   createDisplayStateBus,
   mountKitVoiceLeds,
+  mountUniversalLcd,
 } from '../../UnitKit/index.js';
 import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { ABYSSMIND_ARCHETYPES, ABYSSMIND_MANIFEST, randomizeAbyssMindPatch } from './abyssMindParamSpecs.js';
@@ -68,7 +68,7 @@ export class AbyssMindEnginePanel {
       onDestroyChildren: () => {
         this.synthView?.destroy(); this.synthView = null;
         this.modView?.destroy(); this.modView = null;
-        this.unsubLcd?.(); this.unsubLcd = null;
+        this.lcdMount?.destroy(); this.lcdMount = null;
         this.voiceLedsApi?.destroy(); this.voiceLedsApi = null;
         this.lcdEl = null;
         this.compareBtn = null;
@@ -102,8 +102,8 @@ export class AbyssMindEnginePanel {
     this.lcdEl = document.createElement('div');
     this.lcdEl.className = 'abyssmind-lcd';
     this.lcdEl.dataset.el = 'abyssmind-lcd';
-    this.unsubLcd?.();
-    this.unsubLcd = bindDisplayBusToLcd(this.displayBus, this.lcdEl, { variant: 'compact' });
+    this.lcdMount?.destroy();
+    this.lcdMount = mountUniversalLcd(this.lcdEl, { variant: 'strip', inPlace: true, lines: 1, bus: this.displayBus });
 
     this.voiceLedsApi = mountKitVoiceLeds(null, { count: 12 });
 

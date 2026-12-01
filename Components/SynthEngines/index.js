@@ -71,6 +71,7 @@ export {
   AbyssMindEnginePanel, createAbyssMindEnginePanel, createAbyssMindSynthSurface, ABYSSMIND_MANIFEST,
 } from './AbyssMind/AbyssMindEnginePanel.js';
 export { AbyssMindSynthView } from './AbyssMind/abyssMindSynthView.js';
+export { ABYSSMIND_BLOCK_ROWS } from './AbyssMind/abyssMindBlocks.js';
 export { AbyssMindModMatrixView } from './AbyssMind/abyssMindModMatrixView.js';
 export {
   ABYSSMIND_SYNTH_ROWS, ABYSSMIND_PARAM_SPECS, ABYSSMIND_ARCHETYPES, randomizeAbyssMindPatch,

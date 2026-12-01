@@ -67,12 +67,12 @@ describe('AbyssMindEnginePanel (Unified 7-Module UnitKit v2 SSOT)', () => {
     bus0Src.dispatchEvent(new Event('change', { bubbles: true }));
     expect(bridge.setModMatrixSlot).toHaveBeenCalledWith(0, expect.objectContaining({ source: 7 }));
 
+    panel.synthView?.options?.onParamTouch?.('Cutoff', '1200 Hz');
+    expect(host.querySelector('[data-el="abyssmind-lcd"]')?.textContent).toBe('Cutoff: 1200 Hz');
+
     host.querySelector('[data-el="rnd-patch-btn"]')?.click();
     expect(bridge.setParam).toHaveBeenCalledWith('cutoffHz', expect.any(Number));
     expect(host.querySelector('[data-el="abyssmind-lcd"]')?.textContent).toContain('RND:');
-
-    panel.synthView?.options?.onParamTouch?.('Cutoff', '1200 Hz');
-    expect(host.querySelector('[data-el="abyssmind-lcd"]')?.textContent).toBe('Cutoff: 1200 Hz');
     panel.destroy();
   });
 

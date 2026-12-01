@@ -1,0 +1,63 @@
+/* ABDShared — Assets/styles/components/control-sequencer-modal.css
+ * Tokenized stylesheet for ControlSequencerModal (32 bipolar steps DOM/Canvas).
+ * Strictly < 150 lines & 0 hardcoded #hex/rgb/rgba colors.
+ */
+
+dialog.abd-seq-dialog {
+  position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 9999);
+  padding: 0; width: min(760px, 95vw);
+  border: 1px solid var(--color-panel-border-strong); border-radius: var(--radius-lg);
+  background: var(--color-bg-base); color: var(--color-text-main); overflow: hidden; box-sizing: border-box;
+}
+dialog.abd-seq-dialog[open] { display: flex; flex-direction: column; }
+dialog.abd-seq-dialog::backdrop { background: transparent; pointer-events: none; }
+
+.abd-seq-shell { display: flex; flex-direction: column; width: 100%; }
+.abd-seq-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-2) var(--space-4); background: var(--color-panel-surface);
+  border-bottom: 1px solid var(--color-panel-border-dim); cursor: grab; user-select: none;
+}
+.abd-seq-head-left, .abd-seq-head-right, .abd-seq-view-toggle, .abd-seq-preset-row {
+  display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+}
+.abd-seq-title { margin: 0; font-family: var(--font-sans); font-size: var(--text-sm); font-weight: 800; }
+
+.abd-seq-power-btn, .abd-seq-toggle-btn, .abd-seq-btn, .abd-seq-close-btn {
+  appearance: none; padding: 3px 9px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-panel-border); background: var(--color-panel-bg);
+  color: var(--color-text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; cursor: pointer;
+}
+.abd-seq-power-btn { display: inline-flex; align-items: center; gap: 6px; }
+.abd-seq-led { width: 7px; height: 7px; border-radius: var(--radius-full); background: var(--color-panel-border); }
+.abd-seq-power-btn.is-on, .abd-seq-toggle-btn.is-active {
+  border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent);
+}
+.abd-seq-power-btn.is-on .abd-seq-led { background: var(--color-accent); }
+.abd-seq-btn--danger { border-color: var(--color-danger, var(--color-accent)); color: var(--color-danger, var(--color-accent)); }
+
+.abd-seq-body { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-3); }
+.abd-seq-stage {
+  background: var(--color-panel-bg); border: 1px solid var(--color-panel-border-dim);
+  border-radius: var(--radius-sm); padding: var(--space-2);
+}
+
+.abd-seq-steps-grid { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; align-items: center; }
+.abd-seq-steps-grid[hidden], .abd-seq-canvas-wrap[hidden] { display: none; }
+
+.abd-seq-step-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.abd-seq-step-col.is-muted { opacity: 0.35; }
+.abd-seq-step-col.is-playing .abd-seq-step-idx { color: var(--color-accent); font-weight: 800; }
+
+.abd-seq-step-range { writing-mode: vertical-lr; direction: rtl; height: 96px; width: 14px; accent-color: var(--color-accent); cursor: pointer; }
+.abd-seq-step-idx { font-family: var(--font-mono); font-size: 8px; color: var(--color-text-dim); }
+.abd-seq-canvas { display: block; width: 100%; height: 130px; cursor: crosshair; }
+
+.abd-seq-ctrls-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.abd-seq-ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+.abd-seq-label { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--color-text-muted); }
+.abd-seq-select {
+  height: 28px; padding: 0 6px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-panel-border); background: var(--color-panel-surface); color: var(--color-text-main);
+}
+.abd-seq-range { width: 100%; accent-color: var(--color-accent); }

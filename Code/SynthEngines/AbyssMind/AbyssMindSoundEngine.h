@@ -123,7 +123,8 @@ public:
 
     static constexpr int kMaxVoices = 8;
     static constexpr int kPresetCount = 12;
-    static constexpr int kModSlotCount = 8;
+    static constexpr int kSysexModSlotCount = 8;
+    static constexpr int kModSlotCount = ABD::ModulationMatrix::kNumSlots;
     static constexpr std::size_t kControlSlotCount = static_cast<std::size_t>(ControlInputId::kCount);
 
     AbyssMindSoundEngine() noexcept;

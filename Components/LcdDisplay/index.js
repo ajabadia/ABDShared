@@ -17,5 +17,10 @@ export {
 
 export {
   createDisplayStateBus,
+  formatDisplayLines,
   midiNoteToName,
 } from './displayStateBus.js';
+
+export {
+  mountUniversalLcd,
+} from './universalLcd.js';

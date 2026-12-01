@@ -91,6 +91,7 @@ function lookupSharedLocaleKey(key, locale) {
 }
 
 export function resolveSpecLabel(spec, locale = 'en', t = null) {
+  if (spec?.hideLabel === true || spec?.label === '') return '';
   if (spec.labelKey) {
     if (typeof t === 'function') {
       const tr = t(spec.labelKey);

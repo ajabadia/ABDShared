@@ -36,12 +36,16 @@ export function mountKitFader(host, scope, bridge, spec, options = {}) {
   const cell = createExtCell(host, spec, labelText, 'abd-kit-cell--fader');
   const SliderCtor = ctx.resolveComponent('slider');
   const defRaw = getSpecDefault(spec);
+  const defNorm = kitSpecToNorm(spec, defRaw);
+  const showVal = options.showFaderValue ?? ctx.showFaderValue ?? true;
 
   const valEl = document.createElement('span');
   valEl.className = 'abd-kit-val';
   valEl.textContent = formatKitValue(spec, defRaw, locale);
   const sliderHost = document.createElement('div');
-  cell.append(sliderHost, valEl);
+  sliderHost.className = 'abd-kit-fader-host';
+  if (showVal) cell.append(sliderHost, valEl);
+  else cell.append(sliderHost);
 
   const orientation = options.orientation || spec.orientation || 'vertical';
   const length = ctx.resolveFaderSize(options.size ?? spec.size ?? 'md');
@@ -53,24 +57,30 @@ export function mountKitFader(host, scope, bridge, spec, options = {}) {
     orientation,
     length,
     paramIndex: spec.paramIndex,
-    value: kitSpecToNorm(spec, defRaw),
+    showValue: showVal,
+    defaultValue: defNorm,
+    value: defNorm,
     onDragStart: () => { if (!spec.disabled) bridge?.beginGesture?.(key); },
     onDragEnd: () => { if (!spec.disabled) bridge?.endGesture?.(key); },
     onChange: (n) => {
       if (spec.disabled) return;
       const wire = kitNormToRaw(spec, n);
-      valEl.textContent = formatKitValue(spec, wire, locale);
+      const formatted = formatKitValue(spec, wire, locale);
+      valEl.textContent = formatted;
       safeSetBridgeParam(bridge, key, toEng(wire));
       options.onParamInput?.(key, wire, spec);
+      options.onParamTouch?.(labelText, formatted, key);
     },
   });
 
   scope?.register(key, slider, (ev) => {
     const wire = fromEng(ev);
-    slider.setValue?.(kitSpecToNorm(spec, wire));
+    const norm = kitSpecToNorm(spec, wire);
+    if (typeof slider.setValueSilent === 'function') slider.setValueSilent(norm);
+    else slider.setValue?.(norm);
     valEl.textContent = formatKitValue(spec, wire, locale);
   });
-  return { cell, control: slider, valEl };
+  return { cell, control: slider, valEl: showVal ? valEl : null };
 }
 
 export function mountKitNumberBox(host, scope, bridge, spec, options = {}) {
@@ -149,10 +159,20 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
   const sizeVal = options.size ?? spec.size;
   const sw = new SwitchCtor(cell, {
     label: labelText,
+    activeLabel: spec.activeLabel,
+    inactiveLabel: spec.inactiveLabel,
     size: typeof sizeVal === 'number' && Number.isFinite(sizeVal) ? sizeVal : 48,
     value: defRaw >= 0.5,
-    onChange: emitChange,
+    onChange: (on) => {
+      emitChange(on);
+      const valText = on ? (spec.activeLabel || 'ON') : (spec.inactiveLabel || 'OFF');
+      options.onParamTouch?.(labelText, valText, key);
+    },
   });
-  scope?.register(key, sw, (ev) => sw.setValue?.(fromEng(ev) >= 0.5));
+  scope?.register(key, sw, (ev) => {
+    const next = fromEng(ev) >= 0.5;
+    if (typeof sw.setValueSilent === 'function') sw.setValueSilent(next);
+    else sw.setValue?.(next);
+  });
   return { cell, control: sw };
 }

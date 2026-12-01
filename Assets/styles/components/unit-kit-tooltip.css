@@ -1,0 +1,115 @@
+/* ABDShared — Assets/styles/components/unit-kit-tooltip.css
+ * Tokenized floating technical tooltip + compact hardware button toggle for UnitKit.
+ * Zero hardcoded colors (#hex/rgb/rgba/hsl). Strictly < 95 lines.
+ */
+
+.abd-kit-tooltip {
+  position: fixed;
+  z-index: 9500;
+  pointer-events: none;
+  min-width: 232px;
+  max-width: 310px;
+  padding: 10px 13px;
+  border-radius: 6px;
+  background: var(--bg-panel, var(--color-panel-surface, var(--surface-panel)));
+  border: 1px solid var(--border-strong, var(--color-panel-border-strong));
+  border-left: 3px solid var(--accent-primary, var(--color-accent));
+  box-shadow: var(--shadow-lg, var(--shadow-md, none));
+  color: var(--text-primary, var(--color-text-main));
+  font-family: var(--font-ui, sans-serif);
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.abd-kit-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.abd-kit-tt-head {
+  color: var(--accent-primary, var(--color-accent));
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.abd-kit-tt-divider {
+  border-top: 1px solid var(--border-dim, var(--color-panel-border-dim));
+  margin: 5px 0;
+}
+
+.abd-kit-tt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 3px 0;
+}
+
+.abd-kit-tt-key {
+  color: var(--text-secondary, var(--color-text-muted));
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.abd-kit-tt-val,
+.abd-kit-tt-live-val {
+  font-family: var(--font-mono, ui-monospace, 'Consolas', monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--text-primary, var(--color-text-main));
+}
+
+.abd-kit-tt-live-val {
+  color: var(--accent-primary, var(--color-accent));
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.abd-kit-tt-val.is-blue {
+  color: var(--accent-blue, var(--color-info));
+}
+
+.abd-kit-tt-val.is-green {
+  color: var(--accent-green, var(--color-success));
+}
+
+.abd-kit-tt-val.is-accent {
+  color: var(--accent-primary, var(--color-accent));
+}
+
+.abd-kit-tt-desc {
+  margin-top: 6px;
+  color: var(--text-secondary, var(--color-text-muted));
+  font-size: 11.5px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.abd-hw-toggle-btn {
+  width: 100%;
+  font-family: 'Share Tech Mono', var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.abd-hw-fader:focus {
+  outline: none;
+}
+
+.abd-hw-fader:focus-visible {
+  outline: 1px solid var(--accent-primary, var(--color-accent));
+  outline-offset: 2px;
+  border-radius: 3px;
+}

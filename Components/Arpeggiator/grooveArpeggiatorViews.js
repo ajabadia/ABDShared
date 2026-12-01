@@ -1,15 +1,56 @@
 /**
  * ABDShared — Arpeggiator/grooveArpeggiatorViews.js
- * HTML markup template for GrooveArpeggiatorModal.
- * Strict line limit: < 200 lines. 100% tokenized.
+ * HTML markup template for GrooveArpeggiatorModal (12 motifs, 32-step gate, 64 patterns).
+ * Strictly < 155 lines. 100% tokenized. Zero emojis.
  */
 
-import { ARP_MOTIFS, ARP_RATES, ARP_LATCH_MODES } from './grooveArpeggiatorContract.js';
+import {
+  ARP_LATCH_MODES,
+  ARP_MOTIFS,
+  ARP_PATTERNS,
+  ARP_RATES,
+  ARP_VEL_GATE_MODES,
+} from './grooveArpeggiatorContract.js';
 
-export function buildArpeggiatorHtml(state, locale = 'es') {
+export function buildArpeggiatorHtml(state, locale = 'es', opts = {}) {
   const isEs = locale === 'es';
   const tag = `P${String((state.partIndex ?? 0) + 1).padStart(2, '0')}`;
   const curMotif = ARP_MOTIFS.find((m) => m.id === state.motif) || ARP_MOTIFS[0];
+  const stepCount = [8, 16, 32].includes(opts.stepCount) ? opts.stepCount : 32;
+  const steps = Array.from({ length: stepCount }, (_, i) => (state.steps?.[i] !== undefined ? Number(state.steps[i]) : 1));
+  const showPattern = opts.showPatternEditor !== false;
+
+  const stepsHtml = showPattern ? `
+    <div class="abd-arp-section">
+      <div class="abd-arp-pattern-head">
+        <span class="abd-arp-section-label">${isEs ? `PATRÓN DE PASOS (${stepCount} PASOS)` : `PATTERN STEP GATE (${stepCount} STEPS)`}</span>
+        <div class="abd-arp-btn-group">
+          <button type="button" class="abd-arp-mini-btn${state.keySync ? ' is-active' : ''}" data-act="keySync" aria-pressed="${Boolean(state.keySync)}">KEY SYNC</button>
+          <button type="button" class="abd-arp-mini-btn" data-act="load-preset">${isEs ? 'Cargar' : 'Load'}</button>
+          <button type="button" class="abd-arp-mini-btn" data-act="save-preset">${isEs ? 'Guardar' : 'Save'}</button>
+          <button type="button" class="abd-arp-mini-btn abd-arp-mini-btn--danger" data-act="arp-reset">RESET</button>
+        </div>
+      </div>
+      <div class="abd-arp-steps-grid" role="group" style="grid-template-columns:repeat(${Math.min(16, stepCount)},minmax(0,1fr))" aria-label="Arpeggiator ${stepCount}-step pattern">
+        ${steps.map((on, i) => `
+          <button type="button" class="abd-arp-step-btn${on ? ' is-on' : ''}${state.activeStep === i ? ' is-playing' : ''}" data-act="arp-step" data-step="${i}" aria-pressed="${Boolean(on)}" title="Step ${i + 1}">${i + 1}</button>
+        `).join('')}
+      </div>
+    </div>` : '';
+
+  const patternSelectsHtml = showPattern ? `
+    <div class="abd-arp-ctrl-group">
+      <label class="abd-arp-ctrl-label" for="abd-arp-pattern-sel">${isEs ? 'PATRÓN (64)' : 'PATTERN (64)'}</label>
+      <select class="abd-arp-select" id="abd-arp-pattern-sel" data-act="pattern">
+        ${ARP_PATTERNS.map((p) => `<option value="${p.id}"${p.id === state.pattern ? ' selected' : ''}>${p.label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="abd-arp-ctrl-group">
+      <label class="abd-arp-ctrl-label" for="abd-arp-velgate-sel">VEL GATE</label>
+      <select class="abd-arp-select" id="abd-arp-velgate-sel" data-act="velGate">
+        ${ARP_VEL_GATE_MODES.map((v) => `<option value="${v.id}"${v.id === state.velGate ? ' selected' : ''}>${v.label}</option>`).join('')}
+      </select>
+    </div>` : '';
 
   return `
     <div class="abd-arp-shell">
@@ -23,7 +64,7 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
           </button>
         </div>
         <div class="abd-arp-head-right">
-          <button type="button" class="abd-arp-print-btn" data-act="print-seq" title="Print -> SEQ">Print -&gt; SEQ</button>
+          <button type="button" class="abd-arp-print-btn" data-act="print-seq" title="Print to SEQ">Print -&gt; SEQ</button>
           <button type="button" class="abd-arp-close-btn" data-act="close" aria-label="Cerrar">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -31,9 +72,7 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
           </button>
         </div>
       </header>
-
       <div class="abd-arp-body">
-        <!-- HARDWARE LCD STRIP -->
         <div class="abd-arp-lcd">
           <div class="abd-arp-lcd-row1">
             <span class="abd-arp-lcd-tag">${state.enabled ? 'RUNNING' : 'STOPPED'}</span>
@@ -45,20 +84,15 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
             <span class="abd-arp-lcd-swing">SWING: ${state.swing}%</span>
           </div>
         </div>
-
-        <!-- MOTIF SELECTION GRID -->
+        ${stepsHtml}
         <div class="abd-arp-section">
           <span class="abd-arp-section-label">${isEs ? 'PATRÓN DE DIRECCIÓN (MOTIF)' : 'DIRECTION MOTIF'}</span>
           <div class="abd-arp-motif-grid">
             ${ARP_MOTIFS.map((m) => `
-              <button type="button" class="abd-arp-motif-btn${m.id === state.motif ? ' is-active' : ''}" data-act="motif" data-motif-id="${m.id}" title="${m.desc}">
-                ${m.name}
-              </button>
+              <button type="button" class="abd-arp-motif-btn${m.id === state.motif ? ' is-active' : ''}" data-act="motif" data-motif-id="${m.id}" title="${m.desc}">${m.name}</button>
             `).join('')}
           </div>
         </div>
-
-        <!-- CONTROLS ROW -->
         <div class="abd-arp-ctrls-grid">
           <div class="abd-arp-ctrl-group">
             <label class="abd-arp-ctrl-label" for="abd-arp-rate-sel">${isEs ? 'VELOCIDAD / SYNC' : 'RATE / SYNC'}</label>
@@ -66,14 +100,12 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
               ${ARP_RATES.map((r) => `<option value="${r.id}"${r.id === state.rate ? ' selected' : ''}>${r.label}</option>`).join('')}
             </select>
           </div>
-
           <div class="abd-arp-ctrl-group">
             <label class="abd-arp-ctrl-label" for="abd-arp-oct-sel">${isEs ? 'RANGO OCTAVAS' : 'OCTAVE RANGE'}</label>
             <select class="abd-arp-select" id="abd-arp-oct-sel" data-act="octaves">
               ${[1, 2, 3, 4].map((o) => `<option value="${o}"${o === state.octaves ? ' selected' : ''}>${o} Oct</option>`).join('')}
             </select>
           </div>
-
           <div class="abd-arp-ctrl-group">
             <label class="abd-arp-ctrl-label">${isEs ? 'COMPUERTA (GATE)' : 'GATE LENGTH'}</label>
             <div class="abd-arp-slider-wrap">
@@ -81,7 +113,6 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
               <span class="abd-arp-range-val" id="abd-arp-gate-val">${state.gate}%</span>
             </div>
           </div>
-
           <div class="abd-arp-ctrl-group">
             <label class="abd-arp-ctrl-label">SHUFFLE / SWING</label>
             <div class="abd-arp-slider-wrap">
@@ -89,17 +120,14 @@ export function buildArpeggiatorHtml(state, locale = 'es') {
               <span class="abd-arp-range-val" id="abd-arp-swing-val">${state.swing}%</span>
             </div>
           </div>
+          ${patternSelectsHtml}
         </div>
-
-        <!-- LATCH & TRIGGER MODES -->
         <div class="abd-arp-foot-row">
           <div class="abd-arp-latch-group">
             <span class="abd-arp-ctrl-label">LATCH / HOLD:</span>
             <div class="abd-arp-btn-group">
               ${ARP_LATCH_MODES.map((lm) => `
-                <button type="button" class="abd-arp-latch-btn${lm.id === state.latch ? ' is-active' : ''}" data-act="latch" data-latch-id="${lm.id}">
-                  ${lm.label}
-                </button>
+                <button type="button" class="abd-arp-latch-btn${lm.id === state.latch ? ' is-active' : ''}" data-act="latch" data-latch-id="${lm.id}">${lm.label}</button>
               `).join('')}
             </div>
           </div>

@@ -1,0 +1,51 @@
+/* ABDShared — Assets/styles/components/chord-modal.css
+ * Tokenized stylesheet for ChordModal (Chord Memory & Poly Chord).
+ * Strictly < 110 lines & 0 hardcoded #hex/rgb/rgba colors.
+ */
+
+dialog.abd-chord-dialog {
+  position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 9999);
+  padding: 0; width: min(520px, 94vw);
+  border: 1px solid var(--color-panel-border-strong); border-radius: var(--radius-lg);
+  background: var(--color-bg-base); color: var(--color-text-main); overflow: hidden; box-sizing: border-box;
+}
+dialog.abd-chord-dialog[open] { display: flex; flex-direction: column; }
+dialog.abd-chord-dialog::backdrop { background: transparent; pointer-events: none; }
+
+.abd-chord-shell { display: flex; flex-direction: column; width: 100%; }
+.abd-chord-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); background: var(--color-panel-surface);
+  border-bottom: 1px solid var(--color-panel-border-dim); cursor: grab;
+}
+.abd-chord-tabs, .abd-chord-hw-btns { display: flex; gap: var(--space-1); flex-wrap: wrap; }
+.abd-chord-row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+
+.abd-chord-tab, .abd-chord-toggle, .abd-chord-btn, .abd-chord-cell, .abd-chord-close {
+  appearance: none; padding: 4px 8px; border-radius: var(--radius-xs);
+  border: 1px solid var(--color-panel-border); background: var(--color-panel-surface);
+  color: var(--color-text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; cursor: pointer;
+}
+.abd-chord-tab.is-active, .abd-chord-toggle.is-on, .abd-chord-cell.is-active {
+  border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent);
+}
+
+.abd-chord-body { padding: var(--space-3); }
+.abd-chord-pane { display: flex; flex-direction: column; gap: var(--space-2); }
+.abd-chord-pane[hidden] { display: none; }
+
+.abd-chord-sec-label { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--color-text-dim); }
+.abd-chord-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.abd-chord-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.abd-chord-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+
+.abd-chord-assign-box {
+  display: flex; flex-direction: column; gap: 6px; padding: var(--space-2);
+  border: 1px solid var(--color-panel-border-dim); border-radius: var(--radius-sm); background: var(--color-panel-bg);
+}
+
+.abd-chord-poly-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.abd-chord-summary-item {
+  font-family: var(--font-mono); font-size: 9px; color: var(--color-text-dim);
+  padding: 2px 4px; border: 1px solid var(--color-panel-border-dim); border-radius: var(--radius-xs);
+}

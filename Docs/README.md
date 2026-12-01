@@ -74,6 +74,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [PATRON_DUAL_ENGINE_SANCTUARY.md](architecture/PATRON_DUAL_ENGINE_SANCTUARY.md) | Patrón | ✅ | Motor clásico intocable + motor expandido, reglas RT y paridad nativa ↔ WASM (§6) |
 | [PLUGINVAL_Y_CONVENCIONES_CI.md](architecture/PLUGINVAL_Y_CONVENCIONES_CI.md) | Criterio de CI | ✅ | `pluginval` a strictness 10 y convenciones de merge |
 | [SECURITY_STANDARDS.md](architecture/SECURITY_STANDARDS.md) | Estándar | ✅ | Seguridad app/web y puente local |
+| [SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md](architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) | Estándar | ✅ | Arquitectura en 4 capas del Kit de Sintetizadores para despliegue dual (Standalone icónico vs Host Multimotor `ABDMCX0X`) |
 
 ### 3.2 `dsp/` — modelado y algoritmos
 
@@ -122,14 +123,15 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
 | [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, cuatro áreas, `mountFitStage` obligatorio y carcasas `UnitKit` |
-| [UNIT_UI_KIT_AND_SHELL_GUIDE.md](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) | Estándar y guía de componente | ✅ | Kit UI declarativo DRY (`UnitKit`), `UnitEngineShell`, `UnitFxShell`, tallas `xs..lg`, overrides y arquitectura compositiva |
+| [UNIT_UI_KIT_AND_SHELL_GUIDE.md](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) | Estándar y guía de componente | ✅ | Kit UI declarativo DRY (`UnitKit v2`), taxonomía semántica, sub-instancias, metrología, `UnitEngineShell`, `UnitFxShell` y `registerUnitOverride` |
 | [WEB_FRONTEND_FRAMEWORK.md](ui-ux/WEB_FRONTEND_FRAMEWORK.md) | Guía de componente | ✅ | Marco `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer` y escala canónica `z-index`) |
 | [STYLES_GUIDE.md](ui-ux/STYLES_GUIDE.md) | Estándar | ✅ | Tokens en cascada, temas por instrumento y texturas |
 | [CONTROLS_CATALOG_REFERENCE.md](ui-ux/CONTROLS_CATALOG_REFERENCE.md) | Referencia | ✅ | Contrato detallado de la familia de 27 controles base (`Knob`, `Slider`, `XYPad`, `EnvelopePad`, `LcdMachine`, `ModMatrix`, a11y) |
 | [ICONS_GUIDE.md](ui-ux/ICONS_GUIDE.md) | Estándar | ✅ | Iconografía SVG monocromática y cero emojis |
 | [SYNTH_NAVBAR.md](ui-ux/SYNTH_NAVBAR.md) | Guía de componente | ✅ | Menús, ranuras, canal MIDI, dispositivo de audio y diagnóstico 440 Hz |
 | [ABOUT_DIALOG.md](ui-ux/ABOUT_DIALOG.md) | Guía de componente | ✅ | Versión, build, créditos y `AutoUpdater` (incluye el caso sin red) |
-| [LCD_GUIDE.md](ui-ux/LCD_GUIDE.md) | Guía de componente | ✅ | Pantalla, máquina de menú y D-pad |
+| [LCD_GUIDE.md](ui-ux/LCD_GUIDE.md) | Estándar y guía de componente | ✅ | `Components/LcdDisplay/`, bus universal `DisplayStateBus` (`P0..P4`, anti-eco) y `mountUniversalLcd` (`strip`/`character`/`oled`/`seven-segment`) |
+| [MOD_MATRIX_GUIDE.md](ui-ux/MOD_MATRIX_GUIDE.md) | Estándar y guía de componente | ✅ | `ModMatrix v2` (`8/32` slots, edición inline, `List / Graph` Bezier, `Compact`, `setLive`) e integración C++ `ModMatrixT` |
 | [LIVE_SYSEX_INSPECTOR.md](ui-ux/LIVE_SYSEX_INSPECTOR.md) | Guía de componente | ✅ | Inspector de solo lectura del edit buffer, con `getByteMeta`/`setByte` |
 | [MINI_WAVE_SCOPE.md](ui-ux/MINI_WAVE_SCOPE.md) | Guía de componente | ✅ | Visor de onda de 128 muestras; pantalla, no analizador |
 | [STEP_MATRIX.md](ui-ux/STEP_MATRIX.md) | Guía de componente | ✅ | Matriz de pasos editable; vista, no secuenciador |

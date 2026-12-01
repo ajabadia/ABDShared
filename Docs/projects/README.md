@@ -21,6 +21,7 @@ Un documento de producto **sí** puede citar estándares; lo que no debe es *ser
 | `ABDJUNiO601` | [ANALOG_MODELING_RESEARCH_KR106.md](ABDJUNiO601/ANALOG_MODELING_RESEARCH_KR106.md) | Investigación de modelado del Juno-106 y comparación con el Ultramaster KR-106: DCO, VCF OTA, ADSR, coro BBD | Referencia de diseño; no verificado contra hardware en esta revisión |
 | `ABDJUNiO601` | [HARDWARE_CALIBRATION_REFERENCE.md](ABDJUNiO601/HARDWARE_CALIBRATION_REFERENCE.md) | Referencia de los parámetros de **General Settings → Calibration** y de las tablas CSV exportables | Referencia de producto |
 | `ABDCZ101` | [PLAN_ESTANDARIZACION.md](ABDCZ101/PLAN_ESTANDARIZACION.md) | Plan por fases de la estandarización del CZ-101 sobre `ABDShared` | Plan transcrito; pasos no revalidados contra el repositorio del producto |
+| `ABDNeural` (NEURONiK) | [mz950-reaprovechamiento.md](mz950-reaprovechamiento.md) | Investigación de lo que el emulador Akai S950 (`Mz950`, AGPLv3) ya resuelve y cómo lo reutilizan el motor y la WebUI de NEURONiK | Investigación de referencia; no es una lista de pendientes |
 
 ---
 

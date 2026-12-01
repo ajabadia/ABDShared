@@ -1,3 +1,8 @@
+ARCHIVADO 2026-12-01 - documento superado, se conserva como registro.
+Sustituto vigente: ABDShared/Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md seccion 11 y ABDShared/Docs/README.md seccion 4 (reglas de oro ya normativas)
+No se mantiene: no se corrigen rutas ni contenido de este fichero.
+==============================================================================
+
 Actúa como Arquitecto de Software Senior y Diseñador UX/UI especializado en DSP de audio en tiempo real, C++20/JUCE (8/9) y aplicaciones web embebidas (WebView2 / WebAudio / WASM) de alto rendimiento.
 
 Tu misión es realizar una AUDITORÍA INTEGRAL (Código, Funcionalidad, Usabilidad y Distribución Portable) del proyecto actual en este workspace —y, si está enlazada, su integración con la librería compartida `ABDShared`— para contrastar la visión del producto con el estado real de la implementación, detectar incumplimientos con evidencia directa en el código y proponer un plan de acción priorizado.

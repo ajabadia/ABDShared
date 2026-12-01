@@ -13,14 +13,14 @@
 
 El motor `abd::synth::LfoAnalog` es un oscilador de baja frecuencia multionda de precisión a nivel de muestra (*sample-accurate*) modelado a partir del comportamiento analógico del hardware (DeepMind 12). 
 
-Fue extraído y promovido a `ABDSharedCode/SynthCore` para estar a disposición de toda la suite **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, WASM o nuevas arquitecturas).
+Fue extraído y promovido a `Code/SynthCore` para estar a disposición de toda la suite **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, WASM o nuevas arquitecturas).
 
 ### Coexistencia con `SynthCore/LFO.h` (Korg MS-2000)
 `SynthCore` contiene intencionadamente dos implementaciones de LFO por perfil de máquina:
 - **`abd::synth::LFO` (`SynthCore/LFO.h`):** Emulación digital del Korg MS-2000 (formas LFO1/LFO2, `SquarePlus` con ancho aleatorio por ciclo, y tabla fija de divisiones métricas SysEx Korg).
 - **`abd::synth::LfoAnalog` (`SynthCore/LfoAnalog.h`):** Emulación analógica con 7 formas continuas, retardo de fade-in no lineal, limitador de pendiente analógica (*slew*) y rango extendido hasta banda de audio (1280 Hz).
 
-Sigue el principio rector de diseño de `ABDSharedCode`:
+Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
 
 - **Agnóstico de frameworks:** No depende de JUCE ni de bibliotecas del sistema operativo.

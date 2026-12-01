@@ -2,7 +2,7 @@
 
 > **Tipo:** referencia · **Alcance:** catálogo de los 56 algoritmos de efectos de `abd::dsp`, con la máquina o procesador que emula cada uno y el estado de migración observado.
 > **Procedencia:** transcrito el 2026-11-10 de `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` (hoy en [`Docs/status/`](../status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md)) para separar la **referencia** del **plan de trabajo**.
-> **Vigencia de los datos:** la columna «Estado Actual» es una foto del **2026-11-07** y **no se ha reverificado** contra `ABDEep` en esta transcripción; se conserva tal cual para no inventar estado. Contradice el cierre de la hoja de ruta original (ver §3).
+> **Vigencia de los datos:** tabla **reverificada el 2026-12-01** contra `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` y `ABDShared/Code/DspEffects/`: **56/56 migrados**, **0 locales**. Detalle y comprobación de identificadores en §3.
 > **Norma relacionada:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6, [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md).
 > **Cómo se mantiene:** al migrar o retirar un efecto, se actualiza su fila aquí y se anota la fecha de la comprobación. Este documento no decide prioridades: eso vive en `Docs/status/`.
 
@@ -13,7 +13,7 @@
 | Marca | Significado |
 |---|---|
 | ✅ Migrado | Existe un motor equivalente en `Code/DspEffects` (`abd::dsp`) y el envoltorio del sintetizador delega en él. |
-| 🔒 Local en ABDEep | La implementación vive todavía en `ABDEep/Source/DSP/FX` y no se ha extraído. |
+| 🔒 Local en ABDEep | La implementación vive todavía en `ABDEep/Source/DSP/FX` y no se ha extraído. **Medido el 2026-12-01: 0 filas.** |
 | 🎯 Candidato / Listo | El motor compartido ya existe o está a punto, y falta solo conectar el envoltorio. |
 
 ---
@@ -34,97 +34,111 @@
 | **26** | `ChamberRev` | **Klark Teknik DN780 Chamber** | ✅ Migrado (`DspSchroederReverb`) | Modelo de sala de absorción media. |
 | **27** | `RoomRev` | **Klark Teknik DN780 Acoustic Room** | ✅ Migrado (`DspSchroederReverb`) | Respuesta acústica de sala seca. |
 | **28** | `VintageRev` | **EMT 250 / Lexicon 224 Vintage Verb** | ✅ Migrado (`DspSchroederReverb`) | Ancho de banda limitado (10-12 kHz) y ruido digital suave. |
-| **52** | `FDNReverb` | **8×8 Householder Feedback Delay Network** | 🔒 Local en ABDEep | Matriz unitaria 8x8 sin coloreo espectral. *Investigar:* Modulación de absorción por bandas. |
-| **53** | `ZitaReverb` | **Fons Adriaensen Zita-Rev1** | 🔒 Local en ABDEep | Red de 8 peines cruzados con EQ de absorción de aire. Muy alta calidad. |
+| **52** | `FDNReverb` | **8×8 Householder Feedback Delay Network** | ✅ Migrado (`DspFdnReverb`) | Matriz unitaria 8x8 sin coloreo espectral. *Investigar:* Modulación de absorción por bandas. |
+| **53** | `ZitaReverb` | **Fons Adriaensen Zita-Rev1** | ✅ Migrado (`DspZitaReverb`) | Red de 8 peines cruzados con EQ de absorción de aire. Muy alta calidad. |
 
 ---
 
 ### B. Efectos Híbridos y Procesamiento de Modulación Reverb
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **12** | `ModDlyRev` | **Lexicon PCM70 Concert Wave / Delay-Reverb** | 🔒 Local en ABDEep | Delay con realimentación inyectada a la cola de reverb. |
-| **23** | `FlangVerb` | **TC Electronic M-One Flanger + Reverb** | ✅ Migrado (Híbrido) | Flanger en serie con reverb compartida. |
-| **24** | `ChorusVerb` | **TC Electronic M-One Chorus + Reverb** | ✅ Migrado (Híbrido) | Chorus suave modulando las reflexiones de la reverb. |
-| **25** | `DelayVerb` | **TC Electronic M-One Delay + Reverb** | ✅ Migrado (Híbrido) | Ping-pong delay acoplado al lazo de entrada de reverb. |
+| **12** | `ModDlyRev` | **Lexicon PCM70 Concert Wave / Delay-Reverb** | ✅ Migrado (`DspModDelayRev`) | Delay con realimentación inyectada a la cola de reverb. |
+| **23** | `FlangVerb` | **TC Electronic M-One Flanger + Reverb** | ✅ Migrado (`Híbrido: DspSchroederReverb + DspFlanger`) | Flanger en serie con reverb compartida. |
+| **24** | `ChorusVerb` | **TC Electronic M-One Chorus + Reverb** | ✅ Migrado (`Híbrido: DspSchroederReverb + DspStereoChorus`) | Chorus suave modulando las reflexiones de la reverb. |
+| **25** | `DelayVerb` | **TC Electronic M-One Delay + Reverb** | ✅ Migrado (`Híbrido: DspSchroederReverb + DspStereoDelay`) | Ping-pong delay acoplado al lazo de entrada de reverb. |
 
 ---
 
 ### C. Dinámica, Ecualización y Conformación de Tono
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **18** | `Enhancer` | **SPL Vitalizer / BBE Sonic Maximizer** | 🔒 Local en ABDEep | Desfase espectral + generación armónica de graves/agudos. *Mejora:* Medir curvas de ecualización psicométrica. |
-| **19** | `EdisonEX1` | **Behringer Edison EX1 Stereo Imager (1990s)** | 🔒 Local en ABDEep | Procesador Mid/Side con ensanchamiento de fase psicoacústica. |
-| **20** | `AutoPan` | **Tremolo / Auto-Pan Analógico estéreo** | 🔒 Local en ABDEep | Modulación sinusoidal cruzada L/R con control de fase. |
-| **21** | `NoiseGate` | **Drawmer DS201 Dual Noise Gate** | 🔒 Local en ABDEep | Detector de pico con umbral, ataque, caída y retención. *Mejora:* Añadir histéresis analógica. |
-| **30** | `MidasEQ` | **Midas Heritage / Klark Teknik DN370 4-Band EQ** | 🔒 Local en ABDEep | 4 bandas paramétricas (Low, Lo-Mid, Hi-Mid, High) con curvas analógicas de campana constante. |
-| **31** | `FairComp` | **Fairchild 670 Tube Limiter / Compressor** | 🔒 Local en ABDEep | Compresor de válvulas vari-mu con pendiente suave y constante de tiempo programada dependiente del nivel. |
-| **33** | `SimpleComp` | **VCA Studio Compressor (DBX 160 style)** | 🔒 Local en ABDEep | Compresor VCA clásico con rodilla dura/blanda. |
+| **18** | `Enhancer` | **SPL Vitalizer / BBE Sonic Maximizer** | ✅ Migrado (`DspEnhancer`) | Desfase espectral + generación armónica de graves/agudos. *Mejora:* Medir curvas de ecualización psicométrica. |
+| **19** | `EdisonEX1` | **Behringer Edison EX1 Stereo Imager (1990s)** | ✅ Migrado (`DspEdison`) | Procesador Mid/Side con ensanchamiento de fase psicoacústica. |
+| **20** | `AutoPan` | **Tremolo / Auto-Pan Analógico estéreo** | ✅ Migrado (`DspAutoPan`) | Modulación sinusoidal cruzada L/R con control de fase. |
+| **33** | `NoiseGate` | **Drawmer DS201 Dual Noise Gate** | ✅ Migrado (`DspNoiseGate`) | Detector de pico con umbral, ataque, caída y retención. *Mejora:* Añadir histéresis analógica. |
+| **30** | `MidasEQ` | **Midas Heritage / Klark Teknik DN370 4-Band EQ** | ✅ Migrado (`DspMidasEQ`) | 4 bandas paramétricas (Low, Lo-Mid, Hi-Mid, High) con curvas analógicas de campana constante. |
+| **31** | `FairComp` | **Fairchild 670 Tube Limiter / Compressor** | ✅ Migrado (`DspFairComp`) | Compresor de válvulas vari-mu con pendiente suave y constante de tiempo programada dependiente del nivel. |
+
+> `SimpleComp` **no es un tipo propio**: `FXSimpleComp` es un envoltorio heredado sobre `abd::dsp::DspFairComp`, el mismo motor del tipo **31**, y no tiene `case` en `FXSlot::createEffect`. La fila duplicada se retiró el 2026-12-01; por eso la tabla tiene 56 filas y no 57.
 
 ---
 
 ### D. Distorsión, Saturación y Modelado de Amplificador
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **7** | `RackAmp` | **Tech 21 SansAmp / Mesa TriAxis Rack Preamp** | 🔒 Local en ABDEep | Emulación de previos de guitarra con curva de saturación triodo y filtro de altavoz. |
-| **32** | `MultiBandDist` | **TC Electronic Triple-C Multi-band Saturation** | 🔒 Local en ABDEep | 3 bandas con crossover Linkwitz-Riley y distorsión asimétrica independiente. |
-| **50** | `OversamplingDist` | **Klon Centaur / TS-9 con 4x Oversampling** | 🔒 Local en ABDEep | Saturador con sobremuestreo polifásico para evitar aliasing. |
-| **51** | `WaveShaper` | **Buchla 259 Timbre Wavefolder** | 🔒 Local en ABDEep | Plegado de onda sinusoidal/tangente para creación de armónicos pares e impares. |
+| **7** | `RackAmp` | **Tech 21 SansAmp / Mesa TriAxis Rack Preamp** | ✅ Migrado (`DspRackAmp`) | Emulación de previos de guitarra con curva de saturación triodo y filtro de altavoz. |
+| **32** | `MultiBandDist` | **TC Electronic Triple-C Multi-band Saturation** | ✅ Migrado (`DspMultiBandDist`) | 3 bandas con crossover Linkwitz-Riley y distorsión asimétrica independiente. |
+| **50** | `OversamplingDist` | **Klon Centaur / TS-9 con 4x Oversampling** | ✅ Migrado (`DspOversamplingDistortion`) | Saturador con sobremuestreo polifásico para evitar aliasing. |
+| **51** | `WaveShaper` | **Buchla 259 Timbre Wavefolder** | ✅ Migrado (`DspWaveShaper`) | Plegado de onda sinusoidal/tangente para creación de armónicos pares e impares. |
 
 ---
 
 ### E. Modulación y Filtros Creativos
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **8** | `MoodFilter` | **Minimoog Ladder / Moog MF-101 Low Pass Filter** | 🔒 Local en ABDEep | Filtro 4 polos con saturación resonante y envolvente/LFO acoplado. |
-| **9** | `Phaser` | **Electro-Harmonix Small Stone / MXR Phase 90** | 🎯 Candidato Inmediato (`Phaser4`) | En ABDEep corre por muestra; en `DspEffects/Phaser4.h` ya existe el port optimizado a 27 ns/muestra. |
-| **10** | `Chorus` | **Boss CE-1 / TC Electronic SCF Chorus** | 🔒 Local en ABDEep | LFO dual con retardo modulado e interpolación lineal. |
-| **11** | `Flanger` | **Electro-Harmonix Electric Mistress / MXR 117** | 🔒 Local en ABDEep | Delay BBD corto (0.5–10 ms) con realimentación resonante en fase y contrafase. |
-| **16** | `RotarySpeaker` | **Leslie 122 Rotary Cabinet** | 🔒 Local en ABDEep | Simulación de trompeta de agudos (horn) y tambor de graves (rotor) con efecto Doppler y filtrado direccional. |
-| **17** | `ChorusD` | **Roland SDD-320 Dimension D (4 Botones)** | 🔒 Local en ABDEep | Modulación multi-fase fija sin barrido cíclico evidente. |
+| **8** | `MoodFilter` | **Minimoog Ladder / Moog MF-101 Low Pass Filter** | ✅ Migrado (`DspMoodFilter`) | Filtro 4 polos con saturación resonante y envolvente/LFO acoplado. |
+| **9** | `Phaser` | **Electro-Harmonix Small Stone / MXR Phase 90** | ✅ Migrado (`DspPhaser`) | En ABDEep corre por muestra; en `DspEffects/Phaser4.h` ya existe el port optimizado a 27 ns/muestra. |
+| **10** | `Chorus` | **Boss CE-1 / TC Electronic SCF Chorus** | ✅ Migrado (`DspStereoChorus`) | LFO dual con retardo modulado e interpolación lineal. |
+| **11** | `Flanger` | **Electro-Harmonix Electric Mistress / MXR 117** | ✅ Migrado (`DspFlanger`) | Delay BBD corto (0.5–10 ms) con realimentación resonante en fase y contrafase. |
+| **16** | `RotarySpeaker` | **Leslie 122 Rotary Cabinet** | ✅ Migrado (`DspRotarySpeaker`) | Simulación de trompeta de agudos (horn) y tambor de graves (rotor) con efecto Doppler y filtrado direccional. |
+| **17** | `ChorusD` | **Roland SDD-320 Dimension D (4 Botones)** | ✅ Migrado (`DspChorusD`) | Modulación multi-fase fija sin barrido cíclico evidente. |
 | **36** | `RolandBBDChorus` | **Roland Juno-60 / Juno-106 BBD Chorus** | ✅ Migrado (`JunoBBD`) | MN3009 BBD físico con filtrado de reconstrucción, ruido de reloj y fuga estéreo modelada. |
 | **37** | `SolinaEnsemble` | **ARP / Eminent Solina String Ensemble / Korg MS2000** | ✅ Migrado (`DspSolinaEnsemble`) | Coro de 3 líneas a 120° con modo Dual LFO (0.5Hz + 6.0Hz) y matriz contrafase estéreo. Cero heap e interpolación cúbica Hermite. |
-| **38** | `RingModulator` | **IRCAM Diode Bridge / Maestro Ring Modulator** | 🎯 Listo en `DspEffects` (`RingMod`) | Oscilador tri-onda modulado por LFO y recorte de puente de diodos. |
-| **46** | `FrequencyShifter` | **Bode 1630 Frequency Shifter** | 🔒 Local en ABDEep | Red de Hilbert y cuadratura para desplazamiento armónico lineal (inarmónico). |
+| **38** | `RingModulator` | **IRCAM Diode Bridge / Maestro Ring Modulator** | ✅ Migrado (`RingMod`) | Oscilador tri-onda modulado por LFO y recorte de puente de diodos. |
+| **46** | `FrequencyShifter` | **Bode 1630 Frequency Shifter** | ✅ Migrado (`DspFrequencyShifter`) | Red de Hilbert y cuadratura para desplazamiento armónico lineal (inarmónico). |
 
 ---
 
 ### F. Delays y Ecos Analógicos / Digitales
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **13** | `Delay` | **TC Electronic 2290 Dynamic Delay** | 🔒 Local en ABDEep | Delay estéreo limpio con feedback y filtros hi/lo cut. |
-| **14** | `3TapDelay` | **TC 2290 3-Tap Delay** | 🔒 Local en ABDEep | 3 lecturas temporales con paneo y ganancia independientes. |
-| **15** | `4TapDelay` | **TC 2290 4-Tap Delay** | 🔒 Local en ABDEep | 4 lecturas temporales en patrón rítmico. |
-| **21** | `TapeDelay` / `T-RayDelay` | **Tel-Ray Adineko Oil Can Delay / Binson Echorec** | 🔒 Local en ABDEep | Sonido oscuro de tambor/lata con modulación de wow/flutter. |
-| **34** | `DecimDelay` | **12-bit Vintage Digital Delay (Korg SDD-3000)** | 🔒 Local en ABDEep | Reducción de tasa de muestreo y cuantización de bits en la realimentación. |
-| **39** | `SpaceEchoRE201` | **Roland RE-201 Space Echo (Cinta + Muelle)** | 🎯 Listo en `DspEffects` (`MultiHeadEcho`) | 3 cabezales sobre línea de cinta, saturación magnética y reverb de muelles integrada. |
-| **40** | `AnalogTapeDelay` | **Maestro Echoplex EP-3 Tape Echo** | 🔒 Local en ABDEep | Cinta cálida con compresión de saturación asimétrica en la grabación. |
-| **41** | `ShimmerDelay` | **Brian Eno / Eventide Pitch Feedback Delay** | 🔒 Local en ABDEep | Realimentación que atraviesa un cambiador de octava superior continua. |
-| **44** | `DuckingDelay` | **TC Electronic 2290 Ducking Delay** | 🔒 Local en ABDEep | Atenuación del nivel del delay mientras el instrumento está tocando. |
+| **13** | `Delay` | **TC Electronic 2290 Dynamic Delay** | ✅ Migrado (`DspStereoDelay`) | Delay estéreo limpio con feedback y filtros hi/lo cut. |
+| **14** | `3TapDelay` | **TC 2290 3-Tap Delay** | ✅ Migrado (`DspMultiTapDelay`) | 3 lecturas temporales con paneo y ganancia independientes. |
+| **15** | `4TapDelay` | **TC 2290 4-Tap Delay** | ✅ Migrado (`DspMultiTapDelay`) | 4 lecturas temporales en patrón rítmico. |
+| **21** | `TapeDelay` / `T-RayDelay` | **Tel-Ray Adineko Oil Can Delay / Binson Echorec** | ✅ Migrado (`DspTapeDelay`) | Sonido oscuro de tambor/lata con modulación de wow/flutter. |
+| **34** | `DecimDelay` | **12-bit Vintage Digital Delay (Korg SDD-3000)** | ✅ Migrado (`DspDecimDelay`) | Reducción de tasa de muestreo y cuantización de bits en la realimentación. |
+| **39** | `SpaceEchoRE201` | **Roland RE-201 Space Echo (Cinta + Muelle)** | ✅ Migrado (`MultiHeadEcho`) | 3 cabezales sobre línea de cinta, saturación magnética y reverb de muelles integrada. |
+| **40** | `AnalogTapeDelay` | **Maestro Echoplex EP-3 Tape Echo** | ✅ Migrado (`DspAnalogTapeDelay`) | Cinta cálida con compresión de saturación asimétrica en la grabación. |
+| **41** | `ShimmerDelay` | **Brian Eno / Eventide Pitch Feedback Delay** | ✅ Migrado (`DspShimmerDelay`) | Realimentación que atraviesa un cambiador de octava superior continua. |
+| **44** | `DuckingDelay` | **TC Electronic 2290 Ducking Delay** | ✅ Migrado (`DspDuckingDelay`) | Atenuación del nivel del delay mientras el instrumento está tocando. |
 
 ---
 
 ### G. Pitch, Resonadores y Procesadores Vocales / Espectrales
 | Tipo | Nombre Interno | Emulación Hardware Real | Estado Actual | Fidelidad y Tareas de Investigación / Mejora |
 | :---: | :--- | :--- | :---: | :--- |
-| **29** | `DualPitch` | **Eventide H3000 Pitch Shifter** | 🔒 Local en ABDEep | Transposición por grano con ventana cruzada y modulación de desafinación estéreo. |
-| **35** | `VintagePitch` | **Eventide H910 Harmonizer (1975)** | 🔒 Local en ABDEep | Glitches característicos, respuesta no adaptativa y cuantización lo-fi temprana. |
-| **42** | `GranularDelay` | **Granular Texture Cloud Delay** | 🔒 Local en ABDEep | División en micro-granos dispersos en tiempo y panorama. |
-| **43** | `PatternFreeze` | **Electro-Harmonix Freeze Sound Retainer** | 🔒 Local en ABDEep | Captura de búfer circular congelado con crossfade suave. |
-| **45** | `SpectralDelay` | **Spectral / FFT Multiband Delay** | 🔒 Local en ABDEep | Retardo individual por bandas de frecuencia FFT. |
-| **47** | `Resonator` | **Polymoog 3-Band Resonator Section** | 🔒 Local en ABDEep | Banco de 3 resonadores sintonizados en frecuencias fijas/modulables. |
-| **48** | `Combulator` | **Dual Comb Filter Resonator** | 🔒 Local en ABDEep | Filtros de peine cruzados con retroalimentación para modelado físico de cuerdas. |
-| **49** | `Vocoder` | **EMS Vocoder 2000 / Roland SVC-350 / VP-330** | 🔒 Local en ABDEep | Banco de 16-32 filtros pasabanda biquad y seguidores de envolvente. *Candidato a unificar con ABDMS2000.* |
-| **54** | `Nimbus` | **Mutable Instruments Clouds (Granular Processor)** | 🔒 Local en ABDEep | 16 granos simultáneos con dispersión de posición, tamaño, pitch y textura. |
-| **55** | `Bonsai` | **Lo-Fi Cassette Tape & Wow/Flutter Degradation** | 🔒 Local en ABDEep | Simulación de pletina de cassette barata, envejecimiento de cinta, saturación y desvío de velocidad. |
-| **56** | `Treemonster` | **Pitch-tracking Ring Mod / Synthesizer** | 🔒 Local en ABDEep | Seguidor de cruces por cero para oscilador esclavo de modulación. |
+| **29** | `DualPitch` | **Eventide H3000 Pitch Shifter** | ✅ Migrado (`DspPitchShifter`) | Transposición por grano con ventana cruzada y modulación de desafinación estéreo. |
+| **35** | `VintagePitch` | **Eventide H910 Harmonizer (1975)** | ✅ Migrado (`DspPitchShifter`) | Glitches característicos, respuesta no adaptativa y cuantización lo-fi temprana. |
+| **42** | `GranularDelay` | **Granular Texture Cloud Delay** | ✅ Migrado (`DspGranularDelay`) | División en micro-granos dispersos en tiempo y panorama. |
+| **43** | `PatternFreeze` | **Electro-Harmonix Freeze Sound Retainer** | ✅ Migrado (`DspPatternFreeze`) | Captura de búfer circular congelado con crossfade suave. |
+| **45** | `SpectralDelay` | **Spectral / FFT Multiband Delay** | ✅ Migrado (`DspSpectralDelay`) | Retardo individual por bandas de frecuencia FFT. |
+| **47** | `Resonator` | **Polymoog 3-Band Resonator Section** | ✅ Migrado (`DspResonator`) | Banco de 3 resonadores sintonizados en frecuencias fijas/modulables. |
+| **48** | `Combulator` | **Dual Comb Filter Resonator** | ✅ Migrado (`DspCombulator`) | Filtros de peine cruzados con retroalimentación para modelado físico de cuerdas. |
+| **49** | `Vocoder` | **EMS Vocoder 2000 / Roland SVC-350 / VP-330** | ✅ Migrado (`DspVocoderBank`) | Banco de 16-32 filtros pasabanda biquad y seguidores de envolvente. *Candidato a unificar con ABDMS2000.* |
+| **54** | `Nimbus` | **Mutable Instruments Clouds (Granular Processor)** | ✅ Migrado (`DspNimbus`) | 16 granos simultáneos con dispersión de posición, tamaño, pitch y textura. |
+| **55** | `Bonsai` | **Lo-Fi Cassette Tape & Wow/Flutter Degradation** | ✅ Migrado (`DspBonsai`) | Simulación de pletina de cassette barata, envejecimiento de cinta, saturación y desvío de velocidad. |
+| **56** | `Treemonster` | **Pitch-tracking Ring Mod / Synthesizer** | ✅ Migrado (`DspTreemonster`) | Seguidor de cruces por cero para oscilador esclavo de modulación. |
 
 ---
 ---
 
-## 3. Reconciliación pendiente: el cierre contradice la tabla
+## 3. Reconciliación medida (2026-12-01): la tabla y el código coinciden
 
-La hoja de ruta original cerraba afirmando que **los 56 algoritmos** estaban extraídos, mientras esta misma tabla marca decenas como **🔒 Local en ABDEep** (tipos 8, 10, 11, 13–15, 18–21, 29–36, 40–49 y 54–56) y su «Fase 1» seguía abierta. Las fases 2–6 sí aparecen cerradas.
+Medición en solo lectura sobre el árbol actual:
 
-**Colisión de numeración detectada al transcribir:** el catálogo tiene **57 filas para 56 tipos**. El tipo **21** está asignado a `NoiseGate` (familia C) y a `TapeDelay`/`T-RayDelay` (familia F); además, el **33/34** se usa de forma distinta entre el catálogo y las fases de la hoja de ruta (`FXNoiseGate (Tipo 33)`, `FXDecimDelay (Tipo 34)`, `FXVocoder (Tipo 34/49)`). No se ha renumerado: exige decidir qué identificador es canónico para cada efecto y corregirlo también en el código y en los perfiles.
+- `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` (`FXSlot::createEffect`) tiene **56 `case`**, uno por cada tipo `1..56`, sin huecos ni `case` repetidos; `default:` devuelve `nullptr` (bypass). `FXSlot.h:116` fija `kMaxEffectType = 56`.
+- Cada uno de esos `case` construye un envoltorio de `ABDEep/Source/DSP/FX/` que declara el motor de `ABDShared/Code/DspEffects/` como miembro `abd::dsp::…` y lo procesa desde `process()` (las cabeceras lo anotan como «MOTOR DSP SUBYACENTE»). Resultado: **56/56 tipos delegan en `abd::dsp`** y **0/56** conservan implementación exclusiva en `ABDEep`.
+- `FXSimpleComp` no es un tipo: es un envoltorio heredado sobre `abd::dsp::DspFairComp`, el mismo motor del tipo 31, sin `case` propio en el factory.
 
-**Regla para resolverlo:** regenerar la columna «Estado Actual» desde el código (`: public abd::dsp::` en `ABDEep/Source/DSP/FX/`) y sustituir la frase de cierre por el porcentaje medido. Un test de conteo que exija `migrados + locales == 56` evita que tabla y cierre vuelvan a divergir. Se documenta aquí porque el catálogo es el documento que se usa para decidir qué falta; no se ha alterado ninguna fila sin esa comprobación.
+**Identificadores que estaban contradictorios** (así están en el código de `ABDEep`, sin modificarlo):
+
+| Tipo | `case` en `FXSlot::createEffect` | Envoltorio | Motor |
+|---:|---|---|---|
+| 21 | `case 21:` — comentario «T-Ray Delay (tape)» | `FXTapeDelay` | `abd::dsp::DspTapeDelay` |
+| 33 | `case 33:` — comentario «Noise Gate» | `FXNoiseGate` | `abd::dsp::DspNoiseGate` |
+| 34 | `case 34:` — comentario «Decimator Delay» | `FXDecimDelay` | `abd::dsp::DspDecimDelay` |
+| 49 | `case 49:` — comentario «Vocoder» | `FXVocoder` | `abd::dsp::DspVocoderBank<32>` |
+
+**La duplicidad del 21 era un error de transcripción del markdown, no del código.** El catálogo asignaba el 21 a `NoiseGate` y a `TapeDelay`/`T-RayDelay`, e inventaba un tipo `SimpleComp` en el 33; el `switch` de `ABDEep` no tiene ningún `case` repetido: el **21** es el delay de cinta (T-Ray) y el **33** la puerta de ruido (`NoiseGate`), con el **34** para `DecimDelay` y el **49** para `Vocoder`. Corregido aquí el 2026-12-01 —la fila `NoiseGate` pasa al **33** y la fila `SimpleComp` se retira con nota en la familia C—, de modo que quedan **56 filas para 56 tipos**.
+
+**Regla para que no vuelva a divergir:** la columna se regenera desde `FXSlot::createEffect` y debe cumplir `migrados + locales == 56` (hoy `56 + 0`). Si se añade un tipo nuevo, `kMaxEffectType`, el `case` y esta tabla suben juntos.

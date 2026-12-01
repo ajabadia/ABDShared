@@ -5,7 +5,7 @@
 > **Estado:** ✅ Vigente (rescatado desde `_Deprecados/ABDSharedAssets/COMPONENTS.md` el `2026-11-28`) — para montar paneles completos de sintetizadores y efectos usa la capa declarativa superior **UnitKit** en [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 
 ---
-# ABDSharedAssets — familia de controles UI
+# ABDShared — familia de controles UI
 
 Controles web reutilizables compartidos por toda la suite ABDSynths. Framework-agnostic:
 DOM + options dentro, callbacks fuera. Ni JUCE ni bridge ni React dentro de los controles.
@@ -148,7 +148,7 @@ components/s950Calibration.js  las curvas de unidades del S950 INDEXADAS para un
                                 dibujar. valueAt() devuelve SIEMPRE null
 contracts/s950_calibration.json curvas de unidades del S950 (6 curvas, 0
                                 medidas). GENERADO desde
-                                ABDSharedCode/SynthCore/S950Calibration.h con
+                                Code/SynthCore/S950Calibration.h con
                                 `pnpm generate:s950-cal`; se verifica con
                                 `pnpm check:s950-cal`
 components/skins/index.js   SKINS: cómo se dibuja cada control (registry + 3 skins)
@@ -160,7 +160,7 @@ styles/components/envelope.css  estilos del EnvelopePad (curva, aguja, asas)
 contracts/fx-effects.json       catalogo de efectos del rack (57 ids, 11 familias)
 contracts/s950_patch_fields.json  catalogo de patches del S950 (38 campos, 18
                                 trims, 11 salidas). GENERADO desde
-                                ABDSharedCode/SynthCore/S950PatchFields.h con
+                                Code/SynthCore/S950PatchFields.h con
                                 `pnpm generate:s950-contract`; se verifica con
                                 `pnpm check:s950-contract`
 smoke/                          arnes de accesibilidad (pnpm smoke:a11y)
@@ -354,7 +354,7 @@ La pantalla (`createLcdScreen`) lleva autoscroll ping-pong caracter a caracter (
 preview con timeout (LcdDisplay nativo) y cola de mensajes con prioridad (ABDEep). El
 panel (`createLcdPanel`) anade el D-pad MENU/OK/cursores con hold-repeat (initial 400ms,
 repeat 120ms). Guia completa con el plan de adopcion por synth: `docs/LCD_GUIDE.md`. El
-port C++ vive en ABDSharedCode/LcdDisplay (`ABDShared::LcdDisplay`, INTERFACE, gate WASM).
+port C++ vive en Code/LcdDisplay (`ABDShared::LcdDisplay`, INTERFACE, gate WASM).
 
 ### EnvelopePad — `components/envelopePad.js` (`EnvelopePad`, `createEnvelopeCurve`)
 
@@ -415,8 +415,9 @@ marcado `[data-divergent]`). La diferencia es el mueble: cada opción es su
 propio botón en una fila plana (flex: 1 1 0 — N opciones llenan la celda del
 llamador), con roving tabindex y flechas ←/→/↑/↓ que saltan los vetados.
 
-La contraparte nativa vive en ABDSharedCode (`Segmented/Segmented.h`,
-`ABDShared::Segmented`, INTERFACE + sonda opt-in): radio group de TextButtons
+La contraparte nativa (`ABDShared::Segmented`, INTERFACE + sonda opt-in) no vive en este
+árbol: `Segmented/Segmented.h` no existe en `Code/` (verificado `2026-12-01`). Su contrato,
+el que replica la web: radio group de TextButtons
 con togglestate, vetados y nota via tooltip, `setActive` sin notificar y
 `onChange` solo en edición. Mismo reparto de trabajo que en la web: 2-4
 opciones visibles en segmentos; listas largas en combo desplegable.
@@ -428,7 +429,7 @@ skins, colores del toggle junio y un toggle momentary. Sirve la raíz del paquet
 `/demo/demo.html`:
 
 ```bash
-cd ABDSharedAssets && npx vite . --port 5199   # o cualquier servidor estático
+cd ABDShared && npx vite . --port 5199   # o cualquier servidor estático
 ```
 
 El bootstrap de la sección vive en `demo/demo-controls.js` (HTML declarativo, controles
@@ -458,7 +459,7 @@ La vía preferida hoy es **npm/pnpm**, no enlaces de directorio:
 - Proyectos del workspace pnpm: `"@abdsynths/shared": "workspace:*"` (como ya hace
   `@abdsynths/midi-keyb` en ABDMS2000).
 - Proyectos fuera del workspace (ABDNeural/WebPilot): instalar con
-  `pnpm add @abdsynths/shared --workspace-root` no aplica; usar `file:../ABDSharedAssets`
+  `pnpm add @abdsynths/shared --workspace-root` no aplica; usar `file:../ABDShared`
   en `dependencies`, o servir `components/` y `styles/` como recursos estáticos del host.
   Los NTFS junctions de `docs/INTEGRATION_GUIDE.md` quedan como mecanismo legacy para
   los proyectos que ya los usan; nada nuevo debe depender de ellos.

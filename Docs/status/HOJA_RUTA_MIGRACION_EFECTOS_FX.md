@@ -2,7 +2,7 @@
 ## `ABDEep/Source/DSP/FX` ➔ `Code/DspEffects` (`abd::dsp`)
 
 > **Tipo:** seguimiento (no normativo) · **Alcance:** plan de trabajo de la migración de los 56 efectos de `ABDEep/Source/DSP/FX` a `Code/DspEffects` (`abd::dsp`).
-> **Estado (2026-11-25):** Fases 1–6 completadas en consumo (`ABDEep/Source/DSP/FX/`: auditoría estática muestra **`43/47`** cabeceras `FX*.h` usando `abd::dsp` / `DspEffects`, incluyendo `FXRingModulator` y `FXSpaceEchoRE201` de la Fase 1). Ver nota de reconciliación pendiente respecto al catálogo global de 56 tipos en [«Cierre»](#🏆-cierre-de-la-migración-completa-de-efectos-fx).
+> **Estado (2026-12-01):** Fases 1–6 cerradas **y medidas contra el código**: los **56/56** tipos de `FXSlot::createEffect` construyen un envoltorio de `ABDEep/Source/DSP/FX/` que delega en un motor de `ABDShared/Code/DspEffects/` (**0/56 locales**). De las **47** cabeceras `FX*.h`, **43** incluyen `DspEffects`/`abd::dsp` de forma directa; las otras 4 son `FXBase`/`FXEngine`/`FXSlot` (infraestructura sin motor) y `FXHybridReverb` (compone tres envoltorios ya migrados). Detalle en [«Cierre»](#🏆-cierre-de-la-migración-completa-de-efectos-fx).
 > **Catálogo canónico:** el catálogo de los 56 efectos se transcribió a [`Docs/dsp/EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) y **ya no se duplica aquí**. Este documento se queda con el plan y el estado.
 > **Norma aplicable:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6 y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md). Un roadmap no fija reglas.
 
@@ -105,7 +105,7 @@ La tabla completa (tipo, nombre interno, máquina emulada, estado de migración 
 ## 🏆 Cierre de la Migración Completa de Efectos FX
 Todos los **56 algoritmos de efectos** han sido extraídos a motores C++20 puros en `Code/DspEffects` bajo el namespace `abd::dsp`, desacoplados de JUCE, 100% RT-Safe y exhaustivamente cubiertos por suites de pruebas automáticas.
 
-> **🟠 Marca de revisión (2026-11-25) — Fases 1–6 cerradas en código; persiste discrepancia con el catálogo maestro.**
-> Aunque las Fases 1–6 ya están integradas en código (**`43/47` cabeceras `FX*.h`** en `ABDEep/Source/DSP/FX/` referencian `abd::dsp` / `DspEffects`, incluyendo `FXRingModulator` y `FXSpaceEchoRE201`), el catálogo (`../dsp/EFECTOS_CATALOGO_EMULACION.md`) sigue marcando varios tipos como **🔒 Local en ABDEep** (tipos 8, 10, 11, 13–15, 18–21, 29–36, 40–49 y 54–56). No se borra nada: se mantiene marcado hasta regenerar la tabla desde el código.
-> **Alternativa:** regenerar la columna «Estado Actual» desde el código (`ABDEep/Source/DSP/FX/`) y sustituir esta frase por el porcentaje real medido. **Gate:** un test de conteo que exija `migrados + locales == 56` y falle si tabla y cierre divergen.
-> **Prioridad:** media (documental, pero es el documento que se usa para decidir qué falta). Ver `ADR-002-2026-dsp-filtros-oversampling.md` §2.6 y §3 (P4).
+> **✅ Cerrado el 2026-12-01 — la tabla y el código ya coinciden, con la cifra medida.**
+> `FXSlot::createEffect` (`ABDEep/Source/DSP/FX/FXSlot_Factory.cpp`) tiene **56 `case`**, uno por tipo `1..56`, sin duplicados ni huecos, y `kMaxEffectType = 56` (`FXSlot.h:116`). Los **44/44** envoltorios de `Source/DSP/FX/` delegan en `abd::dsp`: **56/56 tipos migrados, 0/56 locales**.
+> La discrepancia anterior tenía dos causas, ambas de transcripción: la fila `NoiseGate` estaba en el **21** (es el **33**) y existía una fila `SimpleComp` en el **33** que no es un tipo (alias de `DspFairComp`, tipo 31). Identificadores canónicos medidos: **21** `TapeDelay`/T-Ray, **33** `NoiseGate`, **34** `DecimDelay`, **49** `Vocoder`.
+> **Gate pendiente:** un test de conteo que exija `migrados + locales == 56` y falle si la tabla y este cierre vuelven a divergir (anotado en el bloque de verificación de `ROADMAP.md`).

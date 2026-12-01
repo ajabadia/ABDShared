@@ -18,7 +18,7 @@ del S950 la **enriquece** (normalmente con una prueba que la obliga a), no la su
 Corolario: las tablas de abajo son un catálogo de **ideas e interacciones**, no de código.
 Si algún día alguien va a implementarlas, el primer paso es escribir el test del destino.
 
-## Tabla A — Interfaz: destino `ABDSharedAssets` (paquete `@abdsynths/shared`)
+## Tabla A — Interfaz: destino `ABDShared/Assets` (paquete `@abdsynths/shared`)
 
 El plugin JUCE y la WebUI de NEURONiK son dos clientes del mismo paquete. Lo que vive aquí
 se paga una vez y se reusa en las dos superficies.
@@ -38,7 +38,7 @@ se paga una vez y se reusa en las dos superficies.
 | A10 | **Panel con título**: los controles viven en `content()`, no se reparentan nunca | `Look.h` (`Panel::content`) | `styles/components/panels.css` | Parcial | P3 |
 | A11 | **Editar arrastrando sobre la propia lectura**: el control dice qué suena debajo del offset (`"-> 52"`) | `PluginEditor.h`, `ProgramPage.h` | Familia de `modMatrix.js` / `xypad.js` | Pendiente | P2 |
 
-## Tabla B — Formatos nativos y E/S: destino `ABDSharedCode`, **solo estudio**
+## Tabla B — Formatos nativos y E/S: destino `ABDShared/Code`, **solo estudio**
 
 Decisión del usuario: **estudio, no migración**. No se portan gêmeis JUCE/C#.
 
@@ -46,7 +46,7 @@ Decisión del usuario: **estudio, no migración**. No se portan gêmeis JUCE/C#.
 |---|---|---|---|---|
 | B1 | Lectura/escritura de **imágenes de disco 800K/1600K** | `Plugin/Source/S950/Disk.{h,cpp}` | El formato es el mismo que AkaiDisk: sector, cabecera, nombres a 8 bytes. Referencia para el importador nativo | P3 (nadie lo pide aún) |
 | B2 | **HFE** (AKAI flattop) | `Plugin/Source/S950/Hfe.{h,cpp}`, `AkaiS950List/HfeWrite.cs` | Leer y escribir HFE, incluidos loops y map points | P3 |
-| B3 | **Catálogo de patches** (el `c:` de la máquina) | `S950/Disk.cpp` (la tabla de bytes), `S950/PluginProcessor.cpp` (los trims) | `SynthCore/S950PatchFields.h` (los datos) + `SynthCore/S950Disk.h` (los bytes) + `ABDSharedAssets/contracts/s950_patch_fields.json` (el mismo catálogo en JS) | **Hecho** (2026-09-29): 38 campos de keygroup + 18 trims de Perform, un lector/escritor que los resuelve, y el contrato GENERADO para que un panel pinte los mismos nombres. Ver abajo |
+| B3 | **Catálogo de patches** (el `c:` de la máquina) | `S950/Disk.cpp` (la tabla de bytes), `S950/PluginProcessor.cpp` (los trims) | `SynthCore/S950PatchFields.h` (los datos) + `SynthCore/S950Disk.h` (los bytes) + `ABDShared/Contracts/s950_patch_fields.json` (el mismo catálogo en JS) | **Hecho** (2026-09-29): 38 campos de keygroup + 18 trims de Perform, un lector/escritor que los resuelve, y el contrato GENERADO para que un panel pinte los mismos nombres. Ver abajo |
 | B4 | **Calibración medida** (`S950/Cal.h`) | `Cal.h` | `SynthCore/S950Calibration.h` (el contrato) + `S950CalibrationHarness.h` (el arnés) | **Hecho, SIN NINGÚN NÚMERO** (2026-09-29): la forma de las seis curvas, y la maquinaria para medirlas. Ver abajo |
 | B5 | **Round-trip de samples** | `AkaiS950Studio/WavFile.cs`, `AudioImport.cs` | Reglas de importación (stretch, slice, loop) | P3 |
 
@@ -71,15 +71,15 @@ todo lo que se escriba aquí es reutilizado de verdad.
 El editor de envolvente de NEURONiK **dejó de ser una copia local**: `WebUI/src/ui/envelopeCurve.js`
 se borró y la vista la da el paquete compartido.
 
-| Fichero (ABDSharedAssets) | Qué aporta |
+| Fichero (ABDShared/Assets) | Qué aporta |
 |---|---|
 | `components/envelopeCurve.js` | Geometría pura: `envelopePoints`, `envelopeLinePath`, `envelopeAreaPath`, `envelopeNeedlePath`, y la fábrica `createEnvelopeCurve` |
 | `components/envelopeGestures.js` | El gesto: 3 asas, arrastre absoluto, teclado (flechas, `Shift`×10, `PageUp/Down`×10, `Home/End`) |
 | `components/envelopePad.js` | El control `EnvelopePad` (editable o vista) con el contrato de familia: `setValue`/`getValue`/`destroy`/`onChange` |
 | `styles/components/envelope.css` | La hoja de la familia, importada también por la WebUI |
 
-La API está descrita en `ABDSharedAssets/COMPONENTS.md` (§ EnvelopePad) y en
-`ABDSharedAssets/docs/STYLES_GUIDE.md` (§4.6). Del lado del consumidor, en
+La API está descrita en `Components/` (§ EnvelopePad) y en
+`Docs/ui-ux/STYLES_GUIDE.md` (§4.6). Del lado del consumidor, en
 `ABDNeural/WebUI/README.md` está la sección "La envolvente vive en el paquete compartido".
 
 Dos decisiones que costaron medir y conviene no volver a tomar:
@@ -228,7 +228,7 @@ Un `.inc` propio, **1516 comprobaciones verdes** en la suite del módulo (g++ y 
   decisiones explícitas (resonancia, LFO al filtro, forma del LFO: controles que la
   máquina no tenía), no un olvido.
 
-### B3b — el mismo catálogo en un panel (`ABDSharedAssets/contracts/s950_patch_fields.json`)
+### B3b — el mismo catálogo en un panel (`ABDShared/Contracts/s950_patch_fields.json`)
 
 El catálogo era C++ y se quedaba en C++. Un panel en JavaScript tenía dos
 opciones: copiar la tabla a mano —y entonces hay dos copias, y las copias se
@@ -236,10 +236,10 @@ separan sin ruido— o no tenerla. Se eligió la tercera: **el C++ manda y el JS
 se genera**.
 
 ```
-ABDSharedCode/SynthCore/S950PatchFields.h     ← la fuente
+ABDShared/Code/SynthCore/S950PatchFields.h     ← la fuente
         │  pnpm generate:s950-contract
         ▼
-ABDSharedAssets/contracts/s950_patch_fields.json  ← generado, NUNCA editado a mano
+ABDShared/Contracts/s950_patch_fields.json  ← generado, NUNCA editado a mano
         │  buildS950Catalogue()
         ▼
 components/s950PatchFields.js  →  la WebUI de NEURONiK
@@ -566,7 +566,7 @@ que el generador —haciendo bien su trabajo— avisaba de columnas. Pasaba en v
 por el motivo equivocado. Y el caso de la columna booleana rompía el *tercer*
 booleano de la fila y luego exigía el nombre del primero.
 
-**Verde: 1433 comprobaciones en ABDSharedAssets** (32 ficheros), 44 de ellas
+**Verde: 1433 comprobaciones en ABDShared/Assets** (32 ficheros), 44 de ellas
 nuevas, y los dos generadores con `--check` al día. La WebUI queda en
 **546 comprobaciones** (35 ficheros), 10 nuevas.
 

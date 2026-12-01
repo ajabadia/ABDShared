@@ -101,10 +101,10 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 | `cm32_synth` | `LinearArithmetic` | `roland_cm32l_parameter_spec.json` / `roland_mt32.json` | `La50EnginePanel` | 9 macros + XY | Completa + DT1 |
 | `jv880_synth` | `StructuredRompler` | `roland_jv880_parameter_spec.json` / `roland_sc55.json` | `StructuredRomplerPanel` | 10 macros + XY | Completa + DT1 `0x46` |
 | `tb303_synth` | `Tb303Synth` | `roland_tb303_parameter_spec.json` / `roland_tb303.json` | `Tb303EnginePanel` | 8 macros + XY | `15/15` + `DspTb303DiodeLadder` |
-| `minmg_synth` | `MinMgSynth` | `moog_minimoog_parameter_spec.json` / `moog_minimoog.json` | `MinMgEnginePanel` | Macros + Mod | Completa + `OscVcoMinMg` |
+| `minimoog_synth` | `MinMgSynth` | `moog_minimoog_parameter_spec.json` / `moog_minimoog.json` | `MinMgEnginePanel` | Macros + Mod | Completa + `OscVcoMinMg` |
 | `tr808_synth` / `tr909_synth` / `tr_digital_synth` | `TrDrumsSynth` | `roland_tr808/909/digital_*` | `TrDrumsEnginePanel` | Macros Kit | Completa (3 familias TR) |
 | `emax_synth` | `EmaxSynth` | `emu_emax2_parameter_spec.json` / `emu_emax2.json` | `EmaxEnginePanel` | 10 macros + XY | `37/37` + `DspEmaxHChipFilter` |
 | `eos_synth` | `EosSynth` | `emu_eos_parameter_spec.json` / `emu_eos.json` | `EosEnginePanel` | Macros + Z-Plane | Completa (E4/E5) |
 | `roland_s7xx_synth` | `RolandS7xxSynth` | `roland_s7xx_parameter_spec.json` / `roland_s7xx.json` | `RolandS7xxEnginePanel` | Macros + TVF | Completa (S-7xx / S-5xx) |
-| `akai_s950_synth` / `akai_s3000_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950 / s3000 / s56 / z48_*` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
+| `akai_s950_synth` / `akai_s3k_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950 / s3000 / s56 / z48_*` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
 | `abyssmind_synth` | *(DeepMind)* | `behringer_deepmind12_parameter_spec.json` | *(Panel DeepMind)* | 10 macros + XY | 232 params CDD v2.0 |

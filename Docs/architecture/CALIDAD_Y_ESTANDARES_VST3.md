@@ -385,6 +385,36 @@ Esta tabla refleja el estado real auditado en el código fuente de los 5 reposit
 
 Criterios auditados: **todos cerrados**. Verificado en local con compilación limpia del VST3, 18/18 tests de `DspEngineFacadeTests` y pluginval 1.0.4 (entonces con strictness 5 — nivel histórico, hoy el criterio es strictness 10 con `--timeout-ms 120000`, ver §10.1; `SUCCESS`, con latencia `0` y cola `0,93 s`, coherentes con `setLatencySamples(0)` y `getTailLengthSeconds()`), y en GitHub Actions con el workflow `pluginval` en verde ([run `42424775480`](https://github.com/ajabadia/ABDAxionikVS/actions/runs/42424775480)).
 
+## 11. Distribución Portable: WebView2 Estático y Recursos Embebidos (`2026-12-01`)
+
+> **Origen:** las comprobaciones manuales del antiguo prompt `REVISION PARA QUE FUNCIONE EL INTERFACE EN OTROS EQUIPOS.txt` (archivado en [`_Deprecados/Docs/prompts/`](../../_Deprecados/Docs/prompts/)) se transcriben aquí como norma. Evitan un síntoma concreto: el build funciona en la máquina de desarrollo y en otro Windows 11 aparece pantalla negra, blanca o vacía, o se pierden recursos.
+
+### 11.1 Enlace estático de WebView2 (sin DLL externa)
+- [ ] **S11.1** El target real (`<target>_Standalone`, `<target>_VST3`, app) define `NEEDS_WEBVIEW2 TRUE`, `JUCE_USE_WIN_WEBVIEW2=1`, `JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1` y `JUCE_WEB_BROWSER=1`. Ojo con los targets que genera `juce_add_plugin`: el flag debe estar en cada uno, no solo en el nombre base.
+- [ ] **S11.2** Gate de binario: `dumpbin /DEPENDENTS` sobre el `.exe` y el `.vst3` compilados **no** lista `WebView2Loader.dll`; si aparece, el enlace estático no se aplicó.
+
+### 11.2 `UserDataFolder` y opciones del componente de navegador
+- [ ] **S11.3** `.withUserDataFolder(...)` apunta a `juce::File::userApplicationDataDirectory` (nunca junto al `.exe` ni a `tempDirectory`), el directorio se crea con `.createDirectory()` **antes** de construir el componente, y el aislamiento por PID/instancia respeta lo fijado en `ADR-003` §A.2.
+- [ ] **S11.4** Se fijan `.withBackgroundColour(...)` con un color opaco del tema (evita el destello blanco/negro durante la carga) y `.withStatusBarDisabled()`.
+
+### 11.3 Resolución de recursos en Release: `BinaryData` primero
+- [ ] **S11.5** En Release (`!JUCE_DEBUG`) el `ResourceProvider` resuelve **desde `BinaryData`**, sin excepción; el hot-reload desde disco (`__FILE__`, rutas del repositorio, `localhost`) vive detrás de `JUCE_DEBUG` y nunca enmascara un fallo de empaquetado. Un `__FILE__` activo en Release es un defecto bloqueante.
+- [ ] **S11.6** Todo recurso que sirve la UI (JS, CSS, SVG, imágenes, fuentes, JSON, WASM) entra en `BinaryData` con `juce_add_binary_data` o lo copia el instalador; ningún recurso puede depender de una carpeta del repositorio.
+
+### 11.4 Nombres de `juce_add_binary_data` (`juceaide`) y MIME
+- [ ] **S11.7** La resolución busca **primero** en `BinaryData::originalFilenames[]` (coincidencia por ruta/sufijo y después por basename exacto, case-insensitive) y solo luego aplica heurísticas. Prohibido construir el nombre con `.replace("-", "_")`: `juceaide` **elimina** los guiones (`top-bar.js` → `topbar_js`) y añade sufijos numéricos en colisiones (`knob--.png` → `knob_png`, `knob.png` → `knob_png2`).
+- [ ] **S11.8** Sin basenames duplicados entre subcarpetas del bundle, y con tipos MIME cerrados y completos: `.js`, `.mjs`, `.css`, `.svg`, `.png`, `.webp`, `.avif`, `.woff2`, `.wasm`, `.json`.
+- [ ] **S11.9** Gate automatizado: un script recorre las referencias `src`/`href` de `index.html`, las `url(...)` locales de los CSS y los imports dinámicos, y falla si alguna no resuelve contra el `BinaryData` compilado o si falta un MIME.
+
+### 11.5 Recursos secundarios
+- [ ] **S11.10** Bancos, presets (`.syx`, `.abdbank`, `.json`, `.xml`), calibraciones, IRs y fuentes funcionan entregando **solo** el binario Standalone/VST3: van embebidos, los copia el instalador, o existe un fallback explícito a `BinaryData`.
+
+### 11.6 Validación en equipo limpio
+- [ ] **S11.11** Antes de dar por buena una release: instalar en una máquina Windows 11 **sin** Visual Studio, sin JUCE, sin el repositorio y sin WebView2 Runtime preinstalado (o con el runtime mínimo soportado); recorrer editor, modales, banco y presets; y confirmar en el log que no hay recursos 404 ni lecturas de disco del repositorio.
+- [ ] **S11.12** El arnés de `pluginval` (§10.1) y el gate de recursos de S11.9 corren en CI, de modo que una regresión de empaquetado no llega a release.
+
+> **Estado `2026-12-01`:** reglas transcritas. Su aplicación por plugin se verifica en el bloque `T7.0..T7.6` de [`ROADMAP.md`](../../ROADMAP.md).
+
 ---
 ---
 

@@ -7,6 +7,9 @@
 > **Dependencias:** Ninguna (100% C++ puro, libre de JUCE, libre de GUI)  
 > **Garantía de Tiempo Real:** Zero-alloc en el render loop de audio (`nextSample`), determinismo matemático por muestra, sin exclusiones mutuas ni excepciones.
 
+> **🗄️ Histórico — superado por `Docs/dsp/DRIFT_ENGINE_GUIDE.md`** (2026-12-01).  
+> Esta guía de integración es una versión anterior del documento vigente y ya no rige; se conserva sin mantenimiento en `_Deprecados/Docs/`. Cualquier corrección se aplica al documento vigente, nunca aquí.
+
 ---
 
 ## 1. Filosofía y Arquitectura

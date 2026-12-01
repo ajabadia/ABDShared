@@ -8,6 +8,9 @@
 > **Dependencias:** Ninguna (100% C++ puro estándar, `<cmath>`, `<algorithm>`, libre de JUCE)  
 > **Garantía de Tiempo Real:** Zero-alloc, noexcept, `double` para acumuladores bilineales, determinismo bit-exacto por muestra.
 
+> **🗄️ Histórico — superado por `Docs/dsp/JUNO_HPF_FILTER_GUIDE.md`** (2026-12-01).  
+> Esta guía de diseño e integración es una versión anterior del documento vigente y ya no rige; se conserva sin mantenimiento en `_Deprecados/Docs/`. Cualquier corrección se aplica al documento vigente, nunca aquí.
+
 ---
 
 ## 1. Contexto y Objetivos

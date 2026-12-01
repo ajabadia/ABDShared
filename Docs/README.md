@@ -61,7 +61,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
-| [CALIDAD_Y_ESTANDARES_VST3.md](architecture/CALIDAD_Y_ESTANDARES_VST3.md) | Estándar | 🟡 | Checklist de calidad VST3/JUCE; conserva ítems pendientes marcados y notas de revisión fechadas |
+| [CALIDAD_Y_ESTANDARES_VST3.md](architecture/CALIDAD_Y_ESTANDARES_VST3.md) | Estándar | 🟡 | Checklist de calidad VST3/JUCE; conserva ítems pendientes marcados y notas de revisión fechadas. **§11** fija la distribución portable (WebView2 estático, `UserDataFolder`, `BinaryData` y validación en equipo limpio) |
 | [COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md](architecture/COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md) | Estándar | ✅ | 32 bits, `/arch:IA32`, VST 2.4 y despliegue en SM Pro Audio V-Machine |
 | [DEPRECATION_POLICY.md](architecture/DEPRECATION_POLICY.md) | Política | ✅ | Ciclo de vida de APIs compartidas y alias de parámetros retirados |
 | [DSP_MODULE_PROMOTION_WORKFLOW.md](architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) | Procedimiento | ✅ | Promoción de un algoritmo a `SynthCore` en 6 fases |
@@ -81,10 +81,14 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
 | [ANALOG_FILTERS_DESIGN_AND_INTEGRATION.md](dsp/ANALOG_FILTERS_DESIGN_AND_INTEGRATION.md) | Guía de diseño | ✅ | TPT/ZDF, integradores trapezoidales, saturación OTA y Newton-Raphson |
+| [ARPEGGIATOR_INTEGRATION_GUIDE.md](dsp/ARPEGGIATOR_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::Arpeggiator`: cabecera canónica, target CMake y pasos de adopción |
 | [ARPEGGIATORS_GUIDE.md](dsp/ARPEGGIATORS_GUIDE.md) | Guía de diseño y uso | ✅ | `Arpeggiator`, `ArpeggiatorJuno` y `GrooveArpeggiator` (swing bipolar, motifs, máscara de 32 pasos, shims JUCE/WASM) |
+| [CONTROL_SEQUENCER_INTEGRATION_GUIDE.md](dsp/CONTROL_SEQUENCER_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::ControlSequencer`: 32 pasos, swing estricto y slew exponencial por muestra |
 | [DRIFT_ENGINE_GUIDE.md](dsp/DRIFT_ENGINE_GUIDE.md) | Guía de diseño | 🟡 | Deriva térmica; lleva una marca de revisión sobre la componente compartida |
-| [EFECTOS_CATALOGO_EMULACION.md](dsp/EFECTOS_CATALOGO_EMULACION.md) | Referencia | 🟡 | Los 56 efectos y su máquina emulada. **Foto 2026-11-07 sin reverificar** contra `ABDEep`; contradice el cierre de la hoja de ruta (§3 del catálogo) |
+| [EFECTOS_CATALOGO_EMULACION.md](dsp/EFECTOS_CATALOGO_EMULACION.md) | Referencia | ✅ | Los 56 efectos y su máquina emulada. **Reverificado el 2026-12-01** contra `FXSlot::createEffect`: **56/56 migrados** a `abd::dsp`, **0** locales (§3) |
+| [ENVELOPE_ANALOG_INTEGRATION_GUIDE.md](dsp/ENVELOPE_ANALOG_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::EnvelopeAnalog`: ADSR analógico zero-alloc en el lazo de audio |
 | [JUNO_HPF_FILTER_GUIDE.md](dsp/JUNO_HPF_FILTER_GUIDE.md) | Guía de diseño | ✅ | Shelf de graves de 4 posiciones y su porqué bilineal |
+| [LFO_ANALOG_INTEGRATION_GUIDE.md](dsp/LFO_ANALOG_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::LfoAnalog`: LFO analógico determinista bit a bit por muestra |
 | [SYNTHCORE_TRIAD_GUIDE.md](dsp/SYNTHCORE_TRIAD_GUIDE.md) | SSOT de módulo | ✅ | `Arpeggiator`, `ModMatrixT` y `ControlSequencer` |
 
 ### 3.3 `integration/` — cómo se integra
@@ -93,7 +97,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 |---|---|---|---|
 | [INTEGRATION_GUIDE.md](integration/INTEGRATION_GUIDE.md) | Índice maestro | ✅ | Punto de entrada: CMake, WebUI, componentes y contratos |
 | [INTEGRACION_PERFORMANCE_DECK.md](integration/INTEGRACION_PERFORMANCE_DECK.md) | Guía de componente | ✅ | Superficie universal aséptica `PerformanceDeck` (CDD v2.0, modos `overlay`/`modeless`, `EDIT`/`LEARN`, `.abdperf.json` y motion sin saltos) |
-| [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | 🟡 | Contratos, CMake y pasos; el **PASO 6** no se renderiza (vallas escapadas) |
+| [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | ✅ | Contratos, CMake y pasos; **PASO 6** reformateado (`2026-12-01`) y enlazado a `ABDBankManagerCore` |
 | [BUILD_AND_PACKAGING_GUIDE.md](integration/BUILD_AND_PACKAGING_GUIDE.md) | Guía | 🟡 | Parcialmente superada según [`ADR-003`](decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: credenciales en CLI, WiX 3, generador fijado y binario no universal |
 | [COVER_POPUP_INTEGRATION.md](integration/COVER_POPUP_INTEGRATION.md) | Guía | ✅ | Hover preview (`role="tooltip"`) y modal ampliado de carátulas y frontales 19'' |
 | [DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md](integration/DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) | Guía | ✅ | Sonda diagnóstica 440 Hz (`ABDShared::DiagnosticProbe`) |
@@ -112,8 +116,9 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
+| [ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC.md](specs/ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC.md) | Especificación | ✅ | Especificación canónica de 4 niveles para Structured Rompler, `.abdbank`, `.abdpreset` y CLI/MCP de `ABDNeuModMakr` |
 | [ABDSYNTHS_SYSEX_SPEC.md](specs/ABDSYNTHS_SYSEX_SPEC.md) | Protocolo | 🟡 | SysEx propio (`0x7D`); falta gate de round-trip en CI |
-| [COMMON_DATA_DICTIONARY_AND_INTEGRATION.md](specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) | Estándar | ✅ | **CDD v2.0**: tres dominios, `SymBipolar`, `wireZeroCenter` y LUT. La v1.0 está archivada en `_Deprecados/Docs/WIRE_DOMAIN_TRANSLATION.md` |
+| [COMMON_DATA_DICTIONARY_AND_INTEGRATION.md](specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) | Estándar | ✅ | **CDD v2.0**: tres dominios, `SymBipolar`, `wireZeroCenter` y LUT. La v1.0 está archivada en `_Deprecados/Docs/WIRE_DOMAIN_TRANSLATION.md` (**no disponible en este repositorio**: ese archivo vive fuera del árbol de `ABDShared`) |
 | [hardware/JUNO-106_SYSEX_SPEC.md](specs/hardware/JUNO-106_SYSEX_SPEC.md) | Especificación | 🟡 | Layout de 18 bytes. Título y marcas de extracción corregidos; falta la sección normativa de transmisión |
 | [hardware/PRO-800_SYSEX_SPEC.md](specs/hardware/PRO-800_SYSEX_SPEC.md) | Referencia de formato | 🟡 | Mapa de bytes del Pro-800; la sanitización debe aplicarse en el consumidor (`Pro800Midi.cpp`), no en el parser |
 | [hardware/ROLAND_AIRA_MODULAR_SYSEX_SPEC.md](specs/hardware/ROLAND_AIRA_MODULAR_SYSEX_SPEC.md) | Protocolo | 🟡 | RQ1/DT1 y mapa de módulos. Conserva dos afirmaciones marcadas: FSK generada en el hilo de audio y espera activa |
@@ -135,6 +140,10 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [LIVE_SYSEX_INSPECTOR.md](ui-ux/LIVE_SYSEX_INSPECTOR.md) | Guía de componente | ✅ | Inspector de solo lectura del edit buffer, con `getByteMeta`/`setByte` |
 | [MINI_WAVE_SCOPE.md](ui-ux/MINI_WAVE_SCOPE.md) | Guía de componente | ✅ | Visor de onda de 128 muestras; pantalla, no analizador |
 | [STEP_MATRIX.md](ui-ux/STEP_MATRIX.md) | Guía de componente | ✅ | Matriz de pasos editable; vista, no secuenciador |
+| [COMPACT_STEREO_VU_INTEGRATION_GUIDE.md](ui-ux/COMPACT_STEREO_VU_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `compactStereoVu` sobre `stereoVuMeter`: medidor estéreo compacto y su contrato `.d.ts` |
+| [COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE.md](ui-ux/COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `compactTransportBar` con `metronomeClicker`: barra de transporte universal aséptica |
+| [GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md](ui-ux/GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `globalLfoModal`: LFOs globales (Master/Session) sobre `LfoAnalog` |
+| [PIANO_ROLL_INTEGRATION_GUIDE.md](ui-ux/PIANO_ROLL_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `pianoRollModal` y `PatternSequencerEngine` sobre el contrato `abd_pattern` |
 
 ### 3.6 `decisions/` — actas y ADR
 
@@ -148,6 +157,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [ADR-004](decisions/ADR-004-2026-specs-cdd-wire-bipolar.md) | 2026-11-07 | CDD v2.0 y dominio bipolar | ✅ Adoptado |
 | [ADR-005](decisions/ADR-005-2026-ui-ux-design-tokens.md) | 2026-11-07 | Sistema de diseño y tokens | ✅ Adoptado y ejecutado |
 | [ADR-006](decisions/ADR-006-2026-ui-ux-critica-auditoria-externa.md) | 2026-11-08 | Crítica externa de UI/UX | ✅ Aceptado y clasificado |
+| [ADR-007](decisions/ADR-007-2026-perfil-lfo-j6-j60.md) | 2026-11-13 | Unificación del perfil LFO del Juno-6/60 en SynthCore | ✅ Adoptado |
 | [ADR-008](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) | 2026-11-28 | `UnitKit`, identidad por arquetipo y Dual-Kit compositivo | ✅ Adoptado |
 | [ADR-009](decisions/ADR-009-2026-contrato-modulacion-abdeep.md) | 2026-10-06 | Etiquetas honestas `Dest N` en matriz `abdeep` (rescatado `2026-11-28`) | ✅ Adoptado |
 
@@ -169,9 +179,9 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | Documento | Qué sigue | Estado |
 |---|---|---|
 | [ROADMAP_COMPONENTES_TRANSVERSALES.md](status/ROADMAP_COMPONENTES_TRANSVERSALES.md) | Adopción de componentes compartidos | 📋 Vivo; matriz sin reverificar |
-| [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | 📋 Fases 2–6 cerradas; Fase 1 abierta |
+| [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | ✅ Fases 1–6 cerradas; **56/56** migrados (medido `2026-12-01`) |
 | [HOJA_RUTA_CONSOLIDACION_SCOPE.md](status/HOJA_RUTA_CONSOLIDACION_SCOPE.md) | Consolidación de Scope en `Code/Scope` y registro de `ABDShared::Scope*` | ✅ Fases 2–4 completadas (2026-11-10) |
-| [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados` y migración de motores, efectos y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | 📋 Núcleo `UnitKit` entregado (`2026-11-28`); migración lista paso a paso |
+| [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados` y migración de motores, efectos y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | ✅ Completado (T0.1..T3.6) |
 
 Reglas de la carpeta: [status/README.md](status/README.md).
 
@@ -195,7 +205,7 @@ Reglas de la carpeta: [status/README.md](status/README.md).
 
 Los documentos superados se conservan, no se borran. El inventario, con fecha, motivo y sustituto, está en:
 
-* [`_Deprecados/Docs/README.md`](../../_Deprecados/Docs/README.md)
+* [`_Deprecados/Docs/README.md`](../_Deprecados/Docs/README.md)
 
 **Procedimiento al retirar un documento:**
 

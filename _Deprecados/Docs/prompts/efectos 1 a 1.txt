@@ -1,3 +1,8 @@
+ARCHIVADO 2026-12-01 - documento superado, se conserva como registro.
+Sustituto vigente: ABDShared/Docs/integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md (catalogo de 72 caratulas + reglas de empaquetado)
+No se mantiene: no se corrigen rutas ni contenido de este fichero.
+==============================================================================
+
 Prompt Maestro para Nano Banana (Formato Cuadrado 1:1)
 
 Para que Nano Banana te genere las imágenes cuadradas de cada equipo con el mismo encuadre, iluminación y proporción:

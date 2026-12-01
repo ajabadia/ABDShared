@@ -7,6 +7,9 @@
 > **Estándar:** C++20 puro (sin JUCE, sin dependencias de GUI, sin asignaciones en tiempo real)  
 > **Ámbito de aplicación:** ABDEep, ABDMS2000, ABDCZ101, ABDNeural, sintetizadores WASM / WebAudio
 
+> **🗄️ Histórico — superado por `Docs/dsp/SYNTHCORE_TRIAD_GUIDE.md`** (2026-12-01).  
+> Este SSOT es una versión anterior del documento vigente y ya no rige; se conserva sin mantenimiento en `_Deprecados/Docs/`. Cualquier corrección se aplica al documento vigente, nunca aquí. Enlaces internos a `PROMOTION_WORKFLOW_CHECKLIST.md` apuntan a otro documento también archivado.
+
 ---
 
 ## 1. Propósito y Contexto Arquitectónico

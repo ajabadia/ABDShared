@@ -19,7 +19,7 @@
     copio codigo: la tabla se reescribio desde cero, con otros nombres, otra
     agrupacion y otro contrato. Lo que SI son datos de la MAQUINA —el byte 42 es
     el fine de la zona soft, y va de 0 a 255— son hechos, no codigo, y un
-    importador los necesita igual. Ver `docs/mz950-reaprovechamiento.md`, fila B3.
+    importador los necesita igual. Ver `Docs/projects/mz950-reaprovechamiento.md`, fila B3.
 
     LAS TRES COSAS QUE HACE ESTA TABLA, Y POR QUE CADA UNA PIDE ALGO DISTINTO.
 

@@ -13,9 +13,9 @@
 
 El motor `abd::synth::ControlSequencer` es un generador algorítmico por pasos (*step sequencer*) de modulación de baja frecuencia con precisión a nivel de muestra (*sample-accurate*) y filtrado analógico de caída/deslizamiento (*slew/glide*).
 
-Fue diseñado originalmente para emular las capacidades del secuenciador de control de 32 pasos del hardware (DeepMind 12) y promovido a `ABDSharedCode/SynthCore` como componente agnóstico para ser compartido por toda la suite **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, WASM o nuevas arquitecturas).
+Fue diseñado originalmente para emular las capacidades del secuenciador de control de 32 pasos del hardware (DeepMind 12) y promovido a `Code/SynthCore` como componente agnóstico para ser compartido por toda la suite **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, WASM o nuevas arquitecturas).
 
-Sigue los principios de diseño de `ABDSharedCode`:
+Sigue los principios de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
 
 - **Agnóstico de frameworks:** No depende de JUCE, VST ni bibliotecas del sistema operativo. Es apto para síntesis nativa de escritorio, entornos embebidos y AudioWorklet en WebAssembly.
@@ -258,7 +258,7 @@ namespace MiSynth
 namespace MiSynth
 {
     // La implementación algorítmica canónica reside en abd::synth::ControlSequencer
-    // (ABDSharedCode/SynthCore). Este archivo se mantiene como unidad de traducción
+    // (Code/SynthCore). Este archivo se mantiene como unidad de traducción
     // para coherencia con la lista de fuentes CMake de MiSynth (DspSources.cmake).
 }
 ```

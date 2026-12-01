@@ -99,7 +99,39 @@
 - [x] **`T5.5`** — **Adaptación de la interfaz viva de `ABDEep` a los módulos canónicos de `ABDShared`:** migración de la superficie viva y modales de `ABDEep` sobre `UnitKit v2`, `SynthNavBar`, `mountUniversalLcd` (`oled`), `ModMatrix v2` y los modales compartidos (`GrooveArpeggiatorModal`, `ControlSequencerModal`, `ChordModal`) conservando su estética `deepmind` / `deepmind-light` (`2026-12-01`):
   - **Upgrades DRY en `ABDShared`:** `HardwareFader` (invariante a escala CSS en `FitStage`), `HardwareButtonToggle`, `attachUnitKitTooltip`, `unit-kit-controls.css`, `ModMatrix v2` (colores de tema por categoría y polaridad + `setSlotCount(8|32)` dinámico) y `GrooveArpeggiatorModal` (herencia de tema en vivo + gating declarativo clásico vs. extendido).
   - **Migración completa en `ABDEep`:** los **8 bloques principales** (`HPF`, `VCA`, `VCF`, `POLY`, `ARP/SEQ`, `LFO 1 & 2`, `OSCILLATORS`, `ENVELOPES`) y sus `<side-panel>` con gráficas vivas y tooltips NRPN/SysEx; tira inferior (`PORTA` + `@abdsynths/midi-keyb` + `VOLUME`); barra superior `SynthNavBar` + selector separado de **Claro/Oscuro + 10 familias de tema**; `Bank Manager` centrado en `FitStage` + guardado completo de `patch.params` en `AbyssMind Pro`; modales canónicos `ModMatrix v2`, `GrooveArpeggiatorModal`, `ControlSequencerModal` y `ChordModal`; limpieza de plantillas legadas y sombras uniformes en `PROGRAMMER`.
-- [ ] **`T5.6`** — Adopción de bloques declarativos `UnitKit v2` y `mountUniversalLcd` en el resto de motores de `ABDMCX0X` (`MS2000`, `LA-50`/`CM-32L`, `JV-880`, `TB-303`, `Minimoog`, samplers), puentes CRUD `ABDBankManager` y evaluación para unificar `McxChordModal.ts` con `ChordModal` de `ABDShared` (`ControlSequencerModal` queda únicamente para secuenciadores de modulación de sintes como `ABDEep`/`ABDMS2000`, no para el secuenciador de groovebox de `ABDMCX0X`).
-- [ ] **`T5.6b`** — **Fidelidad FX de presets `AbyssMind` en `ABDMCX0X`:** decodificar los 4 slots FX de la trama SysEx/JSON al cargar un preset `AbyssMind` en una Parte de `ABDMCX0X` y sincronizarlos automáticamente con el `MultiBusFxRack` de esa Parte (con bloqueo opcional *Lock Part FX*).
+- [ ] **`T5.6`** — **Unificación y Paridad Completa de Motores y Performance en `ABDMCX0X` (en curso):**
+  - [x] Helper DRY [`unitEngineShellLcd.js`](Components/UnitKit/unitEngineShellLcd.js) (`attachShellUniversalLcd` sobre `DisplayStateBus`) + clase `.abd-kit-shell-lcd` sin colisión con LCDs internos de motor. (`2026-12-01`)
+  - [x] **Oleadas 1–4:** 13 motores migrados a bloques declarativos `UnitKit v2` + `mountUniversalLcd`; herencia de tema Claro/Oscuro en `MpcPadModal` y `PerformanceDeck`; `abyssMindExtraSpecs.js` (0 duplicación con `ABDEep`), `unitKitControlSeq.js` (`mountKitControlSequencer` en `AbyssMindEnginePanel`), `McxPolyChordRouter.ts` + `ChordModal` en `McxChordModal.ts` y contador global único `__abdFloatingZCounter`. (`2026-12-01`)
+  - [ ] **Continuación `T5.6` (`ABDMCX0X`):** (1) 4 slots FX internos + routing `0..9` por instancia en `AbyssMindSoundEngine` + pestaña `FX` en `AbyssMindEnginePanel` (sin pisar el `MultiBusFxRack` global); (2) DSP `abd::synth::ControlSequencer` conectado en `AbyssMindSoundEngine` + decodificación de presets; (3) hidratación de presets hacia `Arp` y `Chord / PolyChord` por parte; (4) revisión del resto de motores de `ABDMCX0X` y recompilación WASM + binario nativo.
+- [x] **`T5.6b`** — **Fidelidad FX inicial de presets `AbyssMind` en `ABDMCX0X` (a sustituir por FX internos en continuación de `T5.6`):** (`2026-12-01`)
+  - Añadido [`abyssMindFxCodec.js`](Components/SynthEngines/AbyssMind/abyssMindFxCodec.js) (`decodeDeepMindFxRaw242`, `decodeDeepMindFxFromState`) decodificando `raw[165..222]` / `fx1..fx4` hacia algoritmos de `multiBusFxRegistry`.
+  - Añadido [`McxAbyssMindFxSync.ts`](../ABDMCX0X/WebUI/src/app/McxAbyssMindFxSync.ts) + toggle **Lock Part FX** (`#mcx-btn-lock-part-fx`, `ps.lockPartFx`) montando los slots activos en bahías `4..7` en cadena (`4->5->6->7`) e insertando la Parte en `B5`, preservando envíos `0..3`.
 - [ ] **`T5.6c`** — **Unificación completa de `ABDBankManager` en `ABDEep`:** añadir esquema hardware `behringer-deepmind12` (bancos `A..H` × 128 slots, `Fetch Bank` / `Dump to Synth`) y transporte de `patch.params` extendidos (`AbyssMind Pro`) en `ABDBankManager` antes de sustituir el Bank Manager propio de `ABDEep`.
 - [ ] **`T5.7`** — Auditoría final de suite: límites `< 200L`, `0 #hex`/`rgb` en CSS, paridad Claro/Oscuro y smoke tests E2E.
+
+---
+
+### Bloque 6 — Unificación Integral de Modales, Herramientas y Lenguaje Visual (`WebFrame v2` + `UnitKit`, 2026)
+
+> Especificación completa (auditoría de las 28 superficies flotantes, mejores prácticas 2026 `dialog` / `popover` / `focusgroup` / `@starting-style`, anatomía común de 4 zonas + 4 tallas `sm..xl`, y oleadas `T6.0`..`T6.5`) documentada en [`../ABDMCX0X/ROADMAP.md`](../ABDMCX0X/ROADMAP.md#bloque-6--unificaci%C3%B3n-integral-de-modales-herramientas-y-lenguaje-visual-webframe-v2--unitkit-2026).
+
+- [x] **`T6.0`** — Núcleo `WebFrame v2` (`ModalDialog.js`, `dialogDragCore.js`, `modal-dialog.css` con `mode: 'modal' | 'modeless'`, tallas `sm..xl`, slots `subbar`/`footer`, coordinador LIFO `Escape`, `@starting-style` + `.abd-kit-btn`) y estándar documentado en [`Docs/ui-ux/WEB_FRONTEND_FRAMEWORK.md`](Docs/ui-ux/WEB_FRONTEND_FRAMEWORK.md). (`2026-12-01`)
+- [x] **`T6.1`** — Unificación y depuración de `McxToneDrawer` (*Ajustes de Parte*) y `McxChordModal` sobre `WebFrame v2` + `.abd-kit-tablist`. (`2026-12-01`)
+- [x] **`T6.2`** — Migración de herramientas de pista en `ABDShared` (`GrooveArpeggiatorModal`, `MpcPadModal`, `GrooveShuffleModal`, `PianoRollModal`). (`2026-12-01`)
+- [x] **`T6.3`** — Migración de herramientas Master y Diagnóstico (`MultiBusFxRackModal`, `FxFaceplateModal`, `MidiFaceplateModal`, `GlobalLfoModal`, `PerformanceDeck`, `DiagnosticProbeModal`, `compactStereoVu`, `McxMidiLearnWiring`) + selectores `popover="auto"`. (`2026-12-01`)
+- [ ] **`T6.4`** — Normalización de modales transaccionales (`mode: 'modal'` con `showModal()` y `<form method="dialog">`, incluido `AboutDialog`) y modales embebibles duales (`ChordModal`, `ControlSequencerModal`).
+- [ ] **`T6.5`** — Limpieza de CSS de `<dialog>` duplicado, coherencia ES/EN, actualización cruzada de guías de Shells (`UNIT_UI_KIT_AND_SHELL_GUIDE.md` y corpus `ABDShared`) y verificación integral en `ABDShared`, `ABDMCX0X` y `ABDEep`.
+
+---
+
+### Bloque 7 — Verificación de Distribución Portable (`WebView2` estático + `BinaryData`)
+
+> Norma: [`Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md`](Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md) §11 (`S11.1`..`S11.12`). Origen: prompt de portabilidad archivado en `_Deprecados/Docs/prompts/`.
+
+- [ ] **`T7.0`** — Auditar `NEEDS_WEBVIEW2` + `*_WITH_STATIC_LINKING` en los targets reales (`ABDMS2000`, `ABDEep`, `ABDMCX0X`, `ABDJUNiO601`, `ABDCZ101`) y publicar `dumpbin /DEPENDENTS` sin `WebView2Loader.dll`.
+- [ ] **`T7.1`** — Homogeneizar `withUserDataFolder` (`userApplicationDataDirectory` + `createDirectory()`), `withBackgroundColour` y `withStatusBarDisabled` en el componente compartido y en los editores locales.
+- [ ] **`T7.2`** — Eliminar lecturas de `__FILE__`/disco anteriores a `BinaryData` en Release (`ABDJUNiO601/Source/UI/WebView/WebViewEditor.cpp:38-41` ya está señalado en `CALIDAD_Y_ESTANDARES_VST3.md` §2).
+- [ ] **`T7.3`** — Script de gate de recursos (`S11.9`): referencias de `index.html`/CSS/imports contra el `BinaryData` compilado, con lista de 404 y comprobación de MIME.
+- [ ] **`T7.4`** — Test de contrato de recursos que falle si un recurso deja de resolver o si reaparece `.replace("-", "_")` en la resolución.
+- [ ] **`T7.5`** — Prueba en equipo limpio Windows 11 (`S11.11`) con acta fechada por plugin.
+- [ ] **`T7.6`** — Gate de conteo de efectos: `migrados + locales == 56` entre `Docs/dsp/EFECTOS_CATALOGO_EMULACION.md` y `FXSlot::createEffect`.

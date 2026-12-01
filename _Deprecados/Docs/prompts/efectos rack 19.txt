@@ -1,3 +1,8 @@
+ARCHIVADO 2026-12-01 - documento superado, se conserva como registro.
+Sustituto vigente: ABDShared/Docs/integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md (catalogo de 72 caratulas + reglas de empaquetado)
+No se mantiene: no se corrigen rutas ni contenido de este fichero.
+==============================================================================
+
 Prompt Genérico (Plantilla Reutilizable)
 
 Orthographic front-facing view of a professional 19-inch 2U audio rackmount effect unit for [NOMBRE_DEL_EQUIPO / HARDWARE_INSPIRADO]. 

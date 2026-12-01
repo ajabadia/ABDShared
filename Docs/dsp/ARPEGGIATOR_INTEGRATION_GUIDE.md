@@ -13,7 +13,7 @@
 
 El motor `abd::synth::Arpeggiator` es un arpegiador algorítmico determinista de precisión por muestra (*sample-accurate*) diseñado para ser compartido por todos los sintetizadores del ecosistema **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, sintetizadores WASM o nuevos desarrollos).
 
-Sigue el principio rector de diseño de `ABDSharedCode`:
+Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
 
 - **Agnóstico de frameworks:** No incluye ni forward-declara tipos de JUCE. Puede compilarse en entornos embebidos, pruebas unitarias headless de consola, aplicaciones JUCE o WebAssembly/AudioWorklet sin cambios.

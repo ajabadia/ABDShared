@@ -468,15 +468,15 @@ el catálogo vuelve acotado a esa familia.
 
 ---
 
-### PASO 6: Integración C++ — \ABDBankManagerCore\ en \BridgeActions.cpp\
+### PASO 6: Integración C++ — `ABDBankManagerCore` en `BridgeActions.cpp`
 
-Para que el Bank Manager pueda capturar y enviar patches usando la librería **\ABDBankManagerCore\** (en lugar de lógica custom), el \BridgeActions.cpp\ del sintetizador debe usar la API unificada.
+Para que el Bank Manager pueda capturar y enviar patches usando la librería **`ABDBankManagerCore`** (en lugar de lógica custom), el `BridgeActions.cpp` del sintetizador debe usar la API unificada.
 
 #### 6.1 CMakeLists.txt — Integración de la Librería
 
 **Opción A — Desarrollo Local (FetchContent, Recomendado):**
 
-\`cmake
+```cmake
 # En CMakeLists.txt del plugin consumidor
 include(FetchContent)
 FetchContent_Declare(
@@ -487,38 +487,31 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(ABDBankManager)
 
 # Link automático con los mismos flags del plugin consumidor
-target_link_libraries(\ PRIVATE ABDBankManager::ABDBankManagerCore)
-\`
+target_link_libraries(${PROJECT_NAME} PRIVATE ABDBankManager::ABDBankManagerCore)
+```
 
 **Opción B — CI/CD con Binario Precompilado:**
 
-\`cmake
+```cmake
 # Solo en pipelines de CI/CD donde ABDBankManager esté instalado en el sistema
 find_package(ABDBankManager 0.2 REQUIRED)
-target_link_libraries(\ PRIVATE ABDBankManager::ABDBankManagerCore)
-\`
+target_link_libraries(${PROJECT_NAME} PRIVATE ABDBankManager::ABDBankManagerCore)
+```
 
 > **Includes requeridos (ambas vías):**
-> \`cpp
+> ```cpp
 > #include <ABDBankManager/BankManagerCore.h>
 > #include <ABDBankManager/ParameterRegistry.gen.h>
 > #include <ABDBankManager/BuildVersion.h>
-> \`
+> ```
 
 ---
 
-#### 6.2 BridgeActions.cpp — Uso de \ABD::BankManager::BankManagerCore\
-
-> **🔵 Marca de revisión (2026-11-07) — el PASO 6 no se renderiza.**
-> Desde este punto el documento tiene los delimitadores escapados (`\\`` en lugar de valla de código) y barras
-> invertidas ante identificadores, heredado de un pegado que perdió el formato: los bloques de código y las tablas
-> de este apartado salen como texto plano. No se toca aquí porque el contenido técnico es correcto; se marca para
-> reformatear el apartado en la próxima pasada editorial (tarea mecánica, sin cambio de contenido).
-> **Prioridad:** baja. Ver `ADR-003-2026-integration-puente-telemetria.md` §2.4.
+#### 6.2 BridgeActions.cpp — Uso de `ABD::BankManager::BankManagerCore`
 
 Reemplaza la lógica custom de extracción/inserción de patches por la API unificada:
 
-\`cpp
+```cpp
 #include <ABDBankManager/BankManagerCore.h>
 #include <ABDBankManager/ParameterRegistry.gen.h>
 
@@ -580,13 +573,13 @@ else if (action == "getAllProgramsData")
     auto library = BankManagerCore::instance().toWebUIState();
     // ... serializar library.banks a bytes ...
 }
-\`
+```
 
 > **Ventaja:** Cero lógica custom de SysEx en el plugin. La librería centraliza:
 > - Parseo/serialización SysEx por contrato
 > - Mapeo APVTS ↔ raw bytes
 > - Validación de tamaños y checksums
-> - Compatibilidad multi-formato (\.syx\, \.abdbank\, \.abdlibrary\, \.json\)
+> - Compatibilidad multi-formato (`.syx`, `.abdbank`, `.abdlibrary`, `.json`)
 
 ---
 
@@ -594,40 +587,40 @@ else if (action == "getAllProgramsData")
 
 | Paso | Archivo | Acción | Verificación |
 |------|---------|--------|--------------|
-| 1 | \CMakeLists.txt\ | Añadir \FetchContent\ / \ind_package\ + \	arget_link_libraries\ | \cmake --build\ sin errores de link |
-| 2 | \BridgeActions.h\ | Añadir \#include <ABDBankManager/BankManagerCore.h>\ | Compila sin errores de include |
-| 3 | \BridgeActions.cpp\ | Reemplazar \getRawProgramData\/\setRawProgramData\ con API unificada | \getRawProgramData\ → devuelve Base64 válido |
-| 4 | \SysExManager\ | **Eliminar** lógica custom de \extractPatchDataFromAPVTS\/\pplyPatchDataToAPVTS\ | No duplicación de parseo SysEx |
-| 4 | \CMakeLists.txt\ | Asegurar que \ParameterRegistry.gen.h\ se genera antes que \BridgeActions\ | \dd_dependencies\ correcto |
+| 1 | `CMakeLists.txt` | Añadir `FetchContent` / `find_package` + `target_link_libraries` | `cmake --build` sin errores de link |
+| 2 | `BridgeActions.h` | Añadir `#include <ABDBankManager/BankManagerCore.h>` | Compila sin errores de include |
+| 3 | `BridgeActions.cpp` | Reemplazar `getRawProgramData`/`setRawProgramData` con API unificada | `getRawProgramData` → devuelve Base64 válido |
+| 4 | `SysExManager` | **Eliminar** lógica custom de `extractPatchDataFromAPVTS`/`applyPatchDataToAPVTS` | No duplicación de parseo SysEx |
+| 4 | `CMakeLists.txt` | Asegurar que `ParameterRegistry.gen.h` se genera antes que `BridgeActions` | `add_dependencies` correcto |
 
-> **Nota:** Si el sintetizador ya tiene \MS2000ProgramData\ / \SysExManager\ custom, **delegar a \ABDBankManagerCore\** y mantener la API legacy como *wrapper* temporal. La migración completa elimina duplicación de lógica de parseo SysEx.
+> **Nota:** Si el sintetizador ya tiene `MS2000ProgramData` / `SysExManager` custom, **delegar a `ABDBankManagerCore`** y mantener la API legacy como *wrapper* temporal. La migración completa elimina duplicación de lógica de parseo SysEx.
 
 ---
 
 ### PASO 7: Auto-Update Tauri (Standalone)
 
-Para que la app standalone (\pps/standalone\) reciba actualizaciones automáticas vía GitHub Releases:
+Para que la app standalone (`apps/standalone`) reciba actualizaciones automáticas vía GitHub Releases:
 
-\`	oml
+```toml
 # apps/standalone/src-tauri/Cargo.toml
 [dependencies]
 tauri-plugin-updater = "2"
-\`
+```
 
-\`json
+```json
 // apps/standalone/src-tauri/tauri.conf.json
 {
   "plugins": {
     "updater": {
       "active": true,
       "endpoints": ["https://github.com/ajabadia/ABDBankManager/releases/latest"],
-      "pubkey": "dW50cnVzdGVkX2tleV9oZXJl..."  # Clave pública Ed25519 (generar con \	auri-signer generate -w\)
+      "pubkey": "dW50cnVzdGVkX2tleV9oZXJl..."  # Clave pública Ed25519 (generar con `tauri-signer generate -w`)
     }
   }
 }
-\`
+```
 
-> **Generar claves:** \cargo install tauri-signer && tauri-signer generate -w\ → guarda privada en CI secrets, pública en \	auri.conf.json\.
+> **Generar claves:** `cargo install tauri-signer && tauri-signer generate -w` → guarda privada en CI secrets, pública en `tauri.conf.json`.
 
 ---
 

@@ -1,8 +1,8 @@
 # Web Frontend Framework (`@abdsynths/shared/WebFrame`)
 
-> **Tipo:** Guía de componente  
+> **Tipo:** Estándar normativo de componente y UI/UX  
 > **Alcance:** Marco de ventanas, barras superiores y cajones (`Components/WebFrame/`) en toda la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-11-28` — complementa a [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md), que rige las carcasas y controles internos de sintetizadores y efectos)
+> **Estado:** ✅ Vigente (`2026-12-01` — `WebFrame v2`, complementa a [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md), que rige las carcasas y controles internos de sintetizadores y efectos)
 
 Guía canónica de arquitectura e integración de frontales web compartidos para todos los proyectos de la suite ABDSynths (`ABDMCX0X`, `ABDNeuModMakr`, `ABDAudioLab`, `ABDBankManager` y plugins VST3/Web).
 
@@ -18,10 +18,11 @@ Históricamente, cada diálogo modal y barra de navegación reinventaba:
 El módulo **WebFrame** consolida una base única y reutilizable bajo la estricta política de diseño:
 * **100% tokens CSS `--color-*`** (0 valores `#hex` o `rgba` en componentes).
 * **Archivos JS/CSS estrictamente `< 200` líneas**.
-* **Accesibilidad estándar:** Atributos `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, foco y cierre inmediato con tecla `Escape`.
-* **Arrastre fluido por puntero:** Manejo unificado con `PointerEvent` (`attachDialogDrag`).
-* **Elevación automática de profundidad:** `bringToFront` para que el último diálogo interactuado pase al frente de manera determinista.
-* **Reparto limpio `WebFrame` vs `UnitKit`:** **`WebFrame`** aporta el marco exterior compartido (diálogos `ModalDialog`, barra `SynthNavBar` y cajones `Drawer`), mientras **`UnitKit`** (`@abdsynths/shared/components/unit-kit`) gobierna el interior de tarjetas, pestañas y controles de sintetizadores y efectos. Véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
+* **Semántica nativa HTML5/ARIA (2026):** Uso de `<dialog>` nativo con `aria-labelledby` apuntando a `<h2 class="abd-modal-title">`. Prohibido añadir `role="dialog"` o `aria-modal="true"` manualmente (y prohibido `aria-modal="true"` en ventanas *modeless* abiertas con `.show()`).
+* **Coordinador global `Escape` LIFO y `z-index` único (`__abdFloatingZCounter`):** En ventanas *modeless* (`registerFloatingDialog`), pulsar `Escape` cierra **exclusivamente la ventana superior activa** (respetando `[popover]:popover-open` o `dialog:modal`), sin cerrar múltiples ventanas a la vez.
+* **Arrastre fluido por puntero y re-centrado:** Manejo unificado con `PointerEvent` (`attachDialogDrag`), *clamp* al viewport (`minVisible = 80px`, `top >= 0`) y doble clic en cabecera para re-centrar.
+* **Animación top-layer y contención de scroll:** Entrada/salida suave con `@starting-style` + `transition-behavior: allow-discrete` fuera del *shorthand* `transition`, respetando `prefers-reduced-motion` y `overscroll-behavior: contain` en `dialog:modal` / `::backdrop`.
+* **Reparto limpio `WebFrame v2` vs `UnitKit`:** **`WebFrame v2`** aporta el marco exterior compartido (`ModalDialog`, `SynthNavBar`, `Drawer`), mientras **`UnitKit`** (`@abdsynths/shared/components/unit-kit`) gobierna el interior (`.abd-kit-card`, `.abd-kit-tablist`, `.abd-kit-btn` y controles). Véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 
 ---
 
@@ -99,42 +100,60 @@ modal.destroy();
 | `title` | `string` | `''` | Título en mayúsculas (Sans 12px 800). |
 | `badge` | `string` | `''` | Etiqueta mono izquierda (ej. `P01`, `DSP`, `CHORD`). |
 | `subtitle` | `string` | `''` | Subtítulo mono descriptivo a la derecha del título. |
-| `actions` | `HTMLElement\|string` | `null` | Botones o controles adicionales en cabecera. |
-| `content` | `HTMLElement\|string` | `null` | Nodo o HTML inyectado en el cuerpo de la modal. |
-| `draggable` | `boolean` | `true` | Habilita arrastre con ratón/táctil desde la cabecera. |
-| `modal` | `boolean` | `false` | `true` abre con backdrop modal (`showModal`); `false` modeless (`show`). |
-| `backdropClose` | `boolean` | `false` | Si `true`, un clic en el backdrop exterior cierra la ventana. |
-| `closeOnEsc` | `boolean` | `true` | Cierra la modal al pulsar Escape. |
-| `width` / `maxWidth` | `number\|string` | auto | Anchura en píxeles o porcentaje CSS. |
-| `onOpen` / `onClose` | `Function` | `null` | Callbacks de ciclo de vida. |
+| `actions` | `HTMLElement\|string` | `null` | Botones o controles adicionales en cabecera (`.abd-kit-btn`, máx. 1–2). |
+| `subbar` | `HTMLElement\|string` | `null` | Barra secundaria de 34px (`.abd-kit-tablist` izquierda + aux derecha). |
+| `content` | `HTMLElement\|string` | `null` | Nodo o HTML inyectado en el cuerpo de la modal (`.abd-modal-body`). |
+| `footer` | `HTMLElement\|string` | `null` | Pie de acción opcional (`.abd-modal-foot`), reservado a `mode: 'modal'`. |
+| `size` | `'sm'\|'md'\|'lg'\|'xl'` | `auto` | Talla canónica (`420px`, `660px`, `880px`, `1100px`). |
+| `mode` | `'modeless'\|'modal'` | `'modeless'` | `'modal'` abre bloqueante (`showModal()` + top-layer + `inert`); `'modeless'` abre flotante (`show()`). |
+| `closedby` | `'any'\|'closerequest'\|'none'` | `'closerequest'` | Descarte en `mode: 'modal'` (`'any'` añade light-dismiss con fallback de puntero). |
+| `draggable` | `boolean` | `true` | Habilita arrastre con ratón/táctil desde cabecera y doble clic para centrar. |
+| `closeOnEsc` | `boolean` | `true` | Cierra la modal al pulsar Escape (LIFO en `modeless`). |
+| `width` / `maxWidth` | `number\|string` | `auto` | Override explícito solo si no aplica `size`. |
+| `onOpen` / `onClose` | `Function` | `null` | Callbacks de ciclo de vida (`onClose(returnValue)` limpia `dialog.returnValue`). |
 
 ### B. Cabecera con Acciones Contextuales
 Si la modal requiere controles en la barra de título (como `Q: 1B` o `BPM: LOCK` en Megamix):
 ```javascript
 const actionsWrap = document.createElement('div');
 actionsWrap.innerHTML = `
-  <button type="button" class="my-action-btn">Q: 1B</button>
-  <button type="button" class="my-action-btn">BPM: LOCK</button>
+  <button type="button" class="abd-kit-btn">Q: 1B</button>
+  <button type="button" class="abd-kit-btn">BPM: LOCK</button>
 `;
 
 const modal = createModalDialog({
   title: 'MEGAMIX LAUNCHER',
+  size: 'lg',
+  mode: 'modeless',
   actions: actionsWrap,
 });
 ```
-El framework insertará automáticamente el botón de cierre estándar `[✕]` (`26×26px`, centrado, SVG tokenizado) a la derecha de las acciones.
+El framework insertará automáticamente el botón de cierre estándar `[✕]` (`26×26px`, centrado, SVG tokenizado) a la derecha de las acciones. Prohibido renderizar cabeceras o cierres `'X'` propios dentro de `.abd-modal-body`.
+
+---
+
+## 3.1 Estándar de Modales de la Suite (Lenguaje Visual 2026)
+
+1. **Tres primitivas nativas estrictas:**
+   * **Bloqueante transaccional (`mode: 'modal'`):** Guardar, Renombrar, Exportar, Ajustes Globales, Confirmaciones y About. Usa `showModal()`, `closedby`, `autofocus` en el campo/botón primario, `<form method="dialog">` y `.abd-modal-foot`.
+   * **Flotante de estación (`mode: 'modeless'`):** Sintetizadores, Ajustes de Parte, Piano Roll, Arpegiador, Pads, Acordes, Groove, Rack FX, LFOs, Performance, MIDI Learn, SysEx. Usa `.show()` (**sin** `aria-modal`), permite tocar y mezclar en paralelo, aplica cambios en tiempo real (**sin** `.abd-modal-foot`) y participa en la pila LIFO de `Escape`.
+   * **Menús, Pickers y Previews (`popover="auto"`):** `FxPicker`, `PerformanceParamPicker`, `McxMixerPopovers` y `CoverPopup` usan Popover API nativa con light-dismiss automático.
+2. **Anatomía fija de 4 zonas:**
+   * **Zona 1 `.abd-modal-head` (`36px`):** `[BADGE]` + `<h2 class="abd-modal-title">` + `.abd-modal-sub` + acciones + cierre SVG `26×26px`.
+   * **Zona 2 `.abd-modal-subbar` (`34px`, opcional):** `.abd-kit-tablist` en una sola fila (sin *wrap*, indicador `[aria-selected="true"]::after` de `2px`, `focusgroup="tablist nomemory"`, y estilos de caja solo en `.abd-kit-pane-body`, nunca en `[role="tabpanel"][hidden="until-found"]`).
+   * **Zona 3 `.abd-modal-body`:** tarjetas `.abd-kit-card`, cuadrículas CSS Grid uniformes (`2×2` / `4×4`, sin `flex-wrap` irregular) y botones `.abd-kit-btn` (`30px`).
+   * **Zona 4 `.abd-modal-foot` (solo `mode: 'modal'`):** botones de confirmación/cancelación con `<form method="dialog">`.
+3. **Coherencia de idioma (`es` / `en`):** 100 % de las etiquetas y avisos de UI siguen el idioma activo del host (`t(...)`), reservando el inglés únicamente a tecnicismos universales de audio (`Pitch`, `Swing`, `Pan`, `Drive`, `SysEx`, `MIDI Learn`, `BPM`, `dB`, `Hz`).
 
 ---
 
 ## 4. Estilos y Clases DRY Compartidas
 
 En CSS no es necesario volver a maquetar bordes ni sombras. Las clases base son:
-* `.abd-modal-dialog`: El contenedor `<dialog>` con `--modal-border`, `--modal-radius` y `--modal-shadow`.
-* `.abd-modal-head`: Cabecera arrastrable con cursor táctil.
-* `.abd-modal-badge`: Etiqueta monoespaciada para número de parte o categoría.
-* `.abd-modal-title`: Título semántico H3 en negrita.
-* `.abd-modal-close-btn`: Botón de cierre unificado (`26×26px`, hover acento).
-* `.abd-modal-body`: Área de contenido con scroll vertical automático.
+* `.abd-modal-dialog` y `.abd-modal--sm | --md | --lg | --xl`: El contenedor `<dialog>` y sus 4 tallas (`420 / 660 / 880 / 1100 px`).
+* `.abd-modal-head`, `.abd-modal-subbar`, `.abd-modal-body`, `.abd-modal-foot`: Las 4 zonas estructurales.
+* `.abd-modal-badge`, `.abd-modal-title`, `.abd-modal-sub`, `.abd-modal-close-btn`: Tipografía y cierre unificado (`26×26px`).
+* `.abd-kit-btn` (`.is-active`, `.is-primary`): Botón unificado (`30px`, mono 10px 800) compartido entre cabecera, barra y cuerpo.
 
 ---
 

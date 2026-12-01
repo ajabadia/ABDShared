@@ -13,14 +13,14 @@
 
 El motor `abd::synth::EnvelopeAnalog` es un generador de envolvente ADSR de 4 fases con curvatura continua por etapa, modelado a partir de la respuesta del hardware (DeepMind 12).
 
-Fue promovido a `ABDSharedCode/SynthCore` para completar el quinteto troncal de modulación y control temporal junto a `Arpeggiator`, `ControlSequencer`, `ModMatrixT` y `LfoAnalog`.
+Fue promovido a `Code/SynthCore` para completar el quinteto troncal de modulación y control temporal junto a `Arpeggiator`, `ControlSequencer`, `ModMatrixT` y `LfoAnalog`.
 
 ### Coexistencia con `SynthCore/ADSREnvelope.h` (Korg MS-2000)
 `SynthCore` aloja de manera deliberada dos modelos de envolvente con propósitos diferenciados:
 - **`abd::synth::ADSREnvelope` (`SynthCore/ADSREnvelope.h`):** Emulación de la carga/descarga de condensadores del Korg MS-2000 (EG1/EG2) en rango normalizado $0..1$.
 - **`abd::synth::EnvelopeAnalog` (`SynthCore/EnvelopeAnalog.h`):** Emulación analógica con tiempos en segundos, curvaturas continuas de $-1..+1$ (exponencial a logarítmica), modulación de curva por matriz, offset dinámico de sustain, escala de tiempo para drift y modos de repetición/one-shot.
 
-Sigue el principio rector de diseño de `ABDSharedCode`:
+Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
 
 ---

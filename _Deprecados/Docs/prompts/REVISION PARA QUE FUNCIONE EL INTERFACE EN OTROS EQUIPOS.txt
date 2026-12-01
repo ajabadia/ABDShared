@@ -1,3 +1,8 @@
+ARCHIVADO 2026-12-01 - documento superado, se conserva como registro.
+Sustituto vigente: ABDShared/Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md seccion 11 (S11.1-S11.12); ejecucion por plugin en ROADMAP.md bloque T7
+No se mantiene: no se corrigen rutas ni contenido de este fichero.
+==============================================================================
+
 Audita este proyecto JUCE + WebView2 para detectar cualquier problema que haga que la versión Standalone o VST3 funcione en mi PC de desarrollo pero muestre pantalla negra, blanca o vacía (o pierda recursos) en otro PC Windows 11.
 
 No te fíes de suposiciones: comprueba el código fuente, CMakeLists.txt, los archivos generados en build/ (si existen) y las dependencias reales del binario. Revisa obligatoriamente estos 6 puntos:

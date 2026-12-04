@@ -61,6 +61,8 @@ describe('Akai S3000/S3000XL Engine Panel & Specifications', () => {
     expect(container.querySelector('.akai-s3k-panel')).not.toBeNull();
     expect(container.querySelector('.abd-kit-pill')?.textContent).toContain('S3000XL');
     expect(container.querySelector('.abd-kit-lcd')).not.toBeNull();
+    expect(container.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('Init Program');
+    expect(container.querySelector('[data-block="filter"]')).not.toBeNull();
     expect(container.querySelector('.abd-skin--ms2000')).not.toBeNull();
     expect(container.querySelectorAll('.abd-kit-card').length).toBe(8);
 

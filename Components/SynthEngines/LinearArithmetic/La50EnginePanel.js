@@ -5,13 +5,8 @@
  */
 
 import {
-  UnitEngineShell,
-  createKitCard,
-  createKitStatusPill,
-  mountKitKnob,
-  mountKitSegmented,
-  mountKitSelect,
-  mountKitToggle,
+  UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitCard, createKitStatusPill,
+  mountKitKnob, mountKitSegmented, mountKitSelect, mountKitToggle,
 } from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { LA50_I18N, LA50_KEY_MODES, LA50_PARAM_SPECS, LA50_PROFILES, LA50_TONES } from './la50ParamSpecs.js';
@@ -47,8 +42,11 @@ export class La50EnginePanel {
     this.fxView = null;
     this.toneSelEl = null;
     this.patchStripEl = null;
+    this.lcdApi = null;
 
     const isCm32 = this.engineTypeId === 'cm32_synth';
+    const defName = isCm32 ? 'AcouPiano1' : 'Fantasia';
+    this.displayBus = createDisplayStateBus({ idleTitle: bridge?.getPresetName?.() || defName });
     const tabMap = ['presets', 'synth', 'fx'];
     const initTab = tabMap.includes(options.initialTab) ? options.initialTab
       : Number.isInteger(options.initialTab) ? (tabMap[options.initialTab] || 'synth') : 'synth';
@@ -60,7 +58,7 @@ export class La50EnginePanel {
       showHeaderBar: options.showHeaderBar,
       ...(options.skin ? { skin: options.skin } : {}),
       panelClass: `abd-engine-panel--la50 la50-panel is-${this.engineTypeId}`,
-      defaultPresetName: isCm32 ? 'AcouPiano1' : 'Fantasia',
+      defaultPresetName: defName,
       browseTabLabel: LA50_I18N.en.tabPresets,
       browseTabLabelEs: LA50_I18N.es.tabPresets,
       tabs: [
@@ -72,10 +70,12 @@ export class La50EnginePanel {
       onSync: (state) => {
         this.toneView?.sync(state);
         this.fxView?.sync(state);
+        this.lcdApi?.syncFromState(state);
       },
       onDestroyChildren: () => {
         this.toneView?.destroy?.(); this.toneView = null;
         this.fxView?.destroy?.(); this.fxView = null;
+        this.lcdApi?.destroy(); this.lcdApi = null;
         this.toneSelEl = null;
         this.patchStripEl = null;
       },
@@ -88,7 +88,8 @@ export class La50EnginePanel {
   _buildContent(shell) {
     const isCm32 = this.engineTypeId === 'cm32_synth';
     const txt = LA50_I18N[shell.locale] || LA50_I18N.en;
-    const opts = { locale: shell.locale, context: shell.context };
+    this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: isCm32 ? 'CM-32L' : 'LA-50' });
+    const opts = { locale: shell.locale, context: shell.context, onParamInput: this.lcdApi.onParamInput };
     const tones = isCm32 ? CM32_TONES : LA50_TONES;
 
     createKitStatusPill(shell.auxEl, { label: isCm32 ? 'CM-32L // LA32' : 'D-50 // LA-32', lit: true });
@@ -183,7 +184,7 @@ export class La50EnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() { this.displayBus?.destroy(); this.displayBus = null; this.shell.destroy(); }
 }
 
 export function createLa50EnginePanel(container, bridge, options = {}) {

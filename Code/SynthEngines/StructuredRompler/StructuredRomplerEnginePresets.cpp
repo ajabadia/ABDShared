@@ -157,6 +157,7 @@ bool StructuredRomplerEngine::loadFactoryPreset(int index) noexcept
         return false;
 
     releaseActiveWaves();
+    clearDrumMetadata();
     if (jv880Mode_)
     {
         RomplerFactoryPatches::applyJv880FactoryTone(*this, index);
@@ -175,6 +176,47 @@ bool StructuredRomplerEngine::loadFactoryPreset(int index) noexcept
         setCurrentPresetName(RomplerFactoryPatches::getKitName(kitIdx));
     }
     return true;
+}
+
+void StructuredRomplerEngine::setDrumKitDefaultSequenceJson(std::string json)
+{
+    if (json.empty() && !drumMeta_)
+        return;
+    if (!drumMeta_)
+        drumMeta_ = std::make_unique<DrumMetadata>();
+    drumMeta_->defaultSequenceJson = std::move(json);
+}
+
+const std::string& StructuredRomplerEngine::getDrumKitDefaultSequenceJson() const noexcept
+{
+    static const std::string kEmpty;
+    return drumMeta_ ? drumMeta_->defaultSequenceJson : kEmpty;
+}
+
+void StructuredRomplerEngine::setDrumSlotName(int midiNote, std::string name)
+{
+    if (midiNote < 0 || midiNote >= 128 || (name.empty() && !drumMeta_))
+        return;
+    if (!drumMeta_)
+        drumMeta_ = std::make_unique<DrumMetadata>();
+    drumMeta_->slotNames[static_cast<std::size_t>(midiNote)] = std::move(name);
+}
+
+const std::string& StructuredRomplerEngine::getDrumSlotName(int midiNote) const noexcept
+{
+    static const std::string kEmpty;
+    if (!drumMeta_ || midiNote < 0 || midiNote >= 128)
+        return kEmpty;
+    return drumMeta_->slotNames[static_cast<std::size_t>(midiNote)];
+}
+
+void StructuredRomplerEngine::clearDrumMetadata() noexcept
+{
+    if (!drumMeta_)
+        return;
+    drumMeta_->defaultSequenceJson.clear();
+    for (auto& s : drumMeta_->slotNames)
+        s.clear();
 }
 
 const char* StructuredRomplerEngine::getCurrentPresetName() const noexcept

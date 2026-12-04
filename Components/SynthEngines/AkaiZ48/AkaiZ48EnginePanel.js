@@ -4,7 +4,10 @@
  * Strictly < 200 lines. 0 overrides (default 'ms2000' skin + visible numeric values).
  */
 
-import { UnitEngineShell, createKitStatusPill, mountKitSpecCell, safeSetBridgeParam } from '../../UnitKit/index.js';
+import {
+  UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitStatusPill,
+  mountKitSpecCell, safeSetBridgeParam,
+} from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import {
   AKAI_Z48_PAGES, AKAI_Z48_PARAM_SPECS, AKAI_Z48_SECTION_TAB, AKAI_Z48_TOP_TABS,
@@ -25,7 +28,7 @@ registerEngineMetadata('akai_z48_synth', {
 
 const EDITABLE_TABS = AKAI_Z48_TOP_TABS.filter((x) => x.id !== 'presets');
 
-function mountZ48ModMatrixCell(slot, scope, bridge, p, es) {
+function mountZ48ModMatrixCell(slot, scope, bridge, p, es, onParamInput) {
   const n = /modSlot(\d)/.exec(p.id)?.[1] || '1';
   let rowEl = slot.querySelector(`[data-modrow="${n}"]`);
   if (!rowEl) {
@@ -65,6 +68,7 @@ function mountZ48ModMatrixCell(slot, scope, bridge, p, es) {
     const wire = Number(range.value);
     num.textContent = z48Fmt(p, wire);
     safeSetBridgeParam(bridge, p.key, akaiZ48WireToEngine(p, wire));
+    onParamInput?.(p.key, wire, { ...p, format: (w) => z48Fmt(p, w) });
   });
   row.append(lbl, range, num);
   cell.appendChild(row);
@@ -83,6 +87,10 @@ export class AkaiZ48EnginePanel {
     const initTab = AKAI_Z48_TOP_TABS.some((x) => x.id === t) ? t
       : Number.isInteger(t) ? (AKAI_Z48_TOP_TABS[t]?.id || 'program') : 'program';
     this.activePage = Object.fromEntries(EDITABLE_TABS.map((x) => [x.id, AKAI_Z48_PAGES[x.id][0].id]));
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Z48 Init',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'akai_z48_synth',
@@ -94,6 +102,7 @@ export class AkaiZ48EnginePanel {
       tabs: EDITABLE_TABS,
       onBuild: (shell) => {
         const es = shell.locale === 'es';
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'Z4/Z8' });
         createKitStatusPill(shell.auxEl, { label: 'AKAI Z4 / Z8', value: '24-BIT / 96 kHz / 132 PARAM', lit: true });
         for (const tab of EDITABLE_TABS) {
           buildZ48TabPages(shell.getPane(tab.id), tab.id, this.activePage[tab.id], es, (pid) => this.switchPage(tab.id, pid));
@@ -103,7 +112,7 @@ export class AkaiZ48EnginePanel {
           const slot = shell.el.querySelector(`[data-slots="${tab}:${p.section}"]`);
           if (!slot) continue;
           if (p.section === 'modmatrix' && !p.isSwitch) {
-            mountZ48ModMatrixCell(slot, shell.scope, this.bridge, p, es);
+            mountZ48ModMatrixCell(slot, shell.scope, this.bridge, p, es, this.lcdApi.onParamInput);
           } else {
             mountKitSpecCell(slot, shell.scope, this.bridge, {
               ...p,
@@ -112,9 +121,14 @@ export class AkaiZ48EnginePanel {
               toNorm: (w) => akaiZ48WireToNorm(p, w),
               toRaw: (n) => akaiZ48NormToWire(p, n),
               format: (w) => z48Fmt(p, w),
-            }, { locale: shell.locale, context: shell.context, size: 'sm' });
+            }, { locale: shell.locale, context: shell.context, size: 'sm', onParamInput: this.lcdApi.onParamInput });
           }
         }
+      },
+      onSync: (state) => this.lcdApi?.syncFromState(state),
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -147,7 +161,11 @@ export class AkaiZ48EnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createAkaiZ48EnginePanel(container, bridge, options = {}) {

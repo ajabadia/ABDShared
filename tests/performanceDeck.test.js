@@ -105,9 +105,14 @@ describe('PerformanceDeck UI component (Bloque B)', () => {
     footerBtn.id = 'mcx-track-mute';
     deck.getFooterSlot().appendChild(footerBtn);
 
+    document.documentElement.setAttribute('data-theme', 'deepmind-light');
+    deck.el.setAttribute('data-theme', 'legacy');
     deck.open();
     expect(deck.el.tagName).toBe('DIALOG');
     expect(deck.isOpen).toBe(true);
+    expect(deck.el.hasAttribute('data-theme')).toBe(false);
+    expect(deck.picker.dialog.hasAttribute('data-theme')).toBe(false);
+    document.documentElement.removeAttribute('data-theme');
     expect(deck.el.style.getPropertyValue('--perf-accent')).toBe('var(--color-bank-b)');
     expect(deck.macroKnobs.size).toBe(8);
     expect(deck.centralStick).not.toBeNull();

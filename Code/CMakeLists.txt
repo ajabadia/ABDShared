@@ -1,6 +1,17 @@
 cmake_minimum_required(VERSION 3.22)
 project(ABDShared_Code VERSION 1.0.0 LANGUAGES C CXX)
 
+# CTest: include(CTest) define la opcion BUILD_TESTING (ON por defecto) y llama a
+# enable_testing(); sin ella los add_test() de los subdirectorios se ignoran y
+# `ctest` no ve ningun test, aunque los ejecutables se construyan.
+#
+# Suites que no entran por defecto, por coste de compilacion o dependencia externa:
+#   -DABDSHARED_BUILD_AKAI_S2000_TESTS=ON  -> ABDShared_AkaiS2000Delay_Tests
+#   -DABDSHARED_BUILD_DSPEFFECTS_TESTS=ON  -> ABDShared_DspEffects_Tests (6.9k lineas)
+#   Scope: Code/Scope/Source/CMakeLists.txt se autoengancha si BUILD_TESTING=ON y
+#   find_package(GTest) lo encuentra; sin GTest avisa y no registra ABDScopeUnitTests.
+include(CTest)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -85,6 +96,10 @@ add_library(ABDShared_SynthCore STATIC
     SynthCore/GrooveArpeggiator.cpp
     SynthCore/GrooveArpeggiatorPatterns.cpp
     SynthCore/ControlSequencer.cpp
+    SynthCore/ModSequencer.cpp
+    SynthCore/MultiStageEnvelope.cpp
+    SynthCore/VoxWaveOscillator.cpp
+    SynthCore/DwgsOscillator.cpp
     SynthCore/ChordEngine.cpp
     SynthCore/LfoAnalog.cpp
     SynthCore/EnvelopeAnalog.cpp
@@ -104,6 +119,8 @@ target_compile_features(ABDShared_SynthCore PUBLIC cxx_std_20)
 # ya funcionaba por target_include_directories, pero PRIVATE las dejaria fuera del IDE
 # de los consumidores.
 target_sources(ABDShared_SynthCore PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/EngineTypes.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/LinearSmoother.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/GrooveArpeggiator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ChordEngine.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/JunoLfoProfile.h
@@ -167,6 +184,13 @@ if(ABDSHARED_BUILD_DSPEFFECTS_TESTS)
     endif()
 
     # Dominio L7A1045 (S2000): suite propia, sin tocar la suite general.
+endif()
+
+# Dominio L7A1045 (S2000): suite propia e independiente del coste de compilacion
+# de la suite general de DspEffects, con su propia opcion (OFF por defecto, como
+# el resto de suites). Entra en ctest con -DABDSHARED_BUILD_AKAI_S2000_TESTS=ON.
+option(ABDSHARED_BUILD_AKAI_S2000_TESTS "Build Akai S2000 delay standalone tests" OFF)
+if(ABDSHARED_BUILD_AKAI_S2000_TESTS)
     add_executable(ABDShared_AkaiS2000Delay_Tests
         DspEffects/DspAkaiS2000DelayTests.cpp
     )
@@ -341,6 +365,7 @@ if(NOT EMSCRIPTEN)
 
     target_sources(ABDShared_WebView2Bridge INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/JuceWebView2Component.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2UserDataFolder.h
         ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.h
         ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.cpp
     )

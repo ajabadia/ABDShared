@@ -118,4 +118,27 @@ describe('MpcPadMatrix (ABDShared)', () => {
     expect(container.querySelector('[data-pad-index="7"] .abd-mpc-pad__vel').textContent).toBe('0st');
     expect(container.querySelector('[data-pad-index="8"] .abd-mpc-pad__vel').textContent).toBe('+1st');
   });
+
+  it('switches A/B pad banks when drum kit exceeds 16 slices and toggles WAVE overlay', () => {
+    const kit20 = Array.from({ length: 20 }, (_, i) => ({ note: 36 + i, name: `Slice ${i + 1}`, choke: 1 }));
+    ({ container, matrix } = mount({ drumKit: kit20 }));
+    const bankGroup = container.querySelector('#mpc-bank-group');
+    expect(bankGroup.style.display).toBe('flex');
+    expect(container.querySelector('[data-pad-index="0"] .abd-mpc-pad__name').textContent).toBe('Slice 1');
+
+    container.querySelector('[data-pad-bank="1"]').click();
+    expect(container.querySelector('[data-pad-index="0"] .abd-mpc-pad__name').textContent).toBe('Slice 17');
+    expect(container.querySelector('[data-pad-index="0"] .abd-mpc-pad__num').textContent).toBe('17');
+
+    const waveBtn = container.querySelector('#mpc-wave-btn');
+    expect(waveBtn.style.display).toBe('none');
+
+    matrix.setWavePeaks({ byNote: { 52: [20, 60, 95, 40] }, fallback: null });
+    expect(waveBtn.style.display).toBe('inline-flex');
+    expect(container.querySelector('[data-pad-index="0"] .abd-mpc-pad__wave')).not.toBeNull();
+
+    waveBtn.click();
+    expect(waveBtn.classList.contains('is-active')).toBe(false);
+    expect(container.querySelector('[data-pad-index="0"] .abd-mpc-pad__wave')).toBeNull();
+  });
 });

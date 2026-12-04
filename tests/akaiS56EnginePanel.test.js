@@ -25,6 +25,8 @@ describe('AkaiS56EnginePanel (T1.4 — UnitEngineShell)', () => {
     const pill = panel.el.querySelector('.abd-kit-pill');
     expect(pill?.textContent).toContain('AKAI S5000 / S6000');
     expect(pill?.textContent).toContain('24-BIT / 99 ZONES');
+    expect(panel.el.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('Studio Grand S5000');
+    expect(panel.el.querySelector('[data-block="zone"]')).toBeTruthy();
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(5);
     expect(panel.el.querySelectorAll('.abd-kit-subcard').length).toBe(5);
     expect(panel.el.querySelectorAll('[data-param-id]').length).toBe(AKAI_S56_PARAM_SPECS.length);

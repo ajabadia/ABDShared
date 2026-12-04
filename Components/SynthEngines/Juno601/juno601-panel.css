@@ -1,0 +1,53 @@
+/*
+ * ABDShared — Components/SynthEngines/Juno601/juno601-panel.css
+ * Tokenized layout for Juno601EnginePanel (100% CSS variables, 0 #hex/rgb literals).
+ */
+
+.juno601-synth-surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm, 8px);
+}
+
+.juno601-row {
+  display: grid;
+  gap: var(--space-sm, 8px);
+  align-items: stretch;
+}
+
+.juno601-row--top {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+}
+
+.juno601-row--bottom {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.juno601-module-card {
+  border-top: 2px solid var(--color-accent);
+}
+
+.juno601-module-card[data-section="dco"],
+.juno601-module-card[data-section="vcf"] {
+  border-top-color: var(--color-cat-1, var(--color-accent));
+}
+
+.juno601-module-card[data-section="env"],
+.juno601-module-card[data-section="vca"] {
+  border-top-color: var(--color-cat-2, var(--color-accent));
+}
+
+.juno601-fx-powerbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md, 12px);
+  padding: var(--space-xs, 6px) var(--space-sm, 8px);
+  margin-bottom: var(--space-sm, 8px);
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md, 6px);
+}
+
+.juno601-re201-host {
+  width: 100%;
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "./parameter_dictionary.schema.json",
+  "schemaVersion": "2.0.0",
+  "id": "roland_tr_digital",
+  "displayName": "Roland TR-Digital (707/727/505/626 + P4) Parameter Spec",
+  "topology": "fixed",
+  "totalParameters": 19,
+  "engineId": "tr_digital_synth",
+  "wireTopology": {
+    "cc": {
+      "mapped": [7, 10, 74],
+      "source": "ABDShared/Components/SynthEngines/TrDrums/trDrumsParamSpecs.js"
+    },
+    "nrpn": { "mapped": [] },
+    "sysex": {
+      "captured": false,
+      "note": "Spec base = TR-707 (16 pads). Los modelos alternativos (727 y P4: SP-12/DMX/RZ-1/DX/DR-550MKII/DR-660) reetiquetan pads y corte master en trDrumsParamSpecs.js y trDrumsP4Specs.js manteniendo estas 19 claves."
+    },
+    "domainTargets": { "source": "ABDShared/Code/SynthEngines/TrDrums/TrDigitalSoundEngine.cpp" }
+  },
+  "parameters": [
+    { "id": "pad0.level", "name": "BD1 Vol", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD0", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad1.level", "name": "BD2 Vol", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD1", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad2.level", "name": "SD1 Vol", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD2", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad3.level", "name": "SD2 Vol", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD3", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad4.level", "name": "Low Tom", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD4", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad5.level", "name": "Mid Tom", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD5", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad6.level", "name": "Hi Tom", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD6", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad7.level", "name": "Rimshot", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD7", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad8.level", "name": "Cowbell", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD8", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad9.level", "name": "Handclap", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD9", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad10.level", "name": "Tambourine", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD10", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad11.level", "name": "Closed Hat", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD11", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad12.level", "name": "Open Hat", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD12", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad13.level", "name": "Crash", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD13", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad14.level", "name": "Ride", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD14", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "pad15.level", "name": "Perc", "group": "Pads", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "PAD15", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "cutoffHz", "name": "Cutoff", "group": "Master", "scope": "global", "semanticRole": "FilterCutoff", "shortName": "CUTOFF", "type": "continuous", "min": 200, "max": 20000, "default": 16000, "unit": "Hz", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 74, "modDestId": "cutoff_offset" },
+    { "id": "level", "name": "Master", "group": "Master", "scope": "global", "semanticRole": "PartVolume", "shortName": "MASTER", "type": "continuous", "min": 0, "max": 1.5, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 7, "modDestId": "level_offset" },
+    { "id": "pan", "name": "Pan", "group": "Master", "scope": "global", "semanticRole": "PartPan", "shortName": "PAN", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "pan", "curve": "SymBipolar", "wire": "CC", "wireCodec": "Bipolar", "wireZeroCenter": 64, "cc": 10, "modDestId": "pan_offset" }
+  ],
+  "performanceDeck": {
+    "macros": [
+      { "paramId": "pad0.level", "label": "BD1" },
+      { "paramId": "pad2.level", "label": "SD1" },
+      { "paramId": "pad9.level", "label": "CLAP" },
+      { "paramId": "pad11.level", "label": "CLOSED HAT" },
+      { "paramId": "pad12.level", "label": "OPEN HAT" },
+      { "paramId": "cutoffHz", "label": "CUTOFF" },
+      { "paramId": "level", "label": "MASTER" },
+      { "paramId": "pan", "label": "PAN" }
+    ],
+    "xyPad": {
+      "x": "pad0.level",
+      "y": "cutoffHz",
+      "labels": ["LOUD", "OPEN", "QUIET", "DARK"]
+    }
+  }
+}

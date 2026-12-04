@@ -56,6 +56,23 @@ bool parseModSlotKey(std::string_view key, int& outSlot, std::string_view& outFi
     outField = key.substr(dotPos + 1);
     return outField == "source" || outField == "destination" || outField == "depth";
 }
+
+bool parseSeqStepKey(std::string_view key, int& outStep) noexcept
+{
+    if (key.size() < 8 || key.size() > 9 || key.substr(0, 7) != "seqStep")
+        return false;
+    int idx = 0;
+    for (std::size_t i = 7; i < key.size(); ++i)
+    {
+        if (key[i] < '0' || key[i] > '9')
+            return false;
+        idx = idx * 10 + (key[i] - '0');
+    }
+    if (idx < 0 || idx >= 32)
+        return false;
+    outStep = idx;
+    return true;
+}
 } // namespace
 
 const char* AbyssMindSoundEngine::getFactoryPresetName(int index) const noexcept
@@ -75,9 +92,27 @@ bool AbyssMindSoundEngine::loadFactoryPreset(int index) noexcept
     applyFactoryPatch(patch_, index);
     modSlots_ = {};
     modMatrix_.clear();
+    fxRack_.resetAll();
+    seqState_ = {};
+    lastSeqStep_ = -1;
+    fxTailSilentBlocks_ = kMaxFxTailSilentBlocks;
     setPresetName(kPresetNames[index]);
+    syncControlSeq();
     syncVoices();
     return true;
+}
+
+void AbyssMindSoundEngine::syncControlSeq() noexcept
+{
+    controlSeq_.setEnabled(seqState_.enabled);
+    controlSeq_.setLength(std::clamp(seqState_.length, 1, 32));
+    controlSeq_.setClockDivider(std::clamp(seqState_.clockDiv, 0, 15));
+    controlSeq_.setStraightSwing(true);
+    controlSeq_.setSwing(std::clamp((seqState_.swingPct - 50.0f) / 25.0f, 0.0f, 1.0f));
+    controlSeq_.setSlewRate(std::clamp(seqState_.slewRaw / 255.0f, 0.0f, 1.0f));
+    controlSeq_.setKeyLoopMode(std::clamp(seqState_.keySync, 0, 2));
+    for (int i = 0; i < 32; ++i)
+        controlSeq_.setStep(i + 1, std::clamp(seqState_.steps[static_cast<std::size_t>(i)] / 128.0f, -1.0f, 1.0f));
 }
 
 void AbyssMindSoundEngine::setPresetName(const char* name) noexcept
@@ -185,6 +220,27 @@ bool AbyssMindSoundEngine::setParamByKey(std::string_view key, float value) noex
         return true;
     }
 
+    if (fxRack_.setParam(key, value))
+    {
+        if (!fxRack_.hasActiveFx()) fxTailSilentBlocks_ = kMaxFxTailSilentBlocks;
+        return true;
+    }
+
+    int seqStepIdx = 0;
+    if (parseSeqStepKey(key, seqStepIdx))
+    {
+        const float clamped = std::clamp(value, -128.0f, 127.0f);
+        seqState_.steps[static_cast<std::size_t>(seqStepIdx)] = clamped;
+        controlSeq_.setStep(seqStepIdx + 1, std::clamp(clamped / 128.0f, -1.0f, 1.0f));
+        return true;
+    }
+    if (key == "seqEnabled")  { seqState_.enabled = (value >= 0.5f); syncControlSeq(); return true; }
+    if (key == "seqLength")   { seqState_.length = std::clamp(static_cast<int>(std::lround(value)), 1, 32); syncControlSeq(); return true; }
+    if (key == "seqClockDiv") { seqState_.clockDiv = std::clamp(static_cast<int>(std::lround(value)), 0, 15); syncControlSeq(); return true; }
+    if (key == "seqSwing")    { seqState_.swingPct = (value <= 25.0f) ? (50.0f + std::max(0.0f, value)) : std::clamp(value, 50.0f, 75.0f); syncControlSeq(); return true; }
+    if (key == "seqSlew")     { seqState_.slewRaw = std::clamp(value, 0.0f, 255.0f); syncControlSeq(); return true; }
+    if (key == "seqKeySync")  { seqState_.keySync = std::clamp(static_cast<int>(std::lround(value)), 0, 2); syncControlSeq(); return true; }
+
     auto& p = patch_;
     if (key == "pulseWidth")         p.pulseWidth = std::clamp(value, 0.05f, 0.95f);
     else if (key == "portaTime")     p.portaTimeMs = std::clamp(value, 0.0f, 2000.0f);
@@ -281,6 +337,22 @@ bool AbyssMindSoundEngine::getParamByKey(std::string_view key, float& outValue) 
         return true;
     }
 
+    if (fxRack_.getParam(key, outValue))
+        return true;
+
+    int seqStepIdx = 0;
+    if (parseSeqStepKey(key, seqStepIdx))
+    {
+        outValue = seqState_.steps[static_cast<std::size_t>(seqStepIdx)];
+        return true;
+    }
+    if (key == "seqEnabled")  { outValue = seqState_.enabled ? 1.0f : 0.0f; return true; }
+    if (key == "seqLength")   { outValue = static_cast<float>(seqState_.length); return true; }
+    if (key == "seqClockDiv") { outValue = static_cast<float>(seqState_.clockDiv); return true; }
+    if (key == "seqSwing")    { outValue = seqState_.swingPct; return true; }
+    if (key == "seqSlew")     { outValue = seqState_.slewRaw; return true; }
+    if (key == "seqKeySync")  { outValue = static_cast<float>(seqState_.keySync); return true; }
+
     const auto& p = patch_;
     if (key == "pulseWidth")         outValue = p.pulseWidth;
     else if (key == "portaTime")     outValue = p.portaTimeMs;
@@ -374,12 +446,31 @@ std::string AbyssMindSoundEngine::serializeStateJson() const
         "\"sustain\":%.3f,\"release\":%.4f,\"lfoRate\":%.3f,\"lfoDepth\":%.3f,"
         "\"chorusSend\":%.3f,\"level\":%.2f,\"pan\":%.3f,\"osc2Level\":%.3f,"
         "\"osc2Pitch\":%.2f,\"subLevel\":%.3f,\"noiseLevel\":%.3f,\"vcfModel\":%d,"
-        "\"voiceDrift\":%.3f,\"paramDrift\":%.3f}",
+        "\"voiceDrift\":%.3f,\"paramDrift\":%.3f,"
+        "\"fx.routing\":%d,\"fx.mode\":%d,\"fx.sendLevel\":%.3f,"
+        "\"seqEnabled\":%d,\"seqLength\":%d,\"seqClockDiv\":%d,\"seqSwing\":%.1f,\"seqSlew\":%.1f,\"seqKeySync\":%d",
         currentPresetIndex_, presetName_.data(), p.pulseWidth, p.portaTimeMs, p.cutoffHz, p.hpfCutoffHz,
         p.resonance, p.filterEnvOct, p.drive, p.attack, p.decay, p.sustain, p.release,
         p.lfoRate, p.lfoDepth, p.chorusSend, p.levelDb, p.pan, p.osc2Level,
-        p.osc2Pitch, p.subLevel, p.noiseLevel, p.vcfModel, p.voiceDrift, p.paramDrift);
-    return { buf };
+        p.osc2Pitch, p.subLevel, p.noiseLevel, p.vcfModel, p.voiceDrift, p.paramDrift,
+        fxRack_.getRouting(), fxRack_.getMode(), fxRack_.getSendLevel(),
+        seqState_.enabled ? 1 : 0, seqState_.length, seqState_.clockDiv, seqState_.swingPct, seqState_.slewRaw, seqState_.keySync);
+    std::string out(buf);
+    for (int i = 0; i < AbyssMindFxRack::kNumSlots; ++i)
+    {
+        const auto& s = fxRack_.getSlotConfig(i);
+        std::snprintf(buf, sizeof(buf),
+            ",\"fx.%d.type\":%d,\"fx.%d.bypass\":%d,\"fx.%d.p1\":%.3f,\"fx.%d.p2\":%.3f,\"fx.%d.mix\":%.3f,\"fx.%d.gain\":%.3f",
+            i, s.dmFxId, i, s.bypass ? 1 : 0, i, s.p1, i, s.p2, i, s.mix, i, s.gain);
+        out += buf;
+    }
+    for (int i = 0; i < 32; ++i)
+    {
+        std::snprintf(buf, sizeof(buf), ",\"seqStep%d\":%.1f", i, seqState_.steps[static_cast<std::size_t>(i)]);
+        out += buf;
+    }
+    out += '}';
+    return out;
 }
 
 bool AbyssMindSoundEngine::deserializeStateJson(std::string_view jsonText)
@@ -421,8 +512,22 @@ bool AbyssMindSoundEngine::deserializeStateJson(std::string_view jsonText)
                            "paramDrift", "driftRate", "portaMode", "portaOscBal", "pitchBendUp",
                            "pitchBendDown", "triggerMode", "env1TriggerMode", "env2TriggerMode", "env3TriggerMode",
                            "env2Attack", "env2Decay", "env2Sustain", "env2Release",
-                           "env3Attack", "env3Decay", "env3Sustain", "env3Release" })
+                           "env3Attack", "env3Decay", "env3Sustain", "env3Release",
+                           "fx.routing", "fx.mode", "fx.sendLevel",
+                           "fx.0.type", "fx.0.bypass", "fx.0.p1", "fx.0.p2", "fx.0.mix", "fx.0.gain",
+                           "fx.1.type", "fx.1.bypass", "fx.1.p1", "fx.1.p2", "fx.1.mix", "fx.1.gain",
+                           "fx.2.type", "fx.2.bypass", "fx.2.p1", "fx.2.p2", "fx.2.mix", "fx.2.gain",
+                           "fx.3.type", "fx.3.bypass", "fx.3.p1", "fx.3.p2", "fx.3.mix", "fx.3.gain",
+                           "seqEnabled", "seqLength", "seqClockDiv", "seqSwing", "seqSlew", "seqKeySync" })
         if (const auto* v = root.find(k); v != nullptr && v->isNumber()) (void)setParamByKey(k, static_cast<float>(v->numVal));
+    for (int i = 0; i < 32; ++i)
+    {
+        char sk[16];
+        std::snprintf(sk, sizeof(sk), "seqStep%d", i);
+        if (const auto* v = root.find(sk); v != nullptr && v->isNumber())
+            (void)setParamByKey(sk, static_cast<float>(v->numVal));
+    }
+    syncControlSeq();
     syncVoices();
     return true;
 }
@@ -544,6 +649,21 @@ bool AbyssMindSoundEngine::loadDeepMindSysEx(const std::uint8_t* data, std::size
         modSlots_[static_cast<std::size_t>(i)] = {};
         modMatrix_.setRoute(i, ABD::ModSource::kNone, ABD::ModDestination::kNone, 0.0f);
     }
+
+    seqState_.enabled = (raw[117] != 0u);
+    seqState_.clockDiv = std::clamp<int>(raw[118], 0, 15);
+    seqState_.length = std::clamp<int>(static_cast<int>(raw[119]) + 1, 1, 32);
+    seqState_.swingPct = 50.0f + static_cast<float>(std::clamp<int>(raw[120], 0, 25));
+    seqState_.keySync = std::clamp<int>(raw[121], 0, 2);
+    seqState_.slewRaw = static_cast<float>(raw[122]);
+    for (int i = 0; i < 32; ++i)
+        seqState_.steps[static_cast<std::size_t>(i)] = std::clamp(static_cast<float>(static_cast<int>(raw[123u + static_cast<std::size_t>(i)]) - 128), -128.0f, 127.0f);
+    syncControlSeq();
+    controlSeq_.reset();
+    lastSeqStep_ = -1;
+
+    fxRack_.loadFromDeepMindRaw242(raw.data());
+    fxTailSilentBlocks_ = kMaxFxTailSilentBlocks;
 
     char nameBuf[17] {};
     for (int i = 0; i < 16; ++i)

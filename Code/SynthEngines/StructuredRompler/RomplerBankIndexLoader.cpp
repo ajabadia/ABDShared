@@ -156,6 +156,7 @@ bool RomplerBankIndex::loadToneOnDemand(int toneIndex, StructuredRomplerEngine& 
     if (!valid_ || pool == nullptr || tone == nullptr) return false;
     std::unordered_map<std::string, WaveHandle> localAcquired;
     std::vector<WaveHandle> newHandles;
+    engine.clearDrumMetadata();
     engine.patch().structureMode = tone->structureMode;
     for (std::size_t p = 0; p < 4; ++p)
     {
@@ -192,6 +193,8 @@ bool RomplerBankIndex::loadDrumKitOnDemand(int kitIndex, StructuredRomplerEngine
     std::unordered_map<std::string, WaveHandle> localAcquired;
     std::vector<WaveHandle> newHandles;
     initPcmDrumCarrier(engine.patch());
+    engine.clearDrumMetadata();
+    engine.setDrumKitDefaultSequenceJson(kit->defaultSequenceJson);
     engine.drumKit().drumMapMode = kit->drumMapMode;
     engine.drumKit().remapper.initIdentity();
     engine.setDrumMode(true);
@@ -216,6 +219,7 @@ bool RomplerBankIndex::loadDrumKitOnDemand(int kitIndex, StructuredRomplerEngine
             bindAssetToSampleTarget(*asset, dst);
             dst.coarseKey = dst.externalRootKey;
             engine.setDrumSlotWaveHandle(n, h);
+            engine.setDrumSlotName(n, !src.name.empty() ? src.name : asset->name);
         }
     }
     engine.adoptWaveHandles(std::move(newHandles));

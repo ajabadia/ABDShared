@@ -156,7 +156,7 @@ Todos los motores de sintetizador y faceplates de efectos construyen su superfic
 - **Política de Identidad Visual (Homogeneidad vs Hardware Icónico):**
   - En hosts multimotor (`ABDMCX0X`): **`0` overrides activos** (`skin: 'ms2000'` uniforme en todos los motores sobre `UnitEngineShell` y en todos los efectos sobre `UnitFxShell`).
   - En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`): conservan su estética física distintiva mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` + su tema en `Assets/styles/themes/` sobre `StandaloneSynthShell`, sin bifurcar el motor DRY de `UnitKit`.
-  - En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`): emplean la Capa 1 de tokens + `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer`) sin imponer `UnitEngineShell`.
+  - En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`): emplean la Capa 1 de tokens + **`WebFrame v2`** (`createModalDialog` con `mode: 'modal' | 'modeless'`, tallas `sm..xl`, slots `subbar`/`footer`, coordinador `Escape` LIFO, `@starting-style`, `popover="auto"` en selectores flotantes y cero CSS duplicado de `<dialog>`, `SynthNavBar`, `Drawer`) sin imponer `UnitEngineShell` ([`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)).
 - **Pantalla LCD / Display Retro (`.abd-kit-lcd` / `createKitLcdStrip`):**
   - Prohibido usar `--color-text-main` sobre fondos de pantalla LCD (en temas `-light` el texto pasa a oscuro y pierde contraste). Siempre se emparejan `--color-lcd-bg`, `--color-lcd-text` y `--color-lcd-border` según [LCD_GUIDE.md](LCD_GUIDE.md) y [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 

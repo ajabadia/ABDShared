@@ -6,10 +6,12 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitLcdStrip,
   createKitStatusPill,
   formatKitValue,
-  mountKitManifestSections,
+  mountKitBlockGroup,
 } from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { AKAI_S950_PARAM_LOOKUP, AKAI_S950_PARAM_SPECS } from './akaiS950ParamSpecs.js';
@@ -37,13 +39,17 @@ const S950_SECTION_DEFS = [
 
 const S950_SECTIONS = S950_SECTION_DEFS.map((sec) => ({
   ...sec,
-  params: AKAI_S950_PARAM_SPECS.filter((p) => p.section === sec.id),
+  basic: AKAI_S950_PARAM_SPECS.filter((p) => p.section === sec.id),
 }));
 
 export class AkaiS950EnginePanel {
   constructor(container, bridge, options = {}) {
     this.bridge = bridge;
     this.lcd = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Akai S950 Preset',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'akai_s950_synth',
@@ -55,22 +61,29 @@ export class AkaiS950EnginePanel {
       defaultPresetName: 'Akai S950 Preset',
       tabs: [{ id: 's950', label: 'S950 Panel', labelEs: 'Panel S950' }],
       onBuild: (shell) => {
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'S950' });
         createKitStatusPill(shell.auxEl, { label: 'AKAI S950', value: '12-BIT // MF6 FILTER', lit: true });
         this.lcd = createKitLcdStrip(shell.stripEl, {
           lines: ['MODE: PLAY // INIT · 8 VOICES · 12-BIT', 'VCF CUTOFF (0..99): 70'],
         });
-        mountKitManifestSections(shell.getPane('s950'), shell.scope, this.bridge, S950_SECTIONS, {
+        mountKitBlockGroup(shell.getPane('s950'), shell.scope, this.bridge, S950_SECTIONS, {
           locale: shell.locale,
           context: shell.context,
           size: 'sm',
-          onParamInput: (_k, wire, spec) => {
+          onParamInput: (k, wire, spec) => {
             this.updateLcdStatus(spec.label, formatKitValue(spec, wire, shell.locale));
+            this.lcdApi?.onParamInput(k, wire, spec);
           },
         });
       },
-      onSync: () => {
+      onSync: (state) => {
         const pName = this.bridge.getPresetName?.() || 'Init';
         this.lcd?.setLine(0, `MODE: PLAY // ${pName.toUpperCase()} · 8 VOICES · 12-BIT`);
+        this.lcdApi?.syncFromState(state);
+      },
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -94,7 +107,11 @@ export class AkaiS950EnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createAkaiS950EnginePanel(container, bridge, options = {}) {

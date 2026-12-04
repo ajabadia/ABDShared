@@ -4,8 +4,8 @@
  * Strict line limit: < 200 lines.
  */
 
-import { buildGlobalLfoModalHtml, LFO_SYNC_DIVISIONS } from './globalLfoViews.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { buildGlobalLfoModalHtml, GLFO_I18N, LFO_SYNC_DIVISIONS } from './globalLfoViews.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import { Knob } from '../knob.js';
 
 export class GlobalLfoModal {
@@ -21,21 +21,34 @@ export class GlobalLfoModal {
       2: { shape: 1, sync: false, division: 9, rateHz: 2.5, delayMs: 0, phaseDeg: 0, depth: 0.5, target: 0, mute: false, ...(options.initialLfo2 || {}) },
     };
     this.knobs = { 1: {}, 2: {} };
-    this.el = document.createElement('dialog');
-    this.el.className = 'global-lfo-floating-dialog';
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.isOpen()) this.close(); };
-    this.el.addEventListener('close', () => window.removeEventListener('keydown', this._onKeyDown));
+    const i18n = GLFO_I18N[this.locale] || GLFO_I18N.es;
+    this.shell = createModalDialog({
+      className: 'global-lfo-floating-dialog',
+      badge: i18n.badge,
+      title: i18n.title,
+      subtitle: `${this.bpm} BPM`,
+      size: 'md',
+      mode: 'modeless',
+      closeLabel: i18n.close,
+      onClose: () => this.onClose?.(),
+    });
+    this.el = this.shell.dialog;
+    this.shell.titleEl.classList.add('glfo-modal-title');
+    this.shell.subEl.classList.add('glfo-bpm-pill');
+    this.bindEvents();
     this.render();
-    document.body.appendChild(this.el);
     if (typeof this.bridge?.onBpmChange === 'function') this.bridge.onBpmChange((b) => this.setBpm(b));
   }
 
   render() {
-    this.el.innerHTML = buildGlobalLfoModalHtml(this.bpm, this.states[1], this.states[2], this.dests[1], this.dests[2], this.locale);
-    const handle = this.el.querySelector('.glfo-modal-head');
-    if (handle) attachDialogDrag(this.el, handle);
+    const i18n = GLFO_I18N[this.locale] || GLFO_I18N.es;
+    this.shell.setBadge(i18n.badge);
+    this.shell.setTitle(i18n.title);
+    this.shell.setSubtitle(`${this.bpm} BPM`);
+    this.shell.closeBtn.title = i18n.close;
+    this.shell.closeBtn.setAttribute('aria-label', i18n.close);
+    this.shell.setContent(buildGlobalLfoModalHtml(this.bpm, this.states[1], this.states[2], this.dests[1], this.dests[2], this.locale));
     this.mountKnobs();
-    this.bindEvents();
   }
 
   mountKnobs() {
@@ -80,7 +93,6 @@ export class GlobalLfoModal {
   bindEvents() {
     this.el.addEventListener('click', (ev) => {
       const t = ev.target;
-      if (t.closest('[data-glfo-close]')) { ev.stopPropagation(); this.close(); return; }
       const trigBtn = t.closest('[data-glfo-resync]');
       if (trigBtn) {
         const idx = parseInt(trigBtn.dataset.glfoResync, 10);
@@ -155,10 +167,11 @@ export class GlobalLfoModal {
     if (wasOpen) this.open();
   }
 
-  setBpm(bpm) { this.bpm = bpm; this.setText('.glfo-bpm-pill', `${bpm} BPM`); }
+  setBpm(bpm) { this.bpm = bpm; this.shell.setSubtitle(`${bpm} BPM`); }
   updatePhase(idx, ph) { const dot = this.el.querySelector(`#glfo-led-${idx}`); if (dot) dot.classList.toggle('is-active', ph > 0.05); }
-  open() { if (!this.isOpen()) { if (typeof this.el.show === 'function') this.el.show(); else this.el.setAttribute('open', ''); } bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown); }
-  close() { window.removeEventListener('keydown', this._onKeyDown); if (this.isOpen()) { if (typeof this.el.close === 'function') this.el.close(); else this.el.removeAttribute('open'); this.onClose?.(); } }
+  open() { this.shell.open(); }
+  close() { if (this.isOpen()) this.shell.close(); }
   toggle() { this.isOpen() ? this.close() : this.open(); }
-  isOpen() { return Boolean(this.el.open || this.el.hasAttribute('open')); }
+  isOpen() { return this.shell.isOpen(); }
+  destroy() { this.shell.destroy(); }
 }

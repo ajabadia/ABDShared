@@ -6,10 +6,12 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitLcdStrip,
   createKitStatusPill,
   formatKitValue,
-  mountKitManifestSections,
+  mountKitBlockGroup,
 } from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { AKAI_S3K_PARAM_LOOKUP, AKAI_S3K_PARAM_SPECS } from './akaiS3000ParamSpecs.js';
@@ -53,7 +55,7 @@ const S3K_SECTIONS = S3K_SECTION_DEFS.map((sec) => ({
   id: sec.id,
   title: sec.title,
   titleEs: sec.titleEs,
-  params: sec.params.map((pid) => AKAI_S3K_PARAM_LOOKUP.get(pid)).filter(Boolean),
+  basic: sec.params.map((pid) => AKAI_S3K_PARAM_LOOKUP.get(pid)).filter(Boolean),
 }));
 
 export class AkaiS3000EnginePanel {
@@ -62,6 +64,10 @@ export class AkaiS3000EnginePanel {
     this.options = options;
     this.state = { ...(options.state || {}) };
     this.lcd = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init Program',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'akai_s3k_synth',
@@ -73,24 +79,31 @@ export class AkaiS3000EnginePanel {
       defaultPresetName: 'Init Program',
       tabs: [{ id: 's3k', label: 'S3000XL Panel', labelEs: 'Panel S3000XL' }],
       onBuild: (shell) => {
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'S3000' });
         createKitStatusPill(shell.auxEl, { label: 'AKAI S3000XL', value: 'STEREO 16-BIT', lit: true });
         this.lcd = createKitLcdStrip(shell.stripEl, {
           lines: ['PROG: INIT PROGRAM · 32 VOICES', 'DUAL FILTERS · 3 ENVELOPES · EB16 READY'],
         });
-        mountKitManifestSections(shell.getPane('s3k'), shell.scope, this.bridge, S3K_SECTIONS, {
+        mountKitBlockGroup(shell.getPane('s3k'), shell.scope, this.bridge, S3K_SECTIONS, {
           locale: shell.locale,
           context: shell.context,
           size: 'sm',
           onParamInput: (key, wire, spec) => {
             this.state[key] = wire;
             this.updateLcdStatus(spec.label, formatKitValue(spec, wire, shell.locale));
+            this.lcdApi?.onParamInput(key, wire, spec);
             this.options.onParamChange?.(key, wire);
           },
         });
       },
-      onSync: () => {
+      onSync: (state) => {
         const pName = this.bridge?.getPresetName?.() || 'Init Program';
         this.lcd?.setLine(0, `PROG: ${pName.toUpperCase()} · 32 VOICES`);
+        this.lcdApi?.syncFromState(state);
+      },
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -120,7 +133,11 @@ export class AkaiS3000EnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createAkaiS3000EnginePanel(container, bridge, options = {}) {

@@ -304,8 +304,8 @@ Toda interfaz de sintetizador, motor embebido o efecto de rack debe construirse 
    - **Conservación de estética icónica:** Los sintetizadores standalone de hardware clásico preservan (o mejoran) su identidad física mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` y su tema en `@abdsynths/shared/themes/<modelo>.css` + `<modelo>-light.css`, reutilizando el mismo motor DRY de `UnitKit`.
 3. **Faceplates de efectos (`Components/FxFaceplates/`):**
    - Usan **`createKitFxFaceplate`** / **`UnitFxShell`** (`lg: 48 px` por defecto, tira `Segmented` de modo y slot opcional `mountVisual(host, shell)` protegido por `runUnitBoundary`).
-4. **Estaciones científicas y utilidades de audio (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`):**
-   - Consumen la Capa 1 de tokens (`@abdsynths/shared/styles`), diálogos y barras de `@abdsynths/shared/components/webframe` (`createModalDialog`, `SynthNavBar`, `createDrawer`), `Scope` y controles puntuales de `UnitKit`, sin forzar `UnitEngineShell`.
+4. **Estaciones científicas, utilidades y marco modal (`WebFrame v2`):**
+   - Consumen la Capa 1 de tokens (`@abdsynths/shared/styles`), barras/cajones y modales de **`WebFrame v2`** (`@abdsynths/shared/components/webframe`: `createModalDialog` en modo `'modal'` o `'modeless'`, tallas `sm|md|lg|xl`, slots `subbar`/`footer`, coordinador `Escape` LIFO, selectores `popover="auto"`, `SynthNavBar` y `createDrawer`), `Scope` y controles puntuales de `UnitKit`, sin forzar `UnitEngineShell` ni duplicar reglas `<dialog>` ([`WEB_FRONTEND_FRAMEWORK.md`](../ui-ux/WEB_FRONTEND_FRAMEWORK.md)).
 
 Especificación completa y ejemplos: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md). Hoja de ruta operativa de migración: [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
 
@@ -330,7 +330,7 @@ Antes de dar por integrado un nuevo sintetizador o aplicación a la suite:
 - [ ] Inclusión de `FitStage` (`mountFitStage` / `StandaloneSynthShell`) en el contenedor principal de instrumentos.
 - [ ] Controles y paneles construidos con `UnitKit` (`@abdsynths/shared/components/unit-kit`): `0` wrappers locales duplicados, `0` hojas `*-panel.css` redundantes, `< 200` líneas por archivo JS/TS/CSS y `0` `#hex`/`rgb` fuera de `tokens/` y `themes/`.
 - [ ] Pantallas/tiras digitales sobre `.abd-kit-lcd` (`createKitLcdStrip`), verificadas tanto en tema oscuro como en tema `-light`.
-- [ ] Integración de `SynthNavBar` con menús nativos y atajos + modales sobre `createModalDialog` (`WebFrame`).
+- [ ] Integración de `SynthNavBar` con menús nativos y atajos + modales sobre `createModalDialog` (`WebFrame v2`: `mode: 'modal' | 'modeless'`, tallas `sm..xl`, `.abd-kit-btn` y coordinador `Escape` LIFO).
 - [ ] Opción `View ➔ Live SysEx Inspector...` mapeada a `Ctrl+I` (cuando aplique protocolo SysEx).
 - [ ] Diálogo `AboutDialog` conectado al actualizador.
 - [ ] Tests de contrato y guardia UI pasando al 100% con `npm test`.

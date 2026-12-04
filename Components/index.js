@@ -138,6 +138,12 @@ export { SpectrumPlotter } from './spectrumPlotter.js';
 export { MiniWaveScope } from './Scope/miniWaveScope.js';
 export { HardwareRoutingDiagram } from './hardwareRoutingDiagram.js';
 export { StudioTopology } from './studioTopology.js';
+export {
+  PatchCableManager,
+  JackRegistry,
+  createPortSocket,
+  createUnitRackShell,
+} from './PatchCables/index.js';
 
 // Navegador de bancos NeuronDB (carcasa presentacional + tarjetas +
 // categorías): sirve selecciones, el host decide qué significa cargar.

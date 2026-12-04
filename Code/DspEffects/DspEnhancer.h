@@ -2,10 +2,16 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 namespace abd::dsp
 {
+
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T enhancerClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
 
 /**
  * @brief DspEnhancer - Spectral Enhancer / Exciter 3-band processor.
@@ -45,7 +51,7 @@ public:
 
     void setParameter(int idx, float v) noexcept
     {
-        v = std::clamp(v, 0.0f, 1.0f);
+        v = enhancerClamp(v, 0.0f, 1.0f);
         switch (idx)
         {
             case 0:
@@ -185,7 +191,7 @@ private:
         // Mid peaking filter
         constexpr float mFreq = 1000.0f;
         const float qVal      = 0.5f + midQ * 5.0f;
-        const float w0        = static_cast<float>(2.0 * std::numbers::pi * mFreq / sampleRate);
+        const float w0        = static_cast<float>(2.0 * 3.14159265358979323846 * mFreq / sampleRate);
         const float alpha     = std::sin(w0) / (2.0f * qVal);
         const float gainVal   = midGain * 3.0f;
         midCoeffA             = (1.0f + gainVal) * alpha;

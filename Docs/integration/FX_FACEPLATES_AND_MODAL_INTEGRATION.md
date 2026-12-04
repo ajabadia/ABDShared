@@ -2,7 +2,7 @@
 
 > **Tipo:** Guía de integración y catálogo  
 > **Alcance:** `ABDShared/Components/MultiBusFxRack/`, `ABDShared/Components/FxFaceplates/`, `ABDShared/Components/UnitKit/` y consumidores (`ABDMCX0X`, `ABDEep`, `ABDJUNiO601`, `ABDMS2000`, `ABDAxionikVS`)  
-> **Estado:** ✅ Vigente (`2026-11-28` — estandariza la creación de carátulas sobre `UnitFxShell` / `createKitFxFaceplate`)  
+> **Estado:** ✅ Vigente (`2026-12-01` — estandariza la creación de carátulas sobre `UnitFxShell` / `createKitFxFaceplate` y el marco modal sobre `WebFrame v2`)  
 > **Estándar:** 100% DRY sobre `UnitKit`, CSS Design Tokens (`0 #hex`/`rgb`), `< 200` líneas por archivo JS/TS/CSS.
 
 ---
@@ -17,8 +17,8 @@ El sistema de efectos para racks de estudio proporciona una experiencia fotorrea
    - Miniatura de carátula fotográfica del modelo emulado.
    - Selector multinivel clasificado por categorías (`Reverbs`, `Delays / Echo`, `Modulation`, `Distortion / Drive`, `Filters / EQ`, `Dynamics`, `Pitch / Special`).
 
-2. **Modal de Edición Detallada (`FxFaceplateModal` + `UnitFxShell`)**:
-   - Diálogo `dialog.abd-fx-modal-backdrop` arrastrable con drag-and-drop en cabecera.
+2. **Modal de Edición Detallada (`FxFaceplateModal` + `UnitFxShell` sobre `WebFrame v2`)**:
+   - Diálogo `<dialog>` gestionado con **`WebFrame v2`** (`createModalDialog`, `size: 'lg'`, `mode: 'modeless'`, coordinador `Escape` LIFO y drag limitado al viewport vía `dialogDragCore.js`, manteniendo compatibilidad de clase `.abd-fx-modal-backdrop` para el fondo fotográfico).
    - Fondo fotorrealista con escalado proporcional a la altura total (`background-size: auto 100%`) y anclado a la izquierda (`background-position: left center`), con degradado de máscara hacia el fondo del rack.
    - Toda carátula nueva o migrada se construye de forma declarativa sobre **`UnitFxShell` / `createKitFxFaceplate`** (`@abdsynths/shared/components/unit-kit`), compartiendo exactamente las mismas tarjetas `.abd-kit-card`, tiras `Segmented` de modo, potenciómetros `'ms2000'` talla `lg` (`48 px`) con lectura `.abd-kit-val` y el slot opcional `mountVisual(host, shell)` (p. ej. `TapeEchoVisual` en RE-201 o curvas EQ/compresión) que los motores de sintetizador. Véase §6.1 y [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md).
 

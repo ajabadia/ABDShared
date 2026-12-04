@@ -71,6 +71,7 @@ public:
     [[nodiscard]] bool renderBlock(float* outL, float* outR, int numSamples) noexcept override;
 
     [[nodiscard]] const abd::minmg::MinMgVoiceParams& patch() const noexcept { return patch_; }
+    [[nodiscard]] bool hasActiveNote() const noexcept { return core_.hasActiveNote(); }
     [[nodiscard]] int activeNoteCount() const noexcept { return core_.activeNoteCount(); }
     [[nodiscard]] int currentNote() const noexcept { return core_.currentNote(); }
 

@@ -4,7 +4,7 @@
  * Strictly < 130 lines. 0 hardcoded hex/rgb/rgba colors.
  */
 
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import { DEFAULT_CHORD_STATE, createDefaultPolyMap } from './chordModalContract.js';
 import { buildChordModalHtml } from './chordModalViews.js';
 
@@ -14,6 +14,7 @@ export class ChordModal {
     this.locale = options.locale || 'es';
     this.embedded = Boolean(options.container);
     this.opened = false;
+    this.shell = null;
     this.state = {
       ...DEFAULT_CHORD_STATE,
       ...options.initialState,
@@ -22,29 +23,34 @@ export class ChordModal {
         : createDefaultPolyMap(),
     };
 
-    this.el = document.createElement(this.embedded ? 'div' : 'dialog');
-    this.el.className = 'abd-chord-dialog';
-    this.el.setAttribute('aria-label', 'Chord Memory & Poly Chord');
-    (options.container || document.body).appendChild(this.el);
-
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.opened && !this.embedded) this.close(); };
-    if (!this.embedded) {
-      this.el.addEventListener('close', () => {
-        const wasOpen = this.opened;
-        this.opened = false;
-        window.removeEventListener('keydown', this._onKeyDown);
-        if (wasOpen) this.opts.onClose?.();
+    if (this.embedded) {
+      this.el = document.createElement('div');
+      this.el.className = 'abd-chord-dialog';
+      this.el.setAttribute('aria-label', 'Chord Memory & Poly Chord');
+      options.container.appendChild(this.el);
+    } else {
+      this.shell = createModalDialog({
+        className: 'abd-chord-dialog',
+        badge: 'CHORD',
+        title: 'CHORD MEMORY & POLY CHORD',
+        size: 'md',
+        mode: 'modeless',
+        closeLabel: 'Cerrar',
+        onClose: () => {
+          const wasOpen = this.opened;
+          this.opened = false;
+          if (wasOpen) this.opts.onClose?.();
+        },
       });
+      this.el = this.shell.dialog;
     }
     this.render();
   }
 
   render() {
-    this.el.innerHTML = buildChordModalHtml(this.state, this.locale, { embedded: this.embedded });
-    if (!this.embedded) {
-      const handle = this.el.querySelector('.abd-chord-head');
-      if (handle) attachDialogDrag(this.el, handle);
-    }
+    const html = buildChordModalHtml(this.state, this.locale, { embedded: true });
+    if (this.shell) this.shell.setContent(html);
+    else this.el.innerHTML = html;
     this.#bindEvents();
   }
 
@@ -112,27 +118,15 @@ export class ChordModal {
   open(mode) {
     if (mode) this.state.mode = mode === 'poly' ? 'poly' : 'chord';
     this.render();
-    if (this.embedded) return;
+    if (this.embedded || !this.shell) return;
     this.opened = true;
-    if (!this.el.open) {
-      if (typeof this.el.show === 'function') this.el.show();
-      else this.el.setAttribute('open', '');
-    }
-    bringToFront(this.el);
-    window.addEventListener('keydown', this._onKeyDown);
+    this.shell.open();
     this.opts.onOpen?.();
   }
 
   close() {
-    if (this.embedded) return;
-    window.removeEventListener('keydown', this._onKeyDown);
-    if (!this.opened) return;
-    this.opened = false;
-    if (this.el.open) {
-      if (typeof this.el.close === 'function') this.el.close();
-      else this.el.removeAttribute('open');
-    }
-    this.opts.onClose?.();
+    if (this.embedded || !this.shell || !this.opened) return;
+    this.shell.close();
   }
 
   toggle(mode) { if (this.opened) this.close(); else this.open(mode); }
@@ -140,7 +134,7 @@ export class ChordModal {
   setLocale(locale) { this.locale = locale; this.render(); }
 
   destroy() {
-    window.removeEventListener('keydown', this._onKeyDown);
-    this.el.remove();
+    if (this.shell) this.shell.destroy();
+    else this.el.remove();
   }
 }

@@ -25,7 +25,8 @@ dialog.abd-perf-picker {
   z-index: 160;
 }
 
-dialog.abd-perf-picker:not([open]) { display: none; }
+dialog.abd-perf-picker:not([open]):not(:popover-open) { display: none; }
+dialog.abd-perf-picker:popover-open { display: flex; }
 
 .abd-perf-picker-head {
   display: flex;

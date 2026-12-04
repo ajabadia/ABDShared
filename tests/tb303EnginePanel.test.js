@@ -84,12 +84,17 @@ describe('Tb303EnginePanel & Metadata Registry', () => {
     expect(mount.querySelector('[data-param-id="cutoff"] svg')?.getAttribute('width')).toBe('48');
     expect(mount.querySelector('[data-param-id="resonance"] svg')?.getAttribute('width')).toBe('48');
     expect(mount.querySelector('.abd-ehb')).toBeTruthy();
+    const lcd = mount.querySelector('[data-el="engine-lcd"]');
+    expect(lcd?.textContent).toContain('Classic Silver 303');
+    expect(mount.querySelector('[data-block="core"]')).toBeTruthy();
+    expect(mount.querySelector('[data-block="devil"]')).toBeTruthy();
 
     mount.querySelectorAll('[data-param-id="wave"] .abd-segmented__segment')[1].click();
     expect(bridge.getParam('wave')).toBe(1);
 
     mount.querySelectorAll('[data-param-id="driveType"] .abd-segmented__segment')[2].click();
     expect(bridge.getParam('driveType')).toBe(2);
+    expect(lcd.textContent).toContain('RAT');
 
     const led = mount.querySelector('[data-el="gate-led"]');
     expect(led.classList.contains('is-lit')).toBe(false);

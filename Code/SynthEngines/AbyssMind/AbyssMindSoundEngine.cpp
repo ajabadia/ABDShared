@@ -24,6 +24,9 @@ constexpr EngineControlInputDescriptor kControlInputs[] = {
 AbyssMindSoundEngine::AbyssMindSoundEngine() noexcept
 {
     chorus_.prepare(44100.0);
+    fxRack_.prepare(44100.0, 512);
+    controlSeq_.prepare(44100.0);
+    controlSeq_.setStraightSwing(true);
     for (int i = 0; i < kMaxVoices; ++i)
     {
         voices_[static_cast<std::size_t>(i)].initializeVoicePersonality(i);
@@ -32,10 +35,13 @@ AbyssMindSoundEngine::AbyssMindSoundEngine() noexcept
     (void)loadFactoryPreset(0);
 }
 
-void AbyssMindSoundEngine::prepare(double sampleRate, int /*maxBlockSize*/) noexcept
+void AbyssMindSoundEngine::prepare(double sampleRate, int maxBlockSize) noexcept
 {
     sampleRate_ = (sampleRate > 1000.0) ? sampleRate : 44100.0;
     chorus_.prepare(sampleRate_);
+    fxRack_.prepare(sampleRate_, maxBlockSize);
+    controlSeq_.prepare(sampleRate_);
+    controlSeq_.setStraightSwing(true);
     for (int i = 0; i < kMaxVoices; ++i)
     {
         auto& v = voices_[static_cast<std::size_t>(i)];
@@ -43,6 +49,7 @@ void AbyssMindSoundEngine::prepare(double sampleRate, int /*maxBlockSize*/) noex
         v.initializeVoicePersonality(i);
         v.setCalibration(&calibration_);
     }
+    syncControlSeq();
     syncVoices();
 }
 
@@ -50,6 +57,10 @@ void AbyssMindSoundEngine::reset() noexcept
 {
     controlInputs_.fill(0.0f);
     chorus_.reset();
+    fxRack_.reset();
+    controlSeq_.reset();
+    lastSeqStep_ = -1;
+    fxTailSilentBlocks_ = kMaxFxTailSilentBlocks;
     transport_ = {};
     allNotesOff();
     syncVoices();
@@ -100,6 +111,12 @@ void AbyssMindSoundEngine::noteOn(int midiNote, float velocity01, float accent01
     const float vel = std::clamp(velocity01 * (1.0f + std::clamp(accent01, 0.0f, 1.0f) * 0.25f), 0.01f, 1.0f);
     const int slot = allocateVoiceSlot(note);
     voiceAges_[static_cast<std::size_t>(slot)] = ++noteCounter_;
+    fxTailSilentBlocks_ = 0;
+    if (seqState_.enabled && seqState_.keySync > 0)
+    {
+        controlSeq_.reset();
+        lastSeqStep_ = -1;
+    }
     voices_[static_cast<std::size_t>(slot)].startNote(note, vel, static_cast<float>(slot) / static_cast<float>(kMaxVoices));
 }
 
@@ -122,20 +139,51 @@ bool AbyssMindSoundEngine::renderBlock(float* outL, float* outR, int numSamples)
 {
     if (outL == nullptr || outR == nullptr || numSamples <= 0)
         return false;
-    if (activeVoiceCount() == 0)
+    const int voicesActive = activeVoiceCount();
+    const bool fxActive = fxRack_.hasActiveFx();
+    if (voicesActive == 0 && (!fxActive || fxTailSilentBlocks_ >= kMaxFxTailSilentBlocks))
         return false;
 
     std::fill_n(outL, numSamples, 0.0f);
     std::fill_n(outR, numSamples, 0.0f);
 
-    for (auto& v : voices_)
+    if (voicesActive > 0)
     {
-        if (v.isActive())
+        const float pitchBendNorm = std::clamp(transport_.pitchBendSemitones / 2.0f, -1.0f, 1.0f);
+        const float modWheelNorm = std::clamp(transport_.modWheel01, 0.0f, 1.0f);
+        const float touchNorm = std::clamp(transport_.aftertouch01, 0.0f, 1.0f);
+        if (seqState_.enabled)
+            controlSeq_.setMasterBpm(transport_.bpm > 20.0f ? transport_.bpm : 120.0f);
+
+        int rendered = 0;
+        while (rendered < numSamples)
         {
-            v.setExternalModulation(ABD::ModSource::kPitchBend, std::clamp(transport_.pitchBendSemitones / 2.0f, -1.0f, 1.0f));
-            v.setExternalModulation(ABD::ModSource::kModWheel, std::clamp(transport_.modWheel01, 0.0f, 1.0f));
-            v.setExternalModulation(ABD::ModSource::kKeyPressure, std::clamp(transport_.aftertouch01, 0.0f, 1.0f));
-            v.process(outL, outR, 0, numSamples, modMatrix_);
+            const int n = std::min(numSamples - rendered, kSeqBufSize);
+            const float* seqPtr = nullptr;
+            const std::uint8_t* trigPtr = nullptr;
+            if (seqState_.enabled)
+            {
+                for (int i = 0; i < n; ++i)
+                {
+                    controlSeqBuf_[static_cast<std::size_t>(i)] = controlSeq_.nextSample();
+                    const int curStep = controlSeq_.getCurrentStep();
+                    controlSeqTrigBuf_[static_cast<std::size_t>(i)] = (curStep != lastSeqStep_) ? 1u : 0u;
+                    lastSeqStep_ = curStep;
+                }
+                seqPtr = controlSeqBuf_.data();
+                trigPtr = controlSeqTrigBuf_.data();
+            }
+            for (auto& v : voices_)
+            {
+                if (v.isActive())
+                {
+                    v.setExternalModulation(ABD::ModSource::kPitchBend, pitchBendNorm);
+                    v.setExternalModulation(ABD::ModSource::kModWheel, modWheelNorm);
+                    v.setExternalModulation(ABD::ModSource::kKeyPressure, touchNorm);
+                    v.process(outL, outR, rendered, n, modMatrix_, nullptr, nullptr, -1.0f, -1.0f, seqPtr, trigPtr);
+                }
+            }
+            rendered += n;
         }
     }
 
@@ -148,7 +196,6 @@ bool AbyssMindSoundEngine::renderBlock(float* outL, float* outR, int numSamples)
     const float driveGain = 1.0f + driveAmt * 3.5f;
     const float chorusMix = std::clamp(patch_.chorusSend, 0.0f, 1.0f) * 0.65f;
 
-    float peak = 0.0f;
     for (int i = 0; i < numSamples; ++i)
     {
         float l = outL[i] * gainL;
@@ -166,9 +213,21 @@ bool AbyssMindSoundEngine::renderBlock(float* outL, float* outR, int numSamples)
         }
         outL[i] = l;
         outR[i] = r;
-        peak = std::max(peak, std::max(std::fabs(l), std::fabs(r)));
     }
-    return (activeVoiceCount() > 0) || (peak > kSilenceThreshold);
+
+    if (fxActive)
+        fxRack_.process(outL, outR, numSamples);
+
+    float peak = 0.0f;
+    for (int i = 0; i < numSamples; ++i)
+        peak = std::max(peak, std::max(std::fabs(outL[i]), std::fabs(outR[i])));
+
+    if (voicesActive == 0)
+        fxTailSilentBlocks_ = (peak <= kSilenceThreshold) ? (fxTailSilentBlocks_ + 1) : 0;
+    else
+        fxTailSilentBlocks_ = 0;
+
+    return (voicesActive > 0) || (peak > kSilenceThreshold);
 }
 
 const EngineControlInputDescriptor* AbyssMindSoundEngine::getControlInputDescriptors(std::size_t& outCount) const noexcept
@@ -202,6 +261,8 @@ void AbyssMindSoundEngine::clearControlInputs() noexcept
 void AbyssMindSoundEngine::setTransportContext(const EngineTransportContext& ctx) noexcept
 {
     transport_ = ctx;
+    if (transport_.bpm > 20.0f)
+        controlSeq_.setMasterBpm(transport_.bpm);
     syncVoices();
 }
 

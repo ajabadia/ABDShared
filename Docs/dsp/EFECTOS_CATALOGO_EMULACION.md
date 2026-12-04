@@ -2,7 +2,7 @@
 
 > **Tipo:** referencia · **Alcance:** catálogo de los 56 algoritmos de efectos de `abd::dsp`, con la máquina o procesador que emula cada uno y el estado de migración observado.
 > **Procedencia:** transcrito el 2026-11-10 de `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` (hoy en [`Docs/status/`](../status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md)) para separar la **referencia** del **plan de trabajo**.
-> **Vigencia de los datos:** tabla **reverificada el 2026-12-01** contra `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` y `ABDShared/Code/DspEffects/`: **56/56 migrados**, **0 locales**. Detalle y comprobación de identificadores en §3.
+> **Vigencia de los datos:** tabla **reverificada el 2026-12-01** contra `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` y `ABDShared/Code/DspEffects/`: **56/56 migrados**, **0 locales**. Detalle y comprobación de identificadores en §3. Los **44 envoltorios** de `ABDEep/Source/DSP/FX` se comprobaron el **2026-12-02** sobre el cuerpo real de `process()`: los 44 llaman a un motor `abd::dsp` (40 por bloque, 3 por muestra —`SchroederReverb`, `RingMod`, `MultiHeadEcho`— y 1 compuesto, `FXHybridReverb`), ninguno conserva DSP propio. **Automatizado el `2026-12-02`** en el modo `effects` de `webviewAssetsGate.mjs` (`Code/WebView2Bridge/testing/effectsWrapperDelegation.mjs`): falla si un `process()` no llama a un miembro declarado como `abd::dsp` y si el número de envoltorios deja de ser 44.
 > **Norma relacionada:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6, [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md).
 > **Cómo se mantiene:** al migrar o retirar un efecto, se actualiza su fila aquí y se anota la fecha de la comprobación. Este documento no decide prioridades: eso vive en `Docs/status/`.
 
@@ -122,7 +122,7 @@
 ---
 ---
 
-## 3. Reconciliación medida (2026-12-01): la tabla y el código coinciden
+## 3. Reconciliación medida (2026-12-01; fuente única desde el 2026-12-02): la tabla y el código coinciden
 
 Medición en solo lectura sobre el árbol actual:
 
@@ -139,6 +139,8 @@ Medición en solo lectura sobre el árbol actual:
 | 34 | `case 34:` — comentario «Decimator Delay» | `FXDecimDelay` | `abd::dsp::DspDecimDelay` |
 | 49 | `case 49:` — comentario «Vocoder» | `FXVocoder` | `abd::dsp::DspVocoderBank<32>` |
 
-**La duplicidad del 21 era un error de transcripción del markdown, no del código.** El catálogo asignaba el 21 a `NoiseGate` y a `TapeDelay`/`T-RayDelay`, e inventaba un tipo `SimpleComp` en el 33; el `switch` de `ABDEep` no tiene ningún `case` repetido: el **21** es el delay de cinta (T-Ray) y el **33** la puerta de ruido (`NoiseGate`), con el **34** para `DecimDelay` y el **49** para `Vocoder`. Corregido aquí el 2026-12-01 —la fila `NoiseGate` pasa al **33** y la fila `SimpleComp` se retira con nota en la familia C—, de modo que quedan **56 filas para 56 tipos**.
+**La duplicidad del 21 era un error de transcripción del markdown, no del código.** El catálogo asignaba el 21 a `NoiseGate` y a `TapeDelay`/`T-RayDelay`, e inventaba un tipo `SimpleComp` en el 33; el `switch` de `ABDEep` no tiene ningún `case` repetido: el **21** es el delay de cinta (T-Ray) y el **33** la puerta de ruido (`NoiseGate`), con el **34** para `DecimDelay` y el **49** para `Vocoder`. Corregido aquí el 2026-12-01 y declarado fuente única el 2026-12-02 —la fila `NoiseGate` pasa al **33** y la fila `SimpleComp` se retira con nota en la familia C—, de modo que quedan **56 filas para 56 tipos**.
 
 **Regla para que no vuelva a divergir:** la columna se regenera desde `FXSlot::createEffect` y debe cumplir `migrados + locales == 56` (hoy `56 + 0`). Si se añade un tipo nuevo, `kMaxEffectType`, el `case` y esta tabla suben juntos.
+
+**Esta sección es el único sitio donde se afirman la cifra de migración y la explicación de los identificadores corregidos.** `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` y los índices de `Docs/` enlazan aquí en vez de repetirlos, para que una nueva medición solo tenga que corregirse en un punto.

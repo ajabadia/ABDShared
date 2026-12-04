@@ -118,4 +118,37 @@ describe('AbyssMindEnginePanel (Unified 7-Module UnitKit v2 SSOT)', () => {
     expect(vcfMoog.hidden).toBe(false);
     panel.destroy();
   });
+
+  it('exposes Control Seq tab backed by UnitKit and routes seqEnabled/seqStep0 edits to bridge', () => {
+    const bridge = createMockAbyssMindBridge();
+    const panel = createAbyssMindEnginePanel(host, bridge, { locale: 'en' });
+
+    const seqTab = host.querySelector('[data-tab-id="seq"]');
+    expect(seqTab).not.toBeNull();
+    seqTab.click();
+    expect(host.querySelector('.abd-seq-dialog')).not.toBeNull();
+
+    host.querySelector('[data-act="toggle-power"]')?.click();
+    expect(bridge.setParam).toHaveBeenCalledWith('seqEnabled', 1);
+
+    const step0 = host.querySelector('[data-act="seq-step"][data-step="0"]');
+    step0.value = '64';
+    step0.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(bridge.setParam).toHaveBeenCalledWith('seqStep0', 64);
+
+    const fxTab = host.querySelector('[data-tab-id="fx"]');
+    expect(fxTab).not.toBeNull();
+    fxTab.click();
+    expect(host.querySelectorAll('[data-fx-slot]')).toHaveLength(4);
+    const rtSel = host.querySelector('[data-fx-global="fx.routing"]');
+    rtSel.value = '6';
+    rtSel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(bridge.setParam).toHaveBeenCalledWith('fx.routing', 6);
+    const slot0Sel = host.querySelector('[data-fx-type="0"]');
+    slot0Sel.value = '1';
+    slot0Sel.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(bridge.setParam).toHaveBeenCalledWith('fx.0.type', 1);
+    expect(bridge.setParam).toHaveBeenCalledWith('fx.0.bypass', 0);
+    panel.destroy();
+  });
 });

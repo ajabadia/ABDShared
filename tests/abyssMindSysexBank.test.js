@@ -13,6 +13,8 @@ import {
 } from '../Components/SynthEngines/AbyssMind/abyssMindSysexBankStore.js';
 import {
   createAbyssMindBrowserBridge,
+  decodeDeepMindFxFromState,
+  decodeDeepMindFxRaw242,
   encodeDeepMindSingleSyx,
   parseDeepMindSyxBuffer,
 } from '../Components/SynthEngines/index.js';
@@ -120,5 +122,28 @@ describe('AbyssMind DeepMind 12 SysEx Codec & Bank Store (T4.6)', () => {
     expect(launcher.iframe.src).toContain('model=behringer-deepmind12');
     launcher.close();
     expect(window.__synthBridge).toBeUndefined();
+  });
+
+  it('decodes DeepMind 12 FX slots (raw[165..222] & JSON) for MultiBusFxRack sync', () => {
+    const raw = new Uint8Array(242);
+    raw[165] = 0; raw[222] = 0; // SERIES routing, Insert mode
+    raw[166] = 1; raw[167] = 180; raw[168] = 90; raw[218] = 120; // FX1 = Lexicon 480L Hall (fxId 1)
+    raw[179] = 10; raw[180] = 64; raw[181] = 200; raw[219] = 90; // FX2 = CE-1 Chorus (fxId 10)
+    raw[192] = 0; raw[205] = 13; raw[206] = 110; raw[221] = 75;  // FX4 = Stereo Delay (fxId 13)
+
+    const decoded = decodeDeepMindFxRaw242(raw);
+    expect(decoded.routing).toBe(0);
+    expect(decoded.slots[0]).toMatchObject({ fxId: 1, algoId: 'hall', bypass: false });
+    expect(decoded.slots[1]).toMatchObject({ fxId: 10, algoId: 'stereo_chorus', bypass: false });
+    expect(decoded.slots[2].bypass).toBe(true);
+    expect(decoded.slots[3]).toMatchObject({ fxId: 13, algoId: 'stereo_delay', bypass: false });
+
+    const fromJson = decodeDeepMindFxFromState(JSON.stringify({
+      typeId: 'abyssmind_synth',
+      params: { fx1_type: 1, fx1_mix: 0.5, fx2_type: 13, fx2_mix: 0.4, fx_routing: 3, fx_mode: 0 },
+    }));
+    expect(fromJson.routing).toBe(3);
+    expect(fromJson.slots[0].algoId).toBe('hall');
+    expect(fromJson.slots[1].algoId).toBe('stereo_delay');
   });
 });

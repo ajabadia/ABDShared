@@ -27,6 +27,8 @@ describe('AkaiS950EnginePanel (T1.7 — UnitEngineShell)', () => {
     const lcd = panel.el.querySelector('[data-shell="strip"] .abd-kit-lcd');
     expect(lcd).toBeTruthy();
     expect(lcd.querySelector('.abd-kit-lcd-line')?.textContent).toContain('12-BIT AMEN KIT');
+    expect(panel.el.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('12-Bit Amen Kit');
+    expect(panel.el.querySelector('[data-block="filter"]')).toBeTruthy();
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(7);
     expect(panel.el.querySelectorAll('[data-param-id]').length).toBe(AKAI_S950_PARAM_SPECS.length);
     expect(panel.el.querySelector('.abd-skin--ms2000')).toBeTruthy();

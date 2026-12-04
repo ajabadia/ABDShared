@@ -11,6 +11,7 @@ import { BaseExportAdapter, type ExportOptions } from '../ExportAdapter';
 import { BaseHardwareLink, type HardwareDevice, type ImportResult as HLImportResult } from '../HardwareLinkContract';
 import type { MidiOutputPortInfo } from '../Midi';
 import { getModelContract } from '../Models';
+import { decodeAbyssMindProNativePayload } from '../Models/behringerDm12ProCodec';
 
 // ─── Contract (single source of truth) ───
 
@@ -33,7 +34,7 @@ function mapContractPatches(
     notes: p.notes,
     originAddress: p.originAddress,
     rawData: p.rawData,
-    parameters: {},
+    parameters: decodeAbyssMindProNativePayload(p.rawData)?.params ?? {},
     hardwareIds: p.hardwareIds ?? [modelId],
     isFavorite: p.isFavorite,
     creationDate: p.creationDate,
@@ -45,11 +46,12 @@ function mapContractPatches(
 export class BehringerDm12ImportAdapter extends BaseImportAdapter {
   adapterId = 'sysex-behringer-dm12';
   displayName = 'Behringer DeepMind 12';
-  supportedExtensions = ['.syx'];
-  targetModelIds = [DM12_MODEL_ID];
+  supportedExtensions = ['.syx', '.json'];
+  targetModelIds = [DM12_MODEL_ID, 'abd-abyssmind-pro'];
 
   canParse(data: Uint8Array, filename: string): boolean {
-    if (!filename.toLowerCase().endsWith('.syx')) return false;
+    const lower = filename.toLowerCase();
+    if (!lower.endsWith('.syx') && !lower.endsWith('.json')) return false;
     return contract.parseFile?.(data, filename) !== null;
   }
 
@@ -77,7 +79,7 @@ export class BehringerDm12ExportAdapter extends BaseExportAdapter {
   adapterId = 'export-behringer-dm12';
   displayName = 'Behringer DeepMind 12';
   fileExtension = '.syx';
-  targetModelIds = [DM12_MODEL_ID];
+  targetModelIds = [DM12_MODEL_ID, 'abd-abyssmind-pro'];
 
   serialize(patches: PatchData[], bankName: string, options?: ExportOptions): Uint8Array {
     const patchEntries = patches.map((p, i) => ({

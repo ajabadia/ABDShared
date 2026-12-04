@@ -151,6 +151,7 @@ if(EXISTS "${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice.cpp")
 
     target_sources(ABDShared_AbyssMindSynth PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/AbyssMind/AbyssMindSoundEngine.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/AbyssMind/AbyssMindFxRack.h
     )
     target_compile_definitions(ABDShared_AbyssMindSynth PUBLIC
         ABDEEP_CORE_PURE_CPP=1
@@ -531,6 +532,76 @@ target_link_libraries(ABDShared_RolandS7xxSynth PUBLIC
 )
 
 # ==============================================================================
+# MinMg — Moog Model D-style analog mono engine (minimoog_synth)
+# ==============================================================================
+add_library(ABDShared_MinMgSynth STATIC
+    MinMg/MinMgCore.cpp
+    MinMg/MinMgSoundEngine.cpp
+    MinMg/MinMgSoundEngineRt.cpp
+)
+add_library(ABDShared::MinMgSynth ALIAS ABDShared_MinMgSynth)
+add_library(abd_minmg_synth ALIAS ABDShared_MinMgSynth)
+
+target_sources(ABDShared_MinMgSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/MinMg/MinMgCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MinMg/MinMgSoundEngine.h
+)
+target_include_directories(ABDShared_MinMgSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/MinMg"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_MinMgSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_MinMgSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::SynthCore
+    ABDShared::DspCore
+)
+
+# ==============================================================================
+# TrDrums — TR-808 / TR-909 / TR Digital drum machines
+#   tr808_synth, tr909_synth, tr_digital_synth en una sola libreria
+# ==============================================================================
+add_library(ABDShared_TrDrumsSynth STATIC
+    TrDrums/TrDrumsCore.cpp
+    TrDrums/Tr808DspCore.cpp
+    TrDrums/Tr808SoundEngine.cpp
+    TrDrums/Tr909DspCore.cpp
+    TrDrums/Tr909SoundEngine.cpp
+    TrDrums/TrDigitalPcmBanks.cpp
+    TrDrums/TrDigitalSoundEngine.cpp
+    TrDrums/TrP4PcmGenerators.cpp
+    TrDrums/TrDrumsRomSampleLoader.cpp
+)
+add_library(ABDShared::TrDrumsSynth ALIAS ABDShared_TrDrumsSynth)
+add_library(abd_trdrums_synth ALIAS ABDShared_TrDrumsSynth)
+
+target_sources(ABDShared_TrDrumsSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDrumsCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/Tr808DspCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/Tr808SoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/Tr909DspCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/Tr909SoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDigitalP4Policy.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDigitalParamKeys.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDigitalPcmBanks.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDigitalSoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDrumsRomSampleLoader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrDrumsRomSamples.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/TrDrums/TrP4PcmGenerators.h
+)
+target_include_directories(ABDShared_TrDrumsSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/TrDrums"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_TrDrumsSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_TrDrumsSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::SynthCore
+)
+
+# ==============================================================================
 # Standalone Tests
 # ==============================================================================
 option(ABDSHARED_BUILD_SYNTHENGINES_TESTS "Build SynthEngines standalone tests" OFF)
@@ -589,6 +660,56 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
         target_compile_features(ABDShared_Tb303Engine_Tests PRIVATE cxx_std_20)
         add_test(NAME ABDShared_Tb303Engine_Tests COMMAND ABDShared_Tb303Engine_Tests)
     endif()
+
+    add_executable(ABDShared_MinMgEngine_Tests
+        Tests/MinMgSoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_MinMgEngine_Tests PRIVATE ABDShared::MinMgSynth)
+    target_compile_features(ABDShared_MinMgEngine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_MinMgEngine_Tests COMMAND ABDShared_MinMgEngine_Tests)
+
+    # Benchmark manual (no registrado en ctest): coste por bloque en reposo.
+    add_executable(ABDShared_MinMgIdle_Bench
+        Tests/MinMgIdleBench.cpp
+    )
+    target_link_libraries(ABDShared_MinMgIdle_Bench PRIVATE ABDShared::MinMgSynth)
+    target_compile_features(ABDShared_MinMgIdle_Bench PRIVATE cxx_std_20)
+
+    add_executable(ABDShared_Tr808Engine_Tests
+        Tests/Tr808SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_Tr808Engine_Tests PRIVATE ABDShared::TrDrumsSynth)
+    target_compile_features(ABDShared_Tr808Engine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_Tr808Engine_Tests COMMAND ABDShared_Tr808Engine_Tests)
+
+    add_executable(ABDShared_Tr909Engine_Tests
+        Tests/Tr909SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_Tr909Engine_Tests PRIVATE ABDShared::TrDrumsSynth)
+    target_compile_features(ABDShared_Tr909Engine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_Tr909Engine_Tests COMMAND ABDShared_Tr909Engine_Tests)
+
+    add_executable(ABDShared_TrDigitalEngine_Tests
+        Tests/TrDigitalSoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_TrDigitalEngine_Tests PRIVATE ABDShared::TrDrumsSynth)
+    target_compile_features(ABDShared_TrDigitalEngine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_TrDigitalEngine_Tests COMMAND ABDShared_TrDigitalEngine_Tests)
+
+    # Benchmark manual (no registrado en ctest): arranque y memoria a 64 instancias.
+    add_executable(ABDShared_TrDigitalBanks_Bench
+        Tests/TrDigitalBanksBench.cpp
+    )
+    target_link_libraries(ABDShared_TrDigitalBanks_Bench PRIVATE ABDShared::TrDrumsSynth)
+    target_compile_features(ABDShared_TrDigitalBanks_Bench PRIVATE cxx_std_20)
+
+    # Benchmark manual (no registrado en ctest): coste por bloque en reposo de los
+    # tres motores TR, con bloque idle puro y caso mixto de 16 instancias.
+    add_executable(ABDShared_TrIdle_Bench
+        Tests/TrIdleBench.cpp
+    )
+    target_link_libraries(ABDShared_TrIdle_Bench PRIVATE ABDShared::TrDrumsSynth)
+    target_compile_features(ABDShared_TrIdle_Bench PRIVATE cxx_std_20)
 
     add_executable(ABDShared_EmaxEngine_Tests
         Tests/EmaxSoundEngineTests.cpp

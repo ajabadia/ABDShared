@@ -4,7 +4,13 @@
  * Strictly < 200 lines. 0 overrides (default 'ms2000' skin + visible numeric values).
  */
 
-import { UnitEngineShell, createKitStatusPill, mountKitManifestSections } from '../../UnitKit/index.js';
+import {
+  UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
+  createKitStatusPill,
+  mountKitBlockGroup,
+} from '../../UnitKit/index.js';
 import { getEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { TR808_SPECS, TR909_SPECS, getTrDigitalSpecs } from './trDrumsParamSpecs.js';
 import { resolveTrDigitalP4Cover } from './trDrumsP4Covers.js';
@@ -35,9 +41,9 @@ function groupSpecsIntoSections(specs) {
   const byId = new Map();
   for (const p of specs) {
     if (!byId.has(p.section)) {
-      byId.set(p.section, { id: p.section, title: p.section.toUpperCase(), params: [] });
+      byId.set(p.section, { id: p.section, title: p.section.toUpperCase(), basic: [] });
     }
-    byId.get(p.section).params.push(p);
+    byId.get(p.section).basic.push(p);
   }
   return [...byId.values()];
 }
@@ -46,6 +52,10 @@ export class TrDrumsEnginePanel {
   constructor(container, bridge, options = {}) {
     this.bridge = bridge;
     this.currentModel = -1;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init Kit',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       locale: options.locale,
@@ -58,13 +68,16 @@ export class TrDrumsEnginePanel {
       tabs: [{ id: 'drums', label: 'Pads & Mix', labelEs: 'Pads & Mezcla' }],
       onBuild: (shell) => {
         const { specs, badge } = this.resolveSpecs();
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: badge });
         createKitStatusPill(shell.auxEl, { label: badge, lit: true });
-        mountKitManifestSections(shell.getPane('drums'), shell.scope, this.bridge, groupSpecsIntoSections(specs), {
+        mountKitBlockGroup(shell.getPane('drums'), shell.scope, this.bridge, groupSpecsIntoSections(specs), {
           locale: shell.locale,
           context: shell.context,
+          onParamInput: this.lcdApi.onParamInput,
         });
       },
       onSync: (state, shell) => {
+        this.lcdApi?.syncFromState(state);
         const desc = this.bridge.getDescriptor?.() || {};
         if (desc.typeId !== 'tr_digital_synth') return;
         const curName = this.bridge.getPresetName?.() || 'Init Kit';
@@ -83,6 +96,10 @@ export class TrDrumsEnginePanel {
           coverUrl: this.resolveDigitalCover(model),
           browserOpen: shell.activeTabIndex === 0,
         });
+      },
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -116,7 +133,11 @@ export class TrDrumsEnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createTrDrumsEnginePanel(container, bridge, options = {}) {

@@ -4,7 +4,7 @@
  * Strictly < 195 lines. 0 hardcoded hex/rgb/rgba colors.
  */
 
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import { ControlSequencerCanvas } from './controlSequencerCanvas.js';
 import { DEFAULT_SEQ_STATE, SEQ_FACTORY_PRESETS, createEmptySeqSteps } from './controlSequencerContract.js';
 import { buildControlSequencerHtml } from './controlSequencerViews.js';
@@ -18,6 +18,7 @@ export class ControlSequencerModal {
     this.stepRange = options.stepRange || { min: -128, max: 127, step: 1 };
     this.tracks = Array.isArray(options.tracks) ? options.tracks : null;
     this.opened = false;
+    this.shell = null;
     this.canvasView = null;
     this.state = {
       ...DEFAULT_SEQ_STATE,
@@ -28,37 +29,42 @@ export class ControlSequencerModal {
         : createEmptySeqSteps(this.maxSteps),
     };
 
-    this.el = document.createElement(this.embedded ? 'div' : 'dialog');
-    this.el.className = 'abd-seq-dialog';
-    this.el.setAttribute('aria-label', 'Control Sequencer');
-    (options.container || document.body).appendChild(this.el);
-
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.opened && !this.embedded) this.close(); };
-    if (!this.embedded) {
-      this.el.addEventListener('close', () => {
-        const wasOpen = this.opened;
-        this.opened = false;
-        window.removeEventListener('keydown', this._onKeyDown);
-        if (wasOpen) this.opts.onClose?.();
+    if (this.embedded) {
+      this.el = document.createElement('div');
+      this.el.className = 'abd-seq-dialog';
+      this.el.setAttribute('aria-label', 'Control Sequencer');
+      options.container.appendChild(this.el);
+    } else {
+      this.shell = createModalDialog({
+        className: 'abd-seq-dialog',
+        badge: 'SEQ',
+        title: 'CONTROL SEQUENCER',
+        size: 'lg',
+        mode: 'modeless',
+        closeLabel: 'Cerrar',
+        onClose: () => {
+          const wasOpen = this.opened;
+          this.opened = false;
+          if (wasOpen) this.opts.onClose?.();
+        },
       });
+      this.el = this.shell.dialog;
     }
     this.render();
   }
 
   render() {
     this.canvasView?.destroy();
-    this.el.innerHTML = buildControlSequencerHtml(this.state, this.locale, {
-      embedded: this.embedded, maxSteps: this.maxSteps, stepRange: this.stepRange, tracks: this.tracks,
+    const html = buildControlSequencerHtml(this.state, this.locale, {
+      embedded: true, maxSteps: this.maxSteps, stepRange: this.stepRange, tracks: this.tracks,
     });
+    if (this.shell) this.shell.setContent(html);
+    else this.el.innerHTML = html;
     this.canvasView = new ControlSequencerCanvas(this.el.querySelector('[data-el="canvas-wrap"]'), {
       maxSteps: this.maxSteps, stepRange: this.stepRange,
       onStepChange: (step, val) => this.#updateStep(step, val, true),
     });
     this.canvasView.update(this.state);
-    if (!this.embedded) {
-      const handle = this.el.querySelector('.abd-seq-head');
-      if (handle) attachDialogDrag(this.el, handle);
-    }
     this.#bindEvents();
   }
 
@@ -170,10 +176,10 @@ export class ControlSequencerModal {
   }
 
   reset() { this.state = { ...DEFAULT_SEQ_STATE, length: Math.min(16, this.maxSteps), steps: createEmptySeqSteps(this.maxSteps) }; this.render(); this.opts.onReset?.(); }
-  open() { if (this.embedded) return; this.opened = true; if (!this.el.open) { if (typeof this.el.show === 'function') this.el.show(); else this.el.setAttribute('open', ''); } bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown); this.opts.onOpen?.(); }
-  close() { if (this.embedded) return; window.removeEventListener('keydown', this._onKeyDown); if (!this.opened) return; this.opened = false; if (this.el.open) { if (typeof this.el.close === 'function') this.el.close(); else this.el.removeAttribute('open'); } this.opts.onClose?.(); }
+  open() { if (this.embedded || !this.shell) return; this.opened = true; this.shell.open(); this.opts.onOpen?.(); }
+  close() { if (this.embedded || !this.shell || !this.opened) return; this.shell.close(); }
   toggle() { if (this.opened) this.close(); else this.open(); }
   isOpen() { return this.opened; }
   setLocale(locale) { this.locale = locale; this.render(); }
-  destroy() { window.removeEventListener('keydown', this._onKeyDown); this.canvasView?.destroy(); this.el.remove(); }
+  destroy() { this.canvasView?.destroy(); if (this.shell) this.shell.destroy(); else this.el.remove(); }
 }

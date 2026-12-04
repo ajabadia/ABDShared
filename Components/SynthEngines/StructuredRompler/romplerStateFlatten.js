@@ -4,6 +4,7 @@
  * Strictly < 200 lines, 0 hardcoded colors, clean ESM export.
  */
 
+import { unpackAbyssMindHexToFlatParams } from '../AbyssMind/abyssMindSysexCodec.js';
 import { unpackCm32HexToFlatParams } from '../LinearArithmetic/cm32SysexCodec.js';
 import { unpackLa50SyxHexToFlatParams } from '../LinearArithmetic/la50SysexCodec.js';
 
@@ -113,7 +114,10 @@ export function flattenRomplerStateJson(stateJson, engineTypeId = 'structured_ro
   try { parsed = JSON.parse(stateJson); } catch { return out; }
   if (!parsed || typeof parsed !== 'object') return out;
   if (engineTypeId !== 'structured_rompler' && parsed.formatId !== 'abd_structured_rompler_state') {
-    if ((engineTypeId === 'la50_synth' || engineTypeId === 'cm32_synth' || parsed.typeId === 'la50_synth' || parsed.typeId === 'cm32_synth')) {
+    if (engineTypeId === 'abyssmind_synth' || parsed.typeId === 'abyssmind_synth') {
+      const hex = parsed.dm12SyxHex || parsed.syxHex;
+      if (typeof hex === 'string') unpackAbyssMindHexToFlatParams(hex, out);
+    } else if ((engineTypeId === 'la50_synth' || engineTypeId === 'cm32_synth' || parsed.typeId === 'la50_synth' || parsed.typeId === 'cm32_synth')) {
       if (typeof parsed.syxHex === 'string') unpackLa50SyxHexToFlatParams(parsed.syxHex, out);
       if (typeof parsed.mt32Hex === 'string') unpackCm32HexToFlatParams(parsed.mt32Hex, out);
     }

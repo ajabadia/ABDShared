@@ -33,6 +33,8 @@ public:
 private:
     [[nodiscard]] float semitoneRatio(float st) const noexcept;
 
+    static constexpr std::uint32_t kSnareNoiseSeed { 0x90990991u };
+
     double sampleRate_ { 44100.0 };
 
     DoubleTeeResonator bass_;
@@ -41,7 +43,7 @@ private:
     DoubleTeeResonator snareTone1_;
     DoubleTeeResonator snareTone2_;
     BandPassSvf snareFilter_;
-    Xorshift32 snareNoise_ { 0x90990991u };
+    Xorshift32 snareNoise_ { kSnareNoiseSeed };
     float snareNoiseEnv_ { 0.0f };
     float snareNoiseDecay_ { 0.0f };
 

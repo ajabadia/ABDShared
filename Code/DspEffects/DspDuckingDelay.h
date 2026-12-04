@@ -26,13 +26,19 @@
 
 #pragma once
 
-#include "DspCore/DspCore.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 
 namespace abd::dsp
 {
+
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T duckingClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
 
 class DspDuckingDelay
 {
@@ -61,15 +67,15 @@ public:
         duckGain_ = 1.0f;
     }
 
-    void setMixNorm(float norm) noexcept { paramMix_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setTimeNorm(float norm) noexcept { paramTime_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setFeedbackNorm(float norm) noexcept { paramFeedback_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setThresholdNorm(float norm) noexcept { paramThreshold_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setRatioNorm(float norm) noexcept { paramRatio_ = std::clamp(norm, 0.0f, 1.0f); }
+    void setMixNorm(float norm) noexcept { paramMix_ = duckingClamp(norm, 0.0f, 1.0f); }
+    void setTimeNorm(float norm) noexcept { paramTime_ = duckingClamp(norm, 0.0f, 1.0f); }
+    void setFeedbackNorm(float norm) noexcept { paramFeedback_ = duckingClamp(norm, 0.0f, 1.0f); }
+    void setThresholdNorm(float norm) noexcept { paramThreshold_ = duckingClamp(norm, 0.0f, 1.0f); }
+    void setRatioNorm(float norm) noexcept { paramRatio_ = duckingClamp(norm, 0.0f, 1.0f); }
 
     void setParameter(int index, float value) noexcept
     {
-        const float val = std::clamp(value, 0.0f, 1.0f);
+        const float val = duckingClamp(value, 0.0f, 1.0f);
         switch (index)
         {
             case 0:
@@ -99,7 +105,7 @@ public:
         // 50ms - 1500ms
         const float baseDelayMs  = 50.0f + paramTime_ * 1450.0f;
         const float baseDelay    = static_cast<float>(sampleRate_ * 0.001f * baseDelayMs);
-        const float delayClamped = std::clamp(baseDelay, 1.0f, static_cast<float>(kMaxDelaySamples - 4));
+        const float delayClamped = duckingClamp(baseDelay, 1.0f, static_cast<float>(kMaxDelaySamples - 4));
         const float fb           = paramFeedback_ * 0.95f;
         const float thresh       = 0.01f + paramThreshold_ * 0.5f;
 
@@ -121,7 +127,7 @@ public:
             if (envMax > thresh)
             {
                 const float overshoot = envMax - thresh;
-                targetDuck            = std::clamp(1.0f - overshoot * paramRatio_ * 4.0f, 0.05f, 1.0f);
+                targetDuck            = duckingClamp(1.0f - overshoot * paramRatio_ * 4.0f, 0.05f, 1.0f);
             }
             duckGain_ += 0.005f * (targetDuck - duckGain_);
 

@@ -6,7 +6,7 @@
 
 import { buildGrooveShuffleHtml } from './grooveShuffleViews.js';
 import { GROOVE_ALGORITHMS } from './grooveShuffleContract.js';
-import { attachDialogDrag } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class GrooveShuffleModal {
   constructor(options = {}) {
@@ -19,23 +19,33 @@ export class GrooveShuffleModal {
     this.locale = options.locale || 'es';
     this.onChange = options.onChange || null;
 
-    this.el = document.createElement('dialog');
-    this.el.className = 'abd-groove-dialog';
+    this.shell = createModalDialog({
+      className: 'abd-groove-dialog',
+      badge: 'MASTER',
+      title: this.locale === 'es' ? 'MOTOR DE GROOVE & SHUFFLE' : 'GROOVE & SHUFFLE ENGINE',
+      subtitle: 'Swing & Micro-Timing',
+      size: 'sm',
+      mode: 'modeless',
+      onClose: () => this.opts.onClose?.(),
+    });
+    this.el = this.shell.dialog;
+    this.shell.badgeEl.classList.add('abd-groove-badge');
     this.render();
-    document.body.appendChild(this.el);
   }
 
   render() {
-    this.el.innerHTML = buildGrooveShuffleHtml(this, this.locale);
-    const head = this.el.querySelector('.abd-groove-head');
-    if (head) attachDialogDrag(this.el, head);
+    const isEs = String(this.locale).startsWith('es');
+    const partLbl = this.partIndex >= 0 ? `P${String(this.partIndex + 1).padStart(2, '0')}` : 'MASTER';
+    this.shell.setBadge(partLbl);
+    this.shell.setTitle(isEs ? 'MOTOR DE GROOVE & SHUFFLE' : 'GROOVE & SHUFFLE ENGINE');
+    this.shell.closeBtn.title = isEs ? 'Cerrar' : 'Close';
+    this.shell.closeBtn.setAttribute('aria-label', isEs ? 'Cerrar' : 'Close');
+    this.shell.setContent(buildGrooveShuffleHtml(this, this.locale));
     this.bindEvents();
     this.syncVisualizer();
   }
 
   bindEvents() {
-    this.el.querySelector('[data-act="close"]')?.addEventListener('click', () => this.close());
-
     // Mode Buttons
     this.el.querySelectorAll('[data-act="mode"]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -120,25 +130,18 @@ export class GrooveShuffleModal {
     if (settings.resolution) this.resolution = settings.resolution;
 
     this.render();
-    if (!this.isOpen()) {
-      if (typeof this.el.show === 'function') this.el.show();
-      else this.el.setAttribute('open', '');
-    }
+    this.shell.open();
   }
 
   close() {
-    if (this.isOpen()) {
-      if (typeof this.el.close === 'function') this.el.close();
-      else this.el.removeAttribute('open');
-      this.opts.onClose?.();
-    }
+    if (this.isOpen()) this.shell.close();
   }
 
   toggle(partIndex = this.partIndex, settings = {}) {
     this.isOpen() ? this.close() : this.open(partIndex, settings);
   }
 
-  isOpen() { return Boolean(this.el.open || this.el.hasAttribute('open')); }
+  isOpen() { return this.shell.isOpen(); }
   setLocale(l) { this.locale = l; this.render(); }
-  destroy() { this.el.remove(); }
+  destroy() { this.shell.destroy(); }
 }

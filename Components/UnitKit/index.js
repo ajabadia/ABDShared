@@ -55,6 +55,10 @@ export {
 } from './unitKitExtendedControls.js';
 
 export {
+  mountKitRockerSwitch,
+} from './unitKitRockerSwitch.js';
+
+export {
   HardwareFader,
   HardwareButtonToggle,
 } from './unitKitHardwareControls.js';
@@ -74,7 +78,9 @@ export {
 } from './unitKitBlockLayout.js';
 
 export { UnitEngineShell, createManifestEnginePanel } from './unitEngineShell.js';
+export { attachShellUniversalLcd } from './unitEngineShellLcd.js';
 export { UnitFxShell, createKitFxFaceplate } from './unitFxShell.js';
+export { mountKitControlSequencer } from './unitKitControlSeq.js';
 export { StandaloneSynthShell, createStandaloneSynthShell } from './unitStandaloneShell.js';
 export { createDisplayStateBus, formatDisplayLines, midiNoteToName } from '../LcdDisplay/displayStateBus.js';
 export { mountUniversalLcd } from '../LcdDisplay/universalLcd.js';

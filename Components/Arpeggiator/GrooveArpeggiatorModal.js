@@ -4,9 +4,9 @@
  * Strictly < 190 lines. 100% tokenized.
  */
 
-import { buildArpeggiatorHtml } from './grooveArpeggiatorViews.js';
+import { buildArpeggiatorHtml, buildArpeggiatorSubbarHtml } from './grooveArpeggiatorViews.js';
 import { ARP_MOTIFS, DEFAULT_ARP_STATE, createDefaultArpSteps } from './grooveArpeggiatorContract.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class GrooveArpeggiatorModal {
   constructor(options = {}) {
@@ -21,30 +21,38 @@ export class GrooveArpeggiatorModal {
     };
     this.opened = false;
 
-    this.el = document.createElement('dialog');
-    this.el.className = 'abd-arp-dialog';
-    this.el.setAttribute('aria-label', 'Groove Arpeggiator');
-    document.body.appendChild(this.el);
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.opened) this.close(); };
-    this.el.addEventListener('close', () => {
-      const wasOpen = this.opened;
-      this.opened = false;
-      window.removeEventListener('keydown', this._onKeyDown);
-      if (wasOpen) this.opts.onClose?.();
+    this.shell = createModalDialog({
+      className: 'abd-arp-dialog',
+      badge: `P${String(this.partIndex + 1).padStart(2, '0')}`,
+      title: this.locale === 'es' ? 'ARPEGIADOR GROOVE' : 'GROOVE ARPEGGIATOR',
+      size: 'md',
+      mode: 'modeless',
+      closeLabel: this.locale === 'es' ? 'Cerrar' : 'Close',
+      onClose: () => {
+        const wasOpen = this.opened;
+        this.opened = false;
+        if (wasOpen) this.opts.onClose?.();
+      },
     });
+    this.el = this.shell.dialog;
+    this.shell.badgeEl.id = 'abd-arp-part-badge';
     this.render();
   }
 
   render() {
-    this.el.innerHTML = buildArpeggiatorHtml({ ...this.state, partIndex: this.partIndex }, this.locale, this.opts);
-    const handle = this.el.querySelector('.abd-arp-head');
-    if (handle) attachDialogDrag(this.el, handle);
+    const isEs = this.locale === 'es';
+    const ctx = { ...this.state, partIndex: this.partIndex };
+    this.shell.setBadge(`P${String(this.partIndex + 1).padStart(2, '0')}`);
+    this.shell.setTitle(isEs ? 'ARPEGIADOR GROOVE' : 'GROOVE ARPEGGIATOR');
+    this.shell.closeBtn.title = isEs ? 'Cerrar' : 'Close';
+    this.shell.closeBtn.setAttribute('aria-label', isEs ? 'Cerrar' : 'Close');
+    this.shell.setSubbar(buildArpeggiatorSubbarHtml(ctx, this.locale, this.opts));
+    this.shell.setContent(buildArpeggiatorHtml(ctx, this.locale, this.opts));
     this.bindEvents();
   }
 
   bindEvents() {
     const q = (sel) => this.el.querySelector(sel);
-    q('[data-act="close"]')?.addEventListener('click', () => this.close());
     q('[data-act="print-seq"]')?.addEventListener('click', () => this.opts.onPrintToSeq?.(this.partIndex, { ...this.state }));
     q('[data-act="load-preset"]')?.addEventListener('click', () => this.opts.onLoadPreset?.(this.partIndex, this.state.pattern));
     q('[data-act="save-preset"]')?.addEventListener('click', () => this.opts.onSavePreset?.(this.partIndex, { ...this.state }));
@@ -135,27 +143,15 @@ export class GrooveArpeggiatorModal {
   open(partIdx = this.partIndex) {
     this.partIndex = partIdx;
     this.opened = true;
-    const badge = this.el.querySelector('#abd-arp-part-badge');
-    if (badge) badge.textContent = `P${String(partIdx + 1).padStart(2, '0')}`;
-    if (!this.el.open) {
-      if (typeof this.el.show === 'function') this.el.show();
-      else this.el.setAttribute('open', '');
-    }
-    bringToFront(this.el);
-    window.addEventListener('keydown', this._onKeyDown);
+    this.shell.setBadge(`P${String(partIdx + 1).padStart(2, '0')}`);
+    this.shell.open();
     this.syncTheme();
     this.opts.onOpen?.(this.partIndex);
   }
 
   close() {
-    window.removeEventListener('keydown', this._onKeyDown);
     if (!this.opened) return;
-    this.opened = false;
-    if (this.el.open) {
-      if (typeof this.el.close === 'function') this.el.close();
-      else this.el.removeAttribute('open');
-    }
-    this.opts.onClose?.();
+    this.shell.close();
   }
 
   toggle(partIdx = this.partIndex) {
@@ -190,7 +186,6 @@ export class GrooveArpeggiatorModal {
   setLocale(locale) { this.locale = locale; this.render(); }
 
   destroy() {
-    window.removeEventListener('keydown', this._onKeyDown);
-    this.el.remove();
+    this.shell.destroy();
   }
 }

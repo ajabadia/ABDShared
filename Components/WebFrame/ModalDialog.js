@@ -1,18 +1,32 @@
 /**
  * ABDShared — Components/WebFrame/ModalDialog.js
- * Universal Web UI Modal Dialog factory conforming to WebFrame design system.
- * Strictly < 160 lines. 100% token-driven, zero external dependencies.
+ * Universal WebFrame v2 Modal & Modeless Dialog factory (4-zone anatomy, sm..xl sizes,
+ * native showModal/closedby + LIFO Escape stack). Strictly < 185 lines. 0 #hex/rgb.
  */
 
-import { attachDialogDrag, bringToFront } from './dialogDragCore.js';
+import {
+  attachDialogDrag,
+  attachLightDismissFallback,
+  bringToFront,
+  registerFloatingDialog,
+} from './dialogDragCore.js';
 
 export const MODAL_ICON_CLOSE = '<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const VALID_SIZES = new Set(['sm', 'md', 'lg', 'xl']);
+const isDomNode = (x) => Boolean(x && typeof x === 'object' && ('nodeType' in x || (typeof HTMLElement !== 'undefined' && x instanceof HTMLElement)));
+
+function mountSlotContent(slotEl, content) {
+  slotEl.innerHTML = '';
+  if (typeof content === 'string') slotEl.innerHTML = content;
+  else if (isDomNode(content)) slotEl.appendChild(content);
+  slotEl.hidden = !content || (typeof content === 'string' && content.trim() === '');
+}
 
 export function createModalDialog(options = {}) {
+  const isModal = options.mode === 'modal' || options.modal === true;
   const dialog = document.createElement('dialog');
-  dialog.className = `abd-modal-dialog ${options.className || ''}`.trim();
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
+  const sizeCls = VALID_SIZES.has(options.size) ? `abd-modal--${options.size}` : '';
+  dialog.className = ['abd-modal-dialog', sizeCls, options.className || ''].filter(Boolean).join(' ');
   if (options.id) dialog.id = options.id;
   if (options.width) dialog.style.width = typeof options.width === 'number' ? `${options.width}px` : options.width;
   if (options.maxWidth) dialog.style.maxWidth = typeof options.maxWidth === 'number' ? `${options.maxWidth}px` : options.maxWidth;
@@ -20,6 +34,12 @@ export function createModalDialog(options = {}) {
 
   const titleId = options.id ? `${options.id}-title` : `abd-modal-title-${Math.random().toString(36).slice(2, 7)}`;
   dialog.setAttribute('aria-labelledby', titleId);
+
+  let closedbyValue = null;
+  if (isModal) {
+    closedbyValue = options.closedby || (options.backdropClose ? 'any' : 'closerequest');
+    dialog.setAttribute('closedby', closedbyValue);
+  }
 
   const head = document.createElement('div');
   head.className = 'abd-modal-head';
@@ -33,7 +53,7 @@ export function createModalDialog(options = {}) {
   badgeEl.textContent = options.badge || '';
   badgeEl.hidden = !options.badge;
 
-  const titleEl = document.createElement('h3');
+  const titleEl = document.createElement('h2');
   titleEl.className = 'abd-modal-title';
   titleEl.id = titleId;
   titleEl.textContent = options.title || '';
@@ -43,15 +63,13 @@ export function createModalDialog(options = {}) {
   subEl.textContent = options.subtitle || options.sub || '';
   subEl.hidden = !subEl.textContent;
 
-  titleRow.appendChild(badgeEl);
-  titleRow.appendChild(titleEl);
-  titleRow.appendChild(subEl);
+  titleRow.append(badgeEl, titleEl, subEl);
 
   const actionsWrap = document.createElement('div');
   actionsWrap.className = 'abd-modal-actions';
   if (options.actions) {
     if (typeof options.actions === 'string') actionsWrap.innerHTML = options.actions;
-    else if (options.actions instanceof HTMLElement) actionsWrap.appendChild(options.actions);
+    else if (isDomNode(options.actions)) actionsWrap.appendChild(options.actions);
   }
 
   const closeBtn = document.createElement('button');
@@ -60,76 +78,97 @@ export function createModalDialog(options = {}) {
   closeBtn.setAttribute('aria-label', options.closeLabel || 'Cerrar');
   closeBtn.title = options.closeLabel || 'Cerrar';
   closeBtn.innerHTML = MODAL_ICON_CLOSE;
-
   actionsWrap.appendChild(closeBtn);
-  head.appendChild(titleRow);
-  head.appendChild(actionsWrap);
+  head.append(titleRow, actionsWrap);
+
+  const subbar = document.createElement('div');
+  subbar.className = 'abd-modal-subbar';
+  mountSlotContent(subbar, options.subbar);
 
   const body = document.createElement('div');
   body.className = 'abd-modal-body';
   if (options.content) {
     if (typeof options.content === 'string') body.innerHTML = options.content;
-    else if (options.content instanceof HTMLElement) body.appendChild(options.content);
+    else if (isDomNode(options.content)) body.appendChild(options.content);
   }
 
-  dialog.appendChild(head);
-  dialog.appendChild(body);
+  const footer = document.createElement('div');
+  footer.className = 'abd-modal-foot';
+  mountSlotContent(footer, options.footer);
 
-  const host = options.host || document.body;
-  host.appendChild(dialog);
+  dialog.append(head, subbar, body, footer);
+  (options.host || document.body).appendChild(dialog);
 
-  let detachDrag = null;
-  if (options.draggable !== false) {
-    detachDrag = attachDialogDrag(dialog, head, {
-      baseZIndex: options.baseZIndex || 10000,
-      onDragEnd: options.onDragEnd,
-    });
-  }
+  const detachDrag = options.draggable !== false
+    ? attachDialogDrag(dialog, head, { baseZIndex: options.baseZIndex || 10020, onDragEnd: options.onDragEnd })
+    : null;
 
-  function handleKeydown(e) {
-    if (e.key === 'Escape' && dialog.open && options.closeOnEsc !== false) {
-      e.stopPropagation();
-      api.close();
+  let unregEsc = null;
+  let closingInternal = false;
+  const finishClose = (returnVal = '') => {
+    unregEsc?.(); unregEsc = null;
+    options.onClose?.(returnVal);
+    if ('returnValue' in dialog) {
+      queueMicrotask(() => { if (!api.isOpen()) dialog.returnValue = ''; });
     }
-  }
+  };
+
+  const detachLightDismiss = isModal && closedbyValue === 'any'
+    ? attachLightDismissFallback(dialog, () => api.close())
+    : null;
 
   closeBtn.addEventListener('click', () => api.close());
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog && options.backdropClose) api.close();
+  dialog.addEventListener('close', () => {
+    if (closingInternal) return;
+    finishClose(dialog.returnValue || '');
   });
 
   const api = {
-    dialog, head, body, titleEl, badgeEl, subEl, actionsWrap, closeBtn,
-    isOpen: () => dialog.open,
+    dialog, head, subbar, body, footer, titleEl, badgeEl, subEl, actionsWrap, closeBtn,
+    mode: isModal ? 'modal' : 'modeless',
+    isOpen: () => Boolean(dialog.open || dialog.hasAttribute('open')),
     open: (bringFront = true) => {
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function' && options.modal) dialog.showModal();
+      if ('returnValue' in dialog) dialog.returnValue = '';
+      if (!api.isOpen()) {
+        if (isModal && typeof dialog.showModal === 'function') dialog.showModal();
         else if (typeof dialog.show === 'function') dialog.show();
         else dialog.setAttribute('open', '');
       }
-      if (bringFront) bringToFront(dialog, options.baseZIndex || 10000);
-      window.addEventListener('keydown', handleKeydown);
+      if (!isModal && bringFront) bringToFront(dialog, options.baseZIndex || 10020);
+      if (!isModal && options.closeOnEsc !== false) {
+        unregEsc?.();
+        unregEsc = registerFloatingDialog(dialog, () => api.close());
+      }
       options.onOpen?.();
     },
-    close: () => {
-      window.removeEventListener('keydown', handleKeydown);
-      if (dialog.open) {
-        if (typeof dialog.close === 'function') dialog.close();
+    close: (returnValue = '') => {
+      unregEsc?.(); unregEsc = null;
+      if (api.isOpen()) {
+        closingInternal = true;
+        if (typeof dialog.close === 'function') dialog.close(returnValue);
         else dialog.removeAttribute('open');
+        closingInternal = false;
       }
-      options.onClose?.();
+      finishClose(returnValue);
     },
-    toggle: () => { if (dialog.open) api.close(); else api.open(); },
+    toggle: () => { if (api.isOpen()) api.close(); else api.open(); },
     setTitle: (text) => { titleEl.textContent = text || ''; },
     setBadge: (text) => { badgeEl.textContent = text || ''; badgeEl.hidden = !text; },
     setSubtitle: (text) => { subEl.textContent = text || ''; subEl.hidden = !text; },
+    setSize: (nextSize) => {
+      for (const s of VALID_SIZES) dialog.classList.remove(`abd-modal--${s}`);
+      if (VALID_SIZES.has(nextSize)) dialog.classList.add(`abd-modal--${nextSize}`);
+    },
+    setSubbar: (content) => mountSlotContent(subbar, content),
+    setFooter: (content) => mountSlotContent(footer, content),
     setContent: (content) => {
       body.innerHTML = '';
       if (typeof content === 'string') body.innerHTML = content;
-      else if (content instanceof HTMLElement) body.appendChild(content);
+      else if (isDomNode(content)) body.appendChild(content);
     },
     destroy: () => {
-      window.removeEventListener('keydown', handleKeydown);
+      unregEsc?.(); unregEsc = null;
+      detachLightDismiss?.();
       detachDrag?.();
       dialog.remove();
     },

@@ -1,7 +1,9 @@
 #pragma once
 
+#include "AbyssMindFxRack.h"
 #include "Core/CalibrationSpec.h"
 #include "DspEffects/DspChorus.h"
+#include "SynthCore/ControlSequencer.h"
 #include "SynthEngines/ISoundEngine.h"
 #include "SynthVoice.h"
 
@@ -121,11 +123,24 @@ public:
         float depth { 0.0f };
     };
 
+    struct ControlSeqPatchState
+    {
+        bool enabled { false };
+        int length { 16 };
+        int clockDiv { 13 };
+        float swingPct { 50.0f };
+        float slewRaw { 0.0f };
+        int keySync { 0 };
+        std::array<float, 32> steps {};
+    };
+
     static constexpr int kMaxVoices = 8;
     static constexpr int kPresetCount = 12;
     static constexpr int kSysexModSlotCount = 8;
     static constexpr int kModSlotCount = ABD::ModulationMatrix::kNumSlots;
     static constexpr std::size_t kControlSlotCount = static_cast<std::size_t>(ControlInputId::kCount);
+    static constexpr int kSeqBufSize = 2048;
+    static constexpr int kMaxFxTailSilentBlocks = 40;
 
     AbyssMindSoundEngine() noexcept;
     ~AbyssMindSoundEngine() override = default;
@@ -169,6 +184,7 @@ public:
 private:
     [[nodiscard]] float modOf(ControlInputId id) const noexcept;
     void syncVoices() noexcept;
+    void syncControlSeq() noexcept;
     void setPresetName(const char* name) noexcept;
     int allocateVoiceSlot(int midiNote) noexcept;
 
@@ -177,6 +193,11 @@ private:
     ABD::ModulationMatrix modMatrix_ {};
     std::array<ModSlotState, kModSlotCount> modSlots_ {};
     abd::dsp::Chorus chorus_ {};
+    AbyssMindFxRack fxRack_ {};
+    abd::synth::ControlSequencer controlSeq_ {};
+    ControlSeqPatchState seqState_ {};
+    std::array<float, kSeqBufSize> controlSeqBuf_ {};
+    std::array<std::uint8_t, kSeqBufSize> controlSeqTrigBuf_ {};
     CalibrationSpec calibration_ { CalibrationSpec::factoryDefaults() };
     AbyssMindPatchState patch_ {};
     std::array<float, kControlSlotCount> controlInputs_ {};
@@ -185,6 +206,8 @@ private:
     std::uint64_t noteCounter_ { 0 };
     double sampleRate_ { 44100.0 };
     int currentPresetIndex_ { 0 };
+    int lastSeqStep_ { -1 };
+    int fxTailSilentBlocks_ { kMaxFxTailSilentBlocks };
 };
 
 } // namespace abd::engines

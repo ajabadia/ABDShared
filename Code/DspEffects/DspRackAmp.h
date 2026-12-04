@@ -39,12 +39,18 @@
 
 #pragma once
 
-#include "DspCore/DspCore.h"
 #include <algorithm>
 #include <cmath>
 
 namespace abd::dsp
 {
+
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T rackAmpClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
 
 class DspRackAmp
 {
@@ -77,28 +83,28 @@ public:
         cabState2L_    = cabState2R_    = 0.0f;
     }
 
-    void setPreAmpNorm(float norm) noexcept { preAmp_ = std::clamp(norm, 0.0f, 1.0f); }
+    void setPreAmpNorm(float norm) noexcept { preAmp_ = rackAmpClamp(norm, 0.0f, 1.0f); }
     void setBuzzNorm(float norm) noexcept
     {
-        buzz_ = std::clamp(norm, 0.0f, 1.0f);
+        buzz_ = rackAmpClamp(norm, 0.0f, 1.0f);
         updateEQCoeffs();
     }
     void setPunchNorm(float norm) noexcept
     {
-        punch_ = std::clamp(norm, 0.0f, 1.0f);
+        punch_ = rackAmpClamp(norm, 0.0f, 1.0f);
         updateEQCoeffs();
     }
-    void setCrunchNorm(float norm) noexcept { crunch_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setDriveNorm(float norm) noexcept { drive_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setLevelNorm(float norm) noexcept { level_ = std::clamp(norm, 0.0f, 1.0f); }
+    void setCrunchNorm(float norm) noexcept { crunch_ = rackAmpClamp(norm, 0.0f, 1.0f); }
+    void setDriveNorm(float norm) noexcept { drive_ = rackAmpClamp(norm, 0.0f, 1.0f); }
+    void setLevelNorm(float norm) noexcept { level_ = rackAmpClamp(norm, 0.0f, 1.0f); }
     void setLowEQNorm(float norm) noexcept
     {
-        lowEQ_ = std::clamp(norm, 0.0f, 1.0f);
+        lowEQ_ = rackAmpClamp(norm, 0.0f, 1.0f);
         updateEQCoeffs();
     }
     void setHighEQNorm(float norm) noexcept
     {
-        highEQ_ = std::clamp(norm, 0.0f, 1.0f);
+        highEQ_ = rackAmpClamp(norm, 0.0f, 1.0f);
         updateEQCoeffs();
     }
     void setCabinet(bool on) noexcept { cabinet_ = on ? 1.0f : 0.0f; }

@@ -2,7 +2,7 @@
 ## `ABDEep/Source/DSP/FX` ➔ `Code/DspEffects` (`abd::dsp`)
 
 > **Tipo:** seguimiento (no normativo) · **Alcance:** plan de trabajo de la migración de los 56 efectos de `ABDEep/Source/DSP/FX` a `Code/DspEffects` (`abd::dsp`).
-> **Estado (2026-12-01):** Fases 1–6 cerradas **y medidas contra el código**: los **56/56** tipos de `FXSlot::createEffect` construyen un envoltorio de `ABDEep/Source/DSP/FX/` que delega en un motor de `ABDShared/Code/DspEffects/` (**0/56 locales**). De las **47** cabeceras `FX*.h`, **43** incluyen `DspEffects`/`abd::dsp` de forma directa; las otras 4 son `FXBase`/`FXEngine`/`FXSlot` (infraestructura sin motor) y `FXHybridReverb` (compone tres envoltorios ya migrados). Detalle en [«Cierre»](#🏆-cierre-de-la-migración-completa-de-efectos-fx).
+> **Estado (2026-12-01):** Fases 1–6 cerradas **y medidas contra el código**. La cifra de migración y la comprobación de identificadores no se repiten aquí: viven en [`EFECTOS_CATALOGO_EMULACION.md` §3](../dsp/EFECTOS_CATALOGO_EMULACION.md) (medición `2026-12-01`, consolidación `2026-12-02`). De las **47** cabeceras `FX*.h`, **43** incluyen `DspEffects`/`abd::dsp` de forma directa; las otras 4 son `FXBase`/`FXEngine`/`FXSlot` (infraestructura sin motor) y `FXHybridReverb` (compone tres envoltorios ya migrados).
 > **Catálogo canónico:** el catálogo de los 56 efectos se transcribió a [`Docs/dsp/EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) y **ya no se duplica aquí**. Este documento se queda con el plan y el estado.
 > **Norma aplicable:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6 y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md). Un roadmap no fija reglas.
 
@@ -105,7 +105,5 @@ La tabla completa (tipo, nombre interno, máquina emulada, estado de migración 
 ## 🏆 Cierre de la Migración Completa de Efectos FX
 Todos los **56 algoritmos de efectos** han sido extraídos a motores C++20 puros en `Code/DspEffects` bajo el namespace `abd::dsp`, desacoplados de JUCE, 100% RT-Safe y exhaustivamente cubiertos por suites de pruebas automáticas.
 
-> **✅ Cerrado el 2026-12-01 — la tabla y el código ya coinciden, con la cifra medida.**
-> `FXSlot::createEffect` (`ABDEep/Source/DSP/FX/FXSlot_Factory.cpp`) tiene **56 `case`**, uno por tipo `1..56`, sin duplicados ni huecos, y `kMaxEffectType = 56` (`FXSlot.h:116`). Los **44/44** envoltorios de `Source/DSP/FX/` delegan en `abd::dsp`: **56/56 tipos migrados, 0/56 locales**.
-> La discrepancia anterior tenía dos causas, ambas de transcripción: la fila `NoiseGate` estaba en el **21** (es el **33**) y existía una fila `SimpleComp` en el **33** que no es un tipo (alias de `DspFairComp`, tipo 31). Identificadores canónicos medidos: **21** `TapeDelay`/T-Ray, **33** `NoiseGate`, **34** `DecimDelay`, **49** `Vocoder`.
-> **Gate pendiente:** un test de conteo que exija `migrados + locales == 56` y falle si la tabla y este cierre vuelven a divergir (anotado en el bloque de verificación de `ROADMAP.md`).
+> **✅ Cerrado el 2026-12-01.** Las cifras medidas (los `case` del factory, los envoltorios que delegan y el reparto migrados/locales) y la explicación de los identificadores corregidos se afirman en un único sitio: [`EFECTOS_CATALOGO_EMULACION.md` §3](../dsp/EFECTOS_CATALOGO_EMULACION.md) (medición `2026-12-01`, consolidación `2026-12-02`). Este cierre no las repite.
+> **Gate:** lo ejecuta el modo `effects` de `webviewAssetsGate.mjs` (`Code/WebView2Bridge/testing/effectsWrapperDelegation.mjs`), que falla si un `process()` no delega en `abd::dsp` o si el número de envoltorios deja de ser 44.

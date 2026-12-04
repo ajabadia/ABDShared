@@ -40,7 +40,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t behringer_pro800_cem3320_vcf_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint behringer_pro800_cem3320_vcf[behringer_pro800_cem3320_vcf_SIZE] = {
+alignas(16) inline const AbdBatchedPoint behringer_pro800_cem3320_vcf[behringer_pro800_cem3320_vcf_SIZE] = {
     {0.00000f, 0.00000f, 20.00000f, 0.36000f, 0.70700f, 0.00636f, 0.42000f, 0.0f},      // behringer_pro800_cem3320_vcf_pt1 [Cutoff: 0%, Resonance: 0%]
     {0.14286f, 0.00000f, 53.65392f, 0.96577f, 0.70700f, 0.00636f, 0.42000f, 0.0f},      // behringer_pro800_cem3320_vcf_pt2 [Cutoff: 14%, Resonance: 0%]
     {0.28571f, 0.00000f, 143.93715f, 2.59087f, 0.70700f, 0.00636f, 0.42000f, 0.0f},     // behringer_pro800_cem3320_vcf_pt3 [Cutoff: 29%, Resonance: 0%]

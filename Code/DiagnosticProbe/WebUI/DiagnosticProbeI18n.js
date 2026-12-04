@@ -48,17 +48,9 @@ export function getProbeStrings(locale, overrides = null) {
   return overrides ? { ...base, ...overrides } : base;
 }
 
-export function buildProbeModalMarkup(titleId) {
+export function buildProbeModalMarkup() {
   return `
     <div class="abd-probe-shell">
-      <div class="abd-probe-header" data-drag-handle>
-        <div class="abd-probe-title-row">
-          <span class="abd-probe-badge">440 HZ</span>
-          <h3 class="abd-probe-title" id="${titleId}"></h3>
-          <span class="abd-probe-subtitle" data-role="subtitle"></span>
-        </div>
-        <button type="button" class="abd-probe-close abd-modal-close-btn" data-role="close" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
       <div class="abd-probe-top">
         <div class="abd-probe-wave-frame">
           <canvas class="abd-probe-canvas" data-role="canvas" width="380" height="96"></canvas>
@@ -67,7 +59,7 @@ export function buildProbeModalMarkup(titleId) {
       </div>
       <div class="abd-probe-section-head">
         <span class="abd-probe-section-label" data-role="dest-label"></span>
-        <button type="button" class="abd-probe-mini-btn abd-probe-mini-btn--off" data-role="all-off"></button>
+        <button type="button" class="abd-kit-btn abd-probe-mini-btn abd-probe-mini-btn--off" data-role="all-off"></button>
       </div>
       <div class="abd-probe-dest-grid" data-role="dest-grid"></div>
       <div class="abd-probe-footer">
@@ -88,12 +80,15 @@ export function attachDialogBackdropFallback(dialog) {
   });
 }
 
-let topFloatingZ = 10020;
+const Z_KEY = '__abdFloatingZCounter';
 
 export function bringToFront(el) {
-  if (!el) return topFloatingZ;
-  el.style.zIndex = String(++topFloatingZ);
-  return topFloatingZ;
+  const curr = Number(globalThis[Z_KEY]) || 10020;
+  if (!el) return curr;
+  const next = curr + 1;
+  globalThis[Z_KEY] = next;
+  el.style.zIndex = String(next);
+  return next;
 }
 
 export function attachDialogDrag(dialog, handle) {

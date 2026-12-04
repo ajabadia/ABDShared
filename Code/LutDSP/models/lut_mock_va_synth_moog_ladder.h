@@ -40,7 +40,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t mock_va_synth_moog_ladder_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint mock_va_synth_moog_ladder[mock_va_synth_moog_ladder_SIZE] = {
+alignas(16) inline const AbdBatchedPoint mock_va_synth_moog_ladder[mock_va_synth_moog_ladder_SIZE] = {
     {0.00000f, 0.00000f, 20.00000f, 0.16000f, 0.70700f, 0.00283f, 0.12000f, 0.0f},      // mock_va_synth_moog_ladder_pt1 [Cutoff: 0%, Resonance: 0%]
     {0.14286f, 0.00000f, 53.65392f, 0.42923f, 0.70700f, 0.00283f, 0.12000f, 0.0f},      // mock_va_synth_moog_ladder_pt2 [Cutoff: 14%, Resonance: 0%]
     {0.28571f, 0.00000f, 143.93715f, 1.15150f, 0.70700f, 0.00283f, 0.12000f, 0.0f},     // mock_va_synth_moog_ladder_pt3 [Cutoff: 29%, Resonance: 0%]

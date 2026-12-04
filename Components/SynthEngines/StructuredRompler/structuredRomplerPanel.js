@@ -4,7 +4,7 @@
  * Strictly < 200 lines. 0 overrides (skin 'ms2000' estándar).
  */
 
-import { UnitEngineShell, createKitStatusPill } from '../../UnitKit/index.js';
+import { UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitStatusPill } from '../../UnitKit/index.js';
 import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { triggerD50SyxDownload } from '../LinearArithmetic/la50SysexBankStore.js';
 import { createJv880BrowserBridge } from './jv880SysexBankStore.js';
@@ -23,6 +23,11 @@ export class StructuredRomplerPanel {
     this.partialsView = null;
     this.modView = null;
     this.drumView = null;
+    this.lcdApi = null;
+    const isJv = this.engineTypeId === 'jv880_synth';
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || (isJv ? 'A.Piano 1' : 'Init'),
+    });
 
     this.shell = new UnitEngineShell(container, this.bridge, {
       engineTypeId: this.engineTypeId,
@@ -52,7 +57,8 @@ export class StructuredRomplerPanel {
 
   _buildContent(shell) {
     const isJv = this.engineTypeId === 'jv880_synth';
-    const opts = { locale: shell.locale, context: shell.context, engineTypeId: this.engineTypeId };
+    this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: isJv ? 'JV-880' : 'ROMPLER' });
+    const opts = { locale: shell.locale, context: shell.context, engineTypeId: this.engineTypeId, onParamInput: this.lcdApi.onParamInput };
 
     createKitStatusPill(shell.auxEl, {
       label: isJv ? 'SUPER JV-880 // 4-TONE' : 'ROMPLER // 4-PARTIAL',
@@ -98,6 +104,7 @@ export class StructuredRomplerPanel {
   }
 
   _syncContent(state) {
+    this.lcdApi?.syncFromState(state);
     const isDrum = this.engineTypeId !== 'jv880_synth'
       && ((Object.prototype.hasOwnProperty.call(state, 'mode.drum') ? state['mode.drum'] : this.bridge.getParam?.('mode.drum')) >= 0.5);
     this.applyContextualMode(isDrum);
@@ -132,6 +139,7 @@ export class StructuredRomplerPanel {
     this.partialsView?.destroy(); this.partialsView = null;
     this.modView?.destroy(); this.modView = null;
     this.drumView?.destroy(); this.drumView = null;
+    this.lcdApi?.destroy(); this.lcdApi = null;
   }
 
   selectTab(indexOrId, moveFocus = false) { this.shell.selectTab(indexOrId, moveFocus); }
@@ -140,7 +148,11 @@ export class StructuredRomplerPanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createStructuredRomplerPanel(container, bridge, options = {}) {

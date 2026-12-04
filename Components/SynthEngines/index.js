@@ -73,12 +73,16 @@ export {
 export { AbyssMindSynthView } from './AbyssMind/abyssMindSynthView.js';
 export { ABYSSMIND_BLOCK_ROWS } from './AbyssMind/abyssMindBlocks.js';
 export { AbyssMindModMatrixView } from './AbyssMind/abyssMindModMatrixView.js';
+export { AbyssMindFxView } from './AbyssMind/abyssMindFxView.js';
 export {
   ABYSSMIND_SYNTH_ROWS, ABYSSMIND_PARAM_SPECS, ABYSSMIND_ARCHETYPES, randomizeAbyssMindPatch,
 } from './AbyssMind/abyssMindParamSpecs.js';
+export { ABYSSMIND_EXTRA_SPECS, resolveAbyssMindSpec } from './AbyssMind/abyssMindExtraSpecs.js';
 export {
-  parseDeepMindSyxBuffer, encodeDeepMindSingleSyx, unpackDeepMind7Bit, packDeepMind7Bit, bytesToHex, hexToBytes242,
+  parseDeepMindSyxBuffer, decodeDeepMindRaw242, unpackAbyssMindHexToFlatParams, encodeDeepMindSingleSyx,
+  unpackDeepMind7Bit, packDeepMind7Bit, bytesToHex, hexToBytes242,
 } from './AbyssMind/abyssMindSysexCodec.js';
+export { decodeDeepMindFxRaw242, decodeDeepMindFxFromState } from './AbyssMind/abyssMindFxCodec.js';
 export {
   createAbyssMindBrowserBridge, createAbyssMindBankManagerHostBridge,
   registerImportedAbyssMindBank, clearImportedAbyssMindBanks,
@@ -101,3 +105,12 @@ export {
 export * from './AkaiS950/index.js';
 export * from './AkaiS3000/index.js';
 export * from './RolandS7xx/index.js';
+
+export {
+  Juno601EnginePanel, createJuno601EnginePanel, JUNO601_MANIFEST,
+} from './Juno601/Juno601EnginePanel.js';
+export { Juno601SynthView } from './Juno601/juno601SynthView.js';
+export { JUNO601_BLOCK_ROWS, JUNO601_PARAM_SPECS } from './Juno601/juno601Blocks.js';
+export {
+  JUNO601_RE201_KEY_MAP, createJuno601Re201Bridge, toRe201Key,
+} from './Juno601/juno601Re201Bridge.js';

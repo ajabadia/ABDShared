@@ -6,10 +6,12 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitLcdStrip,
   createKitStatusPill,
   formatKitValue,
-  mountKitManifestSections,
+  mountKitBlockGroup,
 } from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { ROLAND_S7XX_PARAM_SPECS } from './rolandS7xxParamSpecs.js';
@@ -37,13 +39,17 @@ const S7XX_SECTION_DEFS = [
 
 const S7XX_SECTIONS = S7XX_SECTION_DEFS.map((sec) => ({
   ...sec,
-  params: ROLAND_S7XX_PARAM_SPECS.filter((p) => p.section === sec.id),
+  basic: ROLAND_S7XX_PARAM_SPECS.filter((p) => p.section === sec.id),
 }));
 
 export class RolandS7xxEnginePanel {
   constructor(container, bridge, options = {}) {
     this.bridge = bridge;
     this.lcd = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init S7xx Patch',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'roland_s7xx_synth',
@@ -55,22 +61,29 @@ export class RolandS7xxEnginePanel {
       defaultPresetName: 'Init S7xx Patch',
       tabs: [{ id: 's7xx', label: 'S-7xx Panel', labelEs: 'Panel S-7xx' }],
       onBuild: (shell) => {
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'S-7XX' });
         createKitStatusPill(shell.auxEl, { label: 'ROLAND S-7xx / S-5xx SAMPLER', lit: true });
         this.lcd = createKitLcdStrip(shell.stripEl, {
           lines: ['PATCH: INIT S7XX // 32 VOICES', 'TVF: 24dB LPF · TVA 4-STAGE ENV'],
         });
-        mountKitManifestSections(shell.getPane('s7xx'), shell.scope, this.bridge, S7XX_SECTIONS, {
+        mountKitBlockGroup(shell.getPane('s7xx'), shell.scope, this.bridge, S7XX_SECTIONS, {
           locale: shell.locale,
           context: shell.context,
           size: 'sm',
-          onParamInput: (_k, wire, spec) => {
+          onParamInput: (k, wire, spec) => {
             this.updateLcdStatus(spec.label, formatKitValue(spec, wire, shell.locale));
+            this.lcdApi?.onParamInput(k, wire, spec);
           },
         });
       },
-      onSync: () => {
+      onSync: (state) => {
         const pName = this.bridge.getPresetName?.() || 'Init S7xx Patch';
         this.lcd?.setLine(0, `PATCH: ${pName.toUpperCase()} // 32 VOICES`);
+        this.lcdApi?.syncFromState(state);
+      },
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -87,7 +100,11 @@ export class RolandS7xxEnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createRolandS7xxEnginePanel(container, bridge, options = {}) {

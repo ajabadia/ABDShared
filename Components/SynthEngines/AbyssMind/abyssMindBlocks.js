@@ -5,7 +5,9 @@
  */
 
 const LFO_SHAPES = ['Sine', 'Triangle', 'Square', 'Ramp Up', 'Ramp Dn', 'S&H', 'Glide'];
-const ENV_TRIGS = ['Key', 'LFO 1', 'LFO 2', 'Loop', 'Seq'];
+const ENV_TRIGS = ['Key', 'LFO 1', 'LFO 2', 'Loop', 'Sequence'];
+const VOICE_MODES = ['Poly', 'Unison 2', 'Unison 3', 'Unison 4', 'Unison 6', 'Unison 12', 'Mono', 'Mono 2', 'Mono 3', 'Mono 4', 'Mono 6', 'Poly 6', 'Poly 8'];
+const NOTE_PRIORITIES = ['Lowest', 'Highest', 'Last'];
 const PM_SOURCES = ['LFO 1', 'LFO 2', 'ENV 1', 'ENV 2', 'ENV 3', 'LFO 1 Uni', 'LFO 2 Uni'];
 const PWM_SOURCES = ['Manual', 'LFO 1', 'LFO 2', 'ENV 1', 'ENV 2', 'ENV 3'];
 const PORTA_MODES = ['Normal', 'Fingered', 'Fix-Rate', 'Fix-Fing', 'Exp', 'Exp-Fing', 'Fixed+2', 'Fixed-2', 'Fixed+5', 'Fixed-5'];
@@ -18,7 +20,13 @@ const envInst = (id, label, fullTitle, kA, kD, kS, kR, kTrig, defs) => ({
     { key: kS, role: 'continuous', label: 'S', labelEs: 'Sosten', min: 0, max: 1, defaultValue: defs[2] },
     { key: kR, role: 'continuous', label: 'R', labelEs: 'Relevo', unit: 's', min: 0.01, max: 8, log: true, defaultValue: defs[3] },
   ],
-  expanded: [{ key: kTrig, role: 'select', label: 'Trigger', labelEs: 'Disparo', defaultValue: 0, choices: ENV_TRIGS }],
+  expanded: [
+    { key: `${id}AttackCurve`, role: 'continuous', label: 'Atk Curv', labelEs: 'Curva A', min: 0, max: 1, defaultValue: 0.5 },
+    { key: `${id}DecayCurve`, role: 'continuous', label: 'Dec Curv', labelEs: 'Curva D', min: 0, max: 1, defaultValue: 0.5 },
+    { key: `${id}SustainCurve`, role: 'continuous', label: 'Sus Curv', labelEs: 'Curva S', min: 0, max: 1, defaultValue: 0.5 },
+    { key: `${id}ReleaseCurve`, role: 'continuous', label: 'Rel Curv', labelEs: 'Curva R', min: 0, max: 1, defaultValue: 0.5 },
+    { key: kTrig, role: 'select', label: 'Trigger', labelEs: 'Disparo', defaultValue: 0, choices: ENV_TRIGS },
+  ],
 });
 
 export const ABYSSMIND_BLOCK_ROWS = Object.freeze([
@@ -36,6 +44,7 @@ export const ABYSSMIND_BLOCK_ROWS = Object.freeze([
             ],
             expanded: [
               { key: 'lfo1Shape', role: 'select', label: 'Wave', labelEs: 'Onda', defaultValue: 0, choices: LFO_SHAPES },
+              { key: 'lfo1Delay', role: 'continuous', label: 'Delay', labelEs: 'Retardo', min: 0, max: 1, defaultValue: 0 },
               { key: 'lfo1Bipolar', role: 'boolean', label: 'Bipolar', labelEs: 'Bipolar', defaultValue: 1 },
               { key: 'lfo1ArpSync', role: 'boolean', label: 'Arp Sync', labelEs: 'Sync Arp', defaultValue: 0 },
             ],
@@ -48,6 +57,7 @@ export const ABYSSMIND_BLOCK_ROWS = Object.freeze([
             ],
             expanded: [
               { key: 'lfo2Shape', role: 'select', label: 'Wave', labelEs: 'Onda', defaultValue: 0, choices: LFO_SHAPES },
+              { key: 'lfo2Delay', role: 'continuous', label: 'Delay', labelEs: 'Retardo', min: 0, max: 1, defaultValue: 0 },
               { key: 'lfo2Bipolar', role: 'boolean', label: 'Bipolar', labelEs: 'Bipolar', defaultValue: 1 },
               { key: 'lfo2ArpSync', role: 'boolean', label: 'Arp Sync', labelEs: 'Sync Arp', defaultValue: 0 },
             ],
@@ -60,10 +70,13 @@ export const ABYSSMIND_BLOCK_ROWS = Object.freeze([
           {
             id: 'poly', label: 'POLY', fullTitle: 'Poly / Drift',
             basic: [
+              { key: 'unisonDetune', role: 'continuous', label: 'Detune', labelEs: 'Desafin.', min: 0, max: 1, defaultValue: 0 },
               { key: 'voiceDrift', role: 'continuous', label: 'V-Drift', labelEs: 'Deriva Voz', min: 0, max: 1, defaultValue: 0.08 },
               { key: 'paramDrift', role: 'continuous', label: 'P-Drift', labelEs: 'Deriva Filt', min: 0, max: 1, defaultValue: 0.05 },
             ],
             expanded: [
+              { key: 'voiceMode', role: 'select', label: 'Voice Mode', labelEs: 'Modo Voz', defaultValue: 0, choices: VOICE_MODES },
+              { key: 'notePriority', role: 'choice', label: 'Priority', labelEs: 'Prioridad', defaultValue: 0, choices: NOTE_PRIORITIES },
               { key: 'triggerMode', role: 'select', label: 'Trigger', labelEs: 'Disparo', defaultValue: 0, choices: ['Mono', 'Retrig', 'Legato', 'One-shot'] },
               { key: 'driftRate', role: 'continuous', label: 'Drift Rate', labelEs: 'Tasa Deriva', min: 0, max: 1, defaultValue: 0.25 },
             ],
@@ -146,12 +159,12 @@ export const ABYSSMIND_BLOCK_ROWS = Object.freeze([
           { key: 'vcfKeyTrack', role: 'continuous', label: 'KYBD', labelEs: 'Seg. Tecla', min: 0, max: 1, defaultValue: 0.25 },
         ],
         expanded: [
-          { key: 'vcfModel', role: 'choice', label: 'Model', labelEs: 'Modelo VCF', defaultValue: 0, choices: ['DM12', 'Moog', 'K35'] },
+          { key: 'vcfModel', role: 'choice', label: 'Model', labelEs: 'Modelo VCF', defaultValue: 0, choices: ['DM12', 'Moog', 'Korg'] },
           { key: 'vcfVoicingMode', role: 'choice', label: 'Voicing', labelEs: 'Voicing', defaultValue: 0, choices: ['DM12', 'Juno-106'], when: { vcfModel: 0 } },
           { key: 'vcfMoogSubMode', role: 'choice', label: 'Moog Mode', labelEs: 'Modo Moog', defaultValue: 0, choices: ['LP', 'BP', 'HP'], when: { vcfModel: 1 } },
           { key: 'vcfKorgSubMode', role: 'choice', label: 'K35 Mode', labelEs: 'Modo K35', defaultValue: 0, choices: ['K35 LP', 'K35 HP'], when: { vcfModel: 2 } },
           { key: 'vcfOversample', role: 'choice', label: 'Oversample', labelEs: 'Sobremuestreo', defaultValue: 0, choices: ['1x', '2x', '4x'] },
-          { key: 'vcfPoleMode', role: 'choice', label: 'Slope', labelEs: 'Pendiente', defaultValue: 1, choices: ['24dB', '12dB'] },
+          { key: 'vcfPoleMode', role: 'choice', label: 'Slope', labelEs: 'Pendiente', defaultValue: 1, choices: ['2-Pole', '4-Pole'] },
           { key: 'vcfLfoSelect', role: 'choice', label: 'LFO Src', labelEs: 'LFO VCF', defaultValue: 0, choices: ['LFO 1', 'LFO 2'] },
           { key: 'drive', role: 'continuous', label: 'Drive', labelEs: 'Saturacion', min: 0, max: 1, defaultValue: 0.1 },
           { key: 'vcfEnvVel', role: 'continuous', label: 'Env Vel', labelEs: 'Vel. Env', min: 0, max: 1, defaultValue: 0 },

@@ -104,7 +104,13 @@ void MinMgCore::noteOn(int midiNote, float velocity01, float accent01) noexcept
         ++heldCount_;
     }
 
-    if (currentNote_ < 0)
+    // Una voz ya apagada no puede bloquear el disparo. En decayMode (one-shot) o
+    // cuando el release termino con la tecla aun pulsada, las dos envolventes estan
+    // en kIdle y el early-out de render devuelve silencio indefinidamente; un noteOn
+    // repetido sin note-off (step sequencer, retrigger de host) debe volver a sonar.
+    const bool sounding = ampEnv_.isActive() || filterEnv_.isActive();
+
+    if (currentNote_ < 0 || !sounding)
     {
         currentNote_ = note;
         velocity_ = std::clamp(velocity01, 0.0f, 1.0f) * (1.0f + std::clamp(accent01, 0.0f, 1.0f) * 0.15f);
@@ -149,6 +155,17 @@ void MinMgCore::allNotesOff() noexcept { reset(); }
 bool MinMgCore::render(float* outL, float* outR, int numSamples) noexcept
 {
     if (outL == nullptr || outR == nullptr || numSamples <= 0) return false;
+
+    // Reposo: con las dos envolventes inactivas el bloque es silencio, asi que no se
+    // avanzan VCOs, ladder, glide ni ruido. Es el 0 % CPU real del auto-sleep y se
+    // mantiene aunque queden teclas pulsadas: una voz apagada no suena, y noteOn
+    // vuelve a dispararla cuando el host reenvia la nota.
+    if (!ampEnv_.isActive() && !filterEnv_.isActive())
+    {
+        std::fill_n(outL, numSamples, 0.0f);
+        std::fill_n(outR, numSamples, 0.0f);
+        return false;
+    }
 
     const float note = currentNote_ < 0 ? 60.0f : static_cast<float>(currentNote_);
     const float keyOffset = params_.keyTrack * (note - 60.0f) * 0.025f + modWheel_ * 1.5f;

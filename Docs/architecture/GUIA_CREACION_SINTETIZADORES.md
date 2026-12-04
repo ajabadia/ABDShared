@@ -2,7 +2,7 @@
 
 > **Tipo:** Blueprint y estándar de ingeniería  
 > **Alcance:** Creación de nuevos sintetizadores, motores embebibles, efectos y aplicaciones de audio en la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-11-28` — actualizado con arquitectura compositiva Dual-Kit en `ABDShared` y frontales declarativos `UnitKit` / `Shells`)  
+> **Estado:** ✅ Vigente (`2026-12-01` — actualizado con arquitectura compositiva Dual-Kit, frontales declarativos `UnitKit`/`Shells`, núcleo DSP puro desacoplado de JUCE y portabilidad multi-plataforma Desktop/WASM/Raspberry Pi/MCU)  
 > **Purpose:** A comprehensive, reusable guide for creating new virtual synthesizers and audio applications in the ABD family (`ABDSynths`). Derived from hard-won lessons across **ABDMS2000**, **ABDEep**, **ABDCZ101**, **ABDJUNiO601**, **ABDAxionikVS**, **ABDNeural**, **ABDMCS48SE**, and **ABDMCX0X**, and standardized around the shared C++20 DSP modules and `UnitKit` WebUI architecture in `ABDShared`.
 
 ---
@@ -45,6 +45,7 @@ The agent will read the full document and apply its architecture patterns, anti-
 | §2 Project Structure | Starting a new synth project (copy the template) |
 | §3 Parameter Registry | Designing the parameter system (JSON schema → .gen artifacts) |
 | §4 DSP Engine | Implementing oscillators, filters, envelopes |
+| §4.9 Multi-Platform & Embedded | Decoupling from JUCE, `float32`, Raspberry Pi, MCU / M-VAVE FM-1 |
 | §5 Real-Time Safety | Auditing audio thread code |
 | §6 MIDI & SysEx | Implementing hardware communication |
 | §7 WebUI | Building the interface (registry-driven panels) |
@@ -442,21 +443,21 @@ Every ABD synthesizer plugin fulfills up to four functional roles:
 │  │  LCD)    │ │          │ │          │ │                   │  │
 │  └──────────┘ └──────────┘ └──────────┘ └───────────────────┘  │
 ├─────────────────────────────────────────────────────────────────┤
-│               C++ Plugin Layer (JUCE 8.0.12)                         │
+│          C++ Plugin Wrapper (JUCE 8.0.12 — Desktop only)        │
 │  ┌────────────────────────────────────────────────────────────┐ │
 │  │ PluginEditor (WebView host)  │  BridgeActions (IPC ↔ JS)  │ │
 │  ├────────────────────────────────────────────────────────────┤ │
-│  │                    PluginProcessor                         │ │
-│  │         (AudioProcessor, MIDI routing, state)              │ │
+│  │       PluginProcessor + SynthEngine (Thin JUCE Wrapper)    │ │
+│  │   (AudioProcessor, APVTS, AudioBuffer/MidiBuffer bridge)   │ │
 │  └────────────────────────────────────────────────────────────┘ │
 ├─────────────────────────────────────────────────────────────────┤
-│                    Core Engine (C++)                             │
+│         Pure Core Engine (`SynthEngineCore` — C++20, 0 JUCE)    │
 │  ┌─────────┐ ┌──────────┐ ┌───────────┐ ┌──────────────────┐  │
-│  │ Synth   │ │  Voice   │ │  MIDI     │ │   State /        │  │
-│  │ Engine  │ │ Manager  │ │ Processor │ │   Bank Manager   │  │
+│  │ Engine  │ │ Voice    │ │ Pure MIDI │ │ Flat Param Table │  │
+│  │ Core    │ │ Manager  │ │ & SysEx   │ │ & Patch Codec    │  │
 │  └─────────┘ └──────────┘ └───────────┘ └──────────────────┘  │
 │  ┌─────────────────────────────────────────────────────────┐   │
-│  │                       DSP Layer                          │   │
+│  │               Pure DSP Layer (`ABDShared`)               │   │
 │  │  Oscillators │ Filters │ Envelopes │ LFOs │ FX │ Extras │   │
 │  └─────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────┘
@@ -469,14 +470,17 @@ Every ABD synthesizer plugin fulfills up to four functional roles:
 | Windows | Standalone + VST3 | WebView2 |
 | macOS | Standalone + VST3 + AU | WKWebView |
 | Web | PWA (WASM AudioWorklet) | HTML/CSS/JS |
+| Linux ARM64 (Raspberry Pi 5 / Pi 4 / Pi 400 / Pi Zero 2 W) | Native headless binary (ALSA / JACK / PipeWire + RawMIDI) | Optional WebUI over local HTTP/WebSocket or hardware/MIDI control |
+| MCU / Bare-Metal (M-VAVE FM-1 `AC7911B`/`pi32v2` + `felucca-bsp`, Daisy Seed / STM32H7) | Native Classic-mode firmware (static memory, `float32`, scaled voices/FX) | Local screen/encoders + WebUI editor over USB-MIDI/SysEx/NRPN |
 
 ### 1.4 Technology Stack
 
-- **C++ Engine:** JUCE 8.0.12, C++20 (Single Source of Truth for all modes)
-- **UI:** WebView2/WKWebView (Vanilla HTML/CSS/JS with CSS Token Theming)
-- **Build:** CMake (no Projucer)
+- **DSP Core Engine (`SynthEngineCore`):** Pure C++20 without JUCE (Single Source of Truth for Desktop, WASM, Raspberry Pi, and MCU targets)
+- **Desktop Plugin Wrapper:** JUCE 8.0.12 (thin wrapper for VST3/AU/Standalone, APVTS, and WebView2/WKWebView)
+- **UI:** WebView2/WKWebView/Browser (Vanilla HTML/CSS/JS with CSS Token Theming)
+- **Build:** CMake (no Projucer) with a strict JUCE-free `<synth>_core_pure` library target
 - **WASM:** Emscripten → AudioWorklet with optimized HEAP
-- **Tests:** Vitest (UI & Contracts) + JUCE UnitTest (C++) + pluginval
+- **Tests:** Vitest (UI & Contracts) + JUCE UnitTest + Pure C++ smoke tests + pluginval
 
 ---
 
@@ -859,6 +863,69 @@ Al modelar o emular instrumentos inspirados en hardware comercial o vintage, rig
    - Centralizar todas las curvas del motor en un módulo aislado (`*Curves.h/.cpp` o `*ParamCodec.cpp`).
    - Lo no medido con certeza empírica se documenta explícitamente como `// sin medir` o estado nominal por diseño, prohibiendo inventar datos o asumir ceros silenciosos.
 
+### 4.9 Portabilidad Multi-Plataforma y Desacoplamiento de JUCE (Desktop, WASM, Raspberry Pi y MCU / M-VAVE FM-1)
+
+Todo sintetizador nuevo o en refactorización debe poder compilarse y ejecutarse fuera de JUCE para cubrir cuatro familias de destino desde una única base de código C++20: **Desktop (VST3/AU/Standalone)**, **Web (WASM/AudioWorklet)**, **SBC Linux ARM64 (Raspberry Pi 5 / Pi 4 / Pi 400 / Pi Zero 2 W)** y **MCUs bare-metal (p. ej. M-VAVE FM-1 `AC7911B`/`pi32v2` sobre `felucca-bsp`, Daisy Seed / STM32H7)**.
+
+#### 4.9.1 Regla del Wrapper Fino (`SynthEngineCore` puro vs. Wrapper JUCE)
+
+JUCE es estrictamente una capa de presentación y hosting de plugin en escritorio, nunca una dependencia del motor sonoro.
+
+- **Prohibido en el núcleo puro:** ni `SynthEngineCore`, ni las voces, moduladores, arpegiadores, capa de efectos (`FXBase`/`FXEngine`), `CalibrationSpec` puro ni los códecs binarios de patches pueden incluir `<JuceHeader.h>` ni usar tipos `juce::*` (`AudioBuffer`, `MidiBuffer`, `APVTS`, `Array`, `SpinLock`, `CriticalSection`, `String`, `var`, `LinearSmoothedValue`).
+- **Frontera de datos en C++ puro:**
+  - **Audio:** vista plana estéreo (`float* left`, `float* right`, `int numSamples`).
+  - **MIDI:** estructura POD trivialmente copiable (`struct MidiEvent { uint8_t data[3]; uint8_t size; int sampleOffset; };`).
+  - **Parámetros:** array plano `float` indexado en $O(1)$ por `ParameterIndex` (el mismo enum generado en `ParameterRegistry.gen.h`); el códec de patches hardware (`PatchByteCodec`) escribe directamente sobre este array sin requerir `APVTS`.
+  - **Sincronización/Smoothing:** primitivas estándar C++ (`std::atomic_flag` para locks si fueran inevitables en control, smoothers propios de 10 líneas sin `juce::LinearSmoothedValue`).
+- **Compatibilidad intacta con Desktop y `ABDMCX0X`:** el wrapper `SynthEngine` de JUCE conserva su API pública exacta (`prepare`, `updateParameters(APVTS&)`, `processBlock(AudioBuffer<float>&, MidiBuffer&)`, telemetría `juce::var` y serialización XML) delegando en `SynthEngineCore`. Cero ruptura con VST3/AU/Standalone, Calibration Lab ni hosts multimotor.
+- **Compuerta CMake obligatoria:** todo repositorio declara en `DspSources.cmake` una lista pura (`<SYNTH>_PURE_CORE_SOURCES`) y un target librería `<synth>_core_pure` **sin ningún directorio de inclusión de JUCE** en `target_include_directories`, acompañado de un smoke test en C++ estándar. Cualquier `#include <JuceHeader.h>` accidental rompe la compilación inmediatamente.
+
+#### 4.9.2 Precisión numérica (`float32` vs. `double` sin perder resolución en VST)
+
+- **Bus de audio:** siempre en `float32` (~144 dB de rango dinámico, estándar de VST3/AU, ALSA/JACK y AudioWorklet).
+- **Prohibido hardcodear `double` en el *hot path* por muestra:** en MCUs con FPU hardware de precisión simple (como el núcleo `pi32v2` del JieLi `AC7911B` en el M-VAVE FM-1 o Cortex-M4F), cualquier operación en `double` se emula por software y multiplica el coste de CPU por muestra.
+- **Alias de precisión obligatorio:**
+
+```cpp
+#if defined(ABD_EMBEDDED_FLOAT32)
+using PhaseReal = float;
+#else
+using PhaseReal = double;
+#endif
+```
+
+  - En **PC / Mac / Raspberry Pi ARM64** (FPU `double` hardware): `PhaseReal` es `double`, garantizando **cero pérdida de resolución bit a bit** respecto a los VST actuales.
+  - En **MCU / perfil embebido** (`ABD_EMBEDDED_FLOAT32=1`): `PhaseReal` compila como `float`.
+  - **Acumuladores de fase de osciladores:** para osciladores nuevos o migrados se prefiere un acumulador entero de **32 bits (`uint32_t`)**, que ofrece 32 bits reales de resolución de fase (superior a los 24 bits de mantisa de `float32`), *wrap-around* gratuito por desbordamiento y rendimiento óptimo en todas las arquitecturas.
+- **Trascendentes y denormales:** usar aproximaciones polinómicas o LUTs generadas propias de `ABDShared::DspCore` (`fastTanh`, `fastExp2`, etc.) en lugar de `std::exp`/`std::pow`/`std::tanh` de `libm` por muestra, y aplicar prevención explícita de denormales en el algoritmo (no depender únicamente de `juce::ScopedNoDenormals`, ausente en WASM y bare-metal).
+
+#### 4.9.3 Requisitos para Freestanding y Memoria Acotada (MCU / M-VAVE FM-1)
+
+- **Sin excepciones ni RTTI:** el núcleo puro debe compilar limpiamente con `-fno-exceptions -fno-rtti` (prohibido `dynamic_cast`, `throw`/`try`/`catch`, `std::iostream` y `std::string` en la ruta de audio y parámetros).
+- **Cero heap dinámico bajo `ABD_EMBEDDED_STATIC`:** todos los buffers de bloque, LFOs, secuenciador de control, voces y líneas de delay deben residir en `std::array` estáticos acotados en tiempo de compilación (sin `std::vector`, `std::unique_ptr` en tiempo de ejecución ni `malloc`/`new`), permitiendo encajar en presupuestos estrictos como los **~512 KB de SRAM sin SDRAM** del M-VAVE FM-1 (`AC7911B`).
+- **Presupuesto de Flash XIP (p. ej. 1 MB en FM-1):** wavetables, tablas DWGS y LUTs deben marcarse `const`/`constexpr` para ejecutarse o leerse directamente desde Flash XIP sin copiarse a SRAM, usando representación compacta (`int16_t` / Q15) cuando el tamaño en Flash sea crítico.
+- **Control-rate y escalabilidad de filtros:** envolventes, LFOs, deriva térmica (`DriftEngine`), cálculo de coeficientes y matriz de modulación deben poder ejecutarse a *control-rate* (cada 16–32 muestras) bajo perfil embebido, y los filtros avanzados / oversampling (2×/4× en VCF) deben poder desactivarse en compilación (p. ej. modo Clásico `DEEP_TARGET_MODEL=0`).
+- **Ergonomía en hardware compacto:** en dispositivos de bolsillo con pocos controles físicos (como el FM-1), el firmware expone macros y páginas esenciales en pantalla/encoders locales y delega la edición profunda en nuestra WebUI externa vía **USB-MIDI / SysEx / NRPN**.
+
+#### 4.9.4 Matriz de Perfiles de Compilación Estándar
+
+| Perfil / Destino | Wrapper / Runtime | Modo | Voces (`ABD_NUM_VOICES`) | Precisión (`PhaseReal`) | Memoria (`ABD_EMBEDDED_STATIC`) | Perfil FX (`ABD_FX_PROFILE`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Desktop (Windows / macOS x64/ARM64)** | Wrapper JUCE (VST3/AU/Standalone) | Completo | 12+ | `double` (`float32` audio) | Dinámica en `prepare()` | `FULL` (4 slots / catálogo completo) |
+| **Web (WASM / AudioWorklet)** | `<synth>_core_pure` (sin shims JUCE) | Completo | 12+ | `double` o `uint32_t` | Pre-alocada en `prepare()` | `FULL` |
+| **SBC Linux ARM64 (Raspberry Pi 5, Pi 4 / Pi 400, Pi Zero 2 W)** *(1)* | `<synth>_core_pure` nativo (ALSA / JACK / PipeWire + RawMIDI) | Completo | 12+ | `double` (ARM64 NEON + FPU) | Pre-alocada en `prepare()` | `FULL` |
+| **MCU / Bare-Metal (M-VAVE FM-1 `AC7911B` + `felucca-bsp` / `pi32v2-llvm`; Daisy Seed / STM32H7)** | `<synth>_core_pure` sobre BSP (`-fno-exceptions -fno-rtti`) | **Clásico** (`DEEP_TARGET_MODEL=0`) | **4–6** | `float` (`ABD_EMBEDDED_FLOAT32=1`) + fase `uint32_t` | **Estática (`1`)**, 0 heap | `CLASSIC_LITE` (1–2 FX ligeros en `int16`/Q15, p. ej. BBD Chorus + Delay/Reverb compacto) o `NONE` |
+
+> *(1) Nota sobre Raspberry Pi:* **Pi 5, Pi 4 / Pi 400 y Pi Zero 2 W** (quad-core ARM64 Cortex-A53/A72/A76) ejecutan el perfil completo con solvencia. Una **Pi Zero 1** (single-core ARMv6 de 32 bits) debe tratarse con perfil recortado en voces y FX.
+
+#### 4.9.5 Checklist de Cumplimiento Multi-Plataforma
+
+- [ ] Target `<synth>_core_pure` en CMake compilando **sin** rutas de inclusión de JUCE y con smoke test en C++ estándar pasando.
+- [ ] Compilación verificada con `-fno-exceptions -fno-rtti` y perfil embebido (`ABD_EMBEDDED_FLOAT32=1`, `ABD_EMBEDDED_STATIC=1`, `ABD_FX_PROFILE=CLASSIC_LITE`).
+- [ ] Cero pérdida de resolución en Desktop: `PhaseReal` resuelto a `double` por defecto en PC/Mac/Pi y tests de paridad/regresión VST en verde.
+- [ ] Cero dependencias de `juce::ScopedNoDenormals` como único mecanismo anti-denormales; limpieza explícita en filtros/feedbacks.
+- [ ] Buffers FX y tablas en Flash acotados por perfil (`FULL` / `CLASSIC_LITE` / `NONE`) para no desbordar SRAM ni Flash XIP en MCU.
+
 ---
 
 ## 5. Real-Time Audio Safety
@@ -1023,6 +1090,7 @@ Toda interfaz nueva o migrada en la suite se construye sobre el sistema comparti
 - **Cero colores literales (`0 #hex`, `0 rgb/rgba`):** Prohibidos fuera de `ABDShared/Assets/styles/tokens/*.css` y `themes/*.css`.
 - **Separación estricta de superficies LCD:** Todo bloque tipo pantalla usa `.abd-kit-lcd` / `createKitLcdStrip` (`--color-lcd-bg`, `--color-lcd-text`, `--color-lcd-border`); jamás `--color-text-main` sobre fondo LCD.
 - **Protección del puente y aislamiento UI:** Toda escritura al motor pasa por `safeSetBridgeParam` (bloquea `NaN`/`Infinity`) y el renderizado/sincronización se ejecuta dentro de `runUnitBoundary`.
+- **Protección contra selección accidental de texto (`user-select: none`):** Toda la interfaz del sintetizador (`body`, chasis, paneles, knobs, faders, cables y pads) debe declarar `user-select: none; -webkit-user-select: none;` para que los arrastres rápidos de ratón nunca seleccionen etiquetas ni interfieran con la manipulación de controles o cables. Restaurar `user-select: text; -webkit-user-select: text;` únicamente en `input`, `textarea`, `[contenteditable="true"]` y editores de código embebidos (p. ej. Monaco).
 
 #### Los 4 Arquetipos de Aplicación en `ABDSynths` y su Carcasa Correspondiente
 

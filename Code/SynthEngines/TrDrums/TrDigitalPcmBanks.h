@@ -19,26 +19,27 @@ public:
     static constexpr int kHatMuteGroup = 1;
     static constexpr int kWhistleMuteGroup = 2;
 
-    TrDigitalPcmBanks();
-    ~TrDigitalPcmBanks();
-    TrDigitalPcmBanks(TrDigitalPcmBanks&&) noexcept;
-    TrDigitalPcmBanks& operator=(TrDigitalPcmBanks&&) noexcept;
+    using PadTable = std::array<float, kMaxFrames>;
+    using ModelTable = std::array<PadTable, kPadCount>;
+    using PcmTable = std::array<ModelTable, kModelCount>;
+
+    TrDigitalPcmBanks() = default;
+    ~TrDigitalPcmBanks() = default;
+    TrDigitalPcmBanks(TrDigitalPcmBanks&&) noexcept = default;
+    TrDigitalPcmBanks& operator=(TrDigitalPcmBanks&&) noexcept = default;
     TrDigitalPcmBanks(const TrDigitalPcmBanks&) = delete;
     TrDigitalPcmBanks& operator=(const TrDigitalPcmBanks&) = delete;
 
+    /** Comparte (o construye una vez) el banco inmutable de la frecuencia dada. No es RT: no llamar con audio sonando. */
     void prepare(double sampleRate) noexcept;
     void reset() noexcept;
     void trigger(int model, int pad, float level, float rate, int muteGroup) noexcept;
     [[nodiscard]] bool render(float* out, int numSamples) noexcept;
     [[nodiscard]] bool isIdle() const noexcept;
     [[nodiscard]] int activeVoiceCount() const noexcept;
+    [[nodiscard]] const float* padData(int model, int pad) const noexcept;
 
 private:
-    void generate707(double sr) noexcept;
-    void generate727(double sr) noexcept;
-    void generate505(double sr) noexcept;
-    void generate626(double sr) noexcept;
-
     struct Voice
     {
         const float* data { nullptr };
@@ -49,9 +50,8 @@ private:
         bool active { false };
     };
 
-    using PcmTable = std::array<std::array<std::array<float, kMaxFrames>, kPadCount>, kModelCount>;
-    std::unique_ptr<PcmTable> pcm_;
+    // Tabla inmutable compartida por todas las instancias de la misma frecuencia de muestreo.
+    std::shared_ptr<const PcmTable> pcm_;
     std::array<Voice, kMaxVoices> voices_ {};
-    double sampleRate_ { 44100.0 };
 };
 } // namespace abd::trdrums

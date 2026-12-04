@@ -71,7 +71,6 @@ export function bindDownloadClick(downloadBtn, getBackend) {
 
 export function bindAboutDialogListeners(dialog) {
   dialog.rootEl.querySelectorAll('.abd-btn-about-close').forEach((btn) => btn.addEventListener('click', () => dialog.close()));
-  dialog.rootEl.addEventListener('click', (e) => { if (e.target === dialog.rootEl) dialog.close(); });
   dialog.rootEl.querySelector('.abd-btn-check-updates')?.addEventListener('click', () => dialog.checkForUpdates());
   dialog.retryBtn?.addEventListener('click', () => dialog.checkForUpdates());
 

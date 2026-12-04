@@ -13,7 +13,16 @@
 #include "DspCore/NeuronVS/NeuronCalibration.h"
 #include "DspEffects/DspNeuronSilverFilter.h"
 #include "DspEffects/DspNeuronSilverRack.h"
+#ifndef ABDAXIONIKVS_FX_PROFILE
+#ifdef AXIONIK_TARGET_MODEL
+#define ABDAXIONIKVS_FX_PROFILE AXIONIK_TARGET_MODEL
+#else
+#define ABDAXIONIKVS_FX_PROFILE 2
+#endif
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 1
 #include "DspEffects/DspAxionikPlusVoiceFilter.h"
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -64,7 +73,9 @@ public:
     r2FreeEnv_.setSampleRate(sampleRate_);
     free4L4TEnv_.setSampleRate(sampleRate_);
     filter_.setSampleRate(sampleRate_);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plusFilter_.setSampleRate(sampleRate_);
+#endif
   }
 
   void setCalibrationConfig(const NeuronCalibrationConfig &cfg) noexcept {
@@ -115,7 +126,7 @@ public:
         -4.6f / std::max(1.0f, static_cast<float>(0.0035 * sampleRate_)));
 
     // Reiniciar y disparar envolventes desde cero y limpiar el filtro
-    slicerPhase_ = 0.0;
+    slicerPhase_ = static_cast<abd::synth::PhaseReal>(0.0);
     ampEnv_.reset();
     r2AmpEnv_.reset();
     filterEnv_.reset();
@@ -133,11 +144,18 @@ public:
     r2FreeEnv_.trigger(velocity);
     free4L4TEnv_.trigger(velocity);
     filter_.reset();
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     plusFilter_.reset();
+#endif
   }
 
   void setUsePlusFilter(bool usePlus) noexcept {
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     usePlusFilter_ = usePlus;
+#else
+    (void)usePlus;
+    usePlusFilter_ = false;
+#endif
   }
 
   void setResynatorEnabled(int resynator, bool enabled) noexcept {
@@ -229,11 +247,11 @@ public:
 
   /// Generador determinista de las 12 formas de onda de LFO de Hartmann Neuron
   /// (FUN_10044884 / neuron-lfos.pdf)
-  static float evaluateLfoWaveform(int wave, double phase) noexcept {
-    constexpr double twoPi = 6.28318530717958647692;
-    double p = phase / twoPi;
+  static float evaluateLfoWaveform(int wave, abd::synth::PhaseReal phase) noexcept {
+    constexpr auto twoPi = static_cast<abd::synth::PhaseReal>(6.28318530717958647692);
+    abd::synth::PhaseReal p = phase / twoPi;
     p -= std::floor(p);
-    return abd::dsp::DspNeuronLfoTables::readInterpolated(wave, p * 8192.0);
+    return abd::dsp::DspNeuronLfoTables::readInterpolated(wave, static_cast<double>(p) * 8192.0);
   }
 
   /// Renderiza un bloque de 128 muestras para esta voz en el acumulador estéreo
@@ -252,7 +270,9 @@ public:
     if (filterType != lastFilterType_) {
       lastFilterType_ = filterType;
       filter_.reset();
+#if ABDAXIONIKVS_FX_PROFILE >= 1
       plusFilter_.reset();
+#endif
     }
 
     auto fMode = static_cast<abd::dsp::DspNeuronSilverFilter::Mode>(
@@ -392,11 +412,15 @@ public:
                          : 0.0f;
       float dynCutoffNorm = std::clamp(
           baseCutoffNorm + envMod + freeCutMod + keyMod + velMod, 0.0f, 1.0f);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
       if (usePlusFilter_) {
         plusFilter_.setParameters(fMode, dynCutoffNorm, filterReso, 0.0f);
       } else {
         filter_.setParameters(fMode, dynCutoffNorm, filterReso, 0.0f);
       }
+#else
+      filter_.setParameters(fMode, dynCutoffNorm, filterReso, 0.0f);
+#endif
 
       // 1. Renderizar motores R1 y R2 con sus respectivas envolventes de
       // amplitud y modulación de tono FreeEnv ([38..40], [118..120])
@@ -473,10 +497,12 @@ public:
       float slicerModL = 1.0f;
       float slicerModR = 1.0f;
       if (slicerType > 0 && slicerDepth > 0.001f) {
-        double phaseInc = 6.28318530717958647692 * slicerRateHz / sampleRate_;
+        constexpr auto kSlicerTwoPi = static_cast<abd::synth::PhaseReal>(6.28318530717958647692);
+        auto phaseInc = static_cast<abd::synth::PhaseReal>(
+            (6.28318530717958647692 * static_cast<double>(slicerRateHz)) / sampleRate_);
         slicerPhase_ += phaseInc;
-        if (slicerPhase_ >= 6.28318530717958647692)
-          slicerPhase_ -= 6.28318530717958647692;
+        if (slicerPhase_ >= kSlicerTwoPi)
+          slicerPhase_ -= kSlicerTwoPi;
         float lfoVal = evaluateLfoWaveform(slicerWave, slicerPhase_);
 
         if (slicerType == 1) { // 2D (Vertical Chop)
@@ -497,7 +523,11 @@ public:
       float filteredR = mixedR;
       if (blenderType != 1 && filterType >= 0) {
         float monoSum = (mixedL + mixedR) * 0.5f;
+#if ABDAXIONIKVS_FX_PROFILE >= 1
         float fOut = usePlusFilter_ ? plusFilter_.process(monoSum) : filter_.process(monoSum);
+#else
+        float fOut = filter_.process(monoSum);
+#endif
         filteredL = fOut;
         filteredR = fOut;
       }
@@ -642,7 +672,7 @@ private:
 
   float basePhaseStep_{1.0f};
   float phaseStep_{1.0f};
-  double slicerPhase_{0.0};
+  abd::synth::PhaseReal slicerPhase_{static_cast<abd::synth::PhaseReal>(0.0)};
   int lastFilterType_{-1};
   bool r1Enabled_{true};
   bool r2Enabled_{true};
@@ -694,7 +724,9 @@ private:
   float lastOutL_{0.0f};
   float lastOutR_{0.0f};
   NeuronFilter filter_;
+#if ABDAXIONIKVS_FX_PROFILE >= 1
   DspAxionikPlusVoiceFilter plusFilter_{};
+#endif
   bool usePlusFilter_{false};
   NeuronCalibrationConfig calib_{};
 };

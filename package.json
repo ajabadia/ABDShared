@@ -9,6 +9,8 @@
     "./styles/core": "./Assets/styles/core.css",
     "./styles/*": "./Assets/styles/*",
     "./themes/*": "./Assets/styles/themes/*",
+    "./rack-kit": "./Styles/rack-kit/index.css",
+    "./rack-kit/*": "./Styles/rack-kit/*",
     "./contracts": {
       "types": "./Contracts/index.d.ts",
       "default": "./Contracts/index.js"

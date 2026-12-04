@@ -4,7 +4,7 @@
  * Strictly < 200 lines. 0 overrides (skin 'ms2000' estándar).
  */
 
-import { UnitEngineShell, createKitStatusPill } from '../../UnitKit/index.js';
+import { UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitStatusPill } from '../../UnitKit/index.js';
 import { registerEnginePanel } from '../enginePanelRegistry.js';
 import { Mcs48VoiceView } from './mcs48VoiceView.js';
 import { Mcs48MatrixView } from './mcs48MatrixView.js';
@@ -15,6 +15,10 @@ export class Mcs48EnginePanel {
     this.options = options;
     this.voiceView = null;
     this.matrixView = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init',
+    });
 
     const showHeader = options.showHeaderBar !== false && !options.hideHeader;
     this.shell = new UnitEngineShell(container, bridge, {
@@ -30,12 +34,14 @@ export class Mcs48EnginePanel {
       onSync: (state) => {
         this.voiceView?.sync(state);
         this.matrixView?.sync(state);
+        this.lcdApi?.syncFromState(state);
       },
       onParamVisual: (key, value) => this.voiceView?.setParamVisual(key, value),
       onModulation: (key, normDelta) => this.voiceView?.setModulation(key, normDelta),
       onDestroyChildren: () => {
         this.voiceView?.destroy(); this.voiceView = null;
         this.matrixView?.destroy(); this.matrixView = null;
+        this.lcdApi?.destroy(); this.lcdApi = null;
       },
     });
 
@@ -44,7 +50,8 @@ export class Mcs48EnginePanel {
   }
 
   _buildContent(shell) {
-    const opts = { locale: shell.locale, context: shell.context };
+    this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'MCS-48' });
+    const opts = { locale: shell.locale, context: shell.context, onParamInput: this.lcdApi.onParamInput };
     createKitStatusPill(shell.auxEl, { label: 'INTEL 8048 / 8049 · 8-BIT DAC', lit: true });
 
     const resetHandler = this.bridge?.resetCpu || this.bridge?.reset || this.bridge?.resetMachine;
@@ -70,7 +77,11 @@ export class Mcs48EnginePanel {
   resetMatrix() { this.matrixView?.resetMatrix(); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createMcs48EnginePanel(container, bridge, options = {}) {

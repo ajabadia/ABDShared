@@ -25,13 +25,19 @@
 
 #pragma once
 
-#include "DspCore/DspCore.h"
 #include <algorithm>
 #include <cmath>
 #include <vector>
 
 namespace abd::dsp
 {
+
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T decimClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
 
 class DspDecimDelay
 {
@@ -76,43 +82,43 @@ public:
         svfLowL_ = svfLowR_ = svfBandL_ = svfBandR_ = svfHighL_ = svfHighR_ = 0.0f;
     }
 
-    void setMixNorm(float norm) noexcept { mix_ = std::clamp(norm, 0.0f, 1.0f); }
+    void setMixNorm(float norm) noexcept { mix_ = decimClamp(norm, 0.0f, 1.0f); }
     void setTimeNorm(float norm) noexcept
     {
-        timeMs_ = std::clamp(norm, 0.0f, 1.0f);
+        timeMs_ = decimClamp(norm, 0.0f, 1.0f);
         updateDelaySamples();
     }
     void setDownSampleNorm(float norm) noexcept
     {
-        downSamp_ = std::clamp(norm, 0.0f, 1.0f);
+        downSamp_ = decimClamp(norm, 0.0f, 1.0f);
         updateDecimParams();
     }
     void setFactorLNorm(float norm) noexcept
     {
-        factorL_ = std::clamp(static_cast<int>(norm * 8.99f), 0, 8);
+        factorL_ = decimClamp(static_cast<int>(norm * 8.99f), 0, 8);
         updateDelaySamples();
     }
     void setFactorRNorm(float norm) noexcept
     {
-        factorR_ = std::clamp(static_cast<int>(norm * 8.99f), 0, 8);
+        factorR_ = decimClamp(static_cast<int>(norm * 8.99f), 0, 8);
         updateDelaySamples();
     }
     void setBitReduceNorm(float norm) noexcept
     {
-        bitReduce_ = std::clamp(norm, 0.0f, 1.0f);
+        bitReduce_ = decimClamp(norm, 0.0f, 1.0f);
         updateDecimParams();
     }
-    void setCutoffNorm(float norm) noexcept { cutoff_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setResonanceNorm(float norm) noexcept { resonance_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setFilterType(int type) noexcept { filterType_ = std::clamp(type, 0, 3); }
-    void setFilterTypeNorm(float norm) noexcept { filterType_ = std::clamp(static_cast<int>(norm * 3.99f), 0, 3); }
-    void setFeedLNorm(float norm) noexcept { feedL_ = std::clamp(norm, 0.0f, 1.0f); }
-    void setFeedRNorm(float norm) noexcept { feedR_ = std::clamp(norm, 0.0f, 1.0f); }
+    void setCutoffNorm(float norm) noexcept { cutoff_ = decimClamp(norm, 0.0f, 1.0f); }
+    void setResonanceNorm(float norm) noexcept { resonance_ = decimClamp(norm, 0.0f, 1.0f); }
+    void setFilterType(int type) noexcept { filterType_ = decimClamp(type, 0, 3); }
+    void setFilterTypeNorm(float norm) noexcept { filterType_ = decimClamp(static_cast<int>(norm * 3.99f), 0, 3); }
+    void setFeedLNorm(float norm) noexcept { feedL_ = decimClamp(norm, 0.0f, 1.0f); }
+    void setFeedRNorm(float norm) noexcept { feedR_ = decimClamp(norm, 0.0f, 1.0f); }
     void setDecimatePre(bool pre) noexcept { decimatePre_ = pre; }
 
     void setParameter(int index, float value) noexcept
     {
-        const float val = std::clamp(value, 0.0f, 1.0f);
+        const float val = decimClamp(value, 0.0f, 1.0f);
         switch (index)
         {
             case 0:
@@ -174,10 +180,10 @@ public:
 
         // SVF filter coefficients con límite estable de frecuencia y guarda numérica
         float freqHz            = 30.0f * std::pow(666.0f, cutoff_);
-        freqHz                  = std::clamp(freqHz, 20.0f, static_cast<float>(sampleRate_ * 0.45));
+        freqHz                  = decimClamp(freqHz, 20.0f, static_cast<float>(sampleRate_ * 0.45));
         constexpr double kTwoPi = 6.28318530717958647692;
         const float wd          = static_cast<float>(kTwoPi * freqHz / sampleRate_);
-        const float gCoeff      = std::tan(std::clamp(wd * 0.5f, 0.0001f, 1.55f));
+        const float gCoeff      = std::tan(decimClamp(wd * 0.5f, 0.0001f, 1.55f));
         float rCoeff            = 1.0f / std::max(1.0f - resonance_ * 0.95f, 0.01f);
         const float maxR        = 2.0f / std::max(gCoeff, 0.001f);
         rCoeff                  = std::min(rCoeff, maxR);
@@ -286,8 +292,8 @@ private:
         const float baseMs = 5.0f + 480.0f * (timeMs_ * timeMs_);
         const int maxDelaySamples           = static_cast<int>(bufL_.size());
 
-        delaySamplesL_ = static_cast<int>(sampleRate_ * baseMs / 1000.0 * factorTab[std::clamp(factorL_, 0, 8)]);
-        delaySamplesR_ = static_cast<int>(sampleRate_ * baseMs / 1000.0 * factorTab[std::clamp(factorR_, 0, 8)]);
+        delaySamplesL_ = static_cast<int>(sampleRate_ * baseMs / 1000.0 * factorTab[decimClamp(factorL_, 0, 8)]);
+        delaySamplesR_ = static_cast<int>(sampleRate_ * baseMs / 1000.0 * factorTab[decimClamp(factorR_, 0, 8)]);
 
         if (maxDelaySamples > 1)
         {

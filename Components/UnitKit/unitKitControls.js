@@ -7,6 +7,7 @@
 import { resolveUnitContext } from './unitKitRegistry.js';
 import { createKitCard } from './unitKitCards.js';
 import { mountKitFader, mountKitNumberBox, mountKitHardwareSwitch } from './unitKitExtendedControls.js';
+import { mountKitRockerSwitch } from './unitKitRockerSwitch.js';
 import {
   formatKitValue, getSpecDefault, kitNormToRaw, kitRoundSym,
   kitSpecToNorm, resolveSpecKey, resolveSpecLabel, safeSetBridgeParam,
@@ -104,13 +105,10 @@ export function mountKitSelect(host, scope, bridge, spec, options = {}) {
     typeof c === 'object' ? { value: c.value ?? idx, label: locale === 'es' ? (c.labelEs || c.label) : c.label, note: c.note } : { value: idx, label: String(c) }
   ));
   const sel = new SelectCtor(cell, {
-    id: spec.domId, label: resolveSpecLabel(spec, locale, options.t), skin: ctx.skin, options: optsList.map((o) => (o.note ? { label: o.label, note: o.note } : o.label)),
+    id: spec.domId, label: resolveSpecLabel(spec, locale, options.t), skin: ctx.skin,
+    options: optsList.map((o) => (o.note ? { label: o.label, note: o.note } : o.label)),
     value: Math.max(0, optsList.findIndex((o) => o.value === kitRoundSym(getSpecDefault(spec)))),
-    onChange: (idx) => {
-      const val = optsList[idx]?.value ?? idx;
-      safeSetBridgeParam(bridge, key, val);
-      options.onParamInput?.(key, val, spec);
-    },
+    onChange: (idx) => { const val = optsList[idx]?.value ?? idx; safeSetBridgeParam(bridge, key, val); options.onParamInput?.(key, val, spec); },
   });
   scope?.register(key, sel, (raw) => {
     const idx = optsList.findIndex((o) => Math.abs(Number(o.value) - raw) < 0.01);
@@ -118,7 +116,6 @@ export function mountKitSelect(host, scope, bridge, spec, options = {}) {
   });
   return { cell, control: sel };
 }
-
 export function mountKitSegmented(host, scope, bridge, spec, options = {}) {
   const locale = options.locale === 'es' ? 'es' : 'en';
   const ctx = options.context || resolveUnitContext(options.unitId, options);
@@ -132,12 +129,9 @@ export function mountKitSegmented(host, scope, bridge, spec, options = {}) {
     id: spec.domId, label: resolveSpecLabel(spec, locale, options.t), skin: ctx.skin, variant: options.variant || spec.variant,
     options: items.map((it) => (it.glyph || it.disabled || it.note ? { label: it.label, glyph: it.glyph, disabled: it.disabled, note: it.note } : it.label)),
     value: Math.max(0, items.findIndex((it) => Math.abs(Number(it.value) - getSpecDefault(spec)) < 0.06)),
-    onChange: (idx) => {
-      const val = items[idx]?.value ?? idx;
-      safeSetBridgeParam(bridge, key, val);
-      options.onParamInput?.(key, val, spec);
-    },
+    onChange: (idx) => { const val = items[idx]?.value ?? idx; safeSetBridgeParam(bridge, key, val); options.onParamInput?.(key, val, spec); },
   });
+  if (options.compact || spec.compact || options.variant === 'compact' || spec.variant === 'compact') cell.classList.add('abd-segmented--compact');
   scope?.register(key, seg, (raw) => {
     let bestIdx = 0; let bestDist = Infinity;
     items.forEach((it, i) => { const d = Math.abs(Number(it.value) - raw); if (d < bestDist) { bestDist = d; bestIdx = i; } });
@@ -174,14 +168,13 @@ export function mountKitSlider(host, scope, bridge, spec, options = {}) {
 export function mountKitSpecCell(host, scope, bridge, spec, options = {}) {
   const ctx = options.context || resolveUnitContext(options.unitId, options);
   const kind = ctx.resolveControlKind ? ctx.resolveControlKind(spec, options.zone) : (spec.kind || 'knob');
-  if (kind === 'toggle' || kind === 'switch') return mountKitToggle(host, scope, bridge, spec, options);
-  if (kind === 'select') return mountKitSelect(host, scope, bridge, spec, options);
-  if (kind === 'segmented' || kind === 'wave' || kind === 'range') return mountKitSegmented(host, scope, bridge, spec, options);
-  if (kind === 'slider') return mountKitSlider(host, scope, bridge, spec, options);
-  if (kind === 'fader') return mountKitFader(host, scope, bridge, spec, options);
-  if (kind === 'numberbox') return mountKitNumberBox(host, scope, bridge, spec, options);
-  if (kind === 'hw-switch' || kind === 'led-button') return mountKitHardwareSwitch(host, scope, bridge, spec, options);
-  return mountKitKnob(host, scope, bridge, spec, options);
+  const map = {
+    toggle: mountKitToggle, switch: mountKitToggle, select: mountKitSelect,
+    segmented: mountKitSegmented, wave: mountKitSegmented, range: mountKitSegmented,
+    slider: mountKitSlider, fader: mountKitFader, numberbox: mountKitNumberBox,
+    'hw-switch': mountKitHardwareSwitch, 'led-button': mountKitHardwareSwitch, rocker: mountKitRockerSwitch,
+  };
+  return (map[kind] || mountKitKnob)(host, scope, bridge, spec, options);
 }
 
 export function mountKitManifestSections(host, scope, bridge, sections = [], options = {}) {

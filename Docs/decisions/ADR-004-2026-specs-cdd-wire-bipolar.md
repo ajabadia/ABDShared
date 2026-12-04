@@ -159,3 +159,15 @@ Revisión del bloque al ordenar `Docs/`. **No se reescribe ningún veredicto**: 
 | §2.1, §2.3 | P3, P4 | **Sin comprobar** | No se han verificado en esta revisión las carpetas de automatización en Cubase/Bitwig ni el gate de fuzzing |
 
 **Consecuencia para el índice:** [`Docs/README.md`](../README.md) marca cada documento con su estado, y el catálogo de efectos transcrito a `Docs/dsp/` conserva la contradicción de ADR-002 §2.6 en lugar de esconderla.
+
+---
+
+## 6. Estado (2026-12-01)
+
+Aclaración de rutas al ordenar `Docs/`. **No se toca la tabla original ni el §5**: se fecha el estado de la ruta citada, que no resuelve dentro de este repositorio.
+
+| Punto | Ruta citada | Estado 2026-12-01 | Evidencia |
+|---|---|---|---|
+| §1, fila 2 y §5 | `_Deprecados/Docs/WIRE_DOMAIN_TRANSLATION.md` | **No está en este repositorio** | `_Deprecados/Docs/` contiene solo `DRIFT_ENGINE_INTEGRATION_GUIDE.md`, `JUNO_HPF_DESIGN_AND_INTEGRATION.md`, `PERFORMANCE_DECK_GUIDE.md`, `PROMOTION_WORKFLOW_CHECKLIST.md`, `README.md`, `SCOPE_INTEGRATION_AND_SYNCHRONIZATION.md`, `SYNTHCORE_TRIAD_INTEGRATION_GUIDE.md` y `prompts/`. El v1.0 vive en `D:\desarrollos\ABDSynths\_Deprecados\Docs\`, fuera de este árbol |
+
+**Aclaración:** las referencias a `_Deprecados/Docs/WIRE_DOMAIN_TRANSLATION.md` señalan el archivo histórico porque **no existe una copia dentro de este repositorio**. El documento vigente sigue siendo [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) (CDD v2.0); el v1.0 no se mantiene aquí, así que cualquier enlace a él se lee como «no disponible en este repositorio» y no como una ruta rota a corregir.

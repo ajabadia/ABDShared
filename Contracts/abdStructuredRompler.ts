@@ -142,6 +142,21 @@ export interface McxDrumKeySlot {
   pitchKeyTrack?: boolean;
 }
 
+export interface McxDefaultSequenceNote {
+  midiNote: number;
+  startTick: number;
+  durationTicks: number;
+  velocity: number;
+}
+
+export interface McxDefaultSequence {
+  bars: number;
+  ppq: number;
+  sourceBpm?: number;
+  mode?: 'drum' | 'chromatic';
+  notes: McxDefaultSequenceNote[];
+}
+
 export interface McxDrumKitPatch {
   id: string;
   name: string;
@@ -152,6 +167,7 @@ export interface McxDrumKitPatch {
   drumMapMode?: DrumMapMode;
   remapper?: DrumNoteRemapper;
   slots: McxDrumKeySlot[];
+  defaultSequence?: McxDefaultSequence;
 }
 
 export interface AbdStructuredRomplerBank {

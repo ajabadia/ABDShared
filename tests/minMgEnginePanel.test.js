@@ -1,9 +1,7 @@
-// @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import './setup.js';
 import { createMinMgEnginePanel } from '../Components/SynthEngines/MinMg/MinMgEnginePanel.js';
 
-describe('MinMgEnginePanel (T1.9 — UnitEngineShell)', () => {
+describe('MinMgEnginePanel (UnitEngineShell + Model D Hardware Layout)', () => {
   let panel;
 
   afterEach(() => {
@@ -11,12 +9,9 @@ describe('MinMgEnginePanel (T1.9 — UnitEngineShell)', () => {
     document.body.innerHTML = '';
   });
 
-  it('renders the 5 Minimoog Model D cards + extended card + UnitKit controls with ms2000 skin', () => {
+  it('mounts inside UnitEngineShell with 5 Model D sections, extended strip and UnitKit rockers', () => {
     const bridge = {
-      getState: () => ({
-        osc1Coarse: 0, osc1Wave: 0, glideEnabled: 1,
-        osc1Level: 1.0, osc2Level: 0.85, osc3Level: 0.5, noise: 0.25, cutoff: 2400,
-      }),
+      getState: () => ({ osc1Coarse: 0, osc1Wave: 0, glideEnabled: 1, osc1Level: 1.0, osc2Level: 0.85, osc3Level: 0.5, noise: 0.25, cutoff: 2400 }),
       getParam: () => 0,
       setParam: vi.fn(),
     };
@@ -24,13 +19,14 @@ describe('MinMgEnginePanel (T1.9 — UnitEngineShell)', () => {
     document.body.appendChild(host);
     panel = createMinMgEnginePanel(host, bridge, { locale: 'en' });
 
-    const sections = Array.from(host.querySelectorAll('.abd-kit-card')).map((s) => s.dataset.sec);
-    expect(sections).toEqual(['controllers', 'oscillators', 'mixer', 'modifiers', 'output', 'extended']);
-    expect(host.querySelector('.abd-skin--ms2000')).toBeTruthy();
-    expect(host.querySelectorAll('.abd-toggle').length).toBe(6);
-    expect(host.querySelectorAll('[data-mixer-channel]').length).toBe(4);
-    expect(host.querySelectorAll('[data-param-id$="Coarse"] .abd-segmented__segment').length).toBe(18);
-    expect(host.querySelectorAll('[data-param-id$="Wave"] .abd-segmented__segment').length).toBe(9);
+    expect(host.querySelector('.abd-kit-shell')).not.toBeNull();
+    expect(host.querySelector('.abd-kit-pill')).not.toBeNull();
+    const sections = Array.from(host.querySelectorAll('.minmg-section')).map((s) => s.dataset.section);
+    expect(sections).toEqual(['controllers', 'oscillators', 'mixer', 'modifiers', 'output']);
+    expect(host.querySelectorAll('.abd-kit-rocker').length).toBe(6);
+    expect(host.querySelectorAll('.abd-kit-rocker--blue').length).toBe(4);
+    expect(host.querySelectorAll('.abd-segmented--compact').length).toBe(6);
+    expect(host.querySelector('.minmg-ext-strip')).not.toBeNull();
   });
 
   it('updates 6-pos range, waveform, mixer switches and glide switch through the bridge', () => {
@@ -44,20 +40,24 @@ describe('MinMgEnginePanel (T1.9 — UnitEngineShell)', () => {
     document.body.appendChild(host);
     panel = createMinMgEnginePanel(host, bridge, { locale: 'es' });
 
-    host.querySelectorAll('[data-param-id="osc1Coarse"] .abd-segmented__segment')[0].click();
+    const rangeCell = host.querySelector('[data-param-id="osc1Coarse"]');
+    const rangeLo = rangeCell.querySelectorAll('.abd-segmented__segment')[0];
+    rangeLo.click();
     expect(setParam).toHaveBeenCalledWith('osc1Coarse', -36);
 
-    host.querySelectorAll('[data-param-id="osc1Wave"] .abd-segmented__segment')[2].click();
+    const waveCell = host.querySelector('[data-param-id="osc1Wave"]');
+    const wavePulse = waveCell.querySelectorAll('.abd-segmented__segment')[2];
+    wavePulse.click();
     expect(setParam).toHaveBeenCalledWith('osc1Wave', 2);
 
-    const glideToggle = host.querySelector('[data-param-id="glideEnabled"] .abd-toggle');
-    glideToggle.click();
+    const glideRocker = host.querySelector('.minmg-section[data-section="controllers"] .abd-kit-rocker');
+    glideRocker.click();
     expect(setParam).toHaveBeenCalledWith('glideEnabled', 1);
 
-    const osc1MixerToggle = host.querySelector('[data-mixer-switch="osc1Level"] .abd-toggle');
-    osc1MixerToggle.click();
+    const osc1MixerSwitch = host.querySelector('.abd-kit-rocker--blue');
+    osc1MixerSwitch.click();
     expect(setParam).toHaveBeenCalledWith('osc1Level', 0);
-    osc1MixerToggle.click();
+    osc1MixerSwitch.click();
     expect(setParam).toHaveBeenCalledWith('osc1Level', 1.0);
   });
 });

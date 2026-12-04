@@ -98,11 +98,14 @@ public:
     void prepare(double sampleRate) noexcept;
     void trigger(float amplitude, float decaySec) noexcept;
     void silence() noexcept { env_ = 0.0f; }
+    /** Silencio y PRNG sembrado: mismo estado que recien construido. */
+    void reset() noexcept { silence(); noise_.seed(kNoiseSeed); }
     [[nodiscard]] float tick() noexcept;
     [[nodiscard]] bool isIdle() const noexcept { return env_ <= kSilenceThreshold; }
 
 private:
-    Xorshift32 noise_ {};
+    static constexpr std::uint32_t kNoiseSeed { 0x9E3779B9u };
+    Xorshift32 noise_ { kNoiseSeed };
     double sampleRate_ { 44100.0 };
     float env_ { 0.0f };
     float decay_ { 0.0f };
@@ -114,11 +117,21 @@ public:
     void prepare(double sampleRate) noexcept;
     void trigger(float amplitude, float decaySec) noexcept;
     void silence() noexcept { env_ = 0.0f; tapsRemaining_ = 0; }
+    /** Silencio, filtro limpio y PRNG sembrado: mismo estado que recien construido. */
+    void reset() noexcept
+    {
+        silence();
+        tapTimer_ = 0;
+        tapAmp_ = 0.0f;
+        filter_.reset();
+        noise_.seed(kNoiseSeed);
+    }
     [[nodiscard]] float tick() noexcept;
     [[nodiscard]] bool isIdle() const noexcept { return env_ <= kSilenceThreshold && tapsRemaining_ <= 0; }
 
 private:
-    Xorshift32 noise_ { 0x13579BDFu };
+    static constexpr std::uint32_t kNoiseSeed { 0x13579BDFu };
+    Xorshift32 noise_ { kNoiseSeed };
     BandPassSvf filter_ {};
     double sampleRate_ { 44100.0 };
     float env_ { 0.0f };
@@ -152,6 +165,8 @@ public:
     void prepare(double sampleRate) noexcept;
     void trigger(float amplitude, float decaySec, float pitchRatio = 1.0f) noexcept;
     void silence() noexcept { env_ = 0.0f; }
+    /** Silencio y filtro limpio: mismo estado que recien construido. */
+    void reset() noexcept { silence(); p1_ = 0.0f; p2_ = 0.0f; bpf_.reset(); }
     [[nodiscard]] float tick() noexcept;
     [[nodiscard]] bool isIdle() const noexcept { return env_ <= kSilenceThreshold; }
 

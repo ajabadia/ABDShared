@@ -45,7 +45,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t korg_ms2000_dsp56362_vcf_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint korg_ms2000_dsp56362_vcf[korg_ms2000_dsp56362_vcf_SIZE] = {
+alignas(16) inline const AbdBatchedPoint korg_ms2000_dsp56362_vcf[korg_ms2000_dsp56362_vcf_SIZE] = {
     // Resonance = 0.00000 (Critical damping Q = 0.500, ROM idx 47..174)
     {0.00000f, 0.00000f,       65.39881f, 0.01000f,  0.50000f, 0.00100f, 0.45000f, 0.0f}, // pt1  [Cutoff: 0%,   Res: 0%]
     {0.14286f, 0.00000f,      186.68139f, 0.02000f,  0.50000f, 0.00100f, 0.46000f, 0.0f}, // pt2  [Cutoff: 14%,  Res: 0%]

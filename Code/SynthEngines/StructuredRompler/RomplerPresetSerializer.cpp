@@ -1,6 +1,8 @@
 #include "RomplerPresetSerializer.h"
 #include "StructuredRomplerEngine.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <locale>
 #include <sstream>
@@ -56,6 +58,26 @@ void writeWaveRef(std::ostringstream& os, const RomplerWavePool* pool, WaveHandl
         {
             os << ",\"waveName\":";
             writeEscapedString(os, asset->name);
+        }
+        const int totalFrames = asset->frameCount();
+        const float* pcm = asset->dataL();
+        if (pcm != nullptr && totalFrames > 0)
+        {
+            constexpr int kBuckets = 24;
+            os << ",\"wavePeaks\":[";
+            for (int b = 0; b < kBuckets; ++b)
+            {
+                const int start = (b * totalFrames) / kBuckets;
+                const int end = std::max(start + 1, ((b + 1) * totalFrames) / kBuckets);
+                float peak = 0.0f;
+                const int step = std::max(1, (end - start) / 64);
+                for (int i = start; i < end; i += step)
+                    peak = std::max(peak, std::abs(pcm[i]));
+                const int q = std::clamp(static_cast<int>(peak * 100.0f + 0.5f), 0, 100);
+                if (b > 0) os << ',';
+                os << q;
+            }
+            os << ']';
         }
     }
 }
@@ -133,7 +155,10 @@ std::string RomplerPresetSerializer::serialize(const StructuredRomplerEngine& en
         os << '}';
     }
 
-    os << "]},\"drumKit\":{\"drumMapMode\":" << static_cast<int>(dk.drumMapMode) << ",\"slots\":[";
+    os << "]},\"drumKit\":{\"drumMapMode\":" << static_cast<int>(dk.drumMapMode);
+    if (!engine.getDrumKitDefaultSequenceJson().empty())
+        os << ",\"defaultSequence\":" << engine.getDrumKitDefaultSequenceJson();
+    os << ",\"slots\":[";
     bool firstSlot = true;
     for (int n = 0; n < 128; ++n)
     {
@@ -151,6 +176,11 @@ std::string RomplerPresetSerializer::serialize(const StructuredRomplerEngine& en
            << ",\"cutoffHzOverride\":" << s.cutoffHzOverride
            << ",\"resonanceOverride\":" << s.resonanceOverride
            << ",\"decayMs\":" << s.decayMs << ",\"pitchKeyTrack\":" << s.pitchKeyTrack;
+        if (const auto& sName = engine.getDrumSlotName(n); !sName.empty())
+        {
+            os << ",\"slotName\":";
+            writeEscapedString(os, sName);
+        }
         writeWaveRef(os, pool, h);
         os << '}';
     }

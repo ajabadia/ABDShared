@@ -110,6 +110,7 @@ describe('ABDShared Super JV-880 (jv880_synth) Engine, Codec & Curated Banks', (
     const baseBridge = createMockJv880Bridge();
     const panel = mountEnginePanel(host, baseBridge, { locale: 'es' });
     expect(panel).toBeInstanceOf(StructuredRomplerPanel);
+    expect(host.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('A.Piano 1');
     expect(host.querySelector('[data-act="export-syx"]')).not.toBeNull();
     expect(host.querySelectorAll('[data-el="p-src"] .abd-segmented__segment[aria-disabled="true"]')).toHaveLength(5);
     expect(host.querySelector('[data-el="pcm-row"]')?.hidden).toBe(false);

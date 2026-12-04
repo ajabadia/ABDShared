@@ -6,10 +6,12 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitLcdStrip,
   createKitStatusPill,
   formatKitValue,
-  mountKitManifestSections,
+  mountKitBlockGroup,
 } from '../../UnitKit/index.js';
 import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
 import { EOS_PARAM_SPECS } from './eosParamSpecs.js';
@@ -34,13 +36,17 @@ const EOS_SECTION_DEFS = [
 
 const EOS_SECTIONS = EOS_SECTION_DEFS.map((sec) => ({
   ...sec,
-  params: EOS_PARAM_SPECS.filter((p) => p.section === sec.id),
+  basic: EOS_PARAM_SPECS.filter((p) => p.section === sec.id),
 }));
 
 export class EosEnginePanel {
   constructor(container, bridge, options = {}) {
     this.bridge = bridge;
     this.lcd = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'EOS Init',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'eos_synth',
@@ -52,22 +58,29 @@ export class EosEnginePanel {
       defaultPresetName: 'EOS Init',
       tabs: [{ id: 'eos', label: 'EOS E4/E5 Panel', labelEs: 'Panel EOS E4/E5' }],
       onBuild: (shell) => {
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'EOS' });
         createKitStatusPill(shell.auxEl, { label: 'E-MU EMULATOR IV / EOS', lit: true });
         this.lcd = createKitLcdStrip(shell.stripEl, {
           lines: ['PRESET: EOS INIT // 32 VOICES', 'Z-PLANE FILTER // CORD MODULATION'],
         });
-        mountKitManifestSections(shell.getPane('eos'), shell.scope, this.bridge, EOS_SECTIONS, {
+        mountKitBlockGroup(shell.getPane('eos'), shell.scope, this.bridge, EOS_SECTIONS, {
           locale: shell.locale,
           context: shell.context,
           size: 'sm',
-          onParamInput: (_k, wire, spec) => {
+          onParamInput: (k, wire, spec) => {
             this.updateLcdStatus(spec.label, formatKitValue(spec, wire, shell.locale));
+            this.lcdApi?.onParamInput(k, wire, spec);
           },
         });
       },
-      onSync: () => {
+      onSync: (state) => {
         const pName = this.bridge.getPresetName?.() || 'EOS Init';
         this.lcd?.setLine(0, `PRESET: ${pName.toUpperCase()} // 32 VOICES`);
+        this.lcdApi?.syncFromState(state);
+      },
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -84,7 +97,11 @@ export class EosEnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createEosEnginePanel(container, bridge, options = {}) {

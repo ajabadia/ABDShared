@@ -164,3 +164,6 @@ export declare class StandaloneSynthShell {
   openDrawer(): void; closeDrawer(): void; destroy(): void;
 }
 export declare function createStandaloneSynthShell(container: HTMLElement | string, config?: Record<string, any>): StandaloneSynthShell;
+export declare function mountKitControlSequencer(container: HTMLElement | null, bridge: any, options?: Record<string, any>): {
+  modal: any; sync(state?: Record<string, any>): void; destroy(): void;
+};

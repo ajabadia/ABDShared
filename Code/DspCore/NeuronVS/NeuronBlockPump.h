@@ -15,8 +15,19 @@
 #include "DspCore/NeuronVS/NeuronVoicePool.h"
 #include "DspCore/NeuronVS/NeuronSilverRack.h"
 #include "DspCore/NeuronVS/NeuronCalibration.h"
+#ifndef ABDAXIONIKVS_FX_PROFILE
+#ifdef AXIONIK_TARGET_MODEL
+#define ABDAXIONIKVS_FX_PROFILE AXIONIK_TARGET_MODEL
+#else
+#define ABDAXIONIKVS_FX_PROFILE 2
+#endif
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 1
 #include "DspEffects/DspAxionikPlusRack.h"
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
 #include "DspEffects/DspAxionikExpandedRack.h"
+#endif
 
 namespace abd::dsp::neuron {
 
@@ -33,11 +44,17 @@ public:
         sampleRate_ = sampleRate > 0.0 ? sampleRate : 44100.0;
         globalSlicer_.prepare(sampleRate_);
         silverRack_.prepare(sampleRate_);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
         plusRack_.prepare(sampleRate_);
+#endif
         masterModFX_.prepare(sampleRate_);
         masterTimeFX_.prepare(sampleRate_);
+#if ABDAXIONIKVS_FX_PROFILE >= 1
         plusMasterFX_.prepare(sampleRate_);
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
         expandedRack_.prepare(sampleRate_);
+#endif
         masterOutputStage_.prepare(sampleRate_);
         reset();
     }
@@ -48,11 +65,17 @@ public:
         bufferReadPos_ = kNeuronInternalBlockSize; // Forzar cálculo de nuevo bloque al primer pedido
         globalSlicer_.reset();
         silverRack_.reset();
+#if ABDAXIONIKVS_FX_PROFILE >= 1
         plusRack_.reset();
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
         expandedRack_.reset();
+#endif
         masterModFX_.reset();
         masterTimeFX_.reset();
+#if ABDAXIONIKVS_FX_PROFILE >= 1
         plusMasterFX_.reset();
+#endif
         masterOutputStage_.reset();
     }
 
@@ -69,19 +92,37 @@ public:
     CMasterTimeFX& getMasterTimeFX() noexcept { return masterTimeFX_; }
     const CMasterTimeFX& getMasterTimeFX() const noexcept { return masterTimeFX_; }
 
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     DspAxionikPlusRack& getPlusRack() noexcept { return plusRack_; }
     const DspAxionikPlusRack& getPlusRack() const noexcept { return plusRack_; }
 
     DspAxionikPlusMasterFX& getPlusMasterFX() noexcept { return plusMasterFX_; }
     const DspAxionikPlusMasterFX& getPlusMasterFX() const noexcept { return plusMasterFX_; }
+#endif
 
-    void setUsePlusRack(bool enabled) noexcept { usePlusRack_ = enabled; }
+    void setUsePlusRack(bool enabled) noexcept {
+#if ABDAXIONIKVS_FX_PROFILE >= 1
+        usePlusRack_ = enabled;
+#else
+        (void)enabled;
+        usePlusRack_ = false;
+#endif
+    }
     [[nodiscard]] bool getUsePlusRack() const noexcept { return usePlusRack_; }
 
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     DspAxionikExpandedRack& getExpandedRack() noexcept { return expandedRack_; }
     const DspAxionikExpandedRack& getExpandedRack() const noexcept { return expandedRack_; }
+#endif
 
-    void setUseExpandedRack(bool enabled) noexcept { useExpandedRack_ = enabled; }
+    void setUseExpandedRack(bool enabled) noexcept {
+#if ABDAXIONIKVS_FX_PROFILE >= 2
+        useExpandedRack_ = enabled;
+#else
+        (void)enabled;
+        useExpandedRack_ = false;
+#endif
+    }
     [[nodiscard]] bool getUseExpandedRack() const noexcept { return useExpandedRack_; }
 
     CMasterOutputStage& getMasterOutputStage() noexcept { return masterOutputStage_; }
@@ -208,6 +249,7 @@ private:
         globalSlicer_.setParameters(slicerType, slicerDepth, slicerRateHz, slicerWave);
 
         // 4. Cadena maestra por muestra / bloque (Expanded, Plus o Classic)
+#if ABDAXIONIKVS_FX_PROFILE >= 2
         if (useExpandedRack_) {
             for (size_t i = 0; i < kNeuronInternalBlockSize; ++i) {
                 globalSlicer_.process(internalLeft_[i], internalRight_[i]);
@@ -221,7 +263,10 @@ private:
             for (size_t i = 0; i < kNeuronInternalBlockSize; ++i) {
                 masterOutputStage_.process(internalLeft_[i], internalRight_[i]);
             }
-        } else if (usePlusRack_) {
+        } else
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 1
+        if (usePlusRack_) {
             for (size_t i = 0; i < kNeuronInternalBlockSize; ++i) {
                 globalSlicer_.process(internalLeft_[i], internalRight_[i]);
             }
@@ -233,7 +278,9 @@ private:
             for (size_t i = 0; i < kNeuronInternalBlockSize; ++i) {
                 masterOutputStage_.process(internalLeft_[i], internalRight_[i]);
             }
-        } else {
+        } else
+#endif
+        {
             for (size_t i = 0; i < kNeuronInternalBlockSize; ++i) {
                 globalSlicer_.process(internalLeft_[i], internalRight_[i]);
                 silverRack_.process(internalLeft_[i], internalRight_[i]);
@@ -260,11 +307,17 @@ private:
     // Racks de procesamiento DSP
     CGlobalSlicer          globalSlicer_;
     CSilverRack            silverRack_;
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     DspAxionikPlusRack     plusRack_;
+#endif
+#if ABDAXIONIKVS_FX_PROFILE >= 2
     DspAxionikExpandedRack expandedRack_;
+#endif
     CMasterModFX           masterModFX_;
     CMasterTimeFX          masterTimeFX_;
+#if ABDAXIONIKVS_FX_PROFILE >= 1
     DspAxionikPlusMasterFX plusMasterFX_;
+#endif
     CMasterOutputStage     masterOutputStage_;
 };
 

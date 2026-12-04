@@ -34,6 +34,7 @@ export class RomplerModView {
     this.vecY = 0;
     this.xyPad = null;
     this.f2MorphCell = null;
+    this.onParamInput = options.onParamInput;
     this.scope = new UnitBindingScope();
     this.render();
   }
@@ -56,7 +57,7 @@ export class RomplerModView {
   render() {
     this.destroy();
     const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
-    const opts = { locale: this.locale, context: this.context };
+    const opts = { locale: this.locale, context: this.context, onParamInput: this.onParamInput };
     this.paneEl.innerHTML = `<div class="abd-kit-pane-body"><div class="abd-kit-grid-2" data-el="g1"></div><div class="abd-kit-grid-2" data-el="chrom-lfos-wrap"></div></div>`;
     const g1 = this.paneEl.querySelector('[data-el="g1"]');
     const g2 = this.paneEl.querySelector('[data-el="chrom-lfos-wrap"]');

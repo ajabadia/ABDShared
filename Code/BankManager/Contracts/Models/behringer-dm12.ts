@@ -4,6 +4,7 @@
 
 import { ModelContract, validateModelContract, type ContractFileParse } from '../ModelContract';
 import { pack8to7Dm, unpack7to8Dm, splitSysexMessages } from '../SysEx/codec';
+import { decodeAbyssMindProNativePayload, parseAbyssMindProJsonFile } from './behringerDm12ProCodec';
 
 const DM12_PATCH_DATA_SIZE = 242;
 const DM12_PATCH_NAME_MAX_LENGTH = 16;
@@ -46,12 +47,17 @@ const behringerDm12Contract: ModelContract = {
   patchDataSize: DM12_PATCH_DATA_SIZE,
   patchNameMaxLength: DM12_PATCH_NAME_MAX_LENGTH,
   extractPatchName(data: Uint8Array): string {
+    const pro = decodeAbyssMindProNativePayload(data);
+    if (pro) return pro.name.trim();
     if (data.length < 239) return '';
     return new TextDecoder().decode(data.slice(223, 239)).replace(/\0/g, '').trim();
   },
   categories: CATEGORIES,
   defaultCategory: 'Other',
-  compatibleModels: ['behringer-deepmind6', 'behringer-deepmind12d'],
+  compatibleModels: ['behringer-deepmind6', 'behringer-deepmind12d', 'abd-abyssmind-pro'],
+  transport: {
+    hardware: { read: true, write: true, bulk: true, dumpRequest: true },
+  },
   sysexManufacturerId: MANUFACTURER_ID,
   formatVersion: 1,
   sysexModelId: { offset: 4, values: [0x20] },
@@ -66,14 +72,19 @@ const behringerDm12Contract: ModelContract = {
     return isDeepMindMessage(sysex) && sysex.length === 291;
   },
   buildPatchSysEx(rawData: Uint8Array, slot: number, _channel: number): Uint8Array {
+    const pro = decodeAbyssMindProNativePayload(rawData);
+    const source = pro ? pro.unpackedBytes : rawData;
     const data = new Uint8Array(DM12_PATCH_DATA_SIZE);
-    data.set(rawData.slice(0, DM12_PATCH_DATA_SIZE));
+    data.set(source.slice(0, DM12_PATCH_DATA_SIZE));
     const packed = pack8to7Dm(data);
     const padded = new Uint8Array(PACKED_SIZE);
     padded.set(packed.slice(0, PACKED_SIZE));
     const bank = Math.max(0, Math.min(7, Math.floor(slot / PROGRAMS_PER_BANK)));
     const program = Math.max(0, Math.min(127, slot % PROGRAMS_PER_BANK));
     return new Uint8Array([0xF0, ...MANUFACTURER_ID, MODEL_ID, DEVICE_ID, CMD_DUMP, PROTOCOL_VERSION, bank, program, ...padded, 0x00, 0x00, 0xF7]);
+  },
+  buildBulkSysEx(patches: { rawData: Uint8Array; slot: number }[], channel: number): Uint8Array {
+    return this.serializeFile!(patches, { midiChannel: channel, deviceId: DEVICE_ID, format: 'bank' });
   },
   parsePatchSysEx(sysex: Uint8Array): { rawData: Uint8Array; slot: number } | null {
     if (!isDeepMindMessage(sysex)) return null;
@@ -92,11 +103,16 @@ const behringerDm12Contract: ModelContract = {
     });
   },
 
-  parseFile(data: Uint8Array, _filename: string): ContractFileParse | null {
+  parseFile(data: Uint8Array, filename: string): ContractFileParse | null {
     const parsed = splitSysexMessages(data)
       .map(m => this.parsePatchSysEx?.(m))
       .filter((p): p is { rawData: Uint8Array; slot: number } => p !== null);
-    if (parsed.length === 0) return null;
+    if (parsed.length === 0) {
+      if (filename.toLowerCase().endsWith('.json') || (data.length > 2 && data[0] === 0x7B)) {
+        return parseAbyssMindProJsonFile(data, filename, this.modelId, (i) => this.getProgramAddress(i));
+      }
+      return null;
+    }
     const patches = parsed.map(p => ({
       name: this.extractPatchName?.(p.rawData) || this.getProgramAddress(p.slot),
       category: this.defaultCategory,
@@ -140,7 +156,28 @@ const behringerDm12Contract: ModelContract = {
   }
 };
 
-export const allBehringerDm12Contracts = [behringerDm12Contract];
+export const abdAbyssMindProContract: ModelContract = {
+  ...behringerDm12Contract,
+  modelId: 'abd-abyssmind-pro',
+  displayName: 'ABD AbyssMind Pro (ABDEep)',
+  manufacturer: 'ABDSynths',
+  isSoftsynth: true,
+  compatibleModels: ['behringer-deepmind12', 'behringer-deepmind6', 'behringer-deepmind12d'],
+  midiDetection: undefined,
+  detectHardware: () => null,
+  transport: {
+    hardware: { read: true, write: true, bulk: true, dumpRequest: true },
+    software: {
+      systems: ['sysex', 'native'],
+      read: true,
+      write: true,
+      audition: true,
+      capture: true,
+    },
+  },
+};
+
+export const allBehringerDm12Contracts = [behringerDm12Contract, abdAbyssMindProContract];
 allBehringerDm12Contracts.forEach(contract => {
   const result = validateModelContract(contract);
   if (!result.valid) console.error(`❌ ${contract.modelId} validation failed:`, result.errors);

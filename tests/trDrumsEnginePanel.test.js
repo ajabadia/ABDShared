@@ -24,7 +24,9 @@ describe('TrDrumsEnginePanel (T1.1 — UnitEngineShell)', () => {
     const panel = new TrDrumsEnginePanel(host, bridge, { locale: 'en' });
 
     expect(panel.el.querySelector('.abd-kit-pill')?.textContent).toContain('ANALOG 808');
+    expect(panel.el.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('808 Classic Kit');
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(6);
+    expect(panel.el.querySelector('[data-block]')).toBeTruthy();
     expect(panel.el.querySelector('.abd-skin--ms2000')).toBeTruthy();
 
     const bdVal = panel.el.querySelector('[data-param-id="bd.level"] .abd-kit-val');

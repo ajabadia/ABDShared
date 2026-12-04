@@ -1,5 +1,5 @@
 ﻿/* Behringer DeepMind 12 -- Amber & Charcoal Theme (Dark) */
-[data-theme="deepmind"], [data-theme="deepmind-dark"], body.skin-deepmind, body.skin-deepmind-dark, body.theme-deepmind {
+[data-theme="deepmind"], [data-theme="deepmind-dark"], [data-skin="deepmind"], body.skin-deepmind, body.skin-deepmind-dark, body.theme-deepmind {
   --color-bg-base:                #101012;
   --color-bg-base-rgb:            16, 16, 18;
   --abd-bg-tint:                  #1b1814;

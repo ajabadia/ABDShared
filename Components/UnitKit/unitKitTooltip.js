@@ -37,14 +37,20 @@ function buildTooltipHtml(meta, fallbackId) {
   }
   const parts = [`<div class="abd-kit-tt-head">${escapeHtml(meta.title || fallbackId)}</div>`];
   parts.push('<div class="abd-kit-tt-divider"></div>');
+  const body = [];
   if (meta.value !== undefined && meta.value !== null && meta.value !== '') {
-    parts.push(`<div class="abd-kit-tt-row"><span class="abd-kit-tt-key">Value</span><span class="abd-kit-tt-live-val">${escapeHtml(meta.value)}</span></div>`);
+    body.push(`<div class="abd-kit-tt-row"><span class="abd-kit-tt-key">Value</span><span class="abd-kit-tt-live-val">${escapeHtml(meta.value)}</span></div>`);
   }
   if (Array.isArray(meta.rows) && meta.rows.length > 0) {
-    parts.push(renderRowsHtml(meta.rows));
+    body.push(renderRowsHtml(meta.rows));
   }
   if (meta.description) {
-    parts.push(`<div class="abd-kit-tt-desc">${escapeHtml(meta.description)}</div>`);
+    body.push(`<div class="abd-kit-tt-desc">${escapeHtml(meta.description)}</div>`);
+  }
+  if (meta.image) {
+    parts.push(`<div class="abd-kit-tt-split"><div class="abd-kit-tt-media"><img class="abd-kit-tt-img" src="${escapeHtml(meta.image)}" width="64" height="64" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'abd-kit-tt-placeholder',textContent:'?'}))" /></div><div class="abd-kit-tt-info">${body.join('')}</div></div>`);
+  } else {
+    parts.push(...body);
   }
   return parts.join('');
 }
@@ -67,6 +73,8 @@ export function attachUnitKitTooltip(rootEl, options = {}) {
     return { updateLive() {}, hide() {}, destroy() {} };
   }
   const className = options.className || 'abd-kit-tooltip';
+  const selector = options.selector || '[data-param-id]';
+  const getId = typeof options.getId === 'function' ? options.getId : (n) => n.getAttribute('data-param-id');
   const showDelay = Number.isFinite(options.showDelay) ? options.showDelay : 220;
   const hideDelay = Number.isFinite(options.hideDelay) ? options.hideDelay : 120;
   const resolveMeta = typeof options.resolveMeta === 'function' ? options.resolveMeta : () => null;
@@ -104,9 +112,9 @@ export function attachUnitKitTooltip(rootEl, options = {}) {
   };
 
   const onPointerOver = (e) => {
-    const target = e.target?.closest?.('[data-param-id]');
+    const target = e.target?.closest?.(selector);
     if (!target || !rootEl.contains(target)) return;
-    const pid = target.getAttribute('data-param-id');
+    const pid = getId(target);
     if (!pid) return;
     clearTimers();
     activeEl = target;
@@ -120,15 +128,15 @@ export function attachUnitKitTooltip(rootEl, options = {}) {
     if (dragging) return;
     const rel = e.relatedTarget;
     if (activeEl && rel && activeEl.contains(rel)) return;
-    const nextCell = rel?.closest?.('[data-param-id]');
+    const nextCell = rel?.closest?.(selector);
     if (nextCell && rootEl.contains(nextCell) && nextCell === activeEl) return;
     scheduleHide();
   };
 
   const onPointerDown = (e) => {
-    const target = e.target?.closest?.('[data-param-id]');
+    const target = e.target?.closest?.(selector);
     if (!target || !rootEl.contains(target)) return;
-    const pid = target.getAttribute('data-param-id');
+    const pid = getId(target);
     if (!pid) return;
     dragging = true;
     activeEl = target;

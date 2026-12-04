@@ -143,20 +143,17 @@ export function renderSyncModBusHtml(bpm = 120, tempoSync = true, str = FX_STRIN
   `;
 }
 
+export function buildRackTopologyBarHtml(activeTopo, locale = 'es') {
+  const str = getFxStrings(locale);
+  const topoOpts = TOPOLOGIES.map((t) => `<option value="${t.id}"${t.id === activeTopo ? ' selected' : ''}>${t.label}</option>`).join('');
+  return `<div class="fx-rack-topo-bar"><span class="fx-topo-lbl">${str.topo}</span><select class="fx-topo-select" aria-label="Ruteo">${topoOpts}</select></div>`;
+}
+
 export function buildRackModalBodyHtml(activeTopo, bpm, tempoSync, locale, slotStates, rackSlots, sendTargets, ui = {}) {
   const str = getFxStrings(locale), limOn = ui.limiterEnabled ?? true, ceilDb = ui.limiterCeilingDb ?? -0.3;
-  const topoOpts = TOPOLOGIES.map((t) => `<option value="${t.id}"${t.id === activeTopo ? ' selected' : ''}>${t.label}</option>`).join('');
 
   return `
     <div class="fx-rack-modal-card">
-      <div class="fx-rack-head">
-        <div class="fx-rack-title-wrap"><span class="fx-rack-badge">DSP</span><h2 class="fx-rack-title">${str.title}</h2></div>
-        <div class="fx-rack-topo-bar"><span class="fx-topo-lbl">${str.topo}</span><select class="fx-topo-select" aria-label="Ruteo">${topoOpts}</select></div>
-        <button type="button" class="fx-rack-close-btn" data-act="close" title="${str.closeTitle}" aria-label="${str.closeTitle}">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-      </div>
-
       <div class="fx-lcd-mount" id="fx-lcd-mount-point"></div>
 
       <!-- 4 Polymorphic Slots Grid -->

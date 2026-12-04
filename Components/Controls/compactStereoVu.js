@@ -7,7 +7,7 @@
  */
 
 import { StereoVuMeter } from '../stereoVuMeter.js';
-import { attachDialogDrag } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class CompactStereoVu {
   /**
@@ -33,6 +33,7 @@ export class CompactStereoVu {
       ...options,
     };
 
+    this.shell = null;
     this.dialog = null;
     this.modalMeter = null;
     this.peakL = 0;
@@ -66,37 +67,29 @@ export class CompactStereoVu {
   }
 
   renderModal() {
-    this.dialog = document.createElement('dialog');
-    this.dialog.className = 'abd-compact-vu-dialog';
-    this.dialog.innerHTML = `
-      <div class="abd-compact-vu-card">
-        <div class="abd-compact-vu-head">
-          <div class="abd-compact-vu-title-wrap">
-            <span class="abd-compact-vu-badge">${this.opts.dialogSubtitle}</span>
-            <h2 class="abd-compact-vu-title">${this.opts.dialogTitle}</h2>
+    this.shell = createModalDialog({
+      className: 'abd-compact-vu-dialog',
+      badge: this.opts.dialogSubtitle,
+      title: this.opts.dialogTitle,
+      size: 'sm',
+      mode: 'modeless',
+      closeLabel: 'Cerrar',
+      content: `<div class="abd-compact-vu-body">
+        <div class="abd-compact-vu-readouts">
+          <div class="abd-compact-vu-pill">
+            <span class="abd-compact-vu-pill__ch">CH ${this.opts.labelL}</span>
+            <span class="abd-compact-vu-pill__val" data-readout="l">-inf dB</span>
           </div>
-          <button type="button" class="abd-compact-vu-close-btn" data-act="close" title="Cerrar"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/></svg></button>
-        </div>
-        <div class="abd-compact-vu-body">
-          <div class="abd-compact-vu-readouts">
-            <div class="abd-compact-vu-pill">
-              <span class="abd-compact-vu-pill__ch">CH ${this.opts.labelL}</span>
-              <span class="abd-compact-vu-pill__val" data-readout="l">-inf dB</span>
-            </div>
-            <div class="abd-compact-vu-pill">
-              <span class="abd-compact-vu-pill__ch">CH ${this.opts.labelR}</span>
-              <span class="abd-compact-vu-pill__val" data-readout="r">-inf dB</span>
-            </div>
+          <div class="abd-compact-vu-pill">
+            <span class="abd-compact-vu-pill__ch">CH ${this.opts.labelR}</span>
+            <span class="abd-compact-vu-pill__val" data-readout="r">-inf dB</span>
           </div>
-          <div class="abd-compact-vu-meter-host"></div>
         </div>
-      </div>
-    `;
-
-    document.body.appendChild(this.dialog);
-
-    const handle = this.dialog.querySelector('.abd-compact-vu-head');
-    if (handle) attachDialogDrag(this.dialog, handle);
+        <div class="abd-compact-vu-meter-host"></div>
+      </div>`,
+      onClose: () => this.opts.onClose?.(),
+    });
+    this.dialog = this.shell.dialog;
 
     const host = this.dialog.querySelector('.abd-compact-vu-meter-host');
     if (host) {
@@ -111,11 +104,6 @@ export class CompactStereoVu {
         gap: 2,
       });
     }
-
-    this.dialog.querySelector('[data-act="close"]')?.addEventListener('click', () => this.close());
-    this.dialog.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.isOpen()) this.close();
-    });
   }
 
   setLevels(peakL, peakR) {
@@ -146,27 +134,26 @@ export class CompactStereoVu {
   }
 
   open() {
-    if (!this.dialog || this.isOpen()) return;
-    if (typeof this.dialog.show === 'function') this.dialog.show();
-    else this.dialog.setAttribute('open', '');
+    if (!this.shell || this.isOpen()) return;
+    this.shell.open();
     this.opts.onNotice?.(`${this.opts.dialogTitle} ABIERTO`);
     this.opts.onOpen?.();
     this.setLevels(this.peakL, this.peakR);
   }
 
   close() {
-    if (!this.dialog || !this.isOpen()) return;
-    if (typeof this.dialog.close === 'function') this.dialog.close();
-    else this.dialog.removeAttribute('open');
-    this.opts.onClose?.();
+    if (!this.shell || !this.isOpen()) return;
+    this.shell.close();
   }
 
   toggle() { this.isOpen() ? this.close() : this.open(); }
-  isOpen() { return Boolean(this.dialog?.open || this.dialog?.hasAttribute('open')); }
+  isOpen() { return Boolean(this.shell?.isOpen()); }
 
   destroy() {
     this.modalMeter?.destroy();
-    this.dialog?.remove();
+    this.shell?.destroy();
+    this.shell = null;
+    this.dialog = null;
     this.container.innerHTML = '';
   }
 }

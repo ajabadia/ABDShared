@@ -172,7 +172,7 @@
   .abd-kit-pill[data-lit="true"] { border-color: var(--abd-kit-accent); color: var(--color-text-main); }
   .abd-kit-pill[data-lit="true"] .abd-kit-led { background: var(--abd-kit-accent); opacity: 1; box-shadow: 0 0 6px var(--abd-kit-accent); }
 
-  .abd-kit-lcd {
+  .abd-kit-lcd, .abd-kit-shell-lcd {
     display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: var(--space-2) var(--space-3);
     background: var(--color-lcd-bg); color: var(--color-lcd-text); border: 1px solid var(--color-lcd-border);
     border-radius: var(--abd-kit-radius-sm); font-family: var(--font-lcd, var(--font-mono)); font-variant-numeric: tabular-nums;

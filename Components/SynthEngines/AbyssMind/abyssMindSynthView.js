@@ -90,10 +90,9 @@ export class AbyssMindSynthView {
   sync(state = {}) {
     for (const spec of ABYSSMIND_PARAM_SPECS) {
       const key = resolveSpecKey(spec);
-      const val = (state && Object.prototype.hasOwnProperty.call(state, key))
-        ? state[key]
-        : this.bridge?.getParam?.(key);
-      if (Number.isFinite(val)) this.lastValues.set(key, val);
+      if (state && Object.prototype.hasOwnProperty.call(state, key) && Number.isFinite(state[key])) {
+        this.lastValues.set(key, state[key]);
+      }
     }
     this.scope.sync(state, this.bridge);
     this._evaluateAllConditions();

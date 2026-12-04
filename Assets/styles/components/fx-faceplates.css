@@ -4,58 +4,28 @@
  * Strict line limit: < 200 lines, 0 hardcoded hex/rgb values.
  */
 dialog.abd-fx-modal-backdrop {
-  position: fixed; inset: 0; margin: auto; padding: 0; border: none; background: transparent; box-shadow: none;
-  width: min(840px, 94vw); height: fit-content; max-height: 88vh; z-index: var(--z-modal, 10000); overflow: visible;
+  width: min(840px, 94vw); max-height: 88vh; font-family: var(--font-mono, monospace);
 }
-dialog.abd-fx-modal-backdrop[open] { display: flex; flex-direction: column; }
-dialog.abd-fx-modal-backdrop::backdrop { background: transparent; pointer-events: none; }
-
-.abd-fx-modal-window {
-  width: 100%; height: auto; max-height: 88vh; background: var(--color-bg-base); border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg, 8px); box-shadow: var(--shadow-elevation-3, var(--shadow-card));
-  display: flex; flex-direction: column; overflow: hidden; position: relative;
-  font-family: var(--font-mono, monospace); color: var(--color-text-primary);
-}
-.abd-fx-modal-window::before {
+dialog.abd-fx-modal-backdrop.is-dragging, dialog.abd-fx-modal-backdrop[style*="left"] { inset: auto; margin: 0; }
+dialog.abd-fx-modal-backdrop::before {
   content: ''; position: absolute; inset: 0; background-image: var(--fx-bg-artwork, none);
   background-size: auto 100%; background-repeat: no-repeat; background-position: left center; opacity: 0.65;
   mask-image: linear-gradient(to right, var(--color-bg-base) 0%, var(--color-bg-base) 25%, transparent 55%);
   -webkit-mask-image: linear-gradient(to right, var(--color-bg-base) 0%, var(--color-bg-base) 25%, transparent 55%);
   pointer-events: none; z-index: 0;
 }
-.abd-fx-modal-header, .abd-fx-modal-toolbar, .abd-fx-faceplate-body, .abd-fx-modal-footer { position: relative; z-index: 1; }
-.abd-fx-modal-header {
-  height: 40px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-  background: var(--color-panel-surface); border-bottom: 1px solid var(--color-border-subtle);
-  cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; flex-shrink: 0;
-}
-.abd-fx-modal-header:active { cursor: grabbing; }
-.abd-fx-modal-title-wrap { display: flex; align-items: center; gap: 8px; }
-.abd-fx-modal-badge {
-  font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 3px;
-  background: var(--color-accent); color: var(--color-bg-primary); letter-spacing: 1px;
-}
-.abd-fx-modal-title { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+dialog.abd-fx-modal-backdrop .abd-modal-head, dialog.abd-fx-modal-backdrop .abd-modal-subbar,
+dialog.abd-fx-modal-backdrop .abd-modal-body, dialog.abd-fx-modal-backdrop .abd-modal-foot { position: relative; z-index: 1; }
+dialog.abd-fx-modal-backdrop .abd-modal-foot { padding: 0; }
 .abd-fx-modal-name-input {
   height: 24px; padding: 0 8px; font-size: 11px; font-family: var(--font-mono, monospace);
   background: var(--color-bg-base); color: var(--color-accent); font-weight: 700;
   border: 1px solid var(--color-border-subtle); border-radius: 4px; outline: none; max-width: 170px;
 }
-.abd-fx-modal-header-actions { display: flex; align-items: center; gap: 8px; }
-.abd-fx-modal-btn {
-  height: 26px; padding: 0 10px; border-radius: 4px; font-size: 10px; font-weight: 700;
-  border: 1px solid var(--color-border-subtle); background: var(--color-panel-surface);
-  color: var(--color-text-primary); cursor: pointer; transition: all 0.15s ease;
-}
-.abd-fx-modal-btn:hover { border-color: var(--color-accent); }
-.abd-fx-modal-btn.is-active { background: var(--color-accent); color: var(--color-bg-primary); }
-.abd-fx-modal-btn.btn-close { color: var(--color-text-dim); }
-.abd-fx-modal-btn.btn-close:hover { color: var(--color-danger); border-color: var(--color-danger); }
-
+.abd-fx-modal-btn { height: 24px; padding: 0 8px; font-size: 9.5px; }
 .abd-fx-modal-toolbar {
-  padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; background: color-mix(in srgb, var(--color-panel-surface) 90%, var(--color-bg-base));
-  border-bottom: 1px solid var(--color-border-subtle); font-size: 11px; flex-shrink: 0;
+  width: 100%; padding: 6px 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; font-size: 11px;
 }
 .abd-fx-toolbar-group { display: flex; align-items: center; gap: 8px; }
 .abd-fx-toolbar-label { font-size: 10px; color: var(--color-text-dim); text-transform: uppercase; }
@@ -65,7 +35,7 @@ dialog.abd-fx-modal-backdrop::backdrop { background: transparent; pointer-events
   border: 1px solid var(--color-border-subtle); border-radius: 4px;
 }
 .abd-fx-faceplate-body {
-  padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: transparent; flex-grow: 1;
+  padding: 4px; display: flex; flex-direction: column; gap: 14px; background: transparent;
 }
 .abd-fx-chassis-shell {
   border-radius: var(--radius-md, 6px); padding: 14px; border: 1px solid var(--color-border-subtle);
@@ -88,7 +58,7 @@ dialog.abd-fx-modal-backdrop::backdrop { background: transparent; pointer-events
 }
 
 .abd-fx-modal-footer {
-  height: 32px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+  width: 100%; box-sizing: border-box; height: 32px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
   background: color-mix(in srgb, var(--color-bg-secondary) 90%, transparent);
   border-top: 1px solid var(--color-border-subtle); font-size: 10px; color: var(--color-text-dim); flex-shrink: 0;
 }

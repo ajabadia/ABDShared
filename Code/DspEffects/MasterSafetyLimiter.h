@@ -25,6 +25,13 @@
 namespace abd::dsp
 {
 
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T limiterClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 class MasterSafetyLimiter
 {
 public:
@@ -44,7 +51,7 @@ public:
 
     void setCeilingDb(float ceilingDb) noexcept
     {
-        ceilingDb_ = std::clamp(ceilingDb, -12.0f, 0.0f);
+        ceilingDb_ = limiterClamp(ceilingDb, -12.0f, 0.0f);
         ceilingLin_ = std::pow(10.0f, ceilingDb_ / 20.0f);
     }
 
@@ -53,7 +60,7 @@ public:
 
     void setReleaseMs(float releaseMs) noexcept
     {
-        releaseMs_ = std::clamp(releaseMs, 5.0f, 500.0f);
+        releaseMs_ = limiterClamp(releaseMs, 5.0f, 500.0f);
         updateTimeConstants();
     }
 

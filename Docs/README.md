@@ -65,7 +65,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md](architecture/COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md) | Estándar | ✅ | 32 bits, `/arch:IA32`, VST 2.4 y despliegue en SM Pro Audio V-Machine |
 | [DEPRECATION_POLICY.md](architecture/DEPRECATION_POLICY.md) | Política | ✅ | Ciclo de vida de APIs compartidas y alias de parámetros retirados |
 | [DSP_MODULE_PROMOTION_WORKFLOW.md](architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) | Procedimiento | ✅ | Promoción de un algoritmo a `SynthCore` en 6 fases |
-| [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) | Blueprint | ✅ | Guía maestra para crear un sintetizador nuevo de la familia |
+| [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) | Blueprint | ✅ | Guía maestra para crear un sintetizador nuevo de la familia (incluye §4.9: desacoplo de JUCE, `float32`, Raspberry Pi y MCU/M-VAVE FM-1) |
 | [I18N_MULTI_LANGUAGE_STANDARD.md](architecture/I18N_MULTI_LANGUAGE_STANDARD.md) | Estándar | ✅ | i18n en dos capas y regla de no traducir acrónimos de síntesis |
 | [LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY.md](architecture/LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY.md) | Catálogo de lecciones | 🟡 | La parte normativa son las lecciones; los **anexos** finales son una auditoría de proyecto y están pendientes de contraste |
 | [MODULAR_PACKAGES_STANDARD.md](architecture/MODULAR_PACKAGES_STANDARD.md) | Estándar | ✅ | Subpaquetes, metapaquete sombrilla y política Zero-Fork |
@@ -85,7 +85,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [ARPEGGIATORS_GUIDE.md](dsp/ARPEGGIATORS_GUIDE.md) | Guía de diseño y uso | ✅ | `Arpeggiator`, `ArpeggiatorJuno` y `GrooveArpeggiator` (swing bipolar, motifs, máscara de 32 pasos, shims JUCE/WASM) |
 | [CONTROL_SEQUENCER_INTEGRATION_GUIDE.md](dsp/CONTROL_SEQUENCER_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::ControlSequencer`: 32 pasos, swing estricto y slew exponencial por muestra |
 | [DRIFT_ENGINE_GUIDE.md](dsp/DRIFT_ENGINE_GUIDE.md) | Guía de diseño | 🟡 | Deriva térmica; lleva una marca de revisión sobre la componente compartida |
-| [EFECTOS_CATALOGO_EMULACION.md](dsp/EFECTOS_CATALOGO_EMULACION.md) | Referencia | ✅ | Los 56 efectos y su máquina emulada. **Reverificado el 2026-12-01** contra `FXSlot::createEffect`: **56/56 migrados** a `abd::dsp`, **0** locales (§3) |
+| [EFECTOS_CATALOGO_EMULACION.md](dsp/EFECTOS_CATALOGO_EMULACION.md) | Referencia | ✅ | Los 56 efectos y su máquina emulada; cifra, identificadores y fecha de medición en su §3 (consolidado el `2026-12-02`) |
 | [ENVELOPE_ANALOG_INTEGRATION_GUIDE.md](dsp/ENVELOPE_ANALOG_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::EnvelopeAnalog`: ADSR analógico zero-alloc en el lazo de audio |
 | [JUNO_HPF_FILTER_GUIDE.md](dsp/JUNO_HPF_FILTER_GUIDE.md) | Guía de diseño | ✅ | Shelf de graves de 4 posiciones y su porqué bilineal |
 | [LFO_ANALOG_INTEGRATION_GUIDE.md](dsp/LFO_ANALOG_INTEGRATION_GUIDE.md) | Guía de integración | ✅ | `abd::synth::LfoAnalog`: LFO analógico determinista bit a bit por muestra |
@@ -98,6 +98,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [INTEGRATION_GUIDE.md](integration/INTEGRATION_GUIDE.md) | Índice maestro | ✅ | Punto de entrada: CMake, WebUI, componentes y contratos |
 | [INTEGRACION_PERFORMANCE_DECK.md](integration/INTEGRACION_PERFORMANCE_DECK.md) | Guía de componente | ✅ | Superficie universal aséptica `PerformanceDeck` (CDD v2.0, modos `overlay`/`modeless`, `EDIT`/`LEARN`, `.abdperf.json` y motion sin saltos) |
 | [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | ✅ | Contratos, CMake y pasos; **PASO 6** reformateado (`2026-12-01`) y enlazado a `ABDBankManagerCore` |
+| [CLEAN_MACHINE_VERIFICATION_CHECKLIST.md](integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) | Plantilla + acta | ✅ | Acta de verificación en equipo limpio Windows 11 (`S11.11`, `T7.5`): instalación, `UserDataFolder`, recorrido de UI y veredicto por plugin |
 | [BUILD_AND_PACKAGING_GUIDE.md](integration/BUILD_AND_PACKAGING_GUIDE.md) | Guía | 🟡 | Parcialmente superada según [`ADR-003`](decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: credenciales en CLI, WiX 3, generador fijado y binario no universal |
 | [COVER_POPUP_INTEGRATION.md](integration/COVER_POPUP_INTEGRATION.md) | Guía | ✅ | Hover preview (`role="tooltip"`) y modal ampliado de carátulas y frontales 19'' |
 | [DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md](integration/DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) | Guía | ✅ | Sonda diagnóstica 440 Hz (`ABDShared::DiagnosticProbe`) |
@@ -179,7 +180,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | Documento | Qué sigue | Estado |
 |---|---|---|
 | [ROADMAP_COMPONENTES_TRANSVERSALES.md](status/ROADMAP_COMPONENTES_TRANSVERSALES.md) | Adopción de componentes compartidos | 📋 Vivo; matriz sin reverificar |
-| [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | ✅ Fases 1–6 cerradas; **56/56** migrados (medido `2026-12-01`) |
+| [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | ✅ Fases 1–6 cerradas; cifra e identificadores en [`EFECTOS_CATALOGO_EMULACION.md` §3](dsp/EFECTOS_CATALOGO_EMULACION.md) (medición `2026-12-01`, consolidación `2026-12-02`) |
 | [HOJA_RUTA_CONSOLIDACION_SCOPE.md](status/HOJA_RUTA_CONSOLIDACION_SCOPE.md) | Consolidación de Scope en `Code/Scope` y registro de `ABDShared::Scope*` | ✅ Fases 2–4 completadas (2026-11-10) |
 | [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados` y migración de motores, efectos y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | ✅ Completado (T0.1..T3.6) |
 

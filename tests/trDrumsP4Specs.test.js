@@ -27,16 +27,16 @@ describe('TR Digital P4 (SP-12 / DMX / RZ-1)', () => {
     expect(getTrDigitalSpecs(0)).not.toBe(SP12_SPECS);
   });
 
-  it('resuelve nombres e indices de preset a caratulas vectoriales propias', () => {
+  it('resuelve nombres e indices de preset a caratulas WebP propias', () => {
     expect(resolveTrDigitalP4Cover('SP-12 Sampled Kit', 0)).toBe(TR_DIGITAL_P4_COVERS[0]);
     expect(resolveTrDigitalP4Cover('DMX Punch Kit', 0)).toBe(TR_DIGITAL_P4_COVERS[1]);
     expect(resolveTrDigitalP4Cover('RZ-1 Digital Kit', 0)).toBe(TR_DIGITAL_P4_COVERS[2]);
     expect(resolveTrDigitalP4Cover('TR-707 Rhythm Kit', 0)).toBe('');
     expect(TR_DIGITAL_P4_COVERS).toHaveLength(3);
     for (const cover of TR_DIGITAL_P4_COVERS) {
-      expect(cover.startsWith('data:image/svg+xml')).toBe(true);
+      expect(cover.startsWith('/assets/models/')).toBe(true);
+      expect(cover.endsWith('.webp')).toBe(true);
       expect(cover).not.toContain('https://');
-      expect(cover).not.toContain('%3Cimage');
     }
   });
 

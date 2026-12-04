@@ -40,7 +40,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t manual_eurorack_vcf_diode_ladder_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint manual_eurorack_vcf_diode_ladder[manual_eurorack_vcf_diode_ladder_SIZE] = {
+alignas(16) inline const AbdBatchedPoint manual_eurorack_vcf_diode_ladder[manual_eurorack_vcf_diode_ladder_SIZE] = {
     {0.00000f, 0.00000f, 20.00000f, 0.50000f, 0.70700f, 0.00884f, 0.55000f, 0.0f},      // manual_eurorack_vcf_diode_ladder_pt1 [Cutoff: 0%, Resonance: 0%]
     {0.14286f, 0.00000f, 53.65392f, 1.34135f, 0.70700f, 0.00884f, 0.55000f, 0.0f},      // manual_eurorack_vcf_diode_ladder_pt2 [Cutoff: 14%, Resonance: 0%]
     {0.28571f, 0.00000f, 143.93715f, 3.59843f, 0.70700f, 0.00884f, 0.55000f, 0.0f},     // manual_eurorack_vcf_diode_ladder_pt3 [Cutoff: 29%, Resonance: 0%]

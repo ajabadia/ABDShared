@@ -15,11 +15,29 @@ const SVG_GEAR = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" st
 const SVG_EXPORT = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>';
 const SVG_IMPORT = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>';
 const SVG_TRASH = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>';
-const SVG_CLOSE = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const SVG_PLUS = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 const SVG_MINUS = '<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
 const SVG_DRUM = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="8" rx="8" ry="4"/><path d="M4 8v8c0 2.2 3.6 4 8 4s8-1.8 8-4V8"/></svg>';
 const SVG_PIANO = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="14"/><line x1="12" y1="4" x2="12" y2="14"/><line x1="16" y1="4" x2="16" y2="14"/></svg>';
+
+export function buildPianoRollHeaderMeta(state, locale = 'es') {
+  const loc = String(locale).startsWith('en') ? 'en' : 'es';
+  const i18n = PIANOROLL_I18N[loc] || PIANOROLL_I18N.es;
+  let rangeLabel = i18n.allRange;
+  if (state.playableRange && typeof state.playableRange === 'object') {
+    rangeLabel = `${midiToNoteName(state.playableRange.min ?? 36)} – ${midiToNoteName(state.playableRange.max ?? 84)}`;
+  }
+  const modeBadge = state.mode === 'drum'
+    ? `<span class="abd-pr-mode-badge abd-pr-mode-badge--drum" title="Canal Drum Grid">${SVG_DRUM}<span>${i18n.drum}</span></span>`
+    : `<span class="abd-pr-mode-badge abd-pr-mode-badge--chromatic" title="Canal Cromático">${SVG_PIANO}<span>${i18n.chromatic}</span></span>`;
+  return {
+    badge: `PPQ ${state.ppq}`,
+    title: i18n.title,
+    subtitle: rangeLabel,
+    closeLabel: i18n.close,
+    subbarHtml: `<div class="abd-pianoroll-mode-bar">${modeBadge}</div>`,
+  };
+}
 
 export function buildPianoRollModalHtml(state, locale = 'es', targets = null) {
   const loc = String(locale).startsWith('en') ? 'en' : 'es';
@@ -33,27 +51,8 @@ export function buildPianoRollModalHtml(state, locale = 'es', targets = null) {
   const activeTargets = targets && targets.length ? targets : DEFAULT_AUTOMATION_TARGETS;
   const targetOpts = activeTargets.map((t) => `<option value="${t.id}"${t.id === state.target ? ' selected' : ''}>${t.label}</option>`).join('');
 
-  let rangeLabel = i18n.allRange;
-  if (state.playableRange && typeof state.playableRange === 'object') {
-    rangeLabel = `${midiToNoteName(state.playableRange.min ?? 36)} – ${midiToNoteName(state.playableRange.max ?? 84)}`;
-  }
-
-  const modeBadge = state.mode === 'drum'
-    ? `<span class="abd-pr-mode-badge abd-pr-mode-badge--drum" title="Canal Drum Grid">${SVG_DRUM}<span>${i18n.drum}</span></span>`
-    : `<span class="abd-pr-mode-badge abd-pr-mode-badge--chromatic" title="Canal Cromático">${SVG_PIANO}<span>${i18n.chromatic}</span></span>`;
-
   return `
     <div class="abd-pianoroll-card">
-      <div class="abd-pianoroll-head">
-        <div class="abd-pianoroll-title-wrap">
-          <span class="abd-pianoroll-badge">PPQ ${state.ppq}</span>
-          <span class="abd-pianoroll-badge abd-pianoroll-badge--range" title="${loc === 'es' ? 'Rango ejecutable del instrumento' : 'Playable key range'}">${rangeLabel}</span>
-          <h2 class="abd-pianoroll-title">${i18n.title}</h2>
-        </div>
-        <div class="abd-pianoroll-mode-bar">${modeBadge}</div>
-        <button type="button" class="abd-pianoroll-close-btn" data-act="close" title="${i18n.close}">${SVG_CLOSE}</button>
-      </div>
-
       <div class="abd-pianoroll-toolbar">
         <div class="abd-pr-transport-group">
           <button type="button" class="abd-pr-btn abd-pr-play-btn${state.playing ? ' is-playing' : ''}" data-act="play" title="Play">${SVG_PLAY}</button>
@@ -100,6 +99,7 @@ export function buildPianoRollModalHtml(state, locale = 'es', targets = null) {
           <select class="abd-pr-select" data-act="quantize-strength" title="Quantize Strength">${qStrengthOpts}</select>
           <button type="button" class="abd-pr-btn" data-act="humanize" title="${i18n.humanize}">${i18n.humanize}</button>
           <select class="abd-pr-select" data-act="humanize-preset" title="Humanize Preset">${humOpts}</select>
+          <button type="button" class="abd-pr-btn${state.showWaveforms ? ' is-active' : ''}" data-act="toggle-wave" title="Toggle PCM waveform in notes"${state.hasWavePeaks ? '' : ' hidden'}>WAVE</button>
           ${midiBtn}
           <button type="button" class="abd-pr-btn" data-act="export" title="${i18n.exportSeq}">${SVG_EXPORT} <span>${i18n.exportSeq}</span></button>
           <button type="button" class="abd-pr-btn" data-act="import" title="${i18n.importSeq}">${SVG_IMPORT} <span>${i18n.importSeq}</span></button>

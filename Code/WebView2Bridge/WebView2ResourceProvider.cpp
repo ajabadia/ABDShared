@@ -92,6 +92,15 @@ std::optional<juce::WebBrowserComponent::Resource> resolveEmbeddedAsset(const ju
     int binSize         = 0;
     const char* binData = nullptr;
 
+    // Pass 0: exact full-path match (wins over suffix/basename). juceaide keeps only
+    // basenames, so the module supplies a parallel path table; without it `/index.html`
+    // and `abdbank/index.html` collide and the first catalog entry wins.
+    if (catalog.originalPaths != nullptr)
+        for (int i = 0; i < catalog.namedResourceListSize && binData == nullptr; ++i)
+            if (catalog.originalPaths[i] != nullptr
+                && juce::String::fromUTF8(catalog.originalPaths[i]).equalsIgnoreCase(normalizedPath))
+                binData = catalog.getNamedResource(catalog.namedResourceList[i], binSize);
+
     // Pass 1: Suffix / relative path matching against originalFilenames
     for (int i = 0; i < catalog.namedResourceListSize; ++i)
     {
@@ -135,7 +144,7 @@ std::optional<juce::WebBrowserComponent::Resource> resolveEmbeddedAsset(const ju
     if (binData == nullptr)
     {
         juce::String resourceName = normalizedPath.replace("/", "_").replace("\\", "_")
-                                                 .replace(".", "_").replace("-", "_").replace(" ", "_");
+                                                 .replace(".", "_").replace(" ", "_");
         if (resourceName.isNotEmpty() && juce::CharacterFunctions::isDigit(resourceName[0]))
             resourceName = "_" + resourceName;
         binData = catalog.getNamedResource(resourceName.toRawUTF8(), binSize);
@@ -147,7 +156,7 @@ std::optional<juce::WebBrowserComponent::Resource> resolveEmbeddedAsset(const ju
         juce::String basename = normalizedPath.fromLastOccurrenceOf("/", false, false);
         if (basename.isNotEmpty())
         {
-            juce::String flattenedBasename = basename.replace(".", "_").replace("-", "_").replace(" ", "_");
+            juce::String flattenedBasename = basename.replace(".", "_").replace(" ", "_");
             binData = catalog.getNamedResource(flattenedBasename.toRawUTF8(), binSize);
         }
     }
@@ -155,7 +164,7 @@ std::optional<juce::WebBrowserComponent::Resource> resolveEmbeddedAsset(const ju
     // Pass 5: Root-level basename fallback (guarded against nested collisions)
     if (binData == nullptr && normalizedPath.length() > 0 && !normalizedPath.containsChar('/'))
     {
-        juce::String flattenedName = normalizedPath.replace(".", "_").replace("-", "_").replace(" ", "_");
+        juce::String flattenedName = normalizedPath.replace(".", "_").replace(" ", "_");
         if (juce::CharacterFunctions::isDigit(flattenedName[0]))
             flattenedName = "_" + flattenedName;
         binData = catalog.getNamedResource(flattenedName.toRawUTF8(), binSize);

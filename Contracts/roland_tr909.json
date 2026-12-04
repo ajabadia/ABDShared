@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_tr909",
+  "aliases": ["tr909_synth", "roland-tr909", "tr909", "roland_tr909"],
+  "displayName": "Roland TR-909 Rhythm Composer (Softsynth)",
+  "description": "Emulacion aseptica del TR-909: bombo con ataque y decay, caja snappy, toms, charles con decay, crash y ride, filtro maestro y pan. Perfil de softsynth: solo master y bombo declaran CC estandar.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "category": "Rhythm Composer",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-tr909.webp",
+  "isSoftsynth": true,
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "model": "TR-909",
+    "portNameMatches": ["TR-909", "TR909", "909"]
+  },
+  "functions": [
+    {
+      "id": "kick",
+      "name": "Bass Drum",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "BD Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 2, "name": "BD Tune", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "MANUAL", "minVal": -24.0, "maxVal": 24.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 3, "name": "BD Attack", "semanticRole": "AmpEnvAttack", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 73, "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.75, "unit": "normalized" },
+        { "index": 4, "name": "BD Decay", "semanticRole": "AmpEnvDecay", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 75, "minVal": 0.05, "maxVal": 2.5, "defaultVal": 0.34, "unit": "s" }
+      ]
+    },
+    {
+      "id": "snare",
+      "name": "Snare Drum",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "SD Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.9, "unit": "normalized" },
+        { "index": 2, "name": "SD Tune", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "MANUAL", "minVal": -24.0, "maxVal": 24.0, "defaultVal": 3.0, "unit": "st" },
+        { "index": 3, "name": "Snappy", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.8, "unit": "normalized" },
+        { "index": 4, "name": "SD Tone", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.6, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "toms",
+      "name": "Toms",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "Low Tom Level", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 2, "name": "Low Tom Tune", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "MANUAL", "minVal": -12.0, "maxVal": 12.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 3, "name": "Mid Tom Level", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 4, "name": "Mid Tom Tune", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "MANUAL", "minVal": -12.0, "maxVal": 12.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 5, "name": "Hi Tom Level", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 6, "name": "Hi Tom Tune", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "MANUAL", "minVal": -12.0, "maxVal": 12.0, "defaultVal": 0.0, "unit": "st" }
+      ]
+    },
+    {
+      "id": "percussion",
+      "name": "Percussion",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "Rimshot", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.8, "unit": "normalized" },
+        { "index": 2, "name": "Handclap", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.85, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "hats",
+      "name": "Hats & Cymbals",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "CH Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.8, "unit": "normalized" },
+        { "index": 2, "name": "CH Decay", "semanticRole": "AmpEnvDecay", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.01, "maxVal": 0.5, "defaultVal": 0.06, "unit": "s" },
+        { "index": 3, "name": "OH Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 4, "name": "OH Decay", "semanticRole": "AmpEnvDecay", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.05, "maxVal": 1.5, "defaultVal": 0.32, "unit": "s" },
+        { "index": 5, "name": "Crash", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.8, "unit": "normalized" },
+        { "index": 6, "name": "Ride", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.8, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "master_filter",
+      "name": "Master Filter",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        { "index": 1, "name": "Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 74, "minVal": 200.0, "maxVal": 20000.0, "defaultVal": 18000.0, "unit": "Hz" }
+      ]
+    },
+    {
+      "id": "master_out",
+      "name": "Master Output",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        { "index": 1, "name": "Master", "semanticRole": "PartVolume", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 7, "minVal": 0.0, "maxVal": 1.5, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 2, "name": "Pan", "semanticRole": "PartPan", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 10, "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "pan" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 3,
+    "banksCount": 1,
+    "programsPerBank": 3,
+    "addressingFormat": "PRESET_ONLY"
+  }
+}

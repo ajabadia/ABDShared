@@ -31,6 +31,16 @@ struct BinaryAssetsCatalog
     const char* const* namedResourceList               = nullptr;
     const char* const* originalFilenames               = nullptr;
     const char* (*getNamedResource)(const char*, int&) = nullptr;
+
+    /**
+     * @brief Optional bundle-relative full paths, parallel to namedResourceList.
+     * @details juceaide writes only `file.getFileName()` into originalFilenames[], so two
+     *          resources with the same basename (root `index.html` vs `abdbank/index.html`)
+     *          are indistinguishable and catalog order silently wins. When supplied, an
+     *          exact full-path match outranks every suffix/basename heuristic. nullptr
+     *          keeps the legacy resolution order.
+     */
+    const char* const* originalPaths                   = nullptr;
 };
 
 /** @brief MIME type for a resource filename (html/css/js/png/jpg/webp/svg/fonts/json). */

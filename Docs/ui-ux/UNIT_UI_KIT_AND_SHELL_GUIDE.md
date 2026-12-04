@@ -201,10 +201,11 @@ export const createChorusFxFaceplate = createKitFxFaceplate({
 
 ## 5. Política de Identidad Visual y Sistema de Overrides por Arquetipo
 
-> **Política oficial de la suite (`2026-11-28`):**
+> **Política oficial de la suite (`2026-11-28`, alineada con `WebFrame v2` el `2026-12-01`):**
 > - **En hosts multimotor (`ABDMCX0X`):** **`0` overrides activos** (`skin: 'ms2000'` uniforme en los 16+ motores de síntesis y los 28+ faceplates de efectos) para mantener cohesión absoluta de estudio. Cuando un panel de `Components/SynthEngines/` se reutiliza dentro de un standalone bajo `SynthNavBar` (p. ej. `ABDMCS48SE`), se pasa `showHeaderBar: false` a `UnitEngineShell`.
 > - **En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`):** Se conserva (o recrea/mejora) su estética icónica de hardware (maderas, faders verticales `mountKitFader`, `EffectLEDButton`, `SevenSegmentDisplay`, paletas dedicadas) activando `registerUnitOverride(unitId, ...)` + `@abdsynths/shared/themes/<modelo>.css` sobre `StandaloneSynthShell` y el **mismo motor DRY de `UnitKit`**.
-> - **En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`):** Consumen la Capa 1 de tokens + `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer`) + controles puntuales de `UnitKit`, sin forzar `UnitEngineShell`.
+> - **En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`):** Consumen la Capa 1 de tokens + `WebFrame v2` (`createModalDialog`, `SynthNavBar`, `Drawer`) + controles puntuales de `UnitKit`, sin forzar `UnitEngineShell`.
+> - **Reparto `UnitKit` vs. `WebFrame v2`:** las shells `UnitEngineShell`, `UnitFxShell` y `StandaloneSynthShell` gobiernan la **superficie interna** de síntesis y efectos; cualquier ventana flotante o modal de la suite se envuelve con **`WebFrame v2`** (`createModalDialog`, `dialogDragCore.js`, `modal-dialog.css`, `mode: 'modal' | 'modeless'`, tallas `sm|md|lg|xl`, slots `subbar`/`footer`, coordinador `Escape` LIFO y `.abd-kit-btn`), evitando CSS de `<dialog>` duplicado por componente ([`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)).
 
 Existen 3 niveles limpios de personalización sin duplicar controles ni usar `!important`:
 

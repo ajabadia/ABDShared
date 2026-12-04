@@ -14,11 +14,60 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <immintrin.h>
+#include <cstring>
 #include <vector>
+
+#if defined(__SSE2__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 2)
+#define ABD_LUT_HAS_SSE2 1
+#include <emmintrin.h>
+#if defined(__AVX2__)
+#include <immintrin.h>
+#endif
+#else
+#define ABD_LUT_HAS_SSE2 0
+#endif
 
 namespace abd::lutdsp
 {
+
+#if ABD_LUT_HAS_SSE2
+using LutVec4 = __m128;
+#else
+// Fallback portable para WASM/ARM: mismo contrato de 4 lanes que el vector x86.
+struct alignas(16) LutVec4
+{
+    float lanes[4]{};
+};
+#endif
+
+inline LutVec4 zeroLutVec4() noexcept
+{
+#if ABD_LUT_HAS_SSE2
+    return _mm_setzero_ps();
+#else
+    return LutVec4{};
+#endif
+}
+
+inline LutVec4 splatLutVec4(float value) noexcept
+{
+#if ABD_LUT_HAS_SSE2
+    return _mm_set1_ps(value);
+#else
+    return LutVec4{{value, value, value, value}};
+#endif
+}
+
+inline LutVec4 loadLutVec4(const float* values) noexcept
+{
+#if ABD_LUT_HAS_SSE2
+    return _mm_load_ps(values);
+#else
+    LutVec4 result{};
+    for (int i = 0; i < 4; ++i) result.lanes[i] = values[i];
+    return result;
+#endif
+}
 
 /**
  * @brief 16-byte aligned batched point matching LutExporter's binary contract.
@@ -88,15 +137,15 @@ public:
      * @brief Branchless evaluation of 4 normalized X inputs [0.0, 1.0] simultaneously.
      * Computes Y = Y0 + t * (Y1 - Y0) using 128-bit SIMD registers.
      */
-    inline __m128 evaluateSingleValueSimd(__m128 normalizedX) const noexcept
+    inline LutVec4 evaluateSingleValueSimd(LutVec4 normalizedX) const noexcept
     {
         if (lutSize <= 0)
-            return _mm_setzero_ps();
+            return zeroLutVec4();
 
         if (lutSize == 1)
-            return _mm_set1_ps(alignedLut[0]);
+            return splatLutVec4(alignedLut[0]);
 
-#if defined(__AVX2__) || defined(__SSE2__)
+#if ABD_LUT_HAS_SSE2
         __m128 zero     = _mm_setzero_ps();
         __m128 maxCoord = _mm_set1_ps(lutScaleFactor);
 
@@ -136,12 +185,10 @@ public:
         return _mm_add_ps(vY0, _mm_mul_ps(t, diff));
 #endif
 #else
-        alignas(16) float inX[4];
         alignas(16) float outY[4];
-        _mm_store_ps(inX, normalizedX);
         for (int i = 0; i < 4; ++i)
-            outY[i] = evaluateSingle(inX[i]);
-        return _mm_load_ps(outY);
+            outY[i] = evaluateSingle(normalizedX.lanes[i]);
+        return loadLutVec4(outY);
 #endif
     }
 
@@ -174,6 +221,7 @@ public:
             return;
 
         int i          = 0;
+#if ABD_LUT_HAS_SSE2
         int simdBlocks = numSamples & ~3;
 
         for (; i < simdBlocks; i += 4)
@@ -182,6 +230,7 @@ public:
             __m128 outVec = evaluateSingleValueSimd(inVec);
             _mm_storeu_ps(audioData + i, outVec);
         }
+#endif
 
         for (; i < numSamples; ++i)
         {
@@ -213,13 +262,13 @@ public:
     /**
      * @brief Evaluates 4 polyphonic voices simultaneously via 128-bit SIMD / scalar fallback.
      */
-    static inline __m128 evaluateBilinear4Voices(const float* p1_4x,
+    static inline LutVec4 evaluateBilinear4Voices(const float* p1_4x,
                                                  const float* p2_4x,
                                                  const AbdBatchedPoint* lut,
                                                  int gridSize,
                                                  LutMetric metric = LutMetric::PrimaryMean) noexcept
     {
-#if defined(__AVX2__) || defined(__SSE2__)
+#if ABD_LUT_HAS_SSE2
         // 1. Load 4 voices normalized coordinates [0.0, 1.0]
         __m128 x_vec = _mm_loadu_ps(p1_4x);
         __m128 y_vec = _mm_loadu_ps(p2_4x);
@@ -299,7 +348,7 @@ public:
     /**
      * @brief Scalar fallback with exact identical mathematical formulation.
      */
-    static inline __m128 evaluateBilinear4VoicesScalar(const float* p1_4x,
+    static inline LutVec4 evaluateBilinear4VoicesScalar(const float* p1_4x,
                                                        const float* p2_4x,
                                                        const AbdBatchedPoint* lut,
                                                        int gridSize,
@@ -329,7 +378,7 @@ public:
             result[i] = (1.0f - t) * (1.0f - u) * v00 + t * (1.0f - u) * v10 + (1.0f - t) * u * v01 + t * u * v11;
         }
 
-        return _mm_load_ps(result);
+        return loadLutVec4(result);
     }
 
     /**

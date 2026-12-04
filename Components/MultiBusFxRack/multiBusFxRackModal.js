@@ -6,11 +6,11 @@
 
 import { attachCoverPopup, closeAllCoverPopups } from '../CoverPopup/coverPopup.js';
 import { MultiBusFxRackLcd } from './multiBusFxRackLcd.js';
-import { buildRackModalBodyHtml } from './multiBusFxViews.js';
+import { buildRackModalBodyHtml, buildRackTopologyBarHtml, getFxStrings } from './multiBusFxViews.js';
 import { buildFxCoverPopupData, findAlgorithm, findAlgorithmById, getAlgorithmsForCategory } from './multiBusFxRegistry.js';
 import { bindRackExtraControls } from './multiBusFxControls.js';
 import { DEFAULT_SC_CONFIG, renderSidechainConfigBar, bindSidechainConfigEvents } from './multiBusFxSidechainBar.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class MultiBusFxRackModal {
   constructor(options = {}) {
@@ -31,39 +31,46 @@ export class MultiBusFxRackModal {
       { catId: 'delay', algoId: 'stereo_delay', presetIdx: 0 }, { catId: 'distortion', algoId: 'saturation', presetIdx: 0 },
     ];
     this.limiterEnabled = true; this.limiterCeilingDb = -0.3; this.limKnob = null;
-    this.el = document.createElement('dialog'); this.el.className = 'fx-rack-floating-dialog';
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.isOpen()) this.close(); };
-    this.el.addEventListener('close', () => window.removeEventListener('keydown', this._onKeyDown));
-    this.render(); document.body.appendChild(this.el); this.emitLabels();
+    const str = getFxStrings(this.locale);
+    this.shell = createModalDialog({
+      className: 'fx-rack-floating-dialog', badge: 'DSP', title: str.title,
+      size: 'xl', mode: 'modeless', closeLabel: str.closeTitle,
+      onClose: () => { closeAllCoverPopups(); this.onClose?.(); },
+    });
+    this.el = this.shell.dialog;
+    this.shell.titleEl.classList.add('fx-rack-title');
+    this.render(); this.emitLabels();
   }
 
   render() {
     const rackSlots = this.getRackSlots?.() || null;
     if (this.getSendTargets) this.sendTargets = this.getSendTargets();
+    const str = getFxStrings(this.locale);
     const sidechainBarHtml = this.enableSidechainConfig ? renderSidechainConfigBar(this) : '';
-    this.el.innerHTML = buildRackModalBodyHtml(
+    this.shell.setTitle(str.title);
+    this.shell.closeBtn.title = str.closeTitle;
+    this.shell.closeBtn.setAttribute('aria-label', str.closeTitle);
+    this.shell.setSubbar(buildRackTopologyBarHtml(this.topology, this.locale));
+    this.shell.setContent(buildRackModalBodyHtml(
       this.topology, this.bpm, this.tempoSync, this.locale, this.slots, rackSlots, this.sendTargets,
       { busMutes: this.busMutes, gates: this.gates, limiterEnabled: this.limiterEnabled, limiterCeilingDb: this.limiterCeilingDb, sidechainBarHtml }
-    );
+    ));
     const lcdMount = this.el.querySelector('#fx-lcd-mount-point');
     this.lcd = new MultiBusFxRackLcd(lcdMount); this.lcd.setTopology(this.topology); this.lcd.setLimiterCeiling?.(this.limiterCeilingDb);
-    const handle = this.el.querySelector('.fx-rack-head');
-    if (handle) attachDialogDrag(this.el, handle);
     this.bindEvents(); this.syncLcd();
   }
 
   open() {
     this.render();
-    if (!this.isOpen()) { if (typeof this.el.show === 'function') this.el.show(); else this.el.setAttribute('open', ''); }
-    bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown); this.syncLcd();
+    this.shell.open();
+    this.syncLcd();
   }
   close() {
     closeAllCoverPopups();
-    window.removeEventListener('keydown', this._onKeyDown);
-    if (this.isOpen()) { if (typeof this.el.close === 'function') this.el.close(); else this.el.removeAttribute('open'); this.onClose?.(); }
+    if (this.isOpen()) this.shell.close();
   }
   toggle() { this.isOpen() ? this.close() : this.open(); }
-  isOpen() { return Boolean(this.el.open || this.el.hasAttribute('open')); }
+  isOpen() { return this.shell.isOpen(); }
   setLocale(locale) { if (this.locale === locale) return; this.locale = locale; const w = this.isOpen(); this.render(); this.emitLabels(); if (w) this.open(); }
 
   emitLabels() {
@@ -98,7 +105,6 @@ export class MultiBusFxRackModal {
   }
 
   bindEvents() {
-    this.el.querySelector('.fx-rack-close-btn')?.addEventListener('click', () => this.close());
     this.el.querySelector('.fx-topo-select')?.addEventListener('change', (e) => {
       this.topology = Number(e.target.value); this.bridge?.setTopology?.(this.topology); this.syncLcd();
     });
@@ -164,7 +170,7 @@ export class MultiBusFxRackModal {
       dto.lfoMod.forEach((val, idx) => { const fill = this.el.querySelector(`.fx-lfo-cell[data-lfo="${idx}"] .fx-lfo-fill`); if (fill) fill.style.width = `${Math.round(((val + 1) / 2) * 100)}%`; });
     }
   }
-  destroy() { closeAllCoverPopups(); window.removeEventListener('keydown', this._onKeyDown); this.limKnob?.destroy?.(); this.el.remove(); }
+  destroy() { closeAllCoverPopups(); this.limKnob?.destroy?.(); this.shell.destroy(); }
 }
 
 export { FxPickerModal, openFxPicker } from './FxPickerModal.js';

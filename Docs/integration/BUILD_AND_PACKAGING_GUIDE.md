@@ -2,7 +2,7 @@
 
 Este documento describe el pipeline de compilación, empaquetado, firmado digital y generación de instaladores para exportar **ABDMS2000 (Korg MS2000 Hybrid Editor & DSP Emulator)** en formatos **VST3, AU y Standalone** utilizando JUCE 8 y CMake.
 
-> **Distribución portable:** las reglas de WebView2 estático, `UserDataFolder`, resolución desde `BinaryData` y validación en equipo limpio que este pipeline asume están normadas en [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §11.
+> **Distribución portable:** las reglas de WebView2 estático, `UserDataFolder`, resolución desde `BinaryData` y validación en equipo limpio que este pipeline asume están normadas en [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §11. El acta de comprobación por release es [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) (`T7.5`).
 
 ---
 

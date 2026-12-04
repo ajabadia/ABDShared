@@ -413,7 +413,20 @@ Criterios auditados: **todos cerrados**. Verificado en local con compilación li
 - [ ] **S11.11** Antes de dar por buena una release: instalar en una máquina Windows 11 **sin** Visual Studio, sin JUCE, sin el repositorio y sin WebView2 Runtime preinstalado (o con el runtime mínimo soportado); recorrer editor, modales, banco y presets; y confirmar en el log que no hay recursos 404 ni lecturas de disco del repositorio.
 - [ ] **S11.12** El arnés de `pluginval` (§10.1) y el gate de recursos de S11.9 corren en CI, de modo que una regresión de empaquetado no llega a release.
 
-> **Estado `2026-12-01`:** reglas transcritas. Su aplicación por plugin se verifica en el bloque `T7.0..T7.6` de [`ROADMAP.md`](../../ROADMAP.md).
+### 11.7 Configuración reproducible del build (`ABDJUNiO601`)
+
+`S11.1`–`S11.12` solo se pueden comprobar si el proyecto configura. En esta máquina Visual Studio 18 existe **solo como BuildTools** y el SDK instalado es **10.0.26100.0**; los dos parámetros fijan instancia y versión destino en lugar de dejar la elección a la detección del generador. Desde `ABDJUNiO601/`, con CMake 4.4.3:
+
+```bat
+cmake -S . -B build -G "Visual Studio 18 2026" -A x64 ^
+  -DCMAKE_GENERATOR_INSTANCE="C:/Program Files (x86)/Microsoft Visual Studio/18/BuildTools" ^
+  -DCMAKE_SYSTEM_VERSION=10.0.26100.0 ^
+  -DJUCE_PATH="D:/desarrollos/juce"
+```
+
+**Medido `2026-12-02` en árbol limpio:** `EXIT=0`, `Configuring done (142,9 s)` + `Generating done (3,2 s)`, MSVC `19.51.36263.0` desde `…/18/BuildTools/VC/Tools/MSVC/14.51.36231`, WebView2 `1.0.1901.177` desde el paquete NuGet y `Registering WebUI assets for BinaryData from Source/UI/WebUI/`. La caché guarda `CMAKE_GENERATOR_INSTANCE` y `CMAKE_SYSTEM_VERSION:UNINITIALIZED=10.0.26100.0` (es la que ya tiene `ABDJUNiO601/build_t7check/CMakeCache.txt`). Sin `-DCMAKE_SYSTEM_VERSION` el proyecto también configuró en esta máquina, pero el generador usó el SDK `10.0.26100.0` y fijó como destino `Windows 10.0.26340` (versión del host); con el flag la versión destino queda anclada al SDK. El flag ancla, no desbloquea.
+
+> **Estado `2026-12-01`:** reglas transcritas y bloque `T7.0..T7.6` de [`ROADMAP.md`](../../ROADMAP.md) ejecutado hasta donde alcanza la máquina de desarrollo: `S11.1`–`S11.4` aplicadas en los 9 proyectos, `S11.5` en los que embeben `BinaryData` y `S11.9`/`T7.6` automatizadas en [`webviewAssetsGate.mjs`](../../Code/WebView2Bridge/testing/webviewAssetsGate.mjs). `S11.6` queda cerrada en `ABDMCX0X` (`T7.2b`, `2026-12-02`: `WebUI/dist` sin `banks/` embebido en `BinaryData`, 240 recursos) y también cerrada en `ABDAxionikVS` (**27** recursos, `4.311.633` bytes) y `ABDAudioLab` (**3** recursos, `1.743.257` bytes), que desde el `2026-12-02` embeben su `WebUI/dist` y resuelven de ese catálogo en Release y `S11.11` no se ha ejecutado: el acta es [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](../integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md).
 
 ---
 ---

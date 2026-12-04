@@ -32,11 +32,12 @@ export class RomplerPartialsView {
     this.context = options.context || resolveUnitContext(options.engineTypeId || bridge.getDescriptor?.()?.typeId || 'structured_rompler', options);
     this.activePartial = 1;
     this.activeEnv = 'amp';
+    this.pwCell = null;
+    this.morphCell = null;
+    this.onParamInput = options.onParamInput;
     this.scope = new UnitBindingScope();
     this.envScope = new UnitBindingScope();
     this.wavePicker = null;
-    this.pwCell = null;
-    this.morphCell = null;
     this.render();
   }
 
@@ -47,7 +48,7 @@ export class RomplerPartialsView {
     const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
     const pPrefix = `p${this.activePartial}`;
     const isJv = this.bridge.getDescriptor?.()?.typeId === 'jv880_synth';
-    const opts = { locale: this.locale, context: this.context };
+    const opts = { locale: this.locale, context: this.context, onParamInput: this.onParamInput };
 
     this.paneEl.innerHTML = `<div class="abd-kit-pane-body"><div class="abd-kit-grid-2" data-el="g1"></div><div class="abd-kit-grid-2" data-el="g2"></div></div>`;
     const g1 = this.paneEl.querySelector('[data-el="g1"]');
@@ -85,7 +86,7 @@ export class RomplerPartialsView {
     mountKitSegmented(srcWrap, this.scope, this.bridge, {
       key: `${pPrefix}.source`, label: t.source, default: isJv ? 1 : 2,
       choices: ROMPLER_SOURCES.map((l, i) => ({ label: l, value: i, disabled: isJv && i !== 1 })),
-    }, { ...opts, onParamInput: (_k, v) => applySrcVis(v) });
+    }, { ...opts, onParamInput: (k, v, s) => { applySrcVis(v); this.onParamInput?.(k, v, s); } });
     this.scope.keyMap.get(`${pPrefix}.source`)?.push({ setter: (v) => applySrcVis(v) });
 
     mountKitSegmented(vaRow, this.scope, this.bridge, {

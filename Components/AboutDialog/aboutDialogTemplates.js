@@ -4,29 +4,26 @@ import {
   escapeAboutHtml as esc,
 } from './aboutDialogUpdater.js';
 
-const CLOSE_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/></svg>';
-
 export function buildSplitAboutHtml(options, fullVer, buildFull) {
   const verLine = buildFull ? `${fullVer} • ${buildFull}` : fullVer;
   return `
-    <div class="modal-box abd-about-box abd-about-split">
+    <div class="abd-about-box abd-about-split">
       <div class="abd-about-media">
         <img src="${options.imageSrc}" alt="${esc(options.appName)}" class="abd-about-img" />
-        <button type="button" class="abd-btn-about-close-icon abd-btn-about-close" aria-label="Cerrar diálogo" title="Cerrar">${CLOSE_SVG}</button>
       </div>
       <div class="abd-about-content">
         ${options.category ? `<div class="abd-about-category">${esc(options.category)}</div>` : ''}
         <h3 class="abd-about-title">${esc(options.appName)}</h3>
-        <p class="modal-sub abd-about-sub">${esc(options.subtitle)}</p>
+        <p class="abd-about-sub">${esc(options.subtitle)}</p>
         <p class="abd-about-version-line abd-about-version">${esc(verLine)}</p>
         ${options.details ? `<p class="abd-about-details">${esc(options.details)}</p>` : ''}
         <p class="abd-about-copyright">${esc(options.copyright)}</p>
         <div class="abd-about-footer-row">
-          <button type="button" class="btn btn-sm abd-btn-check-updates">Check for Updates...</button>
+          <button type="button" class="abd-kit-btn abd-btn-check-updates">Check for Updates...</button>
           <span class="abd-about-status">${esc(options.statusText)}</span>
           <div class="abd-about-action" hidden>
-            <a class="btn-glow btn-sm btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">DOWNLOAD UPDATE</a>
-            <button type="button" class="btn-glow btn-sm abd-btn-retry-update" hidden>RETRY</button>
+            <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">DOWNLOAD UPDATE</a>
+            <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden>RETRY</button>
           </div>
         </div>
       </div>
@@ -40,24 +37,24 @@ export function buildStandardAboutHtml({
   downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY', closeLabel = 'CLOSE',
 }) {
   return `
-    <div class="modal-box abd-about-box">
+    <div class="abd-about-box">
       <h3 class="abd-about-title">${esc(appName)}</h3>
-      <p class="modal-sub abd-about-sub">${esc(subtitle)}</p>
+      <p class="abd-about-sub">${esc(subtitle)}</p>
       <p class="abd-about-desc">${esc(description)}</p>
       <p class="abd-about-build">${esc(buildStr)}</p>
       <div class="about-update-section abd-about-update-section">
         <div class="about-update-row">
           <span class="about-update-label">${esc(versionLabel)}</span>
           <span class="about-update-val abd-about-version">${esc(fullVer)}</span>
-          <button type="button" class="btn-glow btn-sm abd-btn-check-updates">${esc(checkLabel)}</button>
+          <button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>
         </div>
         <div class="about-update-status abd-about-status"></div>
         <div class="about-update-action abd-about-action" hidden>
-          <a class="btn-glow btn-sm btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">${esc(downloadLabel)}</a>
-          <button type="button" class="btn-glow btn-sm abd-btn-retry-update" hidden>${esc(retryLabel)}</button>
+          <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">${esc(downloadLabel)}</a>
+          <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden>${esc(retryLabel)}</button>
         </div>
       </div>
-      <button type="button" class="btn-glow abd-btn-about-close">${esc(closeLabel)}</button>
+      <button type="button" class="abd-kit-btn abd-btn-about-close">${esc(closeLabel)}</button>
     </div>
   `;
 }

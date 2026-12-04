@@ -3,7 +3,7 @@
  * @brief Modal de diálogo "About..." universal para la suite ABDSynths.
  */
 
-import { createOverlayFocus } from '../OverlayFocus/index.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import {
   armAboutResultTimeout,
   bindAboutDialogListeners,
@@ -51,13 +51,13 @@ export class AboutDialog {
       ...options,
     };
 
+    this.shell = null;
     this.rootEl = null;
     this.boxEl = null;
     this.statusEl = null;
     this.actionEl = null;
     this.downloadBtn = null;
     this.versionTextEl = null;
-    this.focusContract = null;
     this.isChecking = false;
     this.resultTimeout = null;
 
@@ -66,26 +66,27 @@ export class AboutDialog {
   }
 
   _mount() {
-    const existing = document.getElementById(this.options.id);
-    if (existing) {
-      this.rootEl = existing;
-    } else {
-      this.rootEl = document.createElement('div');
-      this.rootEl.id = this.options.id;
-      this.rootEl.className = 'modal-overlay abd-about-overlay';
-      this.rootEl.setAttribute('role', 'dialog');
-      this.rootEl.setAttribute('aria-modal', 'true');
-      this.rootEl.setAttribute('aria-label', `About ${this.options.appName}`);
-      this.rootEl.hidden = true;
-      document.body.appendChild(this.rootEl);
-    }
-
+    document.getElementById(this.options.id)?.remove();
     const buildStr = this.options.buildNumber ? `Build ${this.options.buildNumber}` : '';
     const dateStr = this.options.buildDate ? `(${this.options.buildDate})` : '';
     const buildFull = [buildStr, dateStr].filter(Boolean).join(' ');
     const fullVer = this.options.version.startsWith('v') ? this.options.version : `v${this.options.version}`;
 
-    this.rootEl.innerHTML = this.options.imageSrc
+    this.shell = createModalDialog({
+      id: this.options.id,
+      className: this.options.imageSrc ? 'abd-about-dialog abd-about-dialog--split' : 'abd-about-dialog',
+      badge: this.options.category || 'ABOUT',
+      title: this.options.appName,
+      subtitle: fullVer,
+      size: this.options.imageSrc ? 'md' : 'sm',
+      mode: 'modal',
+      closedby: 'any',
+      onClose: () => {
+        if (typeof this.options.onClose === 'function') this.options.onClose();
+      },
+    });
+    this.rootEl = this.shell.dialog;
+    this.shell.setContent(this.options.imageSrc
       ? buildSplitAboutHtml(this.options, fullVer, buildFull)
       : buildStandardAboutHtml({
           appName: this.options.appName,
@@ -93,34 +94,17 @@ export class AboutDialog {
           description: this.options.description,
           buildStr,
           fullVer,
-        });
-
+        }));
     cacheAboutDomRefs(this);
-    this.focusContract = createOverlayFocus({
-      root: this.rootEl,
-      body: this.boxEl,
-      isClosed: () => this.rootEl.hidden,
-      onEscape: () => this.close(),
-    });
-    this.focusContract.attach();
-    this.focusContract.setInert();
   }
 
-  open(triggerEl = null) {
-    if (triggerEl && this.focusContract) this.focusContract.rememberTrigger(triggerEl);
-    this.rootEl.hidden = false;
-    this.rootEl.classList.add('active', 'is-active');
-    this.focusContract?.releaseInert();
-    this.focusContract?.focusFirst();
+  open() {
+    this.shell?.open();
     this.queryUpdateStatus();
   }
 
   close() {
-    this.rootEl.classList.remove('active', 'is-active');
-    this.rootEl.hidden = true;
-    this.focusContract?.restoreFocus();
-    this.focusContract?.setInert();
-    if (typeof this.options.onClose === 'function') this.options.onClose();
+    this.shell?.close();
   }
 
   queryUpdateStatus() {
@@ -154,8 +138,8 @@ export class AboutDialog {
 
   destroy() {
     clearAboutResultTimeout(this);
-    this.focusContract?.detach();
-    if (this.rootEl && this.rootEl.parentNode) this.rootEl.parentNode.removeChild(this.rootEl);
+    this.shell?.destroy();
+    this.shell = null;
   }
 }
 

@@ -13,7 +13,7 @@ const SOURCES = Array.isArray(modMatrixContract?.sources) && modMatrixContract.s
   : [{ label: 'None', category: 'none' }, { label: 'LFO 1', category: 'lfo' }, { label: 'LFO 2', category: 'lfo' }, { label: 'Env 2', category: 'envelope' }];
 
 const DESTINATIONS = Array.isArray(modMatrixContract?.destinations) && modMatrixContract.destinations.length
-  ? modMatrixContract.destinations.slice(0, 74)
+  ? modMatrixContract.destinations
   : [{ label: 'None', category: 'none', parameterId: null }, { label: 'VCF Frequency' }, { label: 'VCF Resonance' }];
 
 export class AbyssMindModMatrixView {
@@ -21,7 +21,7 @@ export class AbyssMindModMatrixView {
     this.container = container;
     this.bridge = bridge;
     this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.slotCount = Number(options.slots) > 8 ? Number(options.slots) : 8;
+    this.slotCount = Number(options.slots) || 32;
     this.slots = Array.from({ length: this.slotCount }, () => ({ source: 0, depth: 0, destination: 0 }));
 
     this.el = document.createElement('div');

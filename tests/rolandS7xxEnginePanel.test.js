@@ -25,6 +25,8 @@ describe('RolandS7xxEnginePanel (T1.3 — UnitEngineShell)', () => {
     const lcd = panel.el.querySelector('[data-shell="strip"] .abd-kit-lcd');
     expect(lcd).toBeTruthy();
     expect(lcd.querySelector('.abd-kit-lcd-line')?.textContent).toContain('S-770 STRINGS');
+    expect(panel.el.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('S-770 Strings');
+    expect(panel.el.querySelector('[data-block="tvf"]')).toBeTruthy();
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(7);
     expect(panel.el.querySelectorAll('[data-param-id]').length).toBe(ROLAND_S7XX_PARAM_SPECS.length);
     expect(panel.el.querySelector('.abd-skin--ms2000')).toBeTruthy();

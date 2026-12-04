@@ -29,12 +29,18 @@
 
 #pragma once
 
-#include "DspCore/DspCore.h"
 #include <algorithm>
 #include <cmath>
 
 namespace abd::dsp
 {
+
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T noiseGateClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
 
 class DspNoiseGate
 {
@@ -67,43 +73,43 @@ public:
 
     void setThresholdNorm(float norm) noexcept
     {
-        threshold_ = std::clamp(norm, 0.0f, 1.0f);
+        threshold_ = noiseGateClamp(norm, 0.0f, 1.0f);
     }
 
     void setRangeNorm(float norm) noexcept
     {
-        range_ = std::clamp(norm, 0.0f, 1.0f);
+        range_ = noiseGateClamp(norm, 0.0f, 1.0f);
     }
 
     void setAttackNorm(float norm) noexcept
     {
-        const float v = std::clamp(norm, 0.0f, 1.0f);
+        const float v = noiseGateClamp(norm, 0.0f, 1.0f);
         attackMs_     = 0.5f + 19.5f * v;
         updateTimeCoeffs();
     }
 
     void setReleaseNorm(float norm) noexcept
     {
-        const float v = std::clamp(norm, 0.0f, 1.0f);
+        const float v = noiseGateClamp(norm, 0.0f, 1.0f);
         releaseMs_    = 2.0f + 1998.0f * v;
         updateTimeCoeffs();
     }
 
     void setHoldNorm(float norm) noexcept
     {
-        const float v = std::clamp(norm, 0.0f, 1.0f);
+        const float v = noiseGateClamp(norm, 0.0f, 1.0f);
         holdMs_       = 2.0f + 1998.0f * v;
         updateTimeCoeffs();
     }
 
     void setPunchNorm(float norm) noexcept
     {
-        punch_ = std::clamp(norm, 0.0f, 1.0f);
+        punch_ = noiseGateClamp(norm, 0.0f, 1.0f);
     }
 
     void setMode(int modeIdx) noexcept
     {
-        gateMode_ = std::clamp(modeIdx, 0, 2);
+        gateMode_ = noiseGateClamp(modeIdx, 0, 2);
     }
 
     void setPower(bool on) noexcept

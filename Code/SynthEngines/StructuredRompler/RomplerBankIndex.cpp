@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstring>
 #include <fstream>
+#include <locale>
+#include <sstream>
 #include <unordered_map>
 
 namespace abd::rompler
@@ -62,6 +64,41 @@ DrumMapMode parseDrumMapMode(std::string_view s) noexcept
     if (s == "hardware_native") return DrumMapMode::HardwareNative;
     if (s == "proprietary_custom") return DrumMapMode::ProprietaryCustom;
     return DrumMapMode::RolandGsMc;
+}
+
+std::string serializeDefaultSequence(const JsonValue* seqObj)
+{
+    if (!seqObj || !seqObj->isObject()) return {};
+    const auto* notesArr = seqObj->find("notes");
+    if (!notesArr || !notesArr->isArray() || notesArr->arrVal.empty()) return {};
+    const int bars = std::clamp(seqObj->getInt("bars", 1), 1, 32);
+    const int ppq = (seqObj->getInt("ppq", 96) == 480) ? 480 : 96;
+    const std::string mode = (seqObj->getString("mode", "drum") == "chromatic") ? "chromatic" : "drum";
+    std::ostringstream os;
+    os.imbue(std::locale::classic());
+    os << "{\"bars\":" << bars << ",\"ppq\":" << ppq << ",\"mode\":\"" << mode << '"';
+    if (seqObj->find("sourceBpm"))
+    {
+        const double bpm = std::clamp(seqObj->getNumber("sourceBpm", 120.0), 20.0, 300.0);
+        os << ",\"sourceBpm\":" << bpm;
+    }
+    os << ",\"notes\":[";
+    bool first = true;
+    for (const auto& nObj : notesArr->arrVal)
+    {
+        if (!nObj.isObject()) continue;
+        const int note = std::clamp(nObj.getInt("midiNote", 36), 0, 127);
+        const int startTick = std::max(0, nObj.getInt("startTick", 0));
+        const int durationTicks = std::max(1, nObj.getInt("durationTicks", 24));
+        const int velocity = std::clamp(nObj.getInt("velocity", 100), 1, 127);
+        if (!first) os << ',';
+        first = false;
+        os << "{\"midiNote\":" << note << ",\"startTick\":" << startTick
+           << ",\"durationTicks\":" << durationTicks << ",\"velocity\":" << velocity << '}';
+    }
+    if (first) return {};
+    os << "]}";
+    return os.str();
 }
 
 bool scanZipFromStream(std::ifstream& in, std::vector<IndexedZipEntry>& outEntries, std::string& outManifest)
@@ -284,6 +321,7 @@ bool RomplerBankIndex::parseIndexedArchive(const void* manifestPtr, std::size_t 
                     slot.triggerMode = (sObj.getString("triggerMode", "one_shot") == "gated") ? DrumTriggerMode::Gated : DrumTriggerMode::OneShot;
                 }
             }
+            kit.defaultSequenceJson = serializeDefaultSequence(kObj.find("defaultSequence"));
             drumKits_.push_back(std::move(kit));
         }
     }

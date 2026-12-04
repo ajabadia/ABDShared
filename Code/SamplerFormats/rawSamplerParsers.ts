@@ -287,6 +287,9 @@ export interface ParsedSamplerPreset {
   isSliceChain?: boolean;
   sliceFrames?: number[];
   sliceMarkers?: ParsedSliceMarker[];
+  sourceBpm?: number;
+  sampleRate?: number;
+  totalFrames?: number;
   /** Number of programs found in a multi-program container (e.g. Akai .xpn, .dls). */
   programCount?: number;
   /** True when the source format defines more than one velocity/key layer. */
@@ -2149,11 +2152,24 @@ export function parseRex2Sampler(
           detuneCents: 0,
           volumeDb: 0,
           pan: 0,
+          muteGroup: 1,
           loopMode: 'no_loop',
           loopStart: 0,
           loopEnd: 0,
         });
       }
+    }
+  }
+
+  let effectiveSampleRate = sliceResult?.sampleRate;
+  let effectiveTotalFrames = sliceResult?.totalFrames;
+  if (activeWav && activeWav.byteLength > 44) {
+    try {
+      const decMeta = decodeWav(activeWav);
+      effectiveSampleRate = decMeta.sampleRate;
+      effectiveTotalFrames = decMeta.channels[0]?.length ?? effectiveTotalFrames;
+    } catch {
+      // ignore
     }
   }
 
@@ -2169,6 +2185,9 @@ export function parseRex2Sampler(
     isSliceChain: true,
     sliceFrames,
     sliceMarkers: markers,
+    sourceBpm: sliceResult?.bpm,
+    sampleRate: effectiveSampleRate,
+    totalFrames: effectiveTotalFrames,
     isEncrypted: false,
   };
 }

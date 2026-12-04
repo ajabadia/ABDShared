@@ -4,9 +4,9 @@
  */
 
 import { Knob } from '../../../Components/knob.js';
+import { createModalDialog } from '../../../Components/WebFrame/ModalDialog.js';
 import {
-  attachDialogBackdropFallback, attachDialogDrag, buildProbeModalMarkup,
-  computeProbeMask, getProbeStrings, normalizeProbeIds, resolveProbeLocale,
+  buildProbeModalMarkup, computeProbeMask, getProbeStrings, normalizeProbeIds, resolveProbeLocale,
 } from './DiagnosticProbeI18n.js';
 import { DiagnosticProbeWave } from './DiagnosticProbeWave.js';
 
@@ -35,17 +35,24 @@ export function createDiagnosticProbeModal(options = {}) {
     waveform: Number(options.waveform || 0),
   };
 
-  const titleId = `abd-probe-title-${Math.random().toString(36).slice(2, 8)}`;
-  const dialog = document.createElement('dialog');
-  dialog.className = 'abd-probe-dialog';
-  dialog.setAttribute('closedby', 'any');
-  dialog.setAttribute('aria-labelledby', titleId);
-  dialog.innerHTML = buildProbeModalMarkup(titleId);
-  mountParent.appendChild(dialog);
+  const shell = createModalDialog({
+    className: 'abd-probe-dialog',
+    badge: '440 HZ',
+    title: '',
+    subtitle: '',
+    size: 'sm',
+    mode: blockingModal ? 'modal' : 'modeless',
+    closedby: 'any',
+    draggable,
+    host: mountParent,
+    content: buildProbeModalMarkup(),
+    onClose: () => { waveView.stop(); onClose(getPayload()); },
+  });
+  const dialog = shell.dialog;
 
   const q = (sel) => dialog.querySelector(sel);
-  const [titleEl, subEl, closeBtn, knobHost, destLabelEl, allOffBtn, destGrid, statusEl, wavesEl] = [
-    q(`#${titleId}`), q('[data-role="subtitle"]'), q('[data-role="close"]'), q('[data-role="knob-host"]'),
+  const [closeBtn, knobHost, destLabelEl, allOffBtn, destGrid, statusEl, wavesEl] = [
+    shell.closeBtn, q('[data-role="knob-host"]'),
     q('[data-role="dest-label"]'), q('[data-role="all-off"]'), q('[data-role="dest-grid"]'),
     q('[data-role="status"]'), q('[data-role="waves"]'),
   ];
@@ -121,9 +128,10 @@ export function createDiagnosticProbeModal(options = {}) {
 
   const renderTextAndControls = () => {
     const str = getProbeStrings(locale, customStrings);
-    titleEl.textContent = str.title;
-    subEl.textContent = str.subtitle;
+    shell.setTitle(str.title);
+    shell.setSubtitle(str.subtitle);
     closeBtn.setAttribute('aria-label', str.close);
+    closeBtn.title = str.close;
     destLabelEl.textContent = str.destinations;
     allOffBtn.textContent = str.allOff;
 
@@ -148,13 +156,7 @@ export function createDiagnosticProbeModal(options = {}) {
     renderDestinations();
   };
 
-  closeBtn.addEventListener('click', () => dialog.close());
   allOffBtn.addEventListener('click', () => { state.enabledIds.clear(); emit(); });
-  dialog.addEventListener('close', () => { waveView.stop(); onClose(getPayload()); });
-  const onKeyDown = (ev) => { if (ev.key === 'Escape' && dialog.open && !blockingModal) dialog.close(); };
-  window.addEventListener('keydown', onKeyDown);
-  if (blockingModal) attachDialogBackdropFallback(dialog);
-  if (draggable) attachDialogDrag(dialog, q('.abd-probe-header'));
 
   renderTextAndControls();
   applyThemeAttr();
@@ -165,26 +167,20 @@ export function createDiagnosticProbeModal(options = {}) {
       if (overrides.locale) locale = resolveProbeLocale(overrides.locale);
       if (overrides.sampleRate) state.sampleRate = Number(overrides.sampleRate);
       if (overrides.frequencyHz) state.frequencyHz = Number(overrides.frequencyHz);
-      if (typeof overrides.volume === 'number') {
-        state.volume = Math.max(0, Math.min(1, overrides.volume));
-        volumeKnob?.setValue(state.volume);
-      }
+      if (typeof overrides.volume === 'number') { state.volume = Math.max(0, Math.min(1, overrides.volume)); volumeKnob?.setValue(state.volume); }
       if (overrides.destinations) destinations = [...overrides.destinations];
       if (overrides.enabledIds !== undefined) state.enabledIds = new Set(normalizeProbeIds(overrides.enabledIds));
       renderTextAndControls();
     }
-    applyThemeAttr();
-    if (!dialog.open) blockingModal ? dialog.showModal() : dialog.show();
-    waveView.start();
-    if (overrides?.enabledIds !== undefined) emit();
-    else syncVisuals();
+    applyThemeAttr(); shell.open(); waveView.start();
+    if (overrides?.enabledIds !== undefined) emit(); else syncVisuals();
   };
 
   return {
     open: openDialog,
-    close() { if (dialog.open) dialog.close(); },
-    toggle(overrides = null) { if (dialog.open) dialog.close(); else openDialog(overrides); },
-    isOpen() { return dialog.open; },
+    close() { if (shell.isOpen()) shell.close(); },
+    toggle(overrides = null) { if (shell.isOpen()) shell.close(); else openDialog(overrides); },
+    isOpen() { return shell.isOpen(); },
     setTheme(theme) { explicitTheme = theme || null; applyThemeAttr(); },
     setLocale(nextLocale) { locale = resolveProbeLocale(nextLocale); renderTextAndControls(); },
     setSampleRate(sr) { state.sampleRate = Number(sr) || 44100; syncVisuals(); },
@@ -193,6 +189,6 @@ export function createDiagnosticProbeModal(options = {}) {
     setDestinations(list) { destinations = Array.isArray(list) ? [...list] : []; renderDestinations(); },
     disableAll() { state.enabledIds.clear(); emit(); },
     getState: getPayload,
-    destroy() { window.removeEventListener('keydown', onKeyDown); waveView.stop(); volumeKnob?.destroy(); dialog.remove(); },
+    destroy() { waveView.stop(); volumeKnob?.destroy(); shell.destroy(); },
   };
 }

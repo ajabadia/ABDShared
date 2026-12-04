@@ -5,17 +5,17 @@
  */
 
 import { mountMidiFaceplate, getMidiDescriptor, getAllMidiDescriptors } from './midiFaceplateRegistry.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class MidiFaceplateModal {
   constructor(options = {}) {
     this.options = options;
+    this.shell = null;
     this.modalEl = null;
     this.activeInstance = null;
     this.activeBridge = null;
     this.activePartIdx = options.partIndex ?? 0;
     this.activeAlgoId = options.algoId || 'arp';
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.isOpen()) this.close(); };
   }
 
   isOpen() {
@@ -29,67 +29,57 @@ export class MidiFaceplateModal {
     this.activeBridge = bridge || this.options.bridge;
     const desc = getMidiDescriptor(this.activeAlgoId);
     const allAlgos = getAllMidiDescriptors();
-
-    this.modalEl = document.createElement('dialog');
-    this.modalEl.className = 'abd-midi-modal-backdrop abd-midi-dialog';
-    this.modalEl.setAttribute('aria-labelledby', 'midi-modal-title');
-    this.modalEl.style.setProperty('--midi-accent-color', desc.accentColor);
-
     const presets = desc.presets || [];
-    this.modalEl.innerHTML = `
-      <div class="abd-midi-modal-window">
-        <header class="abd-midi-modal-header">
-          <div class="abd-midi-modal-title-wrap">
-            <span class="abd-midi-modal-badge">${desc.badge}</span>
-            <span class="abd-midi-modal-title" id="midi-modal-title">${desc.name}</span>
-            <span class="abd-midi-toolbar-label" style="margin-left:8px">PARTE:</span>
-            <div style="display:flex;align-items:center;gap:3px">
-              <button type="button" class="abd-midi-stepper-btn" id="midi-modal-part-dec">◀</button>
-              <span id="midi-modal-part-val" style="font-size:10px;font-weight:800;min-width:24px;text-align:center">P${String(this.activePartIdx + 1).padStart(2, '0')}</span>
-              <button type="button" class="abd-midi-stepper-btn" id="midi-modal-part-inc">▶</button>
-            </div>
-          </div>
-          <div class="abd-midi-modal-header-actions">
-            <button type="button" class="abd-midi-modal-btn btn-bypass" id="midi-modal-bypass" title="Bypass Effect">
-              ${this.activeBridge?.isBypassed?.() ? 'BYPASS' : 'POWER ON'}
-            </button>
-            <button type="button" class="abd-midi-modal-btn btn-close" id="midi-modal-close" title="Cerrar" aria-label="Cerrar">✕</button>
-          </div>
-        </header>
-        <div class="abd-midi-modal-toolbar">
-          <div class="abd-midi-toolbar-group">
-            <span class="abd-midi-toolbar-label">MÓDULO:</span>
-            <select class="abd-midi-preset-select" id="midi-modal-module-sel">
-              ${allAlgos.map((a) => `<option value="${a.id}"${a.id === desc.id ? ' selected' : ''}>${a.badge} — ${a.name}</option>`).join('')}
-            </select>
-            <span class="abd-midi-toolbar-label" style="margin-left:6px">PRESET:</span>
-            <select class="abd-midi-preset-select" id="midi-modal-preset-sel">
-              ${presets.map((p, i) => `<option value="${i}">${p}</option>`).join('')}
-            </select>
-          </div>
-          <div class="abd-midi-toolbar-group">
-            ${desc.canPrintToSeq ? '<button type="button" class="abd-midi-modal-btn" id="midi-modal-print-btn" title="Imprimir notas a la secuencia">PRINT ➔ SEQ</button>' : ''}
-          </div>
-        </div>
-        <div class="abd-midi-faceplate-body" id="midi-faceplate-mount"></div>
-        <footer class="abd-midi-modal-footer">
-          <div class="abd-midi-status-indicator">
-            <span class="abd-midi-status-led" id="midi-modal-status-led"></span>
-            <span id="midi-modal-status-text">MIDI FX ACTIVO // RT-SAFE // CUANTEO FRAME-EXACTO</span>
-          </div>
-          <span>PARTE ${this.activePartIdx + 1}/16 · CANAL MIDI ${(this.activePartIdx % 16) + 1}</span>
-        </footer>
+
+    const actionsHtml = `<span class="abd-midi-toolbar-label">PARTE:</span>
+      <div class="abd-midi-part-stepper">
+        <button type="button" class="abd-midi-stepper-btn" id="midi-modal-part-dec">◀</button>
+        <span id="midi-modal-part-val" class="abd-midi-part-val">P${String(this.activePartIdx + 1).padStart(2, '0')}</span>
+        <button type="button" class="abd-midi-stepper-btn" id="midi-modal-part-inc">▶</button>
       </div>
-    `;
+      <button type="button" class="abd-kit-btn abd-midi-modal-btn btn-bypass" id="midi-modal-bypass" title="Bypass Effect">${this.activeBridge?.isBypassed?.() ? 'BYPASS' : 'POWER ON'}</button>`;
 
-    document.body.appendChild(this.modalEl);
-    if (typeof this.modalEl.show === 'function') this.modalEl.show();
-    else this.modalEl.setAttribute('open', '');
-    bringToFront(this.modalEl);
+    const subbarHtml = `<div class="abd-midi-modal-toolbar">
+      <div class="abd-midi-toolbar-group">
+        <span class="abd-midi-toolbar-label">MÓDULO:</span>
+        <select class="abd-midi-preset-select" id="midi-modal-module-sel">
+          ${allAlgos.map((a) => `<option value="${a.id}"${a.id === desc.id ? ' selected' : ''}>${a.badge} — ${a.name}</option>`).join('')}
+        </select>
+        <span class="abd-midi-toolbar-label">PRESET:</span>
+        <select class="abd-midi-preset-select" id="midi-modal-preset-sel">
+          ${presets.map((p, i) => `<option value="${i}">${p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="abd-midi-toolbar-group">
+        ${desc.canPrintToSeq ? '<button type="button" class="abd-kit-btn abd-midi-modal-btn" id="midi-modal-print-btn" title="Imprimir notas a la secuencia">PRINT ➔ SEQ</button>' : ''}
+      </div>
+    </div>`;
 
-    const header = this.modalEl.querySelector('.abd-midi-modal-header');
-    if (header) attachDialogDrag(this.modalEl, header);
-    window.addEventListener('keydown', this._onKeyDown);
+    const footerHtml = `<div class="abd-midi-modal-footer">
+      <div class="abd-midi-status-indicator">
+        <span class="abd-midi-status-led" id="midi-modal-status-led"></span>
+        <span id="midi-modal-status-text">MIDI FX ACTIVO // RT-SAFE // CUANTEO FRAME-EXACTO</span>
+      </div>
+      <span>PARTE ${this.activePartIdx + 1}/16 · CANAL MIDI ${(this.activePartIdx % 16) + 1}</span>
+    </div>`;
+
+    this.shell = createModalDialog({
+      className: 'abd-midi-modal-backdrop abd-midi-dialog',
+      badge: desc.badge,
+      title: desc.name,
+      size: 'lg',
+      mode: 'modeless',
+      closeLabel: 'Cerrar',
+      actions: actionsHtml,
+      subbar: subbarHtml,
+      content: '<div class="abd-midi-faceplate-body" id="midi-faceplate-mount"></div>',
+      footer: footerHtml,
+      onClose: () => this._cleanup(),
+    });
+    this.modalEl = this.shell.dialog;
+    this.shell.titleEl.id = 'midi-modal-title';
+    this.modalEl.style.setProperty('--midi-accent-color', desc.accentColor);
+    this.shell.open();
     this.bindEvents();
     this.mountFaceplate();
   }
@@ -106,9 +96,6 @@ export class MidiFaceplateModal {
   }
 
   bindEvents() {
-    this.modalEl?.querySelector('#midi-modal-close')?.addEventListener('click', () => this.close());
-    this.modalEl?.addEventListener('close', () => { if (this.modalEl) this.close(); });
-
     this.modalEl?.querySelector('#midi-modal-bypass')?.addEventListener('click', () => {
       const cur = Boolean(this.activeBridge?.isBypassed?.());
       this.activeBridge?.setBypass?.(!cur);
@@ -148,15 +135,18 @@ export class MidiFaceplateModal {
     this.activeInstance?.syncFromBridge?.();
   }
 
-  close() {
-    window.removeEventListener('keydown', this._onKeyDown);
+  _cleanup() {
+    if (!this.shell && !this.modalEl) return;
+    const sh = this.shell;
+    this.shell = null;
+    this.modalEl = null;
     if (this.activeInstance) { this.activeInstance.destroy(); this.activeInstance = null; }
-    if (this.modalEl) {
-      const el = this.modalEl;
-      this.modalEl = null;
-      if (el.open && typeof el.close === 'function') el.close();
-      el.remove();
-    }
+    sh?.destroy();
+  }
+
+  close() {
+    if (this.shell) this.shell.close();
+    this._cleanup();
   }
 
   destroy() { this.close(); }

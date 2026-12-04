@@ -8,6 +8,13 @@
 namespace abd::dsp
 {
 
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T combulatorClamp(T v, T lo, T hi) noexcept
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 /**
  * @brief DspCombulator - Crossed Stereo Comb Filter Network.
  *
@@ -55,7 +62,7 @@ public:
 
     void setParameter(int index, float value) noexcept
     {
-        value = std::clamp(value, 0.0f, 1.0f);
+        value = combulatorClamp(value, 0.0f, 1.0f);
         switch (index)
         {
             case 0:

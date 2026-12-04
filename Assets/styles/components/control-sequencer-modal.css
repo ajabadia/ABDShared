@@ -3,20 +3,13 @@
  * Strictly < 150 lines & 0 hardcoded #hex/rgb/rgba colors.
  */
 
-dialog.abd-seq-dialog {
-  position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 9999);
-  padding: 0; width: min(760px, 95vw);
-  border: 1px solid var(--color-panel-border-strong); border-radius: var(--radius-lg);
-  background: var(--color-bg-base); color: var(--color-text-main); overflow: hidden; box-sizing: border-box;
-}
-dialog.abd-seq-dialog[open] { display: flex; flex-direction: column; }
-dialog.abd-seq-dialog::backdrop { background: transparent; pointer-events: none; }
+dialog.abd-seq-dialog { width: min(780px, 95vw); }
+dialog.abd-seq-dialog.is-dragging, dialog.abd-seq-dialog[style*="left"] { inset: auto; margin: 0; }
 
 .abd-seq-shell { display: flex; flex-direction: column; width: 100%; }
 .abd-seq-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
-  padding: var(--space-2) var(--space-4); background: var(--color-panel-surface);
-  border-bottom: 1px solid var(--color-panel-border-dim); cursor: grab; user-select: none;
+  padding: 0 0 var(--space-2); border-bottom: 1px solid var(--color-panel-border-dim);
 }
 .abd-seq-head-left, .abd-seq-head-right, .abd-seq-view-toggle, .abd-seq-preset-row {
   display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;

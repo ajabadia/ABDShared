@@ -101,6 +101,7 @@ describe('Emax SSOT & EnginePanel contract', () => {
     expect(mount.querySelector('[data-act="record"], [data-el="record"]')).toBeNull();
     expect(mount.querySelector('[data-tab-idx="1"]').getAttribute('aria-selected')).toBe('true');
     expect(mount.querySelector('.abd-kit-lcd')).toBeTruthy();
+    expect(mount.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('Init Voice');
     expect(mount.querySelector('.abd-skin--ms2000')).toBeTruthy();
     expect(mount.querySelectorAll('.emax-param-row')).toHaveLength(10);
     expect(mount.querySelectorAll('.emax-stage .abd-knob')).toHaveLength(34);

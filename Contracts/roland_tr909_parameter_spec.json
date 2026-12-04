@@ -1,0 +1,65 @@
+{
+  "$schema": "./parameter_dictionary.schema.json",
+  "schemaVersion": "2.0.0",
+  "id": "roland_tr909",
+  "displayName": "Roland TR-909 Rhythm Composer Parameter Spec",
+  "topology": "fixed",
+  "totalParameters": 25,
+  "engineId": "tr909_synth",
+  "wireTopology": {
+    "cc": {
+      "mapped": [7, 10, 73, 74, 75],
+      "source": "ABDShared/Components/SynthEngines/TrDrums/trDrumsParamSpecs.js"
+    },
+    "nrpn": { "mapped": [] },
+    "sysex": {
+      "captured": false,
+      "note": "Softsynth sin protocolo SysEx propio: el host escribe por claves de motor (Tr909SoundEngine::setParamByKey). Las voces de bateria no tienen CC individual; solo master y bombo declaran CC estandar."
+    },
+    "domainTargets": { "source": "ABDShared/Code/SynthEngines/TrDrums/Tr909SoundEngine.cpp" }
+  },
+  "parameters": [
+    { "id": "bd.level", "name": "BD Vol", "group": "Kick", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "BD VOL", "type": "continuous", "min": 0, "max": 2, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "bd.tune", "name": "BD Tune", "group": "Kick", "scope": "global", "semanticRole": "DrumKeyPitch", "shortName": "BD TUNE", "type": "bipolar", "min": -24, "max": 24, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "bd.attack", "name": "Attack", "group": "Kick", "scope": "global", "semanticRole": "AmpEnvAttack", "shortName": "BD ATTACK", "type": "continuous", "min": 0, "max": 2, "default": 0.75, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 73 },
+    { "id": "bd.decay", "name": "BD Decay", "group": "Kick", "scope": "global", "semanticRole": "AmpEnvDecay", "shortName": "BD DECAY", "type": "continuous", "min": 0.05, "max": 2.5, "default": 0.34, "unit": "s", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 75, "modDestId": "decay_offset" },
+    { "id": "sd.level", "name": "SD Vol", "group": "Snare", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "SD VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.9, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "sd.tune", "name": "SD Tune", "group": "Snare", "scope": "global", "semanticRole": "DrumKeyPitch", "shortName": "SD TUNE", "type": "bipolar", "min": -24, "max": 24, "default": 3, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "sd.snappy", "name": "Snappy", "group": "Snare", "scope": "global", "shortName": "SNAPPY", "type": "continuous", "min": 0, "max": 1, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "sd.tone", "name": "SD Tone", "group": "Snare", "scope": "global", "shortName": "SD TONE", "type": "continuous", "min": 0, "max": 1, "default": 0.6, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "lt.level", "name": "Low Tom", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "LT VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "lt.tune", "name": "LT Tune", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyPitch", "shortName": "LT TUNE", "type": "bipolar", "min": -12, "max": 12, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "mt.level", "name": "Mid Tom", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "MT VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "mt.tune", "name": "MT Tune", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyPitch", "shortName": "MT TUNE", "type": "bipolar", "min": -12, "max": 12, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "ht.level", "name": "Hi Tom", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "HT VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "ht.tune", "name": "HT Tune", "group": "Toms", "scope": "global", "semanticRole": "DrumKeyPitch", "shortName": "HT TUNE", "type": "bipolar", "min": -12, "max": 12, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "rs.level", "name": "Rimshot", "group": "Percussion", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "RS VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "cp.level", "name": "Handclap", "group": "Percussion", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "CP VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "ch.level", "name": "CH Vol", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "CH VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "ch.decay", "name": "CH Decay", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "AmpEnvDecay", "shortName": "CH DECAY", "type": "continuous", "min": 0.01, "max": 0.5, "default": 0.06, "unit": "s", "curve": "Exp", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "oh.level", "name": "OH Vol", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "OH VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "oh.decay", "name": "OH Decay", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "AmpEnvDecay", "shortName": "OH DECAY", "type": "continuous", "min": 0.05, "max": 1.5, "default": 0.32, "unit": "s", "curve": "Exp", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "cc.level", "name": "Crash", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "CC VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "rd.level", "name": "Ride", "group": "Hats & Cymbals", "scope": "global", "semanticRole": "DrumKeyLevel", "shortName": "RD VOL", "type": "continuous", "min": 0, "max": 2, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "cutoffHz", "name": "Cutoff", "group": "Master", "scope": "global", "semanticRole": "FilterCutoff", "shortName": "CUTOFF", "type": "continuous", "min": 200, "max": 20000, "default": 18000, "unit": "Hz", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 74, "modDestId": "cutoff_offset" },
+    { "id": "level", "name": "Master", "group": "Master", "scope": "global", "semanticRole": "PartVolume", "shortName": "MASTER", "type": "continuous", "min": 0, "max": 1.5, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 7, "modDestId": "level_offset" },
+    { "id": "pan", "name": "Pan", "group": "Master", "scope": "global", "semanticRole": "PartPan", "shortName": "PAN", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "pan", "curve": "SymBipolar", "wire": "CC", "wireCodec": "Bipolar", "wireZeroCenter": 64, "cc": 10, "modDestId": "pan_offset" }
+  ],
+  "performanceDeck": {
+    "macros": [
+      { "paramId": "bd.attack", "label": "BD ATTACK" },
+      { "paramId": "bd.decay", "label": "BD DECAY" },
+      { "paramId": "sd.snappy", "label": "SNAPPY" },
+      { "paramId": "ch.decay", "label": "CH DECAY" },
+      { "paramId": "oh.decay", "label": "OH DECAY" },
+      { "paramId": "cutoffHz", "label": "CUTOFF" },
+      { "paramId": "level", "label": "MASTER" },
+      { "paramId": "pan", "label": "PAN" }
+    ],
+    "xyPad": {
+      "x": "bd.decay",
+      "y": "cutoffHz",
+      "labels": ["PUNCH", "OPEN", "BOOM", "DARK"]
+    }
+  }
+}

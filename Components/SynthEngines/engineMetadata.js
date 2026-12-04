@@ -89,6 +89,13 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/engines/rompler_faceplate.webp',
     description: 'Reproductor derivado E-mu EOS / E5B0: zonas E5P1, cords, envolvente de 6 etapas y filtro H-chip (measured=false).',
   },
+  roland_s7xx_synth: {
+    typeId: 'roland_s7xx_synth', displayName: 'Roland S-7xx / S-5xx Sampler', shortBadge: 'S7XX',
+    category: 'sampler', accentToken: 'var(--color-cat-4)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h12M6 13h9"/><circle cx="18" cy="15" r="1.5"/></svg>',
+    defaultImage: '/assets/models/roland-s7xx.webp',
+    description: 'Reproductor sampler Roland S-7xx / S-5xx con bancos de disco y mapeo por teclas (measured=false).',
+  },
   tr808_synth: {
     typeId: 'tr808_synth', displayName: 'Roland TR-808 Rhythm Composer', shortBadge: '808',
     category: 'drum_machine', accentToken: 'var(--color-cat-8)',

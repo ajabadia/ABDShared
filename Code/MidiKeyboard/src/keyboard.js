@@ -98,6 +98,7 @@ export function createKeyboard(deps = {}) {
     aftertouchSensitivity: config.aftertouchSensitivity ?? 0.5,
     enableAccessibility: config.enableAccessibility ?? false,
     enableCollapse: config.enableCollapse ?? false,
+    collapsed: config.collapsed ?? false,
     enableResizeObserver: config.enableResizeObserver ?? true,
     enableSustain: config.enableSustain ?? true,
     enableHold: config.enableHold ?? true,
@@ -1733,6 +1734,7 @@ export function createKeyboard(deps = {}) {
       chevron.addEventListener('click', (e) => { e.stopPropagation(); toggleCollapse(); });
       chevron.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggleCollapse(); } });
       container.appendChild(chevron);
+      if (cfg.collapsed) setCollapsed(true);
     }
 
     if (cfg.enableQwerty) {

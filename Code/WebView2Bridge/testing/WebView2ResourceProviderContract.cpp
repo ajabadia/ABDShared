@@ -156,6 +156,11 @@ int main()
         checkEq(payload, k_topbar_js, "top-bar.js payload");
     }
 
+    // S11.7 / T7.4: el resolver NO inventa identificadores sustituyendo el guion por
+    // guion bajo. Si alguien reintroduce `.replace("-", "_")`, este caso empieza a resolver.
+    auto wrongHyphen = abd::webview2::webView2ResourceProvider("https://juce.backend/js/components/top_bar.js", catalog);
+    check(!wrongHyphen.has_value(), "top_bar.js must NOT resolve (hyphen is stripped by juceaide, never mapped to '_')");
+
     // Identifier collision: 'knob--.png' ('knob_png') vs 'knob.png' ('knob_png2')
     auto knobAsset = abd::webview2::webView2ResourceProvider("https://juce.backend/assets/knob.png", catalog);
     check(knobAsset.has_value(), "assets/knob.png resolves");

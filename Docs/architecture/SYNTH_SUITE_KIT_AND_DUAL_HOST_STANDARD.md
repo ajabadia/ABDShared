@@ -33,12 +33,12 @@ La regla es estricta: **los datos, la lógica de parámetros, el DSP, las máqui
 | Capa 2: Contratos Declarativos SSOT                                     |
 |   - Contracts/*_modulation_matrix.json, bloques semánticos y SysEx      |
 +-------------------------------------------------------------------------+
-| Capa 1: DSP C++20 Headless (`ISoundEngine`, `SynthCore`, `DspEffects`)  |
-|   - Cero dependencias JUCE en renderBlock(); shared NATIVE + WASM       |
+| Capa 1: DSP C++20 Headless (`SynthEngineCore`, `ISoundEngine`, `SynthCore`) |
+|   - Cero dependencias JUCE; SSOT para Desktop (wrapper), WASM, Pi y MCU  |
 +-------------------------------------------------------------------------+
 ```
 
-1. **Capa 1 — DSP C++20 SSOT:** Implementa `ISoundEngine` (`ABDShared/Code/SynthEngines/`), reutilizando primitivos de `SynthCore` (`ModMatrixT`, `VoiceAllocator`, `MiniJsonParser`), `DspCore` y `DspEffects`. Compila igual en binario nativo (`VST3`/Standalone) y en `WebAssembly`.
+1. **Capa 1 — DSP C++20 SSOT:** Implementa `SynthEngineCore` / `ISoundEngine` (`ABDShared/Code/SynthEngines/`), reutilizando primitivos de `SynthCore` (`ModMatrixT`, `VoiceAllocator`, `MiniJsonParser`), `DspCore` y `DspEffects`. Compila sin cabeceras JUCE para **Desktop** (vía wrapper JUCE en VST3/AU/Standalone), **WebAssembly**, **Linux ARM64 (Raspberry Pi)** y **MCUs bare-metal** (`ABD_EMBEDDED_FLOAT32`, memoria estática, `-fno-exceptions -fno-rtti` y perfiles recortados como M-VAVE FM-1 sobre `felucca-bsp`). Ver reglas completas en [`GUIA_CREACION_SINTETIZADORES.md`](GUIA_CREACION_SINTETIZADORES.md) §4.9.
 2. **Capa 2 — Contratos Declarativos:** Cada parámetro declara clave de motor, rango (`min`, `max`, `log`, `unit`, `defaultValue`), rol semántico (`continuous`, `boolean`, `choice`, `select`, `meter`, `display`, `action`), instancias (`instances`) y reglas condicionales (`when`, `whenMode`), junto con el contrato JSON de modulación y las especificaciones SysEx.
 3. **Capa 3 — Componentes Transversales Asépticos:**
    - **UI de bloques:** `UnitKit v2` proyecta roles semánticos sin fijar la estética física.
@@ -87,7 +87,7 @@ Las siguientes reglas recogen lo resuelto durante la adopción real en un sinte 
    - Montar `createSynthNavBar` con `rightSlot` para HUD/telemetría y `brandPosition: 'right'` cuando la marca deba cerrar el borde derecho.
    - Separar siempre la **polaridad (`Dark / Light`)** de la **familia de tema** (`parseThemeId` / `resolvePolarityToggle` / `resolveFamilyChange`): cambiar de familia conserva la polaridad vigente, y `View -> Theme` ofrece un conmutador directo Oscuro/Claro más las familias de `themeCatalog.js` (también recomendable un botón rápido Sol/Luna en barra).
    - Aplicar `data-theme` en `<html>` y `<body>` simultáneamente y mapear los tokens semánticos del host a `--color-*`.
-   - **Regla de `<dialog>` flotantes:** componentes modales sobre `document.body` (`GrooveArpeggiatorModal`, `ControlSequencerModal`, `ModMatrix`) **no** deben congelar su propio `data-theme` (evitar `setAttribute('data-theme', ...)`; usar `removeAttribute('data-theme')` en `syncTheme()`) para heredar cambios de tema en caliente mientras están abiertos.
+   - **Regla de `<dialog>` flotantes (`WebFrame v2`):** todas las modales flotantes sobre `document.body` (`GrooveArpeggiatorModal`, `ControlSequencerModal`, `ChordModal`, `PerformanceDeck`, `AboutDialog`, `FxFaceplateModal`) deben montarse mediante **`WebFrame v2`** (`createModalDialog` / `dialogDragCore.js`, usando `mode: 'modal'` o `'modeless'`, tallas `sm..xl`, cierre `Escape` LIFO y soporte dual embebido/diálogo) y **no** deben congelar su propio `data-theme` (evitar `setAttribute('data-theme', ...)`; usar `removeAttribute('data-theme')` en `syncTheme()`) para heredar cambios de tema en caliente mientras están abiertos.
 2. **`FitStage`, escala CSS y colisiones de estilos legados:**
    - **Coordenadas escaladas:** los widgets con arrastre (`HardwareFader`) calculan el desplazamiento desde `getBoundingClientRect()` (píxeles en pantalla), pero deben convertir/limitar sus topes visuales con `clientHeight`/`clientWidth` (coordenadas CSS locales) cuando viven dentro de un `FitStage` transformado.
    - **Modales internos del chasis:** cualquier backdrop contenido dentro del chasis escalado debe usar `position: absolute; inset: 0; width: 100%; height: 100%;` (no `position: fixed; 100vw/100vh`) para centrarse sin salirse del marco.
@@ -105,6 +105,8 @@ Las siguientes reglas recogen lo resuelto durante la adopción real en un sinte 
 ## 6. Guías Relacionadas
 
 - [UNIT_UI_KIT_AND_SHELL_GUIDE.md](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) — API y taxonomía semántica de `UnitKit v2`, shells y `registerUnitOverride`.
+- [WEB_FRONTEND_FRAMEWORK.md](../ui-ux/WEB_FRONTEND_FRAMEWORK.md) — Estándar `WebFrame v2` (`createModalDialog`, `dialogDragCore.js`, modos `modal`/`modeless`, tallas `sm..xl`, `popover="auto"` y `.abd-kit-tablist`).
 - [LCD_GUIDE.md](../ui-ux/LCD_GUIDE.md) — Estándar `DisplayStateBus` (`P0..P4`) y presentaciones de `mountUniversalLcd`.
 - [MOD_MATRIX_GUIDE.md](../ui-ux/MOD_MATRIX_GUIDE.md) — `ModMatrix v2` (`8/32` slots, grafo Bezier) y `ModMatrixT` C++.
 - [SYNTH_ENGINE_INTEGRATION_GUIDE.md](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md) — Checklist de integración en `ABDMCX0X` en 4 capas y 10 pasos.
+- [GUIA_CREACION_SINTETIZADORES.md](GUIA_CREACION_SINTETIZADORES.md) — Blueprint maestro y estándar multi-plataforma (§4.9: desacoplo de JUCE, `float32`/precisión, Raspberry Pi y MCU/M-VAVE FM-1).

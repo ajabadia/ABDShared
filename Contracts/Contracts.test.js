@@ -193,14 +193,17 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 19 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 23 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(19);
-    expect(ids).toEqual(expect.arrayContaining(['abdmcx0x', 'abdmcs48', 'casio_cz101', 'roland_juno106', 'roland_tb303']));
+    expect(ids).toHaveLength(23);
+    expect(ids).toEqual(expect.arrayContaining([
+      'abdmcx0x', 'abdmcs48', 'casio_cz101', 'roland_juno106', 'roland_tb303',
+      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital',
+    ]));
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
     expect(resolveCanonicalSpecId('structured_rompler')).toBe('abdmcx0x');
     expect(resolveCanonicalSpecId('la50_synth')).toBe('roland_d50');
@@ -233,6 +236,90 @@ describe('@abdsynths/contracts', () => {
     expect(getGroupedParameters(mcs, true).flatMap((g) => g.params).some((p) => p.id === 'diagnosticTone')).toBe(false);
     expect(getParameterAutomationInterp(findParameterById(tb, 'wave'))).toBe('step');
     expect(getParameterAutomationInterp(findParameterById(tb, 'cutoff'))).toBe('linear');
+  });
+
+  it('registers Minimoog, TR-808, TR-909 and TR-Digital CDD specs, profiles and performanceDeck targets', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId, findParameterById } = await import('./parameterSpecCatalog.js');
+    expect(listContracts()).toEqual(expect.arrayContaining([
+      'moog_minimoog.json', 'moog_minimoog_parameter_spec.json',
+      'roland_tr808.json', 'roland_tr808_parameter_spec.json',
+      'roland_tr909.json', 'roland_tr909_parameter_spec.json',
+      'roland_tr_digital.json', 'roland_tr_digital_parameter_spec.json',
+    ]));
+    for (const [engineId, canonical] of [
+      ['minimoog_synth', 'moog_minimoog'], ['minimoog', 'moog_minimoog'],
+      ['tr808_synth', 'roland_tr808'], ['tr808', 'roland_tr808'],
+      ['tr909_synth', 'roland_tr909'], ['tr909', 'roland_tr909'],
+      ['tr_digital_synth', 'roland_tr_digital'], ['tr_digital', 'roland_tr_digital'],
+    ]) {
+      expect(resolveCanonicalSpecId(engineId)).toBe(canonical);
+    }
+
+    const specs = [
+      ['moog_minimoog', 'minimoog_synth', 33],
+      ['roland_tr808', 'tr808_synth', 28],
+      ['roland_tr909', 'tr909_synth', 25],
+      ['roland_tr_digital', 'tr_digital_synth', 19],
+    ];
+    for (const [specId, engineId, count] of specs) {
+      const spec = getParameterSpec(specId);
+      expect(spec.schemaVersion).toBe('2.0.0');
+      expect(spec.engineId).toBe(engineId);
+      expect(spec.topology).toBe('fixed');
+      expect(spec.parameters).toHaveLength(count);
+      expect(spec.totalParameters).toBe(count);
+      expect(new Set(spec.parameters.map((p) => p.id)).size).toBe(count);
+      for (const p of spec.parameters) {
+        expect(p.default).toBeGreaterThanOrEqual(p.min);
+        expect(p.default).toBeLessThanOrEqual(p.max);
+        expect(p.wire).toMatch(/^(CC|Nrpn|None|SysEx)$/);
+        expect(p.shortName.length).toBeLessThanOrEqual(12);
+      }
+      for (const m of spec.performanceDeck.macros) {
+        expect(findParameterById(spec, m.paramId)).not.toBeNull();
+        expect(m.label.length).toBeLessThanOrEqual(14);
+      }
+      expect(findParameterById(spec, spec.performanceDeck.xyPad.x)).not.toBeNull();
+      expect(findParameterById(spec, spec.performanceDeck.xyPad.y)).not.toBeNull();
+      expect(spec.performanceDeck.xyPad.labels).toHaveLength(4);
+    }
+
+    const minmg = getParameterSpec('minimoog_synth');
+    expect(findParameterById(minmg, 'cutoff').max).toBe(20000);
+    expect(findParameterById(minmg, 'ampDecay').default).toBeCloseTo(0.35, 5);
+    expect(findParameterById(minmg, 'pulseWidth').modDestId).toBe('pulse_width_offset');
+    expect(minmg.parameters.find((p) => p.id === 'pan').cc).toBe(10);
+    const tr808 = getParameterSpec('tr808_synth');
+    expect(findParameterById(tr808, 'bd.decay').max).toBe(3.5);
+    expect(findParameterById(tr808, 'bd.attack')).toBeNull();
+    expect(findParameterById(tr808, 'level').cc).toBe(7);
+    const tr909 = getParameterSpec('tr909_synth');
+    expect(findParameterById(tr909, 'bd.attack').default).toBeCloseTo(0.75, 5);
+    expect(findParameterById(tr909, 'bd.decay').max).toBe(2.5);
+    const trDigital = getParameterSpec('tr_digital_synth');
+    expect(trDigital.parameters.filter((p) => p.semanticRole === 'DrumKeyLevel')).toHaveLength(16);
+    expect(findParameterById(trDigital, 'cutoffHz').default).toBe(16000);
+
+    for (const [file, id, controlCount] of [
+      ['moog_minimoog.json', 'moog_minimoog', 33],
+      ['roland_tr808.json', 'roland_tr808', 28],
+      ['roland_tr909.json', 'roland_tr909', 25],
+      ['roland_tr_digital.json', 'roland_tr_digital', 19],
+    ]) {
+      const profile = getContract(file);
+      expect(profile.id).toBe(id);
+      expect(profile.deviceType).toBe('AUTOMATED_MIDI_CC');
+      expect(profile.isSoftsynth).toBe(true);
+      expect(profile.midiIdentification.manufacturer.length).toBeGreaterThan(0);
+      expect(profile.modelImage).toMatch(/^models\/.+\.webp$/);
+      const controls = profile.functions.flatMap((f) => f.controls);
+      expect(controls).toHaveLength(controlCount);
+      expect(controls.every((c) => typeof c.name === 'string')).toBe(true);
+      expect(controls.every((c) => (c.controlMethod === 'MIDI_CC' ? Number.isInteger(c.cc) : c.cc === undefined))).toBe(true);
+    }
+    expect(getContract('roland_tr808.json').functions.flatMap((f) => f.controls).find((c) => c.name === 'Master').cc).toBe(7);
+    expect(getContract('roland_tr909.json').bankManagement.programsPerBank).toBe(3);
+    expect(getContract('moog_minimoog.json').bankManagement.programsPerBank).toBe(4);
   });
 
   it('registers clean-room Akai S56/S950/S3000XL specs with aseptic host wire bindings', async () => {

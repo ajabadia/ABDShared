@@ -17,6 +17,7 @@ export * from './UnitKit/index';
 export * from './MidiFaceplates/index';
 export * from './CoverPopup/coverPopup';
 export * from './PerformanceDeck/performanceDeck';
+export * from './ChordMemory/index';
 
 export interface PianoRollModalOptions {
   partIndex?: number;

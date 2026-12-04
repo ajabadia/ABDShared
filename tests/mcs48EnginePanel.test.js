@@ -50,11 +50,14 @@ describe('ABDShared Mcs48EnginePanel (Dual: ABDMCX0X + ABDMCS48SE)', () => {
     expect(host.querySelector('.abd-skin--ms2000')).toBeTruthy();
     expect(host.querySelector('.abd-kit-lcd')?.textContent).toContain('0x12A');
     expect(host.querySelector('.abd-kit-lcd')?.textContent).toContain('0x5C');
+    const engineLcd = host.querySelector('[data-el="engine-lcd"]');
+    expect(engineLcd?.textContent).toContain('Init');
 
     const curveSegs = host.querySelectorAll('[data-param-id="velocityCurve"] .abd-segmented__segment');
     expect(curveSegs).toHaveLength(4);
     curveSegs[2].click();
     expect(bridge.setParam).toHaveBeenCalledWith('velocityCurve', 2);
+    expect(engineLcd?.textContent).toContain('LOG');
 
     host.querySelector('[data-param-id="diagnosticTone"] .abd-toggle')?.click();
     expect(bridge.setParam).toHaveBeenCalledWith('diagnosticTone', 1);

@@ -6,115 +6,29 @@
  */
 
 dialog.global-lfo-floating-dialog {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  z-index: var(--z-modal, 9999);
-  padding: 0;
-  border: 1px solid var(--color-panel-border-strong);
-  border-radius: var(--radius-lg, 8px);
-  background: var(--color-bg-base);
-  color: var(--color-text-main);
-  width: 820px;
-  max-width: 96vw;
+  width: min(820px, 96vw);
   max-height: 92vh;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85);
-  overflow-y: auto;
-  font-family: var(--font-sans);
-  box-sizing: border-box;
 }
-
-dialog.global-lfo-floating-dialog::backdrop {
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  pointer-events: none;
-}
-
-.glfo-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  background: var(--color-panel-surface);
-  border-bottom: 1px solid var(--color-panel-border-dim);
-  cursor: grab;
-  user-select: none;
-}
-
-.glfo-modal-head:active {
-  cursor: grabbing;
-}
-
-.glfo-modal-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.glfo-modal-badge {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 900;
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.glfo-modal-title {
+dialog.global-lfo-floating-dialog.is-dragging,
+dialog.global-lfo-floating-dialog[style*="left"] {
+  inset: auto;
   margin: 0;
-  font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-text-main);
-  line-height: 1.2;
 }
 
 .glfo-bpm-pill {
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 800;
   background: var(--color-panel-surface-elevated);
   border: 1px solid var(--color-panel-border-dim);
   color: var(--color-accent);
-  padding: 1px 6px;
+  padding: 2px 6px;
   border-radius: var(--radius-xs);
-}
-
-.glfo-modal-close {
-  appearance: none;
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
-  padding: 0;
-  border-radius: var(--radius-xs, 3px);
-  border: 1px solid var(--color-panel-border);
-  background: var(--color-panel-surface-elevated, var(--color-panel-surface));
-  color: var(--color-text-dim);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast, 0.15s ease);
-  box-sizing: border-box;
-}
-
-.glfo-modal-close:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
 }
 
 .glfo-modal-body {
   display: flex;
   gap: 12px;
-  padding: 14px;
   box-sizing: border-box;
 }
 

@@ -5,6 +5,7 @@
  */
 
 import { isBlackKey, midiToNoteName, isKeyInRange, DEFAULT_DRUM_MAP, GRID_DIVISIONS, PR_TOOLS, resolveValueColor, getPrPalette } from './pianoRollContract.js';
+import { resolveNoteWavePeaks, drawNoteWaveform } from './pianoRollWaveHelper.js';
 
 export class PianoRollCanvas {
   constructor(canvas, options = {}) {
@@ -14,6 +15,7 @@ export class PianoRollCanvas {
     this.minMidi = options.minMidi ?? 36; this.maxMidi = options.maxMidi ?? 84;
     this.playableRange = options.playableRange || null; this.drumMap = options.drumMap || DEFAULT_DRUM_MAP;
     this.activeTool = options.activeTool || PR_TOOLS.PENCIL; this.velocityMeta = options.velocityMeta || null;
+    this.wavePeaks = options.wavePeaks || null; this.showWaveforms = options.showWaveforms ?? true;
     this.zoomH = options.zoomH || 1.0; this.zoomV = options.zoomV || 1.0; this.currentTick = 0;
     this.onNotesChange = options.onNotesChange || null; this.onNotePreview = options.onNotePreview || null;
     this.onNotice = options.onNotice || null;
@@ -25,6 +27,8 @@ export class PianoRollCanvas {
   }
 
   setKeysCanvas(el) { this.keysCanvas = el; this.ctxKeys = el?.getContext('2d') || null; this.bindKeysMouse(); this.render(); }
+  setWavePeaks(wp) { this.wavePeaks = wp || null; this.render(); }
+  setShowWaveforms(show) { this.showWaveforms = Boolean(show); this.render(); }
 
   setData(notes, totalTicks, mode = 'chromatic', grid = '1/16', playableRange = null, drumMap = null, tool = PR_TOOLS.PENCIL, velMeta = null, zoomH = 1, zoomV = 1) {
     this.notes = notes || []; this.totalTicks = Math.max(1, totalTicks || 384);
@@ -97,6 +101,7 @@ export class PianoRollCanvas {
       const nw = Math.max(5, (n.durationTicks / this.totalTicks) * gridW), vel = n.velocity || 100;
       ctx.fillStyle = resolveValueColor(this.velocityMeta, vel, this.canvas);
       ctx.beginPath(); ctx.roundRect(x, y, nw - 1, rowH - 2, 2); ctx.fill();
+      if (this.showWaveforms) { const pk = resolveNoteWavePeaks(this.wavePeaks, n.midiNote, this.mode); if (pk) drawNoteWaveform(ctx, x, y, nw - 1, rowH - 2, pk, pal.textInverse); }
       ctx.strokeStyle = vel > 100 ? pal.textMain : pal.accentDim; ctx.lineWidth = 1; ctx.stroke();
       if (nw > 20) {
         ctx.fillStyle = pal.textInverse; ctx.font = `bold 7px ${pal.fontMono}`;
@@ -113,10 +118,10 @@ export class PianoRollCanvas {
     ctxK.clearRect(0, 0, kw, h); ctxK.fillStyle = pal.bgBase; ctxK.fillRect(0, 0, kw, h);
     rows.forEach((r, idx) => {
       const y = idx * rowH, isPlayable = isKeyInRange(r.midi, this.playableRange), isBlack = this.mode === 'chromatic' && isBlackKey(r.midi);
-      ctxK.fillStyle = isPlayable ? (isBlack ? pal.bgBase : pal.surfaceElevated) : pal.bgBase;
-      ctxK.fillRect(0, y, kw, rowH); ctxK.strokeStyle = pal.borderDim; ctxK.lineWidth = 0.5; ctxK.strokeRect(0, y, kw, rowH);
-      ctxK.fillStyle = isPlayable ? (isBlack ? pal.textDim : pal.textMain) : pal.borderStrong;
-      ctxK.font = `${this.mode === 'drum' ? '7.5px' : '8px'} ${pal.fontMono}`; ctxK.fillText(r.label, 4, y + rowH * 0.7, kw - 6);
+      ctxK.fillStyle = isPlayable ? (isBlack ? pal.bgBase : pal.textMain) : pal.bgBase; ctxK.fillRect(0, y, kw, rowH);
+      if (isPlayable && isBlack) { ctxK.fillStyle = pal.textDim; ctxK.fillRect(kw * 0.62, y, kw * 0.38, rowH); }
+      ctxK.strokeStyle = pal.borderStrong; ctxK.lineWidth = 0.6; ctxK.strokeRect(0, y, kw, rowH);
+      ctxK.fillStyle = isPlayable ? (isBlack ? pal.textMain : pal.bgBase) : pal.borderStrong; ctxK.font = `${r.midi % 12 === 0 ? 'bold ' : ''}${this.mode === 'drum' ? '7.5px' : '8px'} ${pal.fontMono}`; ctxK.fillText(r.label, 4, y + rowH * 0.72, kw - 6);
     });
   }
 

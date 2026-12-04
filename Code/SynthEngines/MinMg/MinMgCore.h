@@ -62,7 +62,15 @@ public:
     void allNotesOff() noexcept;
     bool render(float* outL, float* outR, int numSamples) noexcept;
 
-    [[nodiscard]] bool hasActiveNote() const noexcept { return currentNote_ >= 0; }
+    /**
+     * @brief true mientras la voz suena de verdad (alguna envolvente activa).
+     *
+     * Es la misma puerta que usa render(): cuando devuelve false, render() esta en el
+     * early-out de reposo y entrega silencio exacto. Una tecla mantenida sobre un
+     * one-shot (decayMode) ya apagado deja hasActiveNote() en false y
+     * activeNoteCount() en 1: la tecla sigue pulsada, la voz ya no suena.
+     */
+    [[nodiscard]] bool hasActiveNote() const noexcept { return ampEnv_.isActive() || filterEnv_.isActive(); }
     [[nodiscard]] int currentNote() const noexcept { return currentNote_; }
     [[nodiscard]] int activeNoteCount() const noexcept { return heldCount_; }
     [[nodiscard]] float ampLevel() const noexcept { return ampEnv_.getCurrentLevel(); }

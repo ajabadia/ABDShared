@@ -15,6 +15,19 @@
 #include <algorithm>
 #include "DspCore/NeuronVS/NeuronModel.h"
 #include "DspCore/NeuronVS/NeuronCalibration.h"
+#if __has_include("SynthCore/EngineTypes.h")
+#include "SynthCore/EngineTypes.h"
+#elif __has_include("../../SynthCore/EngineTypes.h")
+#include "../../SynthCore/EngineTypes.h"
+#else
+namespace abd::synth {
+#if defined(ABD_EMBEDDED_FLOAT32)
+using PhaseReal = float;
+#else
+using PhaseReal = double;
+#endif
+} // namespace abd::synth
+#endif
 
 namespace abd::dsp::neuron {
 
@@ -128,7 +141,7 @@ public:
         }
         normFactor_ = 1.0f / maxPeak;
         // FUN_10032970 L33: param_1[1] = 0 -> la fase arranca siempre en 0.0 (ataque de la muestra)
-        reset(0.0);
+        reset(static_cast<abd::synth::PhaseReal>(0.0));
     }
 
     void setCalibration(float minPeakFloor, float hfEmphasis) noexcept {
@@ -136,25 +149,25 @@ public:
         hfEmphasis_ = std::clamp(hfEmphasis, 0.0f, 10.0f);
     }
 
-    void reset(double position = 0.0) {
+    void reset(abd::synth::PhaseReal position = static_cast<abd::synth::PhaseReal>(0.0)) {
         position_ = position;
         previous_ = valueAt(position);
         stopped_ = false;
     }
 
-    float valueAt(double pos) const {
+    float valueAt(abd::synth::PhaseReal pos) const {
         if (!scape_.valid) {
             // Fallback: tabla senoidal canónica de 100 muestras
-            if (pos < 0.0) pos = 0.0;
+            if (pos < static_cast<abd::synth::PhaseReal>(0.0)) pos = static_cast<abd::synth::PhaseReal>(0.0);
             auto i = static_cast<int32_t>(pos) % 100;
             auto j = (i + 1) % 100;
-            float frac = static_cast<float>(pos - static_cast<int32_t>(pos));
+            float frac = static_cast<float>(pos - static_cast<abd::synth::PhaseReal>(static_cast<int32_t>(pos)));
             return (1.0f - frac) * defaultSine_[i] + frac * defaultSine_[j];
         }
 
-        if (pos < 0.0) pos = 0.0;
+        if (pos < static_cast<abd::synth::PhaseReal>(0.0)) pos = static_cast<abd::synth::PhaseReal>(0.0);
         int32_t i = static_cast<int32_t>(pos);
-        float frac = static_cast<float>(pos - i);
+        float frac = static_cast<float>(pos - static_cast<abd::synth::PhaseReal>(i));
         if (i < 0 || static_cast<size_t>(i) >= scape_.sampleCount) return 0.0f;
 
         int32_t j = i + 1;
@@ -175,23 +188,26 @@ public:
         if (scape_.valid && scape_.resolution > 0) {
             effStep *= (static_cast<float>(scape_.resolution) * 0.01f);
         }
-        position_ += effStep;
+        position_ += static_cast<abd::synth::PhaseReal>(effStep);
 
         if (scape_.valid) {
             if (looping_) {
                 int32_t span = scape_.loopEnd - scape_.loopStart;
-                if (span > 0 && position_ >= static_cast<double>(scape_.loopEnd)) {
-                    position_ = static_cast<double>(scape_.loopStart) +
-                                std::fmod(position_ - static_cast<double>(scape_.loopStart), static_cast<double>(span));
+                const auto loopStartR = static_cast<abd::synth::PhaseReal>(scape_.loopStart);
+                const auto loopEndR = static_cast<abd::synth::PhaseReal>(scape_.loopEnd);
+                if (span > 0 && position_ >= loopEndR) {
+                    position_ = loopStartR +
+                                std::fmod(position_ - loopStartR, static_cast<abd::synth::PhaseReal>(span));
                 }
-            } else if (position_ >= static_cast<double>(scape_.sampleCount) - 1.0) {
-                position_ = 0.0;
+            } else if (position_ >= static_cast<abd::synth::PhaseReal>(scape_.sampleCount) - static_cast<abd::synth::PhaseReal>(1.0)) {
+                position_ = static_cast<abd::synth::PhaseReal>(0.0);
                 stopped_ = true;
                 return 0.0f;
             }
         } else {
-            if (position_ >= 100.0) {
-                position_ = std::fmod(position_, 100.0);
+            constexpr auto kFallbackLen = static_cast<abd::synth::PhaseReal>(100.0);
+            if (position_ >= kFallbackLen) {
+                position_ = std::fmod(position_, kFallbackLen);
             }
         }
 
@@ -203,7 +219,7 @@ public:
         return out * gain_ * normFactor_;
     }
 
-    [[nodiscard]] double getPosition() const noexcept { return position_; }
+    [[nodiscard]] abd::synth::PhaseReal getPosition() const noexcept { return position_; }
     [[nodiscard]] bool isStopped() const noexcept { return stopped_; }
     [[nodiscard]] bool isLooping() const noexcept { return looping_; }
 
@@ -216,7 +232,7 @@ private:
     }
 
     DecodedScapeHeader scape_;
-    double position_{0.0};
+    abd::synth::PhaseReal position_{static_cast<abd::synth::PhaseReal>(0.0)};
     float previous_{0.0f};
     float gain_{1.0f};
     float minPeakFloor_{1500.0f};
@@ -236,10 +252,10 @@ public:
 
     void bind(const DecodedSphereHeader& sphere) {
         sphere_ = sphere;
-        reset(0.0);
+        reset(static_cast<abd::synth::PhaseReal>(0.0));
     }
 
-    void reset(double position = 0.0) {
+    void reset(abd::synth::PhaseReal position = static_cast<abd::synth::PhaseReal>(0.0)) {
         position_ = position;
     }
 
@@ -247,10 +263,10 @@ public:
         return (sphere_.decodeMode == 1) ? 512 : 1024;
     }
 
-    int32_t frameIndexAt(double pos) const noexcept {
+    int32_t frameIndexAt(abd::synth::PhaseReal pos) const noexcept {
         if (!sphere_.valid) return 0;
-        double per = static_cast<double>(samplesPerFrame());
-        if (pos < 0.0) pos = 0.0;
+        abd::synth::PhaseReal per = static_cast<abd::synth::PhaseReal>(samplesPerFrame());
+        if (pos < static_cast<abd::synth::PhaseReal>(0.0)) pos = static_cast<abd::synth::PhaseReal>(0.0);
         int64_t idx = static_cast<int64_t>(pos / per);
         int64_t last = sphere_.frameCount - 1;
         if (idx > last) idx = last;
@@ -258,9 +274,9 @@ public:
         return static_cast<int32_t>(idx);
     }
 
-    float weightAt(double pos) const noexcept {
+    float weightAt(abd::synth::PhaseReal pos) const noexcept {
         int32_t n = samplesPerFrame();
-        if (pos < 0.0) pos = 0.0;
+        if (pos < static_cast<abd::synth::PhaseReal>(0.0)) pos = static_cast<abd::synth::PhaseReal>(0.0);
         int64_t whole = static_cast<int64_t>(pos);
         int64_t wrapped = whole & (static_cast<int64_t>(n) - 1);
         return static_cast<float>(static_cast<double>(wrapped) / static_cast<double>(n));
@@ -281,7 +297,7 @@ public:
         return reinterpret_cast<const float*>(sphere_.dataBase + bandOffset);
     }
 
-    std::array<float, kSphereBandSlots> bandAt(double pos, int32_t band) const {
+    std::array<float, kSphereBandSlots> bandAt(abd::synth::PhaseReal pos, int32_t band) const {
         std::array<float, kSphereBandSlots> out{};
         if (!sphere_.valid) {
             // Fallback unitario si no hay esfera cargada
@@ -311,7 +327,7 @@ public:
         return out;
     }
 
-    float mixAt(double pos, int32_t band) const {
+    float mixAt(abd::synth::PhaseReal pos, int32_t band) const {
         auto slots = bandAt(pos, band);
         float sum = 0.0f;
         if (sphere_.valid && sphere_.bandStride > kSphereBandSlots) {
@@ -332,21 +348,21 @@ public:
         gainMax_ = std::clamp(gainMax, 0.2f, 5.0f);
     }
 
-    double advance(float step) noexcept {
-        position_ += step;
+    abd::synth::PhaseReal advance(float step) noexcept {
+        position_ += static_cast<abd::synth::PhaseReal>(step);
         return position_;
     }
 
     float next(float step, int32_t band = 0) {
-        position_ += step;
+        position_ += static_cast<abd::synth::PhaseReal>(step);
         return mixAt(position_, band);
     }
 
-    [[nodiscard]] double getPosition() const noexcept { return position_; }
+    [[nodiscard]] abd::synth::PhaseReal getPosition() const noexcept { return position_; }
 
 private:
     DecodedSphereHeader sphere_;
-    double position_{0.0};
+    abd::synth::PhaseReal position_{static_cast<abd::synth::PhaseReal>(0.0)};
     float gainMin_{0.15f};
     float gainMax_{1.25f};
 };
@@ -451,12 +467,12 @@ public:
         valid_ = true;
     }
 
-    [[nodiscard]] float sampleAt(double pos) const noexcept {
+    [[nodiscard]] float sampleAt(abd::synth::PhaseReal pos) const noexcept {
         if (!valid_) return 0.0f;
-        if (pos < 0.0) pos = 0.0;
+        if (pos < static_cast<abd::synth::PhaseReal>(0.0)) pos = static_cast<abd::synth::PhaseReal>(0.0);
         int32_t i = static_cast<int32_t>(pos) & 1023;
         int32_t j = (i + 1) & 1023;
-        float frac = static_cast<float>(pos - static_cast<int32_t>(pos));
+        float frac = static_cast<float>(pos - static_cast<abd::synth::PhaseReal>(static_cast<int32_t>(pos)));
         return (1.0f - frac) * table_[i] + frac * table_[j];
     }
 
@@ -521,7 +537,7 @@ public:
         }
     }
 
-    void reset(double position = 0.0) {
+    void reset(abd::synth::PhaseReal position = static_cast<abd::synth::PhaseReal>(0.0)) {
         scapeReader_.reset(position);
         sphereReader_.reset(position);
         bodyPhase_ = position;
@@ -563,7 +579,7 @@ public:
         int32_t b0 = static_cast<int32_t>(bandPos);
         int32_t b1 = std::min(b0 + 1, 24);
         float bFrac = bandPos - static_cast<float>(b0);
-        double spPos = sphereReader_.advance(layerStep);
+        abd::synth::PhaseReal spPos = sphereReader_.advance(layerStep);
         float mod0 = sphereReader_.mixAt(spPos, b0);
         float mod1 = (b1 != b0) ? sphereReader_.mixAt(spPos, b1) : mod0;
         float sphereMod = mod0 + (mod1 - mod0) * bFrac;
@@ -573,8 +589,9 @@ public:
         float combinedVal = scapeVal;
         if (bodyTable_.isValid()) {
             float bodyVal = bodyTable_.sampleAt(bodyPhase_);
-            bodyPhase_ += layerStep;
-            if (bodyPhase_ >= 1024.0) bodyPhase_ = std::fmod(bodyPhase_, 1024.0);
+            bodyPhase_ += static_cast<abd::synth::PhaseReal>(layerStep);
+            constexpr auto kBodyTableLen = static_cast<abd::synth::PhaseReal>(1024.0);
+            if (bodyPhase_ >= kBodyTableLen) bodyPhase_ = std::fmod(bodyPhase_, kBodyTableLen);
             combinedVal = scapeVal * (1.0f - scapeBodyMixRatio_) + bodyVal * scapeBodyMixRatio_;
         }
 
@@ -585,7 +602,7 @@ private:
     CurveReader     scapeReader_;
     BandReader      sphereReader_;
     SphereBodyTable bodyTable_;
-    double          bodyPhase_{0.0};
+    abd::synth::PhaseReal bodyPhase_{static_cast<abd::synth::PhaseReal>(0.0)};
     const uint8_t*  lastScapeData_{nullptr};
     size_t          lastScapeSize_{0};
     const uint8_t*  lastSphereData_{nullptr};
@@ -1081,7 +1098,7 @@ public:
                            : static_cast<float>(1.0 - std::pow(1.0 - 0.52, 44100.0 / sampleRate_));
     }
 
-    void reset(double position = 0.0) {
+    void reset(abd::synth::PhaseReal position = static_cast<abd::synth::PhaseReal>(0.0)) {
         for (auto& layer : layers_) {
             layer.reset(position);
         }

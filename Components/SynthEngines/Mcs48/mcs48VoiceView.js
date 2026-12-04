@@ -44,7 +44,7 @@ export class Mcs48VoiceView {
     this.destroyChildren();
     this.el.replaceChildren();
     const isEs = this.locale === 'es';
-    const opts = { locale: this.locale, context: this.context };
+    const opts = { locale: this.locale, context: this.context, onParamInput: this.options.onParamInput };
 
     const voiceCard = createKitCard(this.el, {
       id: 'mcs48-voice',

@@ -4,36 +4,31 @@
  * Strict line limit: < 185 lines. 0 #hex colors.
  */
 
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { attachDialogDrag, bringToFront, registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
 import { escapeHtml } from './performanceDeckViews.js';
 
 const foldText = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export class PerformanceParamPicker {
   constructor() {
-    this.isOpen = false;
-    this.query = '';
-    this.activeGroup = '__all__';
-    this.config = null;
-    this.dialog = document.createElement('dialog');
-    this.dialog.className = 'abd-perf-picker';
-    this.dialog.setAttribute('aria-label', 'Assign Parameter');
-    this.dialog.addEventListener('close', () => { this.isOpen = false; this.config?.onClose?.(); });
+    this.isOpen = false; this.query = ''; this.activeGroup = '__all__'; this.config = null; this._unregEsc = null;
+    this.dialog = document.createElement('dialog'); this.dialog.className = 'abd-perf-picker';
+    this.dialog.setAttribute('popover', 'auto'); this.dialog.setAttribute('aria-label', 'Assign Parameter');
+    const onHide = () => { this.isOpen = false; this._unregEsc?.(); this._unregEsc = null; this.config?.onClose?.(); };
+    this.dialog.addEventListener('close', onHide);
+    this.dialog.addEventListener('toggle', (ev) => { if (ev.newState === 'closed' && this.isOpen) onHide(); });
     this.bindEvents();
   }
 
   open(config) {
-    this.config = { ...config };
-    this.query = '';
-    this.activeGroup = '__all__';
+    this.config = { ...config }; this.query = ''; this.activeGroup = '__all__';
     if (!this.dialog.isConnected) document.body.appendChild(this.dialog);
-    this.applyAccent();
-    this.render();
-    this.isOpen = true;
-    if (!this.dialog.open) (typeof this.dialog.show === 'function' ? this.dialog.show() : this.dialog.setAttribute('open', ''));
-    bringToFront(this.dialog);
-    const search = this.dialog.querySelector('.abd-perf-picker-search');
-    search?.focus?.();
+    this.applyAccent(); this.render(); this.isOpen = true;
+    let shownPopover = false;
+    if (typeof this.dialog.showPopover === 'function') { try { this.dialog.showPopover(); shownPopover = true; } catch { shownPopover = false; } }
+    if (!shownPopover && !this.dialog.open) (typeof this.dialog.show === 'function' ? this.dialog.show() : this.dialog.setAttribute('open', ''));
+    bringToFront(this.dialog); this._unregEsc?.(); this._unregEsc = registerFloatingDialog(this.dialog, () => this.close());
+    this.dialog.querySelector('.abd-perf-picker-search')?.focus?.();
   }
 
   refresh(config) {
@@ -52,14 +47,11 @@ export class PerformanceParamPicker {
 
   close() {
     if (!this.isOpen) return;
-    this.isOpen = false;
+    this.isOpen = false; this._unregEsc?.(); this._unregEsc = null;
+    if (typeof this.dialog.hidePopover === 'function') { try { this.dialog.hidePopover(); } catch {} }
     if (this.dialog.open) (typeof this.dialog.close === 'function' ? this.dialog.close() : this.dialog.removeAttribute('open'));
   }
-
-  destroy() {
-    this.close();
-    this.dialog.remove();
-  }
+  destroy() { this.close(); this._unregEsc?.(); this._unregEsc = null; this.dialog.remove(); }
 
   getFilteredBuckets() {
     const buckets = this.config?.groupedParams || [];
@@ -127,9 +119,9 @@ export class PerformanceParamPicker {
         <span class="abd-perf-picker-title">${escapeHtml(cfg.title || 'ASSIGN PARAMETER')}</span>
         ${axisTabs}
         <div class="abd-perf-picker-actions">
-          <button type="button" class="btn btn-xs btn-outline${cfg.learning ? ' is-active' : ''}" data-picker-act="learn">LEARN</button>
-          <button type="button" class="btn btn-xs btn-outline${cfg.enabled ? ' is-active' : ''}" data-picker-act="toggle-enabled">${cfg.enabled ? 'ON' : 'OFF'}</button>
-          <button type="button" class="btn btn-xs btn-outline" data-picker-act="close">✕</button>
+          <button type="button" class="abd-kit-btn${cfg.learning ? ' is-active' : ''}" data-picker-act="learn">LEARN</button>
+          <button type="button" class="abd-kit-btn${cfg.enabled ? ' is-active' : ''}" data-picker-act="toggle-enabled">${cfg.enabled ? 'ON' : 'OFF'}</button>
+          <button type="button" class="abd-modal-close-btn" data-picker-act="close" aria-label="Close"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         </div>
       </div>
       <div class="abd-perf-picker-controls">

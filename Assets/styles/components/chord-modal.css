@@ -3,20 +3,13 @@
  * Strictly < 110 lines & 0 hardcoded #hex/rgb/rgba colors.
  */
 
-dialog.abd-chord-dialog {
-  position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 9999);
-  padding: 0; width: min(520px, 94vw);
-  border: 1px solid var(--color-panel-border-strong); border-radius: var(--radius-lg);
-  background: var(--color-bg-base); color: var(--color-text-main); overflow: hidden; box-sizing: border-box;
-}
-dialog.abd-chord-dialog[open] { display: flex; flex-direction: column; }
-dialog.abd-chord-dialog::backdrop { background: transparent; pointer-events: none; }
+dialog.abd-chord-dialog { width: min(540px, 94vw); }
+dialog.abd-chord-dialog.is-dragging, dialog.abd-chord-dialog[style*="left"] { inset: auto; margin: 0; }
 
 .abd-chord-shell { display: flex; flex-direction: column; width: 100%; }
 .abd-chord-head {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
-  padding: var(--space-2) var(--space-3); background: var(--color-panel-surface);
-  border-bottom: 1px solid var(--color-panel-border-dim); cursor: grab;
+  padding: 0 0 var(--space-2); border-bottom: 1px solid var(--color-panel-border-dim);
 }
 .abd-chord-tabs, .abd-chord-hw-btns { display: flex; gap: var(--space-1); flex-wrap: wrap; }
 .abd-chord-row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }

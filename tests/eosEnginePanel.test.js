@@ -56,6 +56,8 @@ describe('ABDShared EOS / E5B0 panel wiring', () => {
     const lcd = panel.el.querySelector('[data-shell="strip"] .abd-kit-lcd');
     expect(lcd).toBeTruthy();
     expect(lcd.querySelector('.abd-kit-lcd-line')?.textContent).toContain('ACID Z-PLANE');
+    expect(panel.el.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('Acid Z-Plane');
+    expect(panel.el.querySelector('[data-block="filter"]')).toBeTruthy();
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(4);
     expect(panel.el.querySelectorAll('[data-param-id]').length).toBe(16);
     expect(panel.el.querySelector('.abd-skin--ms2000')).toBeTruthy();

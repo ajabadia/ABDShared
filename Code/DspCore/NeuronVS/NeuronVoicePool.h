@@ -16,8 +16,11 @@
 
 namespace abd::dsp::neuron {
 
+#ifndef NEURON_MAX_SYNTH_VOICES
+#define NEURON_MAX_SYNTH_VOICES 32
+#endif
 inline constexpr size_t kMaxSynthVoices =
-    32; // Coincide con SoundNumVoices máximo en presets (hasta 32 voces)
+    NEURON_MAX_SYNTH_VOICES; // Coincide con SoundNumVoices máximo en presets (hasta 32 voces)
 
 class NeuronVoicePool {
 public:
@@ -49,7 +52,7 @@ public:
   }
 
   void setCalibrationConfig(const NeuronCalibrationConfig &cfg) noexcept {
-    setMaxActiveVoices(static_cast<size_t>(std::clamp(std::round(cfg.maxPolyphonyVoices), 1.0f, 32.0f)));
+    setMaxActiveVoices(static_cast<size_t>(std::clamp(std::round(cfg.maxPolyphonyVoices), 1.0f, static_cast<float>(kMaxSynthVoices))));
     for (auto &v : voices_) {
       v.setCalibrationConfig(cfg);
     }
@@ -346,7 +349,11 @@ private:
   float r2VelSwitchNorm_{0.5f};
   float currentPolyGain_{1.0f};
   bool usePlusFilter_{false};
+#ifdef ABD_EMBEDDED_STATIC
+  std::array<NeuronVoice, kMaxSynthVoices> voices_{};
+#else
   std::vector<NeuronVoice> voices_{kMaxSynthVoices};
+#endif
 };
 
 } // namespace abd::dsp::neuron

@@ -11,9 +11,9 @@ describe('AboutDialog Component (ABDShared)', () => {
 
     const el = document.getElementById('abd-about-dialog');
     expect(el).not.toBeNull();
-    expect(el.hidden).toBe(true);
-    expect(el.getAttribute('role')).toBe('dialog');
-    expect(el.getAttribute('aria-modal')).toBe('true');
+    expect(el.tagName).toBe('DIALOG');
+    expect(el.getAttribute('closedby')).toBe('any');
+    expect(dialog.shell.isOpen()).toBe(false);
 
     const title = el.querySelector('.abd-about-title');
     expect(title.textContent).toBe('ABD SuperSynth');
@@ -33,12 +33,10 @@ describe('AboutDialog Component (ABDShared)', () => {
     });
 
     dialog.open();
-    expect(dialog.rootEl.hidden).toBe(false);
-    expect(dialog.rootEl.getAttribute('aria-hidden')).toBe('false');
+    expect(dialog.shell.isOpen()).toBe(true);
 
     dialog.close();
-    expect(dialog.rootEl.hidden).toBe(true);
-    expect(dialog.rootEl.getAttribute('aria-hidden')).toBe('true');
+    expect(dialog.shell.isOpen()).toBe(false);
     expect(onClose).toHaveBeenCalledTimes(1);
 
     dialog.destroy();

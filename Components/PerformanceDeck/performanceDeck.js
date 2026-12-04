@@ -4,7 +4,7 @@
  * Strict line limit: < 195 lines. 0 #hex colors.
  */
 
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { attachDialogDrag, bringToFront, registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
 import {
   applyTargetCurve, assignMacroSlot, assignXyAxis, buildDefaultPerformanceMap,
 } from './performanceMapStore.js';
@@ -36,6 +36,7 @@ export class PerformanceDeck {
     this.picker = new PerformanceParamPicker();
     this.stickToolbarSlot = Object.assign(document.createElement('div'), { className: 'abd-perf-stick-toolbar-inner' });
     this.footerSlot = Object.assign(document.createElement('div'), { className: 'abd-perf-footer-inner' });
+    this._unregEsc = null;
     this._onKeyDown = (ev) => {
       if (ev.key !== 'Escape' || !this.isOpen) return;
       if (this.picker.isOpen) { this.picker.close(); return; }
@@ -49,7 +50,7 @@ export class PerformanceDeck {
       this.el.addEventListener('close', () => {
         const wasOpen = this.isOpen; this.isOpen = false;
         this.picker.close();
-        window.removeEventListener('keydown', this._onKeyDown);
+        this._unregEsc?.(); this._unregEsc = null;
         if (wasOpen) this.options.onClose?.();
       });
     }
@@ -161,9 +162,27 @@ export class PerformanceDeck {
   setVoiceLimit(voices) { this.options.voiceLimit = voices; const v = this.el.querySelector('[data-el="v-val"]'); if (v) v.textContent = String(voices).padStart(2, '0'); this.options.onVoiceLimitChange?.(voices); }
   setPinned(pinned, label = null) { this.pinned = Boolean(pinned); if (label !== null) this.pinLabel = label; const b = this.el.querySelector('[data-act="toggle-pin"]'); if (b) { b.classList.toggle('is-active', this.pinned); b.textContent = this.pinLabel || (this.pinned ? 'PIN' : 'FOLLOW'); } }
   setAutomationOverride(hasOverride) { this.hasAutomationOverride = Boolean(hasOverride); const b = this.el.querySelector('[data-act="re-enable-auto"]'); if (b) b.hidden = !this.hasAutomationOverride; }
-  syncTheme() { const theme = document.documentElement.getAttribute('data-theme'); if (theme) { this.el.setAttribute('data-theme', theme); this.picker.dialog.setAttribute('data-theme', theme); } }
-  open() { this.isOpen = true; this.syncTheme(); if (this.options.layout === 'modeless') { if (!this.el.open) (typeof this.el.show === 'function' ? this.el.show() : this.el.setAttribute('open', '')); bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown); } else this.el.classList.add('is-open'); }
-  close() { if (!this.isOpen) return; this.isOpen = false; this.picker.close(); window.removeEventListener('keydown', this._onKeyDown); if (this.options.layout === 'modeless') { if (this.el.open) (typeof this.el.close === 'function' ? this.el.close() : this.el.removeAttribute('open')); } else this.el.classList.remove('is-open'); this.options.onClose?.(); }
+  syncTheme() { this.el.removeAttribute('data-theme'); this.picker.dialog.removeAttribute('data-theme'); }
+  open() {
+    this.isOpen = true; this.syncTheme();
+    if (this.options.layout === 'modeless') {
+      if (!this.el.open) (typeof this.el.show === 'function' ? this.el.show() : this.el.setAttribute('open', ''));
+      bringToFront(this.el); this._unregEsc?.();
+      this._unregEsc = registerFloatingDialog(this.el, () => (this.picker.isOpen ? this.picker.close() : this.close()));
+    } else { this.el.classList.add('is-open'); window.addEventListener('keydown', this._onKeyDown); }
+  }
+  close() {
+    if (!this.isOpen) return;
+    this.isOpen = false; this.picker.close(); this._unregEsc?.(); this._unregEsc = null;
+    window.removeEventListener('keydown', this._onKeyDown);
+    if (this.options.layout === 'modeless') { if (this.el.open) (typeof this.el.close === 'function' ? this.el.close() : this.el.removeAttribute('open')); }
+    else this.el.classList.remove('is-open');
+    this.options.onClose?.();
+  }
   toggle() { this.isOpen ? this.close() : this.open(); }
-  destroy() { window.removeEventListener('keydown', this._onKeyDown); this.picker.destroy(); for (const it of this.macroKnobs.values()) it.knob.destroy(); this.macroKnobs.clear(); this.centralStick?.destroy(); this.el.remove(); }
+  destroy() {
+    this._unregEsc?.(); this._unregEsc = null; window.removeEventListener('keydown', this._onKeyDown);
+    this.picker.destroy(); for (const it of this.macroKnobs.values()) it.knob.destroy();
+    this.macroKnobs.clear(); this.centralStick?.destroy(); this.el.remove();
+  }
 }

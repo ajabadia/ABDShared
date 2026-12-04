@@ -6,12 +6,14 @@
 
 import { PianoRollCanvas } from './pianoRollCanvas.js';
 import { PianoRollVelocityLane } from './pianoRollVelocityLane.js';
-import { buildPianoRollModalHtml } from './pianoRollViews.js';
+import { buildPianoRollHeaderMeta, buildPianoRollModalHtml } from './pianoRollViews.js';
+import { hasAnyWavePeaks } from './pianoRollWaveHelper.js';
 import {
   DEFAULT_AUTOMATION_TARGETS, DEFAULT_DRUM_MAP, GRID_DIVISIONS, HUMANIZE_PRESETS,
   PR_TOOLS, transposeNotes, quantizeNotes, humanizeNotes, serializeSequence, parseSequence,
 } from './pianoRollContract.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
+import { attachPianoRollResize } from './pianoRollResize.js';
 
 export class PianoRollModal {
   constructor(options = {}) {
@@ -29,18 +31,26 @@ export class PianoRollModal {
     this.activeTool = PR_TOOLS.PENCIL; this.notes = options.initialNotes ? [...options.initialNotes] : [];
     this.motionData = {}; this.playableRange = options.playableRange || null;
     this.drumMap = options.drumMap || DEFAULT_DRUM_MAP; this.automationTargets = options.automationTargets || DEFAULT_AUTOMATION_TARGETS;
-    this.el = document.createElement('dialog'); this.el.className = 'abd-pianoroll-dialog';
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.isOpen()) this.close(); };
-    this.el.addEventListener('close', () => window.removeEventListener('keydown', this._onKeyDown));
-    document.body.appendChild(this.el); this.render();
+    this.wavePeaks = null; this.showWaveforms = true; this.hasWavePeaks = false;
+    const meta = buildPianoRollHeaderMeta(this, this.locale);
+    this.shell = createModalDialog({
+      className: 'abd-pianoroll-dialog', badge: meta.badge, title: meta.title, subtitle: meta.subtitle,
+      size: 'xl', mode: 'modeless', closeLabel: meta.closeLabel, onClose: () => this.onClose?.(),
+    });
+    this.el = this.shell.dialog; this.shell.titleEl.classList.add('abd-pianoroll-title'); this.render();
+    this._unregResize = attachPianoRollResize(this.el, () => { this.gridRenderer?.render(); this.velRenderer?.render(); });
   }
 
   render() {
-    this.el.innerHTML = buildPianoRollModalHtml(this, this.locale, this.automationTargets);
-    const handle = this.el.querySelector('.abd-pianoroll-head'); if (handle) attachDialogDrag(this.el, handle);
+    this.gridRenderer?.destroy(); this.velRenderer?.destroy();
+    const meta = buildPianoRollHeaderMeta(this, this.locale);
+    this.shell.setBadge(meta.badge); this.shell.setTitle(meta.title); this.shell.setSubtitle(meta.subtitle);
+    this.shell.closeBtn.title = meta.closeLabel; this.shell.closeBtn.setAttribute('aria-label', meta.closeLabel);
+    this.shell.setSubbar(meta.subbarHtml); this.shell.setContent(buildPianoRollModalHtml(this, this.locale, this.automationTargets));
     this.gridRenderer = new PianoRollCanvas(this.el.querySelector('#abd-pianoroll-canvas'), {
       keysCanvas: this.el.querySelector('#abd-pr-keys-canvas'), mode: this.mode, totalTicks: this.getTotalTicks(),
       zoomH: this.zoomH, zoomV: this.zoomV, playableRange: this.playableRange, drumMap: this.drumMap, activeTool: this.activeTool,
+      wavePeaks: this.wavePeaks, showWaveforms: this.showWaveforms,
       onNotesChange: (notes) => this.handleNotesUpdated(notes),
       onNotePreview: (m, v) => (this.onNotePreview ? this.onNotePreview(m, v) : this.bridge?.noteOn?.(0, m, v / 127)),
       onNotice: this.onNotice,
@@ -64,30 +74,16 @@ export class PianoRollModal {
     this.velRenderer?.setData(this.notes, this.motionData[this.target] || [], this.getTotalTicks(), this.target, meta, this.zoomH);
   }
 
-  open() {
-    if (!this.isOpen()) { (typeof this.el.show === 'function') ? this.el.show() : this.el.setAttribute('open', ''); }
-    bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown);
-    requestAnimationFrame(() => requestAnimationFrame(() => this.syncData()));
-  }
-  close() {
-    window.removeEventListener('keydown', this._onKeyDown);
-    if (this.isOpen()) { (typeof this.el.close === 'function') ? this.el.close() : this.el.removeAttribute('open'); this.onClose?.(); }
-  }
+  open() { this.shell.open(); requestAnimationFrame(() => requestAnimationFrame(() => this.syncData())); }
+  close() { if (this.isOpen()) this.shell.close(); }
   toggle() { this.isOpen() ? this.close() : this.open(); }
-  isOpen() { return Boolean(this.el.open || this.el.hasAttribute('open')); }
+  isOpen() { return this.shell.isOpen(); }
   setLocale(loc) { this.locale = loc; this.render(); }
   setPartIndex(idx) { this.partIndex = idx ?? 0; }
   setPlayhead(tick) { this.currentTick = tick; this.gridRenderer?.setPlayhead(tick); }
-  setPlaying(p) {
-    this.playing = Boolean(p);
-    this.el.querySelector('.abd-pr-play-btn')?.classList.toggle('is-playing', this.playing);
-    this.el.querySelector('.abd-pr-stop-btn')?.classList.toggle('is-stopped', !this.playing);
-  }
+  setPlaying(p) { this.playing = Boolean(p); this.el.querySelector('.abd-pr-play-btn')?.classList.toggle('is-playing', this.playing); this.el.querySelector('.abd-pr-stop-btn')?.classList.toggle('is-stopped', !this.playing); }
   isRecording() { return Boolean(this.recording); }
-  setRecording(r) {
-    const next = Boolean(r); if (next !== this.recording) this.recReplaceCleared = false;
-    this.recording = next; this.el.querySelector('.abd-pr-rec-btn')?.classList.toggle('is-rec', this.recording);
-  }
+  setRecording(r) { const next = Boolean(r); if (next !== this.recording) this.recReplaceCleared = false; this.recording = next; this.el.querySelector('.abd-pr-rec-btn')?.classList.toggle('is-rec', this.recording); }
   setRecordMode(mode) { this.recordMode = mode === 'replace' ? 'replace' : 'overdub'; this.recReplaceCleared = false; }
   gridTicks(g) { if (g === 'off') return 0; const m = GRID_DIVISIONS.find((d) => d.id === g); return (this.ppq * 4) / (m && m.stepsPerBar > 0 ? m.stepsPerBar : 16); }
 
@@ -123,6 +119,7 @@ export class PianoRollModal {
   setMode(mode) { if (this.mode !== mode) { this.mode = mode; this.render(); } }
   setDrumMap(map) { this.drumMap = map; this.syncData(); }
   setPlayableRange(range) { this.playableRange = range; this.render(); }
+  setWavePeaks(wp) { this.wavePeaks = wp || null; this.hasWavePeaks = hasAnyWavePeaks(this.wavePeaks); const btn = this.el.querySelector('[data-act="toggle-wave"]'); if (btn) { btn.hidden = !this.hasWavePeaks; btn.classList.toggle('is-active', this.showWaveforms); } this.gridRenderer?.setWavePeaks(this.wavePeaks); }
   setAutomationTargets(targets) { this.automationTargets = targets; this.render(); }
   setNotes(notes) { this.notes = [...notes]; this.syncData(); }
   getNotes() { return [...this.notes]; }
@@ -150,7 +147,6 @@ export class PianoRollModal {
   }
 
   bindEvents() {
-    this.el.querySelector('.abd-pianoroll-close-btn')?.addEventListener('click', () => this.close());
     this.el.querySelectorAll('.abd-pr-tool-btn').forEach((btn) => btn.addEventListener('click', () => {
       this.activeTool = btn.dataset.tool;
       this.el.querySelectorAll('.abd-pr-tool-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
@@ -175,6 +171,7 @@ export class PianoRollModal {
     on('[data-act="quantize"]', 'click', () => { this.notes = quantizeNotes(this.notes, this.getStepTicks(), this.quantizeStrength, this.getTotalTicks()); this.handleNotesUpdated(this.notes); });
     on('[data-act="humanize-preset"]', 'change', (e) => { this.humanizePreset = e.target.value; });
     on('[data-act="humanize"]', 'click', () => { const p = HUMANIZE_PRESETS.find((x) => x.id === this.humanizePreset) || HUMANIZE_PRESETS[1]; this.notes = humanizeNotes(this.notes, p.tick, p.vel); this.handleNotesUpdated(this.notes); });
+    on('[data-act="toggle-wave"]', 'click', (e) => { this.showWaveforms = !this.showWaveforms; e.currentTarget.classList.toggle('is-active', this.showWaveforms); this.gridRenderer?.setShowWaveforms(this.showWaveforms); });
     on('[data-act="clear"]', 'click', () => { this.notes = []; this.motionData = {}; this.handleNotesUpdated(this.notes); });
     on('[data-act="export-midi"]', 'click', () => this.onExportMidi?.(this.getSequence()));
     const fileInput = this.el.querySelector('.abd-pr-file-input');
@@ -185,5 +182,5 @@ export class PianoRollModal {
     host?.addEventListener('dragover', (e) => e.preventDefault());
     host?.addEventListener('drop', (e) => { e.preventDefault(); const f = e.dataTransfer?.files?.[0]; if (f && (f.name.endsWith('.abdseq') || f.name.endsWith('.json'))) this.importSequenceFile(f); });
   }
-  destroy() { window.removeEventListener('keydown', this._onKeyDown); this.gridRenderer?.destroy(); this.velRenderer?.destroy(); this.el.remove(); }
+  destroy() { this.gridRenderer?.destroy(); this.velRenderer?.destroy(); this.shell.destroy(); }
 }

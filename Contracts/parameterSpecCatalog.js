@@ -1,6 +1,6 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 19 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 23 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
@@ -22,12 +22,16 @@ import d50 from './roland_d50_parameter_spec.json' with { type: 'json' };
 import juno106 from './roland_juno106_parameter_spec.json' with { type: 'json' };
 import jv880 from './roland_jv880_parameter_spec.json' with { type: 'json' };
 import tb303 from './roland_tb303_parameter_spec.json' with { type: 'json' };
+import moogMinimoog from './moog_minimoog_parameter_spec.json' with { type: 'json' };
+import rolandTr808 from './roland_tr808_parameter_spec.json' with { type: 'json' };
+import rolandTr909 from './roland_tr909_parameter_spec.json' with { type: 'json' };
+import rolandTrDigital from './roland_tr_digital_parameter_spec.json' with { type: 'json' };
 import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, deepmind12, deepmind6,
-  cz101, emax2, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303,
-  samplerVoice,
+  cz101, emax2, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital,
 ];
 
 /** @type {Record<string, any>} */
@@ -87,6 +91,10 @@ const ENGINE_ALIASES = {
   cz101: 'casio_cz101',
   juno106: 'roland_juno106',
   sampler: 'sampler_voice',
+  minimoog_synth: 'moog_minimoog', minimoog: 'moog_minimoog',
+  tr808_synth: 'roland_tr808', tr808: 'roland_tr808',
+  tr909_synth: 'roland_tr909', tr909: 'roland_tr909',
+  tr_digital_synth: 'roland_tr_digital', tr_digital: 'roland_tr_digital',
 };
 
 export function resolveCanonicalSpecId(engineIdOrAlias) {

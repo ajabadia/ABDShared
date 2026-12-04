@@ -6,6 +6,8 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitLcdStrip,
   createKitStatusPill,
 } from '../../UnitKit/index.js';
@@ -33,6 +35,10 @@ export class EmaxEnginePanel {
     this.stageView = null;
     this.menuView = null;
     this.lcd = null;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init Piano',
+    });
     this.telemetryPills = new Map();
     this._lastPageId = undefined;
 
@@ -49,6 +55,7 @@ export class EmaxEnginePanel {
       browseTabLabelEs: 'Explorar',
       tabs: [{ id: 'emax', label: 'Emax II Synth', labelEs: 'Panel Emax II' }],
       onBuild: (shell) => {
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'EMAX' });
         this.telemetryPills.clear();
         for (const entry of EMAX_TELEMETRY_KEYS) {
           const pill = createKitStatusPill(shell.auxEl, {
@@ -85,6 +92,7 @@ export class EmaxEnginePanel {
       onSync: (state) => {
         const pName = this.bridge.getPresetName?.() || 'Init Piano';
         this.lcd?.setLine(0, `EMAX II // ${pName.toUpperCase()}`);
+        this.lcdApi?.syncFromState(state);
         for (const entry of EMAX_TELEMETRY_KEYS) {
           const raw = Object.prototype.hasOwnProperty.call(state, entry.key) ? state[entry.key] : this.bridge.getParam?.(entry.key);
           const txt = Number.isFinite(raw) ? (EMAX_PARAM_LOOKUP.get(entry.key)?.format?.(raw) ?? String(raw)) : '--';
@@ -97,6 +105,7 @@ export class EmaxEnginePanel {
         this._lastPageId = this.menuView?.activePageId;
         this.stageView?.destroy?.(); this.stageView = null;
         this.menuView?.destroy?.(); this.menuView = null;
+        this.lcdApi?.destroy(); this.lcdApi = null;
         this.telemetryPills.clear();
       },
     });
@@ -110,7 +119,11 @@ export class EmaxEnginePanel {
   setModulation(key, normDelta) { this.stageView?.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createEmaxEnginePanel(container, bridge, options = {}) {

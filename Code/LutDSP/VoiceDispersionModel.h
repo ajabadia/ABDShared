@@ -11,9 +11,9 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cmath>
-#include <juce_core/juce_core.h>
 #include <random>
 
 namespace abd::lutdsp
@@ -55,9 +55,9 @@ public:
         for (size_t v = 0; v < NumVoices; ++v)
         {
             // Truncated normal distribution (+-2 sigma)
-            float vcfRnd   = juce::jlimit(-2.0f, 2.0f, dist(rng)) * 0.5f;
-            float vcaRnd   = juce::jlimit(-2.0f, 2.0f, dist(rng)) * 0.5f;
-            float trackRnd = juce::jlimit(-2.0f, 2.0f, dist(rng)) * 0.5f;
+            float vcfRnd   = std::clamp(dist(rng), -2.0f, 2.0f) * 0.5f;
+            float vcaRnd   = std::clamp(dist(rng), -2.0f, 2.0f) * 0.5f;
+            float trackRnd = std::clamp(dist(rng), -2.0f, 2.0f) * 0.5f;
 
             offsets[v].cutoffOffsetNorm         = vcfRnd * vcfSpreadNorm;
             offsets[v].resonanceOffset          = vcfRnd * 0.05f;
@@ -95,7 +95,7 @@ public:
     float applyCutoffDispersion(size_t voiceIndex, float nominalCutoff) const noexcept
     {
         if (voiceIndex >= NumVoices) return nominalCutoff;
-        return juce::jlimit(0.0f, 1.0f, nominalCutoff + offsets[voiceIndex].cutoffOffsetNorm);
+        return std::clamp(nominalCutoff + offsets[voiceIndex].cutoffOffsetNorm, 0.0f, 1.0f);
     }
 
     /**

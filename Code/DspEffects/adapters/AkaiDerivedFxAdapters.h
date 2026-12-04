@@ -10,7 +10,7 @@
 #include "DspEffects/DspAkaiDerivedReverb.h"
 #include "DspEffects/DspAkaiS2000DelayEngine.h"
 #include "DspEffects/FxRegistry.h"
-#include "adapters/BasicAdapters.h"
+#include "DspEffects/adapters/BasicAdapters.h"
 
 namespace abd::dsp::adapters::akai
 {

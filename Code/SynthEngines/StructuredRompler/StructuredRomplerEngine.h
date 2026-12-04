@@ -8,12 +8,19 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
 
 namespace abd::rompler
 {
+
+struct DrumMetadata
+{
+    std::string defaultSequenceJson {};
+    std::array<std::string, 128> slotNames {};
+};
 
 /**
  * @brief Clean-room 4-Partial Structured Rompler sound engine implementing abd::engines::ISoundEngine.
@@ -103,6 +110,12 @@ public:
     void configureAsJv880() noexcept;
     [[nodiscard]] bool isJv880Mode() const noexcept { return jv880Mode_; }
 
+    void setDrumKitDefaultSequenceJson(std::string json);
+    [[nodiscard]] const std::string& getDrumKitDefaultSequenceJson() const noexcept;
+    void setDrumSlotName(int midiNote, std::string name);
+    [[nodiscard]] const std::string& getDrumSlotName(int midiNote) const noexcept;
+    void clearDrumMetadata() noexcept;
+
     [[nodiscard]] float getControlInputOffset(ControlInputId id) const noexcept;
 
 private:
@@ -129,6 +142,7 @@ private:
     std::array<WaveHandle, 4> partialWaveHandles_ {};
     std::array<WaveHandle, 128> drumSlotWaveHandles_ {};
     std::array<char, 64> currentPresetName_ {};
+    std::unique_ptr<DrumMetadata> drumMeta_ {};
 };
 
 /**

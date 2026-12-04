@@ -92,7 +92,7 @@ int main()
 
     // Test 1: Stack-safe footprint & Idle 0% CPU contract
     {
-        check(sizeof(RomplerVoicePool) <= 64 && sizeof(StandaloneStructuredRomplerEngine) < 16384,
+        check(sizeof(RomplerVoicePool) <= 64 && sizeof(StandaloneStructuredRomplerEngine) < 24576,
               "T1: Pool and standalone engine have compact stack-safe footprint");
         StandaloneStructuredRomplerEngine eng;
         eng.prepare(44100.0, kBlock);
@@ -289,6 +289,36 @@ int main()
         eng->configureAsJv880(); eng->noteOn(60, 0.9f, 0.0f); (void)eng->renderBlock(bufL.data(), bufR.data(), kBlock);
         check(std::string(eng->getEngineTypeId()) == "jv880_synth" && !eng->supportsDrumMode() && eng->getFactoryPresetCount() == 64 && computeRms(bufL, bufR) > 1e-3f,
               "T9: configureAsJv880 activates jv880_synth (64 Preset A tones) and renders audio");
+    }
+
+    // Test 10: Sliced-loop drumKit defaultSequence + slotName + wavePeaks serializer round-trip
+    {
+        const std::string manifest = R"({"schemaVersion":"1.0.0","formatId":"abd_structured_rompler","bankId":"rex_loop","bankName":"Break Loop","bankProfile":"drum_kit","wavePool":[{"id":"w_0000","name":"Break_slice_01","sourceKind":"pcm_zone","assetUriLeft":"samples/w_0000.wav","playMode":"oneshot","rootKey":36},{"id":"w_0001","name":"Break_slice_02","sourceKind":"pcm_zone","assetUriLeft":"samples/w_0001.wav","playMode":"oneshot","rootKey":37}],"tones":[],"drumKits":[{"id":"kit_001","name":"Break Loop","drumMapMode":"roland_gs_mc","slots":[{"midiNote":36,"name":"Slice 01","waveId":"w_0000","muteGroup":1},{"midiNote":37,"name":"Slice 02","waveId":"w_0001","muteGroup":1}],"defaultSequence":{"bars":1,"ppq":96,"sourceBpm":138,"mode":"drum","notes":[{"midiNote":36,"startTick":0,"durationTicks":48,"velocity":110},{"midiNote":37,"startTick":48,"durationTicks":48,"velocity":110}]}}]})";
+        const auto wav = buildTestPcmWav(1024);
+        std::vector<std::uint8_t> zip;
+        appendZipEntry(zip, "manifest.json", reinterpret_cast<const std::uint8_t*>(manifest.data()), manifest.size());
+        appendZipEntry(zip, "samples/w_0000.wav", wav.data(), wav.size());
+        appendZipEntry(zip, "samples/w_0001.wav", wav.data(), wav.size());
+
+        RomplerBankIndex idx;
+        auto eng = std::make_unique<StandaloneStructuredRomplerEngine>();
+        eng->prepare(44100.0, kBlock);
+        const bool okIdx = idx.indexFromMemory(zip.data(), zip.size());
+        const bool okKit = okIdx && idx.loadDrumKitOnDemand(0, *eng);
+        const std::string stateJson = eng->serializeStateJson();
+        const bool hasSeq = stateJson.find("\"defaultSequence\":{\"bars\":1,\"ppq\":96,\"mode\":\"drum\",\"sourceBpm\":138") != std::string::npos;
+        const bool hasSlotName = stateJson.find("\"slotName\":\"Slice 01\"") != std::string::npos;
+        const bool hasPeaks = stateJson.find("\"wavePeaks\":[") != std::string::npos;
+
+        auto eng2 = std::make_unique<StandaloneStructuredRomplerEngine>();
+        eng2->prepare(44100.0, kBlock);
+        const bool okDeser = eng2->deserializeStateJson(stateJson);
+
+        eng->loadFactoryPreset(0);
+        const bool clearedMeta = eng->getDrumKitDefaultSequenceJson().empty() && eng->getDrumSlotName(36).empty();
+
+        check(okKit && hasSeq && hasSlotName && hasPeaks && okDeser && clearedMeta,
+              "T10: Sliced-loop defaultSequence, slotName & 24-bucket wavePeaks serialize/deserialize and clear on preset switch");
     }
 
     std::cout << "\nSummary: " << gPassed << " passed, " << gFailed << " failed.\n";

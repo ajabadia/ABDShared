@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "2.0",
+  "id": "moog_minimoog",
+  "aliases": ["minimoog_synth", "minimoog", "moog-model-d", "moog_minimoog"],
+  "displayName": "Moog Minimoog Model D (Softsynth)",
+  "description": "Emulacion aseptica del Minimoog Model D: tres osciladores, ladder 4P, dos contornos y extensiones modernas (release, key track, bend range). Perfil de softsynth: los controles sin CC estandar son MANUAL y se escriben por clave de motor.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "category": "Monophonic Analog Synth",
+  "brand": "Moog",
+  "modelImage": "models/minimoog.webp",
+  "isSoftsynth": true,
+  "midiIdentification": {
+    "manufacturer": "Moog",
+    "model": "Minimoog Model D",
+    "portNameMatches": ["Minimoog", "MinMg", "Model D"]
+  },
+  "functions": [
+    {
+      "id": "controllers",
+      "name": "Controllers",
+      "blockType": "CyclicModulator",
+      "controls": [
+        { "index": 1, "name": "Tune", "semanticRole": "Osc1FineTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 2, "name": "Glide", "semanticRole": "PortamentoGlideTime", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "s" },
+        { "index": 3, "name": "Mod Mix", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "normalized" },
+        { "index": 4, "name": "Glide Switch", "semanticRole": "PortamentoSwitch", "type": "Switch", "controlMethod": "MIDI_CC", "cc": 65, "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "enum" }
+      ]
+    },
+    {
+      "id": "oscillators",
+      "name": "Oscillator Bank",
+      "blockType": "WaveShaper",
+      "controls": [
+        { "index": 1, "name": "Osc 1 Range", "semanticRole": "Osc1CoarseTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -36.0, "maxVal": 24.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 2, "name": "Pulse Width", "semanticRole": "Osc1PulseWidth", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.05, "maxVal": 0.95, "defaultVal": 0.5, "unit": "normalized" },
+        { "index": 3, "name": "Osc 1 Waveform", "semanticRole": "Osc1Waveform", "type": "Segmented", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.0, "unit": "enum", "options": ["Sawtooth", "Triangle", "Pulse"] },
+        { "index": 4, "name": "Osc 2 Range", "semanticRole": "Osc2CoarseTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -36.0, "maxVal": 24.0, "defaultVal": -12.0, "unit": "st" },
+        { "index": 5, "name": "Osc 2 Frequency", "semanticRole": "Osc2FineTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 6, "name": "Osc 2 Waveform", "semanticRole": "Osc2Waveform", "type": "Segmented", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "enum", "options": ["Sawtooth", "Triangle", "Pulse"] },
+        { "index": 7, "name": "Osc 3 Range", "semanticRole": "Osc3CoarseTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -36.0, "maxVal": 24.0, "defaultVal": -24.0, "unit": "st" },
+        { "index": 8, "name": "Osc 3 Frequency", "semanticRole": "Osc3FineTune", "type": "Knob", "controlMethod": "MANUAL", "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "st" },
+        { "index": 9, "name": "Osc 3 Waveform", "semanticRole": "Osc3Waveform", "type": "Segmented", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 0.0, "unit": "enum", "options": ["Sawtooth", "Triangle", "Pulse"] }
+      ]
+    },
+    {
+      "id": "mixer",
+      "name": "Mixer",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        { "index": 1, "name": "Osc 1 Level", "semanticRole": "Osc1Level", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.5, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 2, "name": "Osc 2 Level", "semanticRole": "Osc2Level", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.5, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 3, "name": "Osc 3 Level", "semanticRole": "Osc3Level", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.5, "defaultVal": 0.5, "unit": "normalized" },
+        { "index": 4, "name": "Noise Level", "semanticRole": "NoiseLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.25, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "Ladder VCF",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        { "index": 1, "name": "VCF Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 74, "minVal": 30.0, "maxVal": 20000.0, "defaultVal": 2400.0, "unit": "Hz" },
+        { "index": 2, "name": "VCF Emphasis", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 71, "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.25, "unit": "normalized" },
+        { "index": 3, "name": "Contour Depth", "semanticRole": "FilterEnvDepth", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.55, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "filter_env",
+      "name": "Filter Contour",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "F. Attack", "semanticRole": "FilterEnvAttack", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.001, "maxVal": 2.0, "defaultVal": 0.002, "unit": "s" },
+        { "index": 2, "name": "F. Decay", "semanticRole": "FilterEnvDecay", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.001, "maxVal": 4.0, "defaultVal": 0.42, "unit": "s" },
+        { "index": 3, "name": "F. Sustain", "semanticRole": "FilterEnvSustain", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.35, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "amp_env",
+      "name": "Loudness Contour",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "L. Attack", "semanticRole": "AmpEnvAttack", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 73, "minVal": 0.001, "maxVal": 2.0, "defaultVal": 0.004, "unit": "s" },
+        { "index": 2, "name": "L. Decay", "semanticRole": "AmpEnvDecay", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 75, "minVal": 0.001, "maxVal": 4.0, "defaultVal": 0.35, "unit": "s" },
+        { "index": 3, "name": "L. Sustain", "semanticRole": "AmpEnvSustain", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.72, "unit": "normalized" },
+        { "index": 4, "name": "Decay Switch", "type": "Switch", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "enum" }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "Output",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        { "index": 1, "name": "Volume", "semanticRole": "PartVolume", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 7, "minVal": 0.0, "maxVal": 1.5, "defaultVal": 0.8, "unit": "normalized" },
+        { "index": 2, "name": "Pan", "semanticRole": "PartPan", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 10, "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "pan" }
+      ]
+    },
+    {
+      "id": "extended",
+      "name": "Modern Extensions",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "Bend Range", "semanticRole": "PitchBendRange", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 12.0, "defaultVal": 8.07, "unit": "st" },
+        { "index": 2, "name": "Key Track", "semanticRole": "VoiceKeyTrack", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 1.0, "defaultVal": 0.5, "unit": "normalized" },
+        { "index": 3, "name": "F. Release", "semanticRole": "FilterEnvRelease", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.001, "maxVal": 4.0, "defaultVal": 0.35, "unit": "s" },
+        { "index": 4, "name": "L. Release", "semanticRole": "AmpEnvRelease", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 72, "minVal": 0.001, "maxVal": 4.0, "defaultVal": 0.28, "unit": "s" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 4,
+    "banksCount": 1,
+    "programsPerBank": 4,
+    "addressingFormat": "PRESET_ONLY"
+  }
+}

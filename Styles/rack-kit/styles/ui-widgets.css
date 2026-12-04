@@ -1,0 +1,181 @@
+.ui-faceplate-spacer { flex: 1 1 auto; min-height: 0; pointer-events: none; }
+.ui-faceplate-stage { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ui-faceplate-stage[data-texture="brushed"] {
+    background: repeating-linear-gradient(90deg, transparent 0 2px, color-mix(in srgb, var(--mod-ink) 3%, transparent) 2px 3px);
+}
+.ui-faceplate-stage[data-texture="carbon"] {
+    background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mod-ink) 4%, transparent) 0 3px, transparent 3px 6px),
+                repeating-linear-gradient(-45deg, color-mix(in srgb, var(--mod-shadow-color) 18%, transparent) 0 3px, transparent 3px 6px);
+}
+.ui-faceplate-stage[data-texture="grain"] {
+    background: radial-gradient(color-mix(in srgb, var(--mod-ink) 5%, transparent) 1px, transparent 1px);
+    background-size: 4px 4px;
+}
+.ui-faceplate-stage[data-rails="true"]::before,
+.ui-faceplate-stage[data-rails="true"]::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: linear-gradient(180deg, var(--mod-knob-specular), var(--mod-panel-bg) 55%, var(--mod-jack-well));
+    border-block: 1px solid var(--mod-panel-border);
+    opacity: 0.75;
+    pointer-events: none;
+}
+.ui-faceplate-stage[data-rails="true"]::before { top: 0; }
+.ui-faceplate-stage[data-rails="true"]::after { bottom: 0; }
+.ui-section {
+    position: absolute;
+    border: 1px solid var(--mod-section-border);
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--mod-panel-bg) 82%, var(--mod-jack-well));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mod-ink) 6%, transparent);
+    pointer-events: none;
+}
+.ui-section__label {
+    position: absolute;
+    top: -6px;
+    left: 6px;
+    padding-inline: 4px;
+    background: var(--mod-panel-bg);
+    font-size: 7px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mod-ink-muted);
+}
+.ui-ctrl { position: absolute; pointer-events: auto; align-items: center; gap: 3px; --ui-tone: var(--sig-audio); }
+.ui-ctrl[data-tone="cv"] { --ui-tone: var(--sig-cv); }
+.ui-ctrl[data-tone="trig"] { --ui-tone: var(--sig-trig); }
+.ui-ctrl[data-tone="gate"] { --ui-tone: var(--sig-gate); }
+.ui-ctrl--label-top { flex-direction: column-reverse; }
+.ui-ctrl--label-hidden .preview-ctrl__label { display: none; }
+.ui-ctrl .mod-knob { border-color: var(--ui-ctrl-border, var(--mod-knob-skirt)); }
+.ui-ctrl .mod-knob__marker::before { background: var(--ui-ctrl-accent, var(--mod-knob-indicator)); }
+.preview-stage .mod-knob--xl { width: 52px; height: 52px; border-width: 3.5px; }
+.preview-stage .mod-knob--lg { width: 44px; height: 44px; }
+.preview-stage .mod-knob--md { width: 34px; height: 34px; border-width: 2.5px; }
+.preview-stage .mod-knob--sm { width: 24px; height: 24px; border-width: 2px; }
+.preview-stage .mod-knob--sm .mod-knob__marker::before { inset-block-start: 3px; height: 6px; }
+.preview-stage .mod-knob--moog {
+    border-width: 4px;
+    border-color: var(--ui-ctrl-border, var(--mod-knob-skirt));
+    background: radial-gradient(circle at 38% 32%, var(--mod-knob-specular), var(--mod-knob-body) 58%, var(--mod-jack-well));
+    box-shadow: 0 3px 7px var(--mod-shadow-color), inset 0 1px 1px color-mix(in srgb, var(--mod-ink) 18%, transparent);
+}
+.preview-stage .mod-knob--moog .mod-knob__marker::before { width: 2.5px; background: var(--ui-ctrl-accent, var(--mod-ink)); }
+.preview-stage .mod-knob--aluminum {
+    border-width: 2px;
+    border-color: color-mix(in srgb, var(--mod-ink) 35%, var(--mod-knob-skirt));
+    background: conic-gradient(from 30deg, var(--mod-knob-specular), var(--mod-knob-body), var(--mod-knob-specular), var(--mod-jack-well), var(--mod-knob-specular));
+}
+.preview-stage .mod-knob--davies {
+    border-width: 1.5px;
+    background: radial-gradient(circle at 50% 45%, var(--mod-knob-body) 55%, var(--mod-knob-skirt));
+}
+.preview-stage .mod-knob--davies .mod-knob__marker::before { width: 3px; height: 48%; inset-block-start: 2px; border-radius: 1px; background: var(--ui-ctrl-accent, var(--mod-ink)); }
+.preview-stage .mod-knob--ticks {
+    box-shadow: 0 0 0 3px transparent, 0 0 0 4.5px color-mix(in srgb, var(--ui-ctrl-accent, var(--mod-ink-muted)) 45%, transparent);
+}
+.ui-fader {
+    position: relative;
+    width: 18px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--mod-panel-bg) 36%, var(--mod-jack-well) 37%, var(--mod-jack-well) 63%, var(--mod-panel-bg) 64%);
+    border: 1px solid var(--ui-ctrl-border, var(--mod-section-border));
+    box-shadow: inset 0 2px 4px var(--mod-shadow-color);
+    cursor: ns-resize;
+    touch-action: none;
+}
+.ui-fader__thumb {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    height: 11px;
+    border-radius: 2px;
+    border: 1px solid var(--mod-knob-skirt);
+    background: linear-gradient(180deg, var(--mod-knob-specular), var(--mod-knob-body) 52%, var(--mod-jack-well));
+    box-shadow: 0 2px 4px var(--mod-shadow-color), inset 0 4px 0 -3px var(--ui-ctrl-accent, var(--ui-tone));
+    bottom: calc(var(--fader-norm, 0.5) * (100% - 11px));
+}
+.ui-fader--h { width: 70px; height: 18px; cursor: ew-resize; background: linear-gradient(180deg, var(--mod-panel-bg) 36%, var(--mod-jack-well) 37%, var(--mod-jack-well) 63%, var(--mod-panel-bg) 64%); }
+.ui-fader--h .ui-fader__thumb { top: 1px; bottom: 1px; right: auto; height: auto; width: 11px; left: calc(var(--fader-norm, 0.5) * (100% - 11px)); }
+.ui-switch, .ui-btn {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    min-width: 30px;
+    min-height: 36px;
+    padding: 3px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--ui-ctrl-border, var(--mod-section-border));
+    background: var(--mod-jack-well);
+    color: var(--mod-ink);
+    font-family: var(--mod-font-label);
+    font-size: 8px;
+    box-shadow: inset 0 2px 4px var(--mod-shadow-color);
+    cursor: pointer;
+}
+.ui-btn { min-height: 26px; justify-content: center; background: var(--mod-knob-body); box-shadow: 0 2px 4px var(--mod-shadow-color); }
+.ui-btn .ui-switch__lever { display: none; }
+.ui-switch__lever {
+    width: 12px;
+    height: 16px;
+    border-radius: 2px;
+    border: 1px solid var(--mod-knob-skirt);
+    background: linear-gradient(180deg, var(--mod-ink), var(--mod-knob-skirt));
+    transform: translateY(calc((1 - var(--sw-norm, 0)) * 4px - 2px));
+    transition: transform 0.1s ease;
+}
+.ui-switch.is-on, .ui-btn.is-on { border-color: var(--ui-ctrl-accent, var(--ui-tone)); color: var(--ui-ctrl-accent, var(--ui-tone)); }
+.ui-led {
+    border-radius: 50%;
+    border: 1px solid var(--ui-ctrl-border, var(--mod-section-border));
+    background: radial-gradient(circle at 35% 30%, var(--mod-knob-specular), var(--mod-jack-well) 72%);
+    box-shadow: inset 0 1px 2px var(--mod-shadow-color);
+}
+.ui-led--3mm { width: 8px; height: 8px; }
+.ui-led--5mm { width: 12px; height: 12px; }
+.ui-led--8mm { width: 16px; height: 16px; }
+.ui-led.is-active,
+.module-chassis.is-midi-active .ui-led[data-telemetry="midi"],
+.preview-rack-wrap.is-signal-active .ui-led[data-telemetry="scope"],
+.preview-rack-wrap.is-clip-active .ui-led[data-telemetry="clip"] {
+    background: radial-gradient(circle at 35% 30%, var(--mod-ink), var(--ui-ctrl-accent, var(--ui-tone)) 68%);
+    box-shadow: 0 0 calc(4px + var(--led-level, 0.8) * 8px) color-mix(in srgb, var(--ui-ctrl-accent, var(--ui-tone)) 80%, transparent);
+}
+.module-chassis.is-midi-active .ui-led[data-telemetry="midi"] { --ui-tone: var(--sig-gate); }
+.preview-rack-wrap.is-clip-active .ui-led[data-telemetry="clip"] { --ui-tone: var(--sig-trig); }
+.ui-display {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--ui-ctrl-border, var(--mod-panel-border));
+    background: linear-gradient(180deg, var(--mod-jack-well), color-mix(in srgb, var(--mod-jack-well) 88%, var(--ui-ctrl-accent, var(--ui-tone))));
+    box-shadow: inset 0 2px 5px var(--mod-shadow-color);
+    overflow: hidden;
+}
+.ui-display.is-interactive { cursor: pointer; }
+.ui-display.is-interactive:hover { border-color: var(--ui-ctrl-accent, var(--ui-tone)); }
+.ui-display__cap { font-size: 6.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mod-ink-muted); line-height: 1; }
+.ui-display__val { font-size: 11px; color: var(--ui-ctrl-accent, var(--ui-tone)); font-family: var(--mod-font-label); white-space: nowrap; line-height: 1.15; }
+.ui-display--7seg .ui-display__val { font-family: 'SevenSegment', var(--mod-font-label); color: var(--ui-ctrl-accent, var(--sig-cv)); font-size: 13px; }
+.ui-scope { padding: 4px; }
+.ui-label { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ui-ctrl-accent, var(--mod-ink)); white-space: nowrap; }
+.ui-divider { height: 1px; background: var(--ui-ctrl-border, var(--mod-section-border)); margin-block: 4px; }
+.ui-illustration { width: 32px; height: 32px; fill: none; stroke: var(--ui-ctrl-accent, var(--mod-accent)); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-attachment { font-size: 7px; color: var(--mod-ink-muted); letter-spacing: 0.04em; }
+.mod-screw { position: absolute; width: var(--rack-screw-size); height: var(--rack-screw-size); border-radius: 50%; background-color: color-mix(in srgb, var(--mod-ink) 38%, var(--mod-screw-bg)); background-image: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--mod-ink) 65%, var(--mod-screw-bg)), color-mix(in srgb, var(--mod-ink) 22%, var(--mod-screw-bg)) 72%); box-shadow: inset 0 1px 2px color-mix(in srgb, var(--mod-ink) 38%, transparent), 0 1px 3px var(--mod-shadow-color); z-index: 10; pointer-events: none; }
+.mod-screw::before, .mod-screw::after { content: ''; position: absolute; background-color: var(--mod-screw-slot); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mod-screw::before { width: 60%; height: 2px; }
+.mod-screw::after { width: 2px; height: 60%; }
+.mod-screw--tl { top: 5px; left: 5px; transform: rotate(15deg); }
+.mod-screw--tr { top: 5px; right: 5px; transform: rotate(45deg); }
+.mod-screw--bl { bottom: 5px; left: 5px; transform: rotate(75deg); }
+.mod-screw--br { bottom: 5px; right: 5px; transform: rotate(105deg); }

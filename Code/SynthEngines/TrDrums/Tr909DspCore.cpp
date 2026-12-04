@@ -41,21 +41,30 @@ void Tr909DspCore::prepare(double sampleRate) noexcept
 
 void Tr909DspCore::reset() noexcept
 {
+    // Estado reproducible: ademas de las envolventes se siembran los PRNG de las
+    // voces con ruido (click del bombo, caja y palmas) y se limpian los filtros con
+    // memoria, para que dos instancias con historiales distintos suenen igual tras
+    // el reset (comprobado en Tr909SoundEngineTests).
     bass_.silence();
-    click_.silence();
+    click_.reset();
     snareTone1_.silence();
     snareTone2_.silence();
     snareFilter_.reset();
+    snareNoise_.seed(kSnareNoiseSeed);
     snareNoiseEnv_ = 0.0f;
     snareNoiseDecay_ = 0.0f;
     lowTom_.silence();
     midTom_.silence();
     hiTom_.silence();
     rimshot_.silence();
-    clap_.silence();
+    clap_.reset();
     hatOsc_.silence();
+    hatHpf_.reset();
     crashOsc_.silence();
-    rideOsc_.silence();
+    crashBpf_.reset();
+    crashHpf_.reset();
+    rideOsc_.reset();
+    rideHpf_.reset();
     lpState_ = 0.0f;
     dcPrevX_ = 0.0f;
     dcPrevY_ = 0.0f;
@@ -143,6 +152,12 @@ bool Tr909DspCore::render(float* outL, float* outR, int numSamples) noexcept
     if (outL == nullptr || outR == nullptr || numSamples <= 0) return false;
     if (isIdle())
     {
+        // Reposo = estado limpio: se descarta tambien el residuo del DC-blocker y del
+        // one-pole, para que el golpe siguiente sea identico al de un reset (contrato
+        // de host comprobado en noteAfterIdleMatchesReset).
+        lpState_ = 0.0f;
+        dcPrevX_ = 0.0f;
+        dcPrevY_ = 0.0f;
         std::fill_n(outL, numSamples, 0.0f);
         std::fill_n(outR, numSamples, 0.0f);
         return false;
@@ -193,6 +208,9 @@ bool Tr909DspCore::render(float* outL, float* outR, int numSamples) noexcept
     }
     if (!produced)
     {
+        lpState_ = 0.0f;
+        dcPrevX_ = 0.0f;
+        dcPrevY_ = 0.0f;
         std::fill_n(outL, numSamples, 0.0f);
         std::fill_n(outR, numSamples, 0.0f);
     }

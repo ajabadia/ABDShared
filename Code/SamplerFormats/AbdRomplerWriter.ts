@@ -9,6 +9,7 @@ import {
 } from '../NeuronFormats/index.ts';
 import type {
   AbdStructuredRomplerBank,
+  McxDefaultSequence,
   McxWaveDescriptor,
   McxTonePatch,
   McxDrumKitPatch,
@@ -28,6 +29,7 @@ export interface RomplerWriterOptions {
   author?: string;
   isDrumKit?: boolean;
   drumMapMode?: 'gm_standard' | 'roland_gs_mc' | 'yamaha_xg_xs' | 'korg_ai2_n5' | 'hardware_native' | 'proprietary_custom';
+  defaultSequence?: McxDefaultSequence;
 }
 
 export function buildAbdStructuredRomplerBank(
@@ -78,6 +80,7 @@ export function buildAbdStructuredRomplerBank(
       name: options.bankName,
       drumMapMode: options.drumMapMode || 'roland_gs_mc',
       slots: [],
+      ...(options.defaultSequence ? { defaultSequence: options.defaultSequence } : {}),
     };
 
     regions.forEach((reg) => {

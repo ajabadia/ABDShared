@@ -8,10 +8,12 @@ const mk = (id, label, labelEs, section, min, max, def, opts = {}) => ({
   id, key: id, label, labelEs, section, min, max, defaultValue: def,
   step: opts.step ?? (opts.intStep ? 1 : 0.01),
   unit: opts.unit || '', log: Boolean(opts.log), bipolar: Boolean(opts.bipolar),
-  kind: opts.kind || (opts.isSwitch ? 'switch' : 'knob'),
+  kind: opts.kind || (opts.isSwitch ? 'rocker' : 'knob'),
   rockerColor: opts.rockerColor || 'ivory',
   row: opts.row ?? 0,
   big: Boolean(opts.big),
+  choices: opts.choices || null,
+  compact: Boolean(opts.compact),
 });
 
 export const MINMG_RANGES = Object.freeze([
@@ -24,9 +26,9 @@ export const MINMG_RANGES = Object.freeze([
 ]);
 
 export const MINMG_WAVES = Object.freeze([
-  { value: 0, title: 'Sawtooth', svg: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 L18 2 V10"/></svg>' },
-  { value: 1, title: 'Triangle', svg: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 L10 2 L18 10"/></svg>' },
-  { value: 2, title: 'Pulse / Square', svg: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 V2 H10 V10 H18"/></svg>' },
+  { value: 0, label: 'Saw', glyph: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 L18 2 V10"/></svg>' },
+  { value: 1, label: 'Tri', glyph: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 L10 2 L18 10"/></svg>' },
+  { value: 2, label: 'Pulse', glyph: '<svg viewBox="0 0 20 12" width="15" height="9" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 10 V2 H10 V10 H18"/></svg>' },
 ]);
 
 export const MINMG_PARAM_SPECS = Object.freeze([
@@ -37,17 +39,17 @@ export const MINMG_PARAM_SPECS = Object.freeze([
   mk('glideEnabled', 'Glide', 'Glide', 'controllers', 0, 1, 0, { isSwitch: true, rockerColor: 'ivory', row: 2 }),
 
   // 2. OSCILLATOR BANK (3 rows: Osc 1, Osc 2, Osc 3)
-  mk('osc1Coarse', 'Range', 'Rango', 'oscillators', -36, 24, 0, { step: 12, intStep: true, kind: 'range', row: 0 }),
+  mk('osc1Coarse', 'Range', 'Rango', 'oscillators', -36, 24, 0, { step: 12, intStep: true, kind: 'range', choices: MINMG_RANGES, compact: true, row: 0 }),
   mk('pulseWidth', 'Pulse W', 'Pulso', 'oscillators', 0.05, 0.95, 0.5, { row: 0 }),
-  mk('osc1Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 0, { step: 1, intStep: true, kind: 'wave', row: 0 }),
+  mk('osc1Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 0, { step: 1, intStep: true, kind: 'wave', choices: MINMG_WAVES, compact: true, row: 0 }),
 
-  mk('osc2Coarse', 'Range', 'Rango', 'oscillators', -36, 24, -12, { step: 12, intStep: true, kind: 'range', row: 1 }),
+  mk('osc2Coarse', 'Range', 'Rango', 'oscillators', -36, 24, -12, { step: 12, intStep: true, kind: 'range', choices: MINMG_RANGES, compact: true, row: 1 }),
   mk('osc2Fine', 'Frequency', 'Frec. Osc2', 'oscillators', -1, 1, 0, { bipolar: true, big: true, row: 1 }),
-  mk('osc2Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 1, { step: 1, intStep: true, kind: 'wave', row: 1 }),
+  mk('osc2Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 1, { step: 1, intStep: true, kind: 'wave', choices: MINMG_WAVES, compact: true, row: 1 }),
 
-  mk('osc3Coarse', 'Range', 'Rango', 'oscillators', -36, 24, -24, { step: 12, intStep: true, kind: 'range', row: 2 }),
+  mk('osc3Coarse', 'Range', 'Rango', 'oscillators', -36, 24, -24, { step: 12, intStep: true, kind: 'range', choices: MINMG_RANGES, compact: true, row: 2 }),
   mk('osc3Fine', 'Frequency', 'Frec. Osc3', 'oscillators', -1, 1, 0, { bipolar: true, big: true, row: 2 }),
-  mk('osc3Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 0, { step: 1, intStep: true, kind: 'wave', row: 2 }),
+  mk('osc3Wave', 'Waveform', 'Onda', 'oscillators', 0, 2, 0, { step: 1, intStep: true, kind: 'wave', choices: MINMG_WAVES, compact: true, row: 2 }),
 
   // 3. MIXER (each channel has level knob + blue ON/OFF rocker switch)
   mk('osc1Level', 'Osc 1', 'Osc 1', 'mixer', 0, 1.5, 1.0, { kind: 'mix', row: 0 }),

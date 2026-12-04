@@ -6,6 +6,8 @@
 
 import {
   UnitEngineShell,
+  attachShellUniversalLcd,
+  createDisplayStateBus,
   createKitCard,
   createKitStatusPill,
   createKitSubCard,
@@ -36,6 +38,8 @@ function buildAkaiS56Layout(pane, es) {
 
   const zone = createKitCard(row1, { id: 'zone', title: es ? 'MUESTRA Y ZONA' : 'SAMPLE & ZONE' });
   const filter = createKitCard(row1, { id: 'filter', title: es ? 'FILTRO MULTIMODO TPT' : 'TPT MULTI-MODE FILTER' });
+  zone.cardEl.dataset.block = 'zone';
+  filter.cardEl.dataset.block = 'filter';
   slots.set('zone', zone.bodyEl);
   slots.set('filter', filter.bodyEl);
 
@@ -44,6 +48,7 @@ function buildAkaiS56Layout(pane, es) {
     title: es ? 'ENVOLVENTES (AMP / FILT / AUX)' : 'ENVELOPES (AMP / FILT / AUX)',
     bodyClassName: 'abd-kit-grid',
   });
+  envCard.cardEl.dataset.block = 'envelopes';
   for (const [id, title] of [['ampEnv', 'AMP ENV'], ['filtEnv', 'FILT ENV'], ['auxEnv', 'AUX ENV']]) {
     slots.set(id, createKitSubCard(envCard.bodyEl, { id, title }).bodyEl);
   }
@@ -53,10 +58,12 @@ function buildAkaiS56Layout(pane, es) {
     title: es ? 'MODULACIÓN LFO' : 'MODULATION LFOS',
     bodyClassName: 'abd-kit-grid',
   });
+  lfoCard.cardEl.dataset.block = 'lfos';
   for (const [id, title] of [['lfo1', 'LFO 1'], ['lfo2', 'LFO 2']]) {
     slots.set(id, createKitSubCard(lfoCard.bodyEl, { id, title }).bodyEl);
   }
   const fx = createKitCard(row3, { id: 'fx', title: es ? 'ENVÍOS FX Y SALIDA' : 'FX SENDS & OUTPUT' });
+  fx.cardEl.dataset.block = 'fx';
   slots.set('fx', fx.bodyEl);
 
   pane.append(row1, row2, row3);
@@ -66,6 +73,10 @@ function buildAkaiS56Layout(pane, es) {
 export class AkaiS56EnginePanel {
   constructor(container, bridge, options = {}) {
     this.bridge = bridge;
+    this.lcdApi = null;
+    this.displayBus = createDisplayStateBus({
+      idleTitle: bridge?.getPresetName?.() || 'Init Program',
+    });
 
     this.shell = new UnitEngineShell(container, bridge, {
       engineTypeId: 'akai_s56_synth',
@@ -78,6 +89,7 @@ export class AkaiS56EnginePanel {
       tabs: [{ id: 's56', label: 'S5000/S6000 Panel', labelEs: 'Panel S5000/S6000' }],
       onBuild: (shell) => {
         const es = shell.locale === 'es';
+        this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: 'S5000' });
         createKitStatusPill(shell.auxEl, { label: 'AKAI S5000 / S6000', value: '24-BIT / 99 ZONES', lit: true });
         const slots = buildAkaiS56Layout(shell.getPane('s56'), es);
         for (const p of AKAI_S56_PARAM_SPECS) {
@@ -87,9 +99,15 @@ export class AkaiS56EnginePanel {
               locale: shell.locale,
               context: shell.context,
               size: 'sm',
+              onParamInput: this.lcdApi.onParamInput,
             });
           }
         }
+      },
+      onSync: (state) => this.lcdApi?.syncFromState(state),
+      onDestroyChildren: () => {
+        this.lcdApi?.destroy();
+        this.lcdApi = null;
       },
     });
 
@@ -102,7 +120,11 @@ export class AkaiS56EnginePanel {
   setModulation(key, normDelta) { this.shell.setModulation(key, normDelta); }
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
-  destroy() { this.shell.destroy(); }
+  destroy() {
+    this.displayBus?.destroy();
+    this.displayBus = null;
+    this.shell.destroy();
+  }
 }
 
 export function createAkaiS56EnginePanel(container, bridge, options = {}) {

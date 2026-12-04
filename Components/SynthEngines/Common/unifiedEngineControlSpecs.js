@@ -5,6 +5,7 @@
  * Strictly < 200 lines.
  */
 import { AKAI_Z48_UNIFIED_BINDINGS } from './akaiZ48UnifiedBindings.js';
+import { TR_DRUM_UNIFIED_BINDINGS, TR_DRUM_DRAWER_CAPABILITIES } from './trDrumsUnifiedBindings.js';
 export const UNIFIED_COMMON_SPECS = Object.freeze([
   { id: 'coarse', section: 'osc', semanticRole: 'OscCoarseTune', label: 'Coarse', labelEs: 'Semitonos', min: -48, max: 48, defaultValue: 0, bipolar: true, intStep: true },
   { id: 'fine', section: 'osc', semanticRole: 'OscFineTune', label: 'Fine', labelEs: 'Centésimas', min: -100, max: 100, defaultValue: 0, bipolar: true },
@@ -52,7 +53,8 @@ const LA50_BINDINGS = {
   pan: { key: 'u.balance', min: 0, max: 100, defaultValue: 50, intStep: true },
 };
 
-const ENGINE_BINDINGS = {
+export const ENGINE_BINDINGS = {
+  ...TR_DRUM_UNIFIED_BINDINGS,
   structured_rompler: ROMPLER_BINDINGS,
   jv880_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
   la50_synth: LA50_BINDINGS,
@@ -171,6 +173,7 @@ const FULL_DRAWER_CAPS = Object.freeze({
   portaMode: true, eq: true, drive: true, sends: true, insertFx: true, pan: true, level: true,
 });
 export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
+  ...TR_DRUM_DRAWER_CAPABILITIES,
   structured_rompler: FULL_DRAWER_CAPS,
   jv880_synth: FULL_DRAWER_CAPS,
   la50_synth: FULL_DRAWER_CAPS,
@@ -181,16 +184,10 @@ export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
   tb303_synth: { ...FULL_DRAWER_CAPS, envAttackOffset: false, envReleaseOffset: false },
   abyssmind_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false },
   juno601_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false },
-  mcs48_synth: {
-    ...FULL_DRAWER_CAPS,
-    cutoffOffset: false, resonanceOffset: false, envDecayOffset: false,
-    vibratoOffset: false, pitchCoarse: false,
-  },
-  external_midi: {
-    ...FULL_DRAWER_CAPS,
-    pitchCoarse: false, pitchFine: false, portaMode: false,
-    eq: false, drive: false, sends: false, insertFx: false, pan: false,
-  },
+  mcs48_synth: { ...FULL_DRAWER_CAPS, cutoffOffset: false, resonanceOffset: false, envDecayOffset: false,
+    vibratoOffset: false, pitchCoarse: false },
+  external_midi: { ...FULL_DRAWER_CAPS, pitchCoarse: false, pitchFine: false, portaMode: false,
+    eq: false, drive: false, sends: false, insertFx: false, pan: false },
 });
 export function getEngineDrawerCapabilities(engineTypeId, isExternalRoute = false) {
   const base = ENGINE_DRAWER_CAPABILITIES[engineTypeId] || FULL_DRAWER_CAPS;

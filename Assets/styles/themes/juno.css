@@ -1,5 +1,5 @@
 ﻿/* Roland Juno-106 -- Multi-Color Heritage Theme (Dark) */
-[data-theme="juno"], [data-theme="juno-dark"], body.skin-juno, body.skin-juno-dark, body.theme-juno {
+[data-theme="juno"], [data-theme="juno-dark"], [data-skin="juno"], body.skin-juno, body.skin-juno-dark, body.theme-juno {
   --color-bg-base:                #121418;
   --color-bg-base-rgb:            18, 20, 24;
   --abd-bg-tint:                  #171b22;

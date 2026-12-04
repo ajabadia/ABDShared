@@ -40,7 +40,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t roland_aira_bitrazer_filter_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint roland_aira_bitrazer_filter[roland_aira_bitrazer_filter_SIZE] = {
+alignas(16) inline const AbdBatchedPoint roland_aira_bitrazer_filter[roland_aira_bitrazer_filter_SIZE] = {
     {0.00000f, 0.00000f, 20.00000f, 0.18000f, 0.70700f, 0.00318f, 0.18000f, 0.0f},      // roland_aira_bitrazer_filter_pt1 [Cutoff: 0%, Resonance: 0%]
     {0.14286f, 0.00000f, 53.65392f, 0.48289f, 0.70700f, 0.00318f, 0.18000f, 0.0f},      // roland_aira_bitrazer_filter_pt2 [Cutoff: 14%, Resonance: 0%]
     {0.28571f, 0.00000f, 143.93715f, 1.29543f, 0.70700f, 0.00318f, 0.18000f, 0.0f},     // roland_aira_bitrazer_filter_pt3 [Cutoff: 29%, Resonance: 0%]

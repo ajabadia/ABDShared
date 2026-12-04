@@ -63,6 +63,7 @@ describe('Akai Z4/Z8 dedicated engine panel', () => {
       'mod1.amount': 0.5,
     });
     const panel = new AkaiZ48EnginePanel(hostEl, bridge, { locale: 'es' });
+    expect(hostEl.querySelector('[data-el="engine-lcd"]')?.textContent).toContain('Z48 Init');
     expect(hostEl.querySelectorAll('.abd-kit-cell')).toHaveLength(132);
     expect(hostEl.querySelector('.abd-skin--ms2000')).toBeTruthy();
     const cell = (id) => hostEl.querySelector(`[data-cdd-id="${id}"]`);

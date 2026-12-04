@@ -41,6 +41,7 @@ export class RomplerDrumView {
     this.patchMeta = null;
     this.metaSig = '';
     this.wavePicker = null;
+    this.onParamInput = options.onParamInput;
     this.scope = new UnitBindingScope();
     this.render();
   }
@@ -69,7 +70,7 @@ export class RomplerDrumView {
     this.destroy();
     const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
     const dPrefix = `drum.${this.selectedDrumNote}`;
-    const opts = { locale: this.locale, context: this.context };
+    const opts = { locale: this.locale, context: this.context, onParamInput: this.onParamInput };
     const slotMeta = this.patchMeta?.populatedDrumNotes?.find((s) => s.note === this.selectedDrumNote);
     const emptyLbl = this.locale === 'es' ? 'Sin sonido' : 'Empty';
     const padTitle = slotMeta?.waveName || QUICK_NOTE_MAP.get(this.selectedDrumNote)?.[this.locale] || `${t.drumNote} ${this.selectedDrumNote}`;

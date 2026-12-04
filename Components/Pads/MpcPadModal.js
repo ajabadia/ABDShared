@@ -4,9 +4,9 @@
  * Wraps MpcPadMatrix in a draggable floating window. Strictly < 200 lines.
  */
 
-import { MpcPadMatrix } from '../Controls/MpcPadMatrix.js';
+import { MpcPadMatrix, DEFAULT_DRUM_KIT } from '../Controls/MpcPadMatrix.js';
 import { ROLL_DIVISIONS, resolveRollIntervalMs, LEVEL16_TYPES, level16Label } from '../Controls/mpcPadPerformHelpers.js';
-import { attachDialogDrag, bringToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
+import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class MpcPadModal {
   constructor(options = {}) {
@@ -21,18 +21,24 @@ export class MpcPadModal {
     this.matrix = null;
     this.activeRolls = new Map();
 
-    this.el = document.createElement('dialog');
-    this.el.className = 'abd-pad-dialog';
-    this.el.setAttribute('aria-label', 'MPC 16-Pad Performance');
-    document.body.appendChild(this.el);
-    this.el.addEventListener('close', () => {
-      const wasOpen = this.opened;
-      this.opened = false;
-      this.stopAllRolls();
-      window.removeEventListener('keydown', this._onKeyDown);
-      if (wasOpen) this.opts.onClose?.();
+    this.shell = createModalDialog({
+      className: 'abd-pad-dialog',
+      badge: `P${String(this.currentPart + 1).padStart(2, '0')}`,
+      title: this.locale === 'es' ? 'MATRIZ DE PADS MPC (4x4)' : 'MPC 16-PAD PERFORMANCE',
+      subtitle: 'DRUM / CHROMATIC',
+      size: 'md',
+      mode: 'modeless',
+      closeLabel: this.locale === 'es' ? 'Cerrar' : 'Close',
+      onClose: () => {
+        const wasOpen = this.opened;
+        this.opened = false;
+        this.stopAllRolls();
+        if (wasOpen) this.opts.onClose?.();
+      },
     });
-    this._onKeyDown = (ev) => { if (ev.key === 'Escape' && this.opened) this.close(); };
+    this.el = this.shell.dialog;
+    this.shell.badgeEl.id = 'abd-pad-part-badge';
+    this.shell.subEl.id = 'abd-pad-subtitle';
     this.render();
   }
 
@@ -47,41 +53,29 @@ export class MpcPadModal {
     const lvlOpts = LEVEL16_TYPES
       .map((t) => `<option value="${t}"${this.level16Type === t ? ' selected' : ''}>${level16Label(t)}</option>`).join('');
 
-    this.el.innerHTML = `
-      <div class="abd-pad-shell">
-        <header class="abd-pad-head" data-drag-handle>
-          <div class="abd-pad-head-left">
-            <span class="abd-pad-badge" id="abd-pad-part-badge">${tag}</span>
-            <h3 class="abd-pad-title">${title}</h3>
-            <span class="abd-pad-sub" id="abd-pad-subtitle">DRUM / CHROMATIC</span>
-          </div>
-          <div class="abd-pad-head-right">
-            <div class="abd-pad-quantize-box" title="16-Levels modulation">
-              <span class="abd-pad-quantize-lbl">16L:</span>
-              <select class="abd-pad-quantize-sel" id="abd-pad-16lvl-sel" aria-label="16 Levels mode">${lvlOpts}</select>
-            </div>
-            <div class="abd-pad-quantize-box" title="Note Repeat / Roll">
-              <span class="abd-pad-quantize-lbl">ROLL:</span>
-              <select class="abd-pad-quantize-sel" id="abd-pad-roll-sel" aria-label="Note Repeat Roll">${rollOpts}</select>
-            </div>
-            <div class="abd-pad-quantize-box" title="Cuantización al grabar en la pianola">
-              <span class="abd-pad-quantize-lbl">REC Q:</span>
-              <select class="abd-pad-quantize-sel" id="abd-pad-quantize-sel" aria-label="Input Quantize">${qOpts}</select>
-            </div>
-            <button type="button" class="abd-pad-close-btn" data-act="close" aria-label="Cerrar">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
-            </button>
-          </div>
-        </header>
-        <div class="abd-pad-body">
-          <div class="abd-pad-matrix-slot" id="abd-pad-matrix-slot"></div>
+    this.matrix?.destroy();
+    this.matrix = null;
+    this.shell.setBadge(tag);
+    this.shell.setTitle(title);
+    this.shell.closeBtn.title = isEs ? 'Cerrar' : 'Close';
+    this.shell.closeBtn.setAttribute('aria-label', isEs ? 'Cerrar' : 'Close');
+    this.shell.setSubbar(`
+      <div class="abd-pad-subbar-controls">
+        <div class="abd-pad-quantize-box" title="16-Levels modulation">
+          <span class="abd-pad-quantize-lbl">16L:</span>
+          <select class="abd-pad-quantize-sel" id="abd-pad-16lvl-sel" aria-label="16 Levels mode">${lvlOpts}</select>
         </div>
-      </div>`;
+        <div class="abd-pad-quantize-box" title="Note Repeat / Roll">
+          <span class="abd-pad-quantize-lbl">ROLL:</span>
+          <select class="abd-pad-quantize-sel" id="abd-pad-roll-sel" aria-label="Note Repeat Roll">${rollOpts}</select>
+        </div>
+        <div class="abd-pad-quantize-box" title="Cuantización al grabar en la pianola">
+          <span class="abd-pad-quantize-lbl">REC Q:</span>
+          <select class="abd-pad-quantize-sel" id="abd-pad-quantize-sel" aria-label="Input Quantize">${qOpts}</select>
+        </div>
+      </div>`);
+    this.shell.setContent('<div class="abd-pad-matrix-slot" id="abd-pad-matrix-slot"></div>');
 
-    const handle = this.el.querySelector('.abd-pad-head');
-    if (handle) attachDialogDrag(this.el, handle);
     const slot = this.el.querySelector('#abd-pad-matrix-slot');
     if (slot) {
       this.matrix = new MpcPadMatrix(slot, {
@@ -142,7 +136,6 @@ export class MpcPadModal {
   }
 
   bindEvents() {
-    this.el.querySelector('[data-act="close"]')?.addEventListener('click', () => this.close());
     this.el.querySelector('#abd-pad-quantize-sel')?.addEventListener('change', (e) => { this.inputQuantize = e.target.value; this.opts.onInputQuantizeChange?.(this.inputQuantize); });
     this.el.querySelector('#abd-pad-roll-sel')?.addEventListener('change', (e) => { this.rollDiv = e.target.value; if (this.rollDiv === 'off') this.stopAllRolls(); });
     this.el.querySelector('#abd-pad-16lvl-sel')?.addEventListener('change', (e) => this.setLevel16Type(e.target.value));
@@ -160,18 +153,15 @@ export class MpcPadModal {
 
   open(partIdx = this.currentPart) {
     this.currentPart = partIdx; this.opened = true;
-    const badge = this.el.querySelector('#abd-pad-part-badge');
-    if (badge) badge.textContent = `P${String(partIdx + 1).padStart(2, '0')}`;
-    if (!this.el.open) { if (typeof this.el.show === 'function') this.el.show(); else this.el.setAttribute('open', ''); }
-    bringToFront(this.el); window.addEventListener('keydown', this._onKeyDown);
+    this.shell.setBadge(`P${String(partIdx + 1).padStart(2, '0')}`);
+    this.shell.open();
     this.syncTheme(); this.opts.onOpen?.(this.currentPart);
   }
 
   close() {
-    this.stopAllRolls(); window.removeEventListener('keydown', this._onKeyDown);
-    if (!this.opened) return; this.opened = false;
-    if (this.el.open) { if (typeof this.el.close === 'function') this.el.close(); else this.el.removeAttribute('open'); }
-    this.opts.onClose?.();
+    this.stopAllRolls();
+    if (!this.opened) return;
+    this.shell.close();
   }
 
   toggle(partIdx = this.currentPart) { if (this.opened && this.currentPart === partIdx) this.close(); else this.open(partIdx); }
@@ -180,10 +170,14 @@ export class MpcPadModal {
 
   syncPart(partIdx, ps) {
     this.currentPart = partIdx;
-    const badge = this.el.querySelector('#abd-pad-part-badge');
-    if (badge) badge.textContent = `P${String(partIdx + 1).padStart(2, '0')}`;
-    const sub = this.el.querySelector('#abd-pad-subtitle'), isDrum = ps?.kind === 'drum_map';
-    if (sub) sub.textContent = ps?.name || (isDrum ? 'Drum Kit' : 'Chromatic');
+    this.shell.setBadge(`P${String(partIdx + 1).padStart(2, '0')}`);
+    const isDrum = ps?.kind === 'drum_map';
+    this.shell.setSubtitle(ps?.name || (isDrum ? 'Drum Kit' : 'Chromatic'));
+    if (isDrum) {
+      const pads = Array.isArray(ps?.drumKitPads) && ps.drumKitPads.length > 0 ? ps.drumKitPads : DEFAULT_DRUM_KIT;
+      this.matrix?.setDrumKit(pads);
+    }
+    this.matrix?.setWavePeaks({ byNote: ps?.wavePeaksByNote || {}, fallback: ps?.primaryWavePeaks || null });
     this.matrix?.setMode(isDrum ? 'drum' : 'chromatic');
   }
 
@@ -191,7 +185,7 @@ export class MpcPadModal {
     if (!this.matrix) return;
     for (let i = 0; i < 16; i++) if (this.matrix.padData[i]?.note === midiNote) this.matrix.highlightPad(i, active);
   }
-  syncTheme() { const theme = document.documentElement.getAttribute('data-theme'); if (theme) this.el.setAttribute('data-theme', theme); }
+  syncTheme() { this.el.removeAttribute('data-theme'); }
   setLocale(locale) { this.locale = locale; this.render(); }
-  destroy() { this.stopAllRolls(); window.removeEventListener('keydown', this._onKeyDown); this.matrix?.destroy(); this.el.remove(); }
+  destroy() { this.stopAllRolls(); this.matrix?.destroy(); this.shell.destroy(); }
 }

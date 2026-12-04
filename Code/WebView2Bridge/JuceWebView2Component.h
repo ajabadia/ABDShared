@@ -135,11 +135,15 @@ protected:
     juce::String startUrl;
 
 public:
+    /** @brief Fondo opaco por defecto: evita el destello blanco/negro durante la carga. */
+    static juce::Colour defaultBackgroundColour() { return juce::Colour(0xff12141a); }
+
     static juce::WebBrowserComponent::Options buildOptions(ResourceProvider provider,
                                                            EventListeners extraListeners,
                                                            NativeFunctions nativeFunctions,
                                                            const juce::File& userDataFolder,
-                                                           const std::function<void()>& onPageLoaded)
+                                                           const std::function<void()>& onPageLoaded,
+                                                           juce::Colour backgroundColour = defaultBackgroundColour())
     {
         auto options = juce::WebBrowserComponent::Options{}
                            .withBackend(juce::WebBrowserComponent::Options::Backend::webview2)
@@ -149,12 +153,15 @@ public:
                                if (onPageLoaded) onPageLoaded();
                            });
 
+        // S11.4: fondo opaco del tema (sin destello blanco/negro al cargar) y barra de
+        // estado fuera. S11.3: el llamante ya resolvio userDataFolder bajo
+        // userApplicationDataDirectory y lo creo con createDirectory().
+        auto winOptions = juce::WebBrowserComponent::Options::WinWebView2()
+                              .withBackgroundColour(backgroundColour)
+                              .withStatusBarDisabled();
         if (userDataFolder != juce::File{})
-        {
-            options = options.withWinWebView2Options(
-                juce::WebBrowserComponent::Options::WinWebView2()
-                    .withUserDataFolder(userDataFolder));
-        }
+            winOptions = winOptions.withUserDataFolder(userDataFolder);
+        options = options.withWinWebView2Options(winOptions);
 
         for (const auto& [eventId, listener] : extraListeners)
             options = options.withEventListener(eventId, listener);

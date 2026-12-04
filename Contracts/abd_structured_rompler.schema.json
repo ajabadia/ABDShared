@@ -224,6 +224,29 @@
         "slots": {
           "type": "array",
           "items": { "$ref": "#/$defs/McxDrumKeySlot" }
+        },
+        "defaultSequence": {
+          "type": "object",
+          "required": ["bars", "ppq", "notes"],
+          "properties": {
+            "bars": { "type": "integer", "minimum": 1, "maximum": 32 },
+            "ppq": { "type": "integer", "minimum": 24, "maximum": 960 },
+            "sourceBpm": { "type": "number", "minimum": 20, "maximum": 300 },
+            "mode": { "type": "string", "enum": ["drum", "chromatic"] },
+            "notes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["midiNote", "startTick", "durationTicks", "velocity"],
+                "properties": {
+                  "midiNote": { "type": "integer", "minimum": 0, "maximum": 127 },
+                  "startTick": { "type": "integer", "minimum": 0 },
+                  "durationTicks": { "type": "integer", "minimum": 1 },
+                  "velocity": { "type": "integer", "minimum": 1, "maximum": 127 }
+                }
+              }
+            }
+          }
         }
       }
     }

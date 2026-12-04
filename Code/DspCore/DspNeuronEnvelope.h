@@ -15,6 +15,12 @@
 
 namespace abd::dsp {
 
+/** Recorte C++11 identico a std::clamp, para el pack Axoloti. */
+template <typename T>
+inline T neuronClamp(T v, T lo, T hi) noexcept {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 /**
  * @brief Escala de sensibilidad a la velocidad bipolar [-1.0 .. +1.0] sin doble atenuación.
  *
@@ -24,8 +30,8 @@ namespace abd::dsp {
  */
 [[nodiscard]] inline float computeNeuronVelocityScale(float velocity01,
                                                       float velDepthBipolar) noexcept {
-    const float v = std::clamp(velocity01, 0.0f, 1.0f);
-    const float d = std::clamp(velDepthBipolar, -1.0f, 1.0f);
+    const float v = neuronClamp(velocity01, 0.0f, 1.0f);
+    const float d = neuronClamp(velDepthBipolar, -1.0f, 1.0f);
     if (d >= 0.0f) {
         return (1.0f - d) + d * v;
     }
@@ -73,12 +79,12 @@ public:
      * @brief Configura parámetros normalizados [0.0 .. 1.0] (formato nativo de Neuron sound.script).
      */
     void setParameters(float aNorm, float dNorm, float sNorm, float rNorm) noexcept {
-        aNorm_ = std::clamp(aNorm, 0.0f, 1.0f);
-        dNorm_ = std::clamp(dNorm, 0.0f, 1.0f);
-        const float sClamped = std::clamp(sNorm, 0.0f, 1.0f);
+        aNorm_ = neuronClamp(aNorm, 0.0f, 1.0f);
+        dNorm_ = neuronClamp(dNorm, 0.0f, 1.0f);
+        const float sClamped = neuronClamp(sNorm, 0.0f, 1.0f);
         const float sQuad = (sClamped + sClamped) - (sClamped * sClamped);
         sustainLevel_ = std::max(5.0e-6f, sQuad);
-        rNorm_ = std::clamp(rNorm, 0.0f, 1.0f);
+        rNorm_ = neuronClamp(rNorm, 0.0f, 1.0f);
         updateRates();
     }
 
@@ -87,19 +93,19 @@ public:
      */
     void setTimesSeconds(float attackSec, float decaySec, float sustainLevel, float releaseSec) noexcept {
         constexpr float kMaxSec = 20.0f;
-        const float aClamped = std::clamp(attackSec, 0.0f, kMaxSec);
-        const float dClamped = std::clamp(decaySec, 0.0f, kMaxSec);
-        const float rClamped = std::clamp(releaseSec, 0.0f, kMaxSec);
+        const float aClamped = neuronClamp(attackSec, 0.0f, kMaxSec);
+        const float dClamped = neuronClamp(decaySec, 0.0f, kMaxSec);
+        const float rClamped = neuronClamp(releaseSec, 0.0f, kMaxSec);
 
         aNorm_ = std::cbrt(aClamped / kMaxSec);
         dNorm_ = std::sqrt(dClamped / kMaxSec);
-        sustainLevel_ = std::clamp(sustainLevel, 5.0e-6f, 1.0f);
+        sustainLevel_ = neuronClamp(sustainLevel, 5.0e-6f, 1.0f);
         rNorm_ = std::sqrt(rClamped / kMaxSec);
         updateRates();
     }
 
     void trigger(float velocity = 1.0f) noexcept {
-        velocity_ = std::clamp(velocity, 0.0f, 1.0f);
+        velocity_ = neuronClamp(velocity, 0.0f, 1.0f);
         state_ = State::Attack;
     }
 
@@ -137,10 +143,10 @@ public:
     [[nodiscard]] bool isRepeatMode() const noexcept { return repeatMode_; }
 
     void setCalibration(float maxTimeSeconds, float decayExpRate, float releaseExpRate, float silenceThreshold) noexcept {
-        maxTimeSeconds_ = std::clamp(maxTimeSeconds, 0.5f, 120.0f);
-        decayExpRate_ = std::clamp(decayExpRate, 0.1f, 20.0f);
-        releaseExpRate_ = std::clamp(releaseExpRate, 0.1f, 20.0f);
-        silenceThreshold_ = std::clamp(silenceThreshold, 1.0e-7f, 0.05f);
+        maxTimeSeconds_ = neuronClamp(maxTimeSeconds, 0.5f, 120.0f);
+        decayExpRate_ = neuronClamp(decayExpRate, 0.1f, 20.0f);
+        releaseExpRate_ = neuronClamp(releaseExpRate, 0.1f, 20.0f);
+        silenceThreshold_ = neuronClamp(silenceThreshold, 1.0e-7f, 0.05f);
         updateRates();
     }
 
@@ -290,20 +296,20 @@ public:
                        float time1Norm, float time2Norm,
                        float time3Norm, float time4Norm,
                        bool repeatMode) noexcept {
-        levels_[0] = std::clamp(level1Bipolar, -1.0f, 1.0f);
-        levels_[1] = std::clamp(level2Bipolar, -1.0f, 1.0f);
-        levels_[2] = std::clamp(level3Bipolar, -1.0f, 1.0f);
-        float l4 = std::clamp(level4Bipolar, -1.0f, 1.0f);
+        levels_[0] = neuronClamp(level1Bipolar, -1.0f, 1.0f);
+        levels_[1] = neuronClamp(level2Bipolar, -1.0f, 1.0f);
+        levels_[2] = neuronClamp(level3Bipolar, -1.0f, 1.0f);
+        float l4 = neuronClamp(level4Bipolar, -1.0f, 1.0f);
         // Deadband canónico de Translator.cpp:477-478 (k_1030e340..k_1030e350 = 5e-6f)
         if (l4 > -5.0e-6f && l4 < 5.0e-6f) {
             l4 = 5.0e-6f;
         }
         levels_[3] = l4;
 
-        timesNorm_[0] = std::clamp(time1Norm, 0.0f, 1.0f);
-        timesNorm_[1] = std::clamp(time2Norm, 0.0f, 1.0f);
-        timesNorm_[2] = std::clamp(time3Norm, 0.0f, 1.0f);
-        timesNorm_[3] = std::clamp(time4Norm, 0.0f, 1.0f);
+        timesNorm_[0] = neuronClamp(time1Norm, 0.0f, 1.0f);
+        timesNorm_[1] = neuronClamp(time2Norm, 0.0f, 1.0f);
+        timesNorm_[2] = neuronClamp(time3Norm, 0.0f, 1.0f);
+        timesNorm_[3] = neuronClamp(time4Norm, 0.0f, 1.0f);
 
         const bool prevRepeat = repeatMode_;
         repeatMode_ = repeatMode;
@@ -348,7 +354,7 @@ public:
     [[nodiscard]] float getLevel() const noexcept { return currentLevel_; }
 
     void setCalibration(float maxTimeSeconds) noexcept {
-        maxTimeSeconds_ = std::clamp(maxTimeSeconds, 0.5f, 120.0f);
+        maxTimeSeconds_ = neuronClamp(maxTimeSeconds, 0.5f, 120.0f);
         updateSegmentCounts();
     }
 

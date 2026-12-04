@@ -63,6 +63,7 @@ struct LoadedDrumKit
     std::string category;
     DrumMapMode drumMapMode { DrumMapMode::RolandGsMc };
     std::array<LoadedDrumSlot, 128> slots {};
+    std::string defaultSequenceJson {};
 };
 
 /**

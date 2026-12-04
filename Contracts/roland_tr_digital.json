@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_tr_digital",
+  "aliases": ["tr_digital_synth", "roland-tr-digital", "trdigital_synth", "tr_digital"],
+  "displayName": "Roland TR-Digital 707/727/505/626 + P4 (Softsynth)",
+  "description": "Emulacion aseptica de la familia TR digital de 12 bits: 16 pads con nivel por voz, filtro maestro y pan. El modelo activo (707, 727, 505, 626, SP-12, DMX, RZ-1, DX, DR-550MKII, DR-660) reetiqueta pads sin cambiar el contrato de 19 claves.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "category": "Rhythm Composer",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-tr707.webp",
+  "isSoftsynth": true,
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "model": "TR-707",
+    "portNameMatches": ["TR-707", "TR-727", "TR-505", "TR-626", "707", "727"]
+  },
+  "functions": [
+    {
+      "id": "pads",
+      "name": "Drum Pads",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "index": 1, "name": "BD1 Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 2, "name": "BD2 Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 3, "name": "SD1 Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 4, "name": "SD2 Vol", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 5, "name": "Low Tom", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 6, "name": "Mid Tom", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 7, "name": "Hi Tom", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 8, "name": "Rimshot", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 9, "name": "Cowbell", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 10, "name": "Handclap", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 11, "name": "Tambourine", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 12, "name": "Closed Hat", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 13, "name": "Open Hat", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 14, "name": "Crash", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 15, "name": "Ride", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" },
+        { "index": 16, "name": "Perc", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "MANUAL", "minVal": 0.0, "maxVal": 2.0, "defaultVal": 1.0, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "master_filter",
+      "name": "Master Filter",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        { "index": 1, "name": "Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 74, "minVal": 200.0, "maxVal": 20000.0, "defaultVal": 16000.0, "unit": "Hz" }
+      ]
+    },
+    {
+      "id": "master_out",
+      "name": "Master Output",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        { "index": 1, "name": "Master", "semanticRole": "PartVolume", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 7, "minVal": 0.0, "maxVal": 1.5, "defaultVal": 0.85, "unit": "normalized" },
+        { "index": 2, "name": "Pan", "semanticRole": "PartPan", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 10, "minVal": -1.0, "maxVal": 1.0, "defaultVal": 0.0, "unit": "pan" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 10,
+    "banksCount": 1,
+    "programsPerBank": 10,
+    "addressingFormat": "PRESET_ONLY"
+  }
+}

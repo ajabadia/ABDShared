@@ -57,7 +57,7 @@ export class Re201Faceplate {
           </div>
         </div>
         <div class="abd-kit-row">
-          <button type="button" class="btn btn-xs btn-outline" id="btn-re201-sync">SYNC</button>
+          <button type="button" class="abd-re201-div-btn" id="btn-re201-sync">SYNC</button>
           <div class="abd-kit-row" id="re201-divs">${divsHtml}</div>
         </div>
       </div>`;
@@ -105,7 +105,8 @@ export class Re201Faceplate {
   onModeChange(idx) {
     const safe = Math.min(11, Math.max(0, Math.round(idx)));
     this.bridge?.setParam?.('mode', safe);
-    const lbl = this.el.querySelector('#val-mode-selector');
+    const root = this.el || this.shell?.el;
+    const lbl = root?.querySelector('#val-mode-selector');
     if (lbl && RE201_MODES[safe]) lbl.textContent = RE201_MODES[safe].label;
     this.tapeVisual?.setMode?.(safe);
     const modalPresets = document.querySelector('#fx-modal-presets');
@@ -113,15 +114,17 @@ export class Re201Faceplate {
   }
 
   _syncVisual(st = {}) {
+    const root = this.el || this.shell?.el;
+    if (!root) return;
     const curMode = Math.min(11, Math.max(0, Math.round(st.mode ?? 0)));
-    const lbl = this.el.querySelector('#val-mode-selector');
+    const lbl = root.querySelector('#val-mode-selector');
     if (lbl && RE201_MODES[curMode]) lbl.textContent = RE201_MODES[curMode].label;
     this.tapeVisual?.setMode?.(curMode);
     this.isSync = Boolean(st.syncEnabled ?? st.sync ?? false);
-    this.el.querySelector('#btn-re201-sync')?.classList.toggle('is-active', this.isSync);
+    root.querySelector('#btn-re201-sync')?.classList.toggle('is-active', this.isSync);
     this.tapeVisual?.setSyncEnabled?.(this.isSync);
     this.syncDiv = Number(st.syncDivision ?? 2);
-    this.el.querySelectorAll('.abd-re201-div-btn').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.div || '2', 10) === this.syncDiv));
+    root.querySelectorAll('.abd-re201-div-btn').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.div || '2', 10) === this.syncDiv));
     this.tapeVisual?.setSyncDivision?.(this.syncDiv);
     if (st.bpm) this.tapeVisual?.setBPM?.(st.bpm);
   }
@@ -130,14 +133,15 @@ export class Re201Faceplate {
 
   setParamVisual(key, value) {
     this.shell.setParamVisual(key, value);
+    const root = this.el || this.shell?.el;
     if (key === 'mode') this.onModeChange(value);
     else if (key === 'syncEnabled' || key === 'sync') {
       this.isSync = Boolean(value);
-      this.el.querySelector('#btn-re201-sync')?.classList.toggle('is-active', this.isSync);
+      root?.querySelector('#btn-re201-sync')?.classList.toggle('is-active', this.isSync);
       this.tapeVisual?.setSyncEnabled?.(this.isSync);
     } else if (key === 'syncDivision') {
       this.syncDiv = Number(value);
-      this.el.querySelectorAll('.abd-re201-div-btn').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.div || '2', 10) === this.syncDiv));
+      root?.querySelectorAll('.abd-re201-div-btn').forEach((b) => b.classList.toggle('is-active', parseInt(b.dataset.div || '2', 10) === this.syncDiv));
       this.tapeVisual?.setSyncDivision?.(this.syncDiv);
     }
   }

@@ -4,6 +4,8 @@
  * Strictly < 165 lines. Zero emojis.
  */
 
+import { decodeDeepMindFxRaw242 } from './abyssMindFxCodec.js';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const expMap = (n, lo, hi) => lo * Math.pow(hi / lo, clamp(n, 0, 1));
 const expUnmap = (v, lo, hi) => clamp(Math.log(Math.max(v, lo) / lo) / Math.log(hi / lo), 0, 1);
@@ -47,11 +49,7 @@ export function bytesToHex(u8) {
 export function hexToBytes242(hex) {
   if (typeof hex !== 'string' || hex.length < 484) return null;
   const out = new Uint8Array(242);
-  for (let i = 0; i < 242; i++) {
-    const v = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    if (!Number.isFinite(v)) return null;
-    out[i] = v;
-  }
+  for (let i = 0; i < 242; i++) { const v = parseInt(hex.slice(i * 2, i * 2 + 2), 16); if (!Number.isFinite(v)) return null; out[i] = v; }
   return out;
 }
 
@@ -97,7 +95,29 @@ export function decodeDeepMindRaw242(raw) {
     const base = 93 + i * 3;
     modSlots.push({ source: raw[base] ?? 0, destination: raw[base + 1] ?? 0, depth: (raw[base + 2] ?? 128) - 128 });
   }
-  return { name, syxHex: bytesToHex(raw), params, modSlots };
+  const controlSeq = {
+    enabled: b(117) === 1, clock: c(118, 15), length: clamp((raw[119] ?? 15) + 1, 1, 32), swing: 50 + clamp(raw[120] ?? 0, 0, 25),
+    keyLoop: c(121, 2), slewRate: raw[122] ?? 0, steps: Array.from({ length: 32 }, (_, i) => (raw[123 + i] ?? 128) - 128),
+  };
+  const arp = {
+    enabled: b(155) === 1, mode: c(156, 10), clockDiv: c(158, 12),
+    gatePct: Math.round((clamp(raw[160] ?? 128, 12, 255) / 255) * 100), hold: b(161) === 1,
+    swingPct: 50 + clamp(raw[163] ?? 0, 0, 25), octaves: clamp(raw[164] ?? 0, 0, 3) + 1,
+  };
+  return { name, syxHex: bytesToHex(raw), params, modSlots, fx: decodeDeepMindFxRaw242(raw), controlSeq, arp };
+}
+
+export function unpackAbyssMindHexToFlatParams(hex, out = {}) {
+  const raw = hexToBytes242(hex);
+  if (!raw) return out;
+  const d = decodeDeepMindRaw242(raw);
+  Object.assign(out, d.params);
+  d.modSlots.forEach((s, i) => { out[`mod.${i}.source`] = s.source; out[`mod.${i}.destination`] = s.destination; out[`mod.${i}.depth`] = s.depth; });
+  if (d.fx) { out['fx.routing'] = d.fx.routing; out['fx.mode'] = d.fx.mode; d.fx.slots.forEach((s, i) => { out[`fx.${i}.type`] = s.fxId; out[`fx.${i}.bypass`] = s.bypass ? 1 : 0; out[`fx.${i}.p1`] = s.p1; out[`fx.${i}.p2`] = s.p2; out[`fx.${i}.mix`] = s.mix; }); }
+  const q = d.controlSeq;
+  Object.assign(out, { seqEnabled: q.enabled ? 1 : 0, seqClockDiv: q.clock, seqLength: q.length, seqSwing: q.swing, seqKeySync: q.keyLoop, seqSlew: q.slewRate });
+  q.steps.forEach((v, i) => { out[`seqStep${i}`] = v; });
+  return out;
 }
 
 export function encodeDeepMindSingleSyx(name = 'AbyssMind Patch', params = {}, modSlots = []) {

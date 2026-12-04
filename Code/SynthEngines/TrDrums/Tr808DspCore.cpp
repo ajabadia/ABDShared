@@ -146,6 +146,12 @@ bool Tr808DspCore::render(float* outL, float* outR, int numSamples) noexcept
     if (outL == nullptr || outR == nullptr || numSamples <= 0) return false;
     if (isIdle())
     {
+        // Reposo = estado limpio: se descarta tambien el residuo del DC-blocker y del
+        // one-pole, para que el golpe siguiente sea identico al de un reset (contrato
+        // de host comprobado en noteAfterIdleMatchesReset).
+        lpState_ = 0.0f;
+        dcPrevX_ = 0.0f;
+        dcPrevY_ = 0.0f;
         std::fill_n(outL, numSamples, 0.0f);
         std::fill_n(outR, numSamples, 0.0f);
         return false;
@@ -191,6 +197,9 @@ bool Tr808DspCore::render(float* outL, float* outR, int numSamples) noexcept
     }
     if (!produced)
     {
+        lpState_ = 0.0f;
+        dcPrevX_ = 0.0f;
+        dcPrevY_ = 0.0f;
         std::fill_n(outL, numSamples, 0.0f);
         std::fill_n(outR, numSamples, 0.0f);
     }

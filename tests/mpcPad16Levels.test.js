@@ -113,4 +113,12 @@ describe('MpcPadModal 16-Levels UI', () => {
       note: 36, modKey: 'cutoff', modNorm: 5 / 15, vel: 127,
     });
   });
+
+  it('inherits root theme changes cleanly without stamping data-theme on the dialog', () => {
+    document.documentElement.setAttribute('data-theme', 'deepmind-light');
+    const m = makeModal();
+    m.open(0);
+    expect(m.el.hasAttribute('data-theme')).toBe(false);
+    document.documentElement.removeAttribute('data-theme');
+  });
 });

@@ -1,0 +1,73 @@
+{
+  "$schema": "./parameter_dictionary.schema.json",
+  "schemaVersion": "2.0.0",
+  "id": "moog_minimoog",
+  "displayName": "Moog Minimoog Model D Parameter Spec",
+  "topology": "fixed",
+  "totalParameters": 33,
+  "engineId": "minimoog_synth",
+  "wireTopology": {
+    "cc": {
+      "mapped": [7, 10, 65, 71, 72, 73, 74, 75],
+      "source": "ABDShared/Components/SynthEngines/MinMg/minMgParamSpecs.js"
+    },
+    "nrpn": { "mapped": [] },
+    "sysex": {
+      "captured": false,
+      "note": "Softsynth sin protocolo SysEx propio: el host escribe por claves de motor (MinMgSoundEngine::setParamByKey). Solo los roles con CC estandar GM/GS declaran wire CC; el resto es None."
+    },
+    "domainTargets": { "source": "ABDShared/Code/SynthEngines/MinMg/MinMgSoundEngine.cpp" }
+  },
+  "parameters": [
+    { "id": "osc1Fine", "name": "Tune", "group": "Controllers", "scope": "global", "semanticRole": "Osc1FineTune", "shortName": "TUNE", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "glide", "name": "Glide", "group": "Controllers", "scope": "global", "semanticRole": "PortamentoGlideTime", "shortName": "GLIDE", "type": "continuous", "min": 0, "max": 1, "default": 0, "unit": "s", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null, "modDestId": "glide_offset" },
+    { "id": "modMix", "name": "Mod Mix", "group": "Controllers", "scope": "global", "shortName": "MOD MIX", "type": "continuous", "min": 0, "max": 1, "default": 0, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "glideEnabled", "name": "Glide Switch", "group": "Controllers", "scope": "global", "semanticRole": "PortamentoSwitch", "shortName": "GLIDE SW", "type": "boolean", "min": 0, "max": 1, "default": 0, "unit": "enum", "curve": "Linear", "wire": "CC", "wireCodec": "Enum", "cc": 65 },
+    { "id": "osc1Coarse", "name": "Range", "group": "Oscillators", "scope": "global", "semanticRole": "Osc1CoarseTune", "shortName": "OSC1 RNG", "type": "integer", "min": -36, "max": 24, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "pulseWidth", "name": "Pulse Width", "group": "Oscillators", "scope": "global", "semanticRole": "Osc1PulseWidth", "shortName": "PULSE W", "type": "continuous", "min": 0.05, "max": 0.95, "default": 0.5, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null, "modDestId": "pulse_width_offset" },
+    { "id": "osc1Wave", "name": "Waveform", "group": "Oscillators", "scope": "global", "semanticRole": "Osc1Waveform", "shortName": "OSC1 WAVE", "type": "choice", "min": 0, "max": 2, "default": 0, "unit": "enum", "choices": ["Sawtooth", "Triangle", "Pulse"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "cc": null },
+    { "id": "osc2Coarse", "name": "Range", "group": "Oscillators", "scope": "global", "semanticRole": "Osc2CoarseTune", "shortName": "OSC2 RNG", "type": "integer", "min": -36, "max": 24, "default": -12, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "osc2Fine", "name": "Frequency", "group": "Oscillators", "scope": "global", "semanticRole": "Osc2FineTune", "shortName": "OSC2 FREQ", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "osc2Wave", "name": "Waveform", "group": "Oscillators", "scope": "global", "semanticRole": "Osc2Waveform", "shortName": "OSC2 WAVE", "type": "choice", "min": 0, "max": 2, "default": 1, "unit": "enum", "choices": ["Sawtooth", "Triangle", "Pulse"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "cc": null },
+    { "id": "osc3Coarse", "name": "Range", "group": "Oscillators", "scope": "global", "semanticRole": "Osc3CoarseTune", "shortName": "OSC3 RNG", "type": "integer", "min": -36, "max": 24, "default": -24, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "osc3Fine", "name": "Frequency", "group": "Oscillators", "scope": "global", "semanticRole": "Osc3FineTune", "shortName": "OSC3 FREQ", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "st", "curve": "SymBipolar", "wire": "None", "wireCodec": "Bipolar", "cc": null },
+    { "id": "osc3Wave", "name": "Waveform", "group": "Oscillators", "scope": "global", "semanticRole": "Osc3Waveform", "shortName": "OSC3 WAVE", "type": "choice", "min": 0, "max": 2, "default": 0, "unit": "enum", "choices": ["Sawtooth", "Triangle", "Pulse"], "curve": "Linear", "wire": "None", "wireCodec": "Enum", "cc": null },
+    { "id": "osc1Level", "name": "Osc 1", "group": "Mixer", "scope": "global", "semanticRole": "Osc1Level", "shortName": "OSC1 LVL", "type": "continuous", "min": 0, "max": 1.5, "default": 1, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "osc2Level", "name": "Osc 2", "group": "Mixer", "scope": "global", "semanticRole": "Osc2Level", "shortName": "OSC2 LVL", "type": "continuous", "min": 0, "max": 1.5, "default": 0.85, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "osc3Level", "name": "Osc 3", "group": "Mixer", "scope": "global", "semanticRole": "Osc3Level", "shortName": "OSC3 LVL", "type": "continuous", "min": 0, "max": 1.5, "default": 0.5, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "noise", "name": "Noise", "group": "Mixer", "scope": "global", "semanticRole": "NoiseLevel", "shortName": "NOISE", "type": "continuous", "min": 0, "max": 1, "default": 0.25, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null, "modDestId": "noise_offset" },
+    { "id": "cutoff", "name": "Cutoff", "group": "Filter", "scope": "global", "semanticRole": "FilterCutoff", "shortName": "CUTOFF", "type": "continuous", "min": 30, "max": 20000, "default": 2400, "unit": "Hz", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 74, "modDestId": "cutoff_offset" },
+    { "id": "resonance", "name": "Emphasis", "group": "Filter", "scope": "global", "semanticRole": "FilterResonance", "shortName": "EMPHASIS", "type": "continuous", "min": 0, "max": 1, "default": 0.25, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 71, "modDestId": "resonance_offset" },
+    { "id": "envDepth", "name": "Contour", "group": "Filter", "scope": "global", "semanticRole": "FilterEnvDepth", "shortName": "CONTOUR", "type": "continuous", "min": 0, "max": 1, "default": 0.55, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null, "modDestId": "env_depth_offset" },
+    { "id": "filterAttack", "name": "F. Attack", "group": "Filter Envelope", "scope": "global", "semanticRole": "FilterEnvAttack", "shortName": "F ATTACK", "type": "continuous", "min": 0.001, "max": 2, "default": 0.002, "unit": "s", "curve": "Exp", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "filterDecay", "name": "F. Decay", "group": "Filter Envelope", "scope": "global", "semanticRole": "FilterEnvDecay", "shortName": "F DECAY", "type": "continuous", "min": 0.001, "max": 4, "default": 0.42, "unit": "s", "curve": "Exp", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "filterSustain", "name": "F. Sustain", "group": "Filter Envelope", "scope": "global", "semanticRole": "FilterEnvSustain", "shortName": "F SUSTAIN", "type": "continuous", "min": 0, "max": 1, "default": 0.35, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "ampAttack", "name": "L. Attack", "group": "Amp Envelope", "scope": "global", "semanticRole": "AmpEnvAttack", "shortName": "L ATTACK", "type": "continuous", "min": 0.001, "max": 2, "default": 0.004, "unit": "s", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 73 },
+    { "id": "ampDecay", "name": "L. Decay", "group": "Amp Envelope", "scope": "global", "semanticRole": "AmpEnvDecay", "shortName": "L DECAY", "type": "continuous", "min": 0.001, "max": 4, "default": 0.35, "unit": "s", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 75, "modDestId": "decay_offset" },
+    { "id": "ampSustain", "name": "L. Sustain", "group": "Amp Envelope", "scope": "global", "semanticRole": "AmpEnvSustain", "shortName": "L SUSTAIN", "type": "continuous", "min": 0, "max": 1, "default": 0.72, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "decay", "name": "Decay Switch", "group": "Amp Envelope", "scope": "global", "shortName": "DECAY SW", "type": "boolean", "min": 0, "max": 1, "default": 0, "unit": "enum", "curve": "Linear", "wire": "None", "wireCodec": "Enum", "cc": null },
+    { "id": "level", "name": "Volume", "group": "Output", "scope": "global", "semanticRole": "PartVolume", "shortName": "VOLUME", "type": "continuous", "min": 0, "max": 1.5, "default": 0.8, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 7, "modDestId": "level_offset" },
+    { "id": "pan", "name": "Pan", "group": "Output", "scope": "global", "semanticRole": "PartPan", "shortName": "PAN", "type": "bipolar", "min": -1, "max": 1, "default": 0, "unit": "pan", "curve": "SymBipolar", "wire": "CC", "wireCodec": "Bipolar", "wireZeroCenter": 64, "cc": 10, "modDestId": "pan_offset" },
+    { "id": "pitchBendRange", "name": "Bend Range", "group": "Extended", "scope": "global", "semanticRole": "PitchBendRange", "shortName": "BEND RNG", "type": "continuous", "min": 0, "max": 12, "default": 8.07, "unit": "st", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "keyTrack", "name": "Key Track", "group": "Extended", "scope": "global", "semanticRole": "VoiceKeyTrack", "shortName": "KEY TRACK", "type": "continuous", "min": 0, "max": 1, "default": 0.5, "unit": "normalized", "curve": "Linear", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "filterRelease", "name": "F. Release", "group": "Extended", "scope": "global", "semanticRole": "FilterEnvRelease", "shortName": "F RELEASE", "type": "continuous", "min": 0.001, "max": 4, "default": 0.35, "unit": "s", "curve": "Exp", "wire": "None", "wireCodec": "Value", "cc": null },
+    { "id": "ampRelease", "name": "L. Release", "group": "Extended", "scope": "global", "semanticRole": "AmpEnvRelease", "shortName": "L RELEASE", "type": "continuous", "min": 0.001, "max": 4, "default": 0.28, "unit": "s", "curve": "Exp", "wire": "CC", "wireCodec": "Value", "cc": 72 }
+  ],
+  "performanceDeck": {
+    "macros": [
+      { "paramId": "cutoff", "label": "CUTOFF" },
+      { "paramId": "resonance", "label": "EMPHASIS" },
+      { "paramId": "envDepth", "label": "CONTOUR" },
+      { "paramId": "filterDecay", "label": "F DECAY" },
+      { "paramId": "ampDecay", "label": "L DECAY" },
+      { "paramId": "ampSustain", "label": "L SUSTAIN" },
+      { "paramId": "glide", "label": "GLIDE" },
+      { "paramId": "level", "label": "VOLUME" }
+    ],
+    "xyPad": {
+      "x": "cutoff",
+      "y": "resonance",
+      "labels": ["RESO+", "OPEN", "RESO-", "DARK"]
+    }
+  }
+}

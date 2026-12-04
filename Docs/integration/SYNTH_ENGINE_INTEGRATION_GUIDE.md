@@ -2,7 +2,7 @@
 
 > **Tipo:** Procedimiento  
 > **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales)  
-> **Estado:** ✅ Vigente (`2026-11-28` — Capa 4 estandarizada sobre `UnitKit` y `UnitEngineShell`)
+> **Estado:** ✅ Vigente (`2026-12-01` — Capa 4 estandarizada sobre `UnitKit` y `UnitEngineShell`; Capa 1 alineada con portabilidad multi-plataforma)
 
 ---
 
@@ -37,6 +37,10 @@ Núcleo C++20 RT-Safe (ISoundEngine + filtros compartidos en DspCore)
    - **Tolerancias declaradas a priori:** se fijan márgenes admisibles antes de codificar (frecuencia de corte $\le 1/24$ octava o $\sim 3\,\%$, resonancia $\le 5\,\%$, tiempos de envolvente $\le 10\,\%$, velocidad de LFO $\le 3\,\%$, delay/modulación $\le 5\,\%$).
    - **LUTs solo si son generadas por código propio:** si la CPU en tiempo real lo exige o la curva no alcanza la tolerancia analíticamente, se autoriza una LUT, pero debe ser generada deterministamente mediante código propio (`constexpr`, función en `prepare()` o script generador documentado) a partir de nuestra curva analítica. Jamás se copian tablas estáticas de la ROM.
    - **Aislamiento en módulo único de curvas:** concentrar todas las transformaciones en un único fichero (`*Curves.h/.cpp` o `*ParamCodec.cpp`); documentar lo no medido con certeza como `// sin medir`, sin inventar valores mágicos ni poner ceros ciegos.
+6. **Portabilidad Multi-Plataforma (`float32`, memoria estática y perfiles embebidos):**
+   - **Cero `double` fijo en el camino de audio:** parametrizar precisión de fase/cálculo con `PhaseReal` (`double` por defecto en PC/Mac/Raspberry Pi ARM64 para no perder resolución en VST; `float` bajo `ABD_EMBEDDED_FLOAT32`) o usar acumuladores de fase enteros `uint32_t`.
+   - **Freestanding y sin heap opcional:** compilable con `-fno-exceptions -fno-rtti` y con `std::array` estáticos bajo `ABD_EMBEDDED_STATIC`, evitando `std::vector`/heap en runtime para caber en MCUs (p. ej. M-VAVE FM-1 / `AC7911B` con ~512 KB SRAM).
+   - **Perfiles de FX y voces configurables:** soportar recorte en compilación (`ABD_NUM_VOICES`, `ABD_FX_PROFILE = FULL | CLASSIC_LITE | NONE`) y compuerta CMake `<synth>_core_pure` sin rutas JUCE. Detalle normativo completo en [`GUIA_CREACION_SINTETIZADORES.md`](../architecture/GUIA_CREACION_SINTETIZADORES.md) §4.9.
 
 ### Capa 2 — Contratos Declarativos en `ABDShared/Contracts/`
 Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts/`:
@@ -78,7 +82,7 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 
 ## 3. Checklist Definition of Done (10 Pasos)
 
-1. [ ] Núcleo DSP C++20 compilado sin JUCE, RT-safe, auto-sleep verified, componiendo bloques de `ABDShared::{SynthCore, DspCore, LutDSP, DspEffects}`, clean-room y `< 300` líneas por archivo.
+1. [ ] Núcleo DSP C++20 compilado sin JUCE (`<synth>_core_pure`), RT-safe, auto-sleep verified, compatible `-fno-exceptions -fno-rtti` y `ABD_EMBEDDED_FLOAT32`/`ABD_FX_PROFILE`, componiendo bloques de `ABDShared::{SynthCore, DspCore, LutDSP, DspEffects}`, clean-room y `< 300` líneas por archivo.
 2. [ ] Filtros u osciladores de circuito propios promovidos a `Code/DspCore/` o `Code/SynthCore/` verificando `IsFilterStage<T>` / `IsOscillator<T>`.
 3. [ ] Tests C++ unitarios en `Code/SynthEngines/Tests/` verificando notas, silenciamiento, presets y serialización JSON.
 4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`) y `<modelo>.json` creados en `Contracts/` y validados por esquema.

@@ -40,7 +40,7 @@ using AbdBatchedPoint = abd::lutdsp::AbdBatchedPoint;
 
 inline constexpr size_t casio_cz101_phase_distortion_resonant_SIZE = 32;
 
-inline const alignas(16) AbdBatchedPoint casio_cz101_phase_distortion_resonant[casio_cz101_phase_distortion_resonant_SIZE] = {
+alignas(16) inline const AbdBatchedPoint casio_cz101_phase_distortion_resonant[casio_cz101_phase_distortion_resonant_SIZE] = {
     {0.00000f, 0.00000f, 20.00000f, 0.10000f, 0.70700f, 0.00177f, 0.35000f, 0.0f},      // casio_cz101_phase_distortion_resonant_pt1 [Cutoff: 0%, Resonance: 0%]
     {0.14286f, 0.00000f, 53.65392f, 0.26827f, 0.70700f, 0.00177f, 0.35000f, 0.0f},      // casio_cz101_phase_distortion_resonant_pt2 [Cutoff: 14%, Resonance: 0%]
     {0.28571f, 0.00000f, 143.93715f, 0.71969f, 0.70700f, 0.00177f, 0.35000f, 0.0f},     // casio_cz101_phase_distortion_resonant_pt3 [Cutoff: 29%, Resonance: 0%]

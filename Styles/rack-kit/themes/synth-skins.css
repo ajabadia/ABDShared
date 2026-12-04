@@ -1,0 +1,86 @@
+/* Skins tematicas heredadas de @abdsynths/shared/themes/*.css (0 colores literales). */
+@layer abd.rack.themes {
+    [data-skin="juno"],
+    [data-skin="ms2000"],
+    [data-skin="ms2000-light"],
+    [data-skin="cz101"],
+    [data-skin="deepmind"] {
+        --mod-panel-bg: var(--color-panel-bg);
+        --mod-panel-texture: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-accent) 7%, transparent) 0%,
+            transparent 24%,
+            color-mix(in srgb, var(--color-bg-base) 28%, transparent) 100%
+        );
+        --mod-panel-border: color-mix(in srgb, var(--color-accent) 68%, var(--color-panel-border-strong));
+        --mod-section-border: color-mix(in srgb, var(--color-accent) 28%, var(--color-panel-border));
+        --mod-ink: var(--color-text-main);
+        --mod-ink-muted: var(--color-text-muted);
+        --mod-accent: var(--color-accent);
+        --mod-out-badge-bg: var(--color-accent-dim);
+        --mod-out-badge-ink: var(--color-text-main);
+        --mod-screw-bg: var(--color-panel-surface-elevated);
+        --mod-screw-slot: var(--color-bg-base);
+        --mod-knob-body: var(--color-panel-surface);
+        --mod-knob-skirt: var(--color-panel-surface-elevated);
+        --mod-knob-indicator: var(--color-accent);
+        --mod-knob-specular: color-mix(in srgb, var(--color-text-main) 22%, transparent);
+        --mod-jack-nut: var(--color-text-muted);
+        --mod-jack-well: var(--color-bg-base);
+        --mod-jack-border: var(--color-panel-border-strong);
+        --mod-jack-nut-clip: circle(50% at 50% 50%);
+        --mod-shadow-color: color-mix(in srgb, var(--color-bg-base) 78%, transparent);
+        --mod-elev-height: 1.05;
+        --sig-audio: var(--color-accent);
+    }
+
+    [data-skin="juno"] {
+        --mod-panel-texture: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-accent) 18%, transparent) 0 4px,
+            color-mix(in srgb, var(--color-info) 16%, transparent) 4px 7px,
+            transparent 7px 100%
+        );
+        --mod-knob-body: var(--color-bg-base);
+        --mod-knob-indicator: var(--color-text-main);
+        --mod-out-badge-bg: var(--color-accent);
+        --mod-out-badge-ink: var(--color-text-main);
+    }
+
+    [data-skin="ms2000"],
+    [data-skin="ms2000-light"] {
+        --mod-panel-texture: repeating-linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--color-accent) 4%, transparent) 0 1px,
+            transparent 1px 4px
+        );
+        --mod-knob-skirt: var(--color-bg-base);
+        --mod-knob-indicator: var(--color-accent);
+        --mod-jack-nut-clip: polygon(50% 0%, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    }
+
+    [data-skin="cz101"] {
+        --mod-panel-texture: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--color-lcd-text) 7%, transparent) 0%,
+            transparent 26%
+        );
+        --mod-knob-body: var(--color-panel-surface-elevated);
+        --mod-knob-skirt: var(--color-bg-base);
+        --mod-knob-indicator: var(--color-accent);
+        --mod-out-badge-bg: var(--color-lcd-bg);
+        --mod-out-badge-ink: var(--color-lcd-text);
+    }
+
+    [data-skin="deepmind"] {
+        --mod-panel-texture: radial-gradient(
+            circle at 50% 18%,
+            color-mix(in srgb, var(--color-accent) 12%, transparent),
+            transparent 65%
+        );
+        --mod-knob-body: var(--color-bg-base);
+        --mod-knob-skirt: var(--color-panel-surface-elevated);
+        --mod-knob-indicator: var(--color-accent-hover);
+        --mod-elev-height: 1.2;
+    }
+}

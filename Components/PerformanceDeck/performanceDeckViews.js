@@ -82,13 +82,17 @@ export function buildDeckShellHtml(opts, state, slots, xyState) {
       <button type="button" class="btn btn-xs btn-outline" data-preset-act="import-project">Import .mcxprj</button>
       <span class="abd-perf-edit-hint">Click any control to assign</span>
     </div>` : '';
-  const secHead = (opts.secondaryBadge || opts.secondaryCaption || opts.showSecondaryEdit) ? `
+  const secGridHtml = slots.slice(4).map((s) => buildSlotCardHtml(s, 'secondary', state)).join('');
+  const rowBtn = opts.expandableRows
+    ? `<div class="abd-perf-row-actions">${slots.length < 22 ? '<button type="button" class="btn btn-xs btn-outline" data-act="add-row">+ Row</button>' : ''}${state.extraRows > 0 ? '<button type="button" class="btn btn-xs btn-outline" data-act="rem-row">− Row</button>' : ''}</div>`
+    : '';
+  const secHead = (opts.secondaryBadge || opts.secondaryCaption || opts.showSecondaryEdit || rowBtn) ? `
     <div class="abd-perf-sec-head">
       <div class="abd-perf-sec-title-group">
         ${opts.secondaryBadge ? `<span class="abd-perf-deck-badge">${escapeHtml(opts.secondaryBadge)}</span>` : ''}
         ${opts.secondaryCaption ? `<span class="abd-perf-deck-caption">${escapeHtml(opts.secondaryCaption)}</span>` : ''}
       </div>
-      ${opts.showSecondaryEdit ? `<button type="button" class="btn btn-xs btn-outline" data-act="edit">Edit</button>` : ''}
+      <div class="abd-perf-sec-actions">${rowBtn}${opts.showSecondaryEdit ? `<button type="button" class="btn btn-xs btn-outline" data-act="edit">Edit</button>` : ''}</div>
     </div>` : '';
 
   return `
@@ -119,7 +123,7 @@ export function buildDeckShellHtml(opts, state, slots, xyState) {
       <div class="abd-perf-sec-section">
         ${secHead}
         <div class="abd-perf-sec-grid">
-          ${slots.slice(4, 10).map((s) => buildSlotCardHtml(s, 'secondary', state)).join('')}
+          ${secGridHtml}
         </div>
       </div>
       <div class="abd-perf-footer-slot" data-slot="footer"${opts.hasFooterSlot ? '' : ' hidden'}></div>

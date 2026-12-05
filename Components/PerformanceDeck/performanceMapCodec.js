@@ -8,7 +8,19 @@ import { findParameterById, resolveCanonicalSpecId } from '../../Contracts/param
 
 export const PERF_FORMAT_ID = 'abdperf';
 export const PERF_MACRO_COUNT = 10;
+export const PERF_MAX_MACROS = 22;
 export const DEFAULT_XY_LABELS = ['Y+', 'X+', 'Y-', 'X-'];
+
+export const resolveMacroCount = (rawMacros, minCount = PERF_MACRO_COUNT) => {
+  const arr = Array.isArray(rawMacros) ? rawMacros : [];
+  let maxIdx = minCount - 1;
+  for (let i = minCount; i < Math.min(arr.length, PERF_MAX_MACROS); i++) {
+    const s = arr[i];
+    if (s && ((Array.isArray(s.targets) && s.targets.length > 0) || s.label)) maxIdx = i;
+  }
+  const extra = Math.ceil(Math.max(0, maxIdx - 3) / 6);
+  return Math.min(PERF_MAX_MACROS, Math.max(minCount, 4 + extra * 6));
+};
 
 export const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
 
@@ -67,7 +79,8 @@ export function normalizeXyEntry(rawXy, spec = null, warnings = null) {
 }
 
 export function serializePerformancePreset(map, name = 'Performance Map') {
-  const cleanMacros = Array.from({ length: PERF_MACRO_COUNT }, (_, i) => normalizeSlotEntry(map?.macros?.[i], i));
+  const count = resolveMacroCount(map?.macros);
+  const cleanMacros = Array.from({ length: count }, (_, i) => normalizeSlotEntry(map?.macros?.[i], i));
   const dto = {
     formatId: PERF_FORMAT_ID,
     version: 1,
@@ -104,7 +117,8 @@ export function deserializePerformancePreset(rawJson, spec = null) {
       return { ok: false, errors: [`Engine mismatch: preset '${engineId}' vs '${spec.id}'`], warnings };
     }
   }
-  const macros = Array.from({ length: PERF_MACRO_COUNT }, (_, i) => normalizeSlotEntry(parsed.macros[i], i, spec, warnings));
+  const count = resolveMacroCount(parsed.macros);
+  const macros = Array.from({ length: count }, (_, i) => normalizeSlotEntry(parsed.macros[i], i, spec, warnings));
   const xyPad = normalizeXyEntry(parsed.xyPad, spec, warnings);
   const name = typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim().slice(0, 48) : 'Preset';
   return { ok: true, errors: [], warnings, preset: { formatId: PERF_FORMAT_ID, version: 1, engineId, name, savedAt: String(parsed.savedAt || ''), macros, xyPad } };
@@ -118,7 +132,7 @@ export function serializeProjectPerformanceMaps(partMaps) {
     out[key] = {
       version: 1,
       engineId: String(map.engineId),
-      macros: Array.from({ length: PERF_MACRO_COUNT }, (_, i) => normalizeSlotEntry(map.macros?.[i], i)),
+      macros: Array.from({ length: resolveMacroCount(map.macros) }, (_, i) => normalizeSlotEntry(map.macros?.[i], i)),
       xyPad: normalizeXyEntry(map.xyPad),
     };
   }
@@ -133,7 +147,7 @@ export function deserializeProjectPerformanceMaps(raw) {
     out[key] = {
       version: 1,
       engineId: String(entry.engineId),
-      macros: Array.from({ length: PERF_MACRO_COUNT }, (_, i) => normalizeSlotEntry(entry.macros?.[i], i)),
+      macros: Array.from({ length: resolveMacroCount(entry.macros) }, (_, i) => normalizeSlotEntry(entry.macros?.[i], i)),
       xyPad: normalizeXyEntry(entry.xyPad),
     };
   }

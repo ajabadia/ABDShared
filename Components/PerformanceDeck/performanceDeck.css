@@ -164,6 +164,7 @@ dialog.abd-perf-deck--modeless:not([open]) { display: none; }
 .abd-perf-xy-off { font-family: var(--font-mono); font-size: 11px; color: var(--color-text-dim); letter-spacing: 0.08em; }
 .abd-perf-sec-section { display: flex; flex-direction: column; gap: var(--space-1); }
 .abd-perf-sec-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.abd-perf-sec-actions, .abd-perf-row-actions { display: flex; align-items: center; gap: var(--space-1); }
 .abd-perf-sec-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); }
 
 .abd-perf-deck.is-editing .abd-perf-knob-mount,

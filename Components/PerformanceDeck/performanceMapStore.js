@@ -4,35 +4,16 @@
  * Strict line limit: < 185 lines. 0 #hex colors.
  */
 
+import { findParameterById, getParameterShortLabel, listAutomatableParameters, resolveCanonicalSpecId } from '../../Contracts/parameterSpecCatalog.js';
 import {
-  findParameterById,
-  getParameterShortLabel,
-  listAutomatableParameters,
-  resolveCanonicalSpecId,
-} from '../../Contracts/parameterSpecCatalog.js';
-import {
-  DEFAULT_XY_LABELS,
-  PERF_MACRO_COUNT,
-  clamp01,
-  deserializePerformancePreset,
-  deserializeProjectPerformanceMaps,
-  extractPartMapsFromProjectJson,
-  normalizeSlotEntry,
-  normalizeXyEntry,
-  sanitizeTarget,
-  serializePerformancePreset,
-  serializeProjectPerformanceMaps,
+  DEFAULT_XY_LABELS, PERF_MACRO_COUNT, PERF_MAX_MACROS, clamp01, deserializePerformancePreset,
+  deserializeProjectPerformanceMaps, extractPartMapsFromProjectJson, normalizeSlotEntry, normalizeXyEntry,
+  resolveMacroCount, sanitizeTarget, serializePerformancePreset, serializeProjectPerformanceMaps,
 } from './performanceMapCodec.js';
 
 export {
-  DEFAULT_XY_LABELS,
-  PERF_MACRO_COUNT,
-  deserializePerformancePreset,
-  deserializeProjectPerformanceMaps,
-  extractPartMapsFromProjectJson,
-  sanitizeTarget,
-  serializePerformancePreset,
-  serializeProjectPerformanceMaps,
+  DEFAULT_XY_LABELS, PERF_MACRO_COUNT, PERF_MAX_MACROS, deserializePerformancePreset, deserializeProjectPerformanceMaps,
+  extractPartMapsFromProjectJson, sanitizeTarget, serializePerformancePreset, serializeProjectPerformanceMaps,
 };
 
 const ROLE_PRIORITY = [
@@ -44,33 +25,17 @@ const ROLE_PRIORITY = [
 const emptySlot = (index) => ({ index, enabled: false, label: '', bipolar: false, targets: [] });
 
 function slotFromParam(entry, index, overrideSpec = null) {
-  const target = sanitizeTarget({
-    paramId: entry.id,
-    min: overrideSpec?.minNorm ?? 0,
-    max: overrideSpec?.maxNorm ?? 1,
-    invert: Boolean(overrideSpec?.invert),
-  });
+  const target = sanitizeTarget({ paramId: entry.id, min: overrideSpec?.minNorm ?? 0, max: overrideSpec?.maxNorm ?? 1, invert: Boolean(overrideSpec?.invert) });
   if (!target) return emptySlot(index);
-  return {
-    index,
-    enabled: true,
-    label: (overrideSpec?.label || getParameterShortLabel(entry)).slice(0, 14),
-    bipolar: overrideSpec?.bipolar ?? entry.type === 'bipolar',
-    targets: [target],
-  };
+  return { index, enabled: true, label: (overrideSpec?.label || getParameterShortLabel(entry)).slice(0, 14), bipolar: overrideSpec?.bipolar ?? entry.type === 'bipolar', targets: [target] };
 }
 
 function buildXyFromDeckSpec(spec, xySpec) {
-  if (!xySpec || typeof xySpec !== 'object') {
-    return { enabled: false, x: null, y: null, labels: [...DEFAULT_XY_LABELS] };
-  }
-  const xParam = findParameterById(spec, xySpec.x);
-  const yParam = findParameterById(spec, xySpec.y);
-  const x = xParam && xParam.automatable !== false ? sanitizeTarget({ paramId: xParam.id }) : null;
-  const y = yParam && yParam.automatable !== false ? sanitizeTarget({ paramId: yParam.id }) : null;
-  const labels = Array.isArray(xySpec.labels) && xySpec.labels.length === 4
-    ? xySpec.labels.map((s) => String(s ?? '').slice(0, 10))
-    : [...DEFAULT_XY_LABELS];
+  if (!xySpec || typeof xySpec !== 'object') return { enabled: false, x: null, y: null, labels: [...DEFAULT_XY_LABELS] };
+  const xP = findParameterById(spec, xySpec.x), yP = findParameterById(spec, xySpec.y);
+  const x = xP && xP.automatable !== false ? sanitizeTarget({ paramId: xP.id }) : null;
+  const y = yP && yP.automatable !== false ? sanitizeTarget({ paramId: yP.id }) : null;
+  const labels = Array.isArray(xySpec.labels) && xySpec.labels.length === 4 ? xySpec.labels.map((s) => String(s ?? '').slice(0, 10)) : [...DEFAULT_XY_LABELS];
   return { enabled: Boolean(x || y), x, y, labels };
 }
 
@@ -121,7 +86,10 @@ function matchesEngine(spec, layer) {
 function mergeOverrideLayer(baseMap, layer, spec) {
   if (!matchesEngine(spec, layer)) return baseMap;
   const srcMacros = layer.macros && typeof layer.macros === 'object' ? layer.macros : null;
-  const macros = baseMap.macros.map((slot, i) => {
+  const srcLen = Array.isArray(srcMacros) ? srcMacros.length : 0;
+  const count = Math.min(PERF_MAX_MACROS, Math.max(baseMap.macros.length, resolveMacroCount(srcMacros, baseMap.macros.length), srcLen));
+  const macros = Array.from({ length: count }, (_, i) => {
+    const slot = baseMap.macros[i] || emptySlot(i);
     const ov = srcMacros ? srcMacros[i] : undefined;
     return ov && typeof ov === 'object' ? normalizeSlotEntry(ov, i, spec) : slot;
   });
@@ -136,22 +104,42 @@ export function resolvePerformanceMap(spec, userDefaultOverride = null, projectP
   return resolved;
 }
 
-export function assignMacroSlot(map, slotIdx, target, label = null, spec = null) {
-  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= PERF_MACRO_COUNT) return map;
+const ensureMacrosLen = (macros, minIdx) => {
+  const count = resolveMacroCount(macros, Math.min(PERF_MAX_MACROS, 4 + Math.ceil(Math.max(6, minIdx - 3) / 6) * 6));
+  return Array.from({ length: Math.max(macros.length, count) }, (_, i) => macros[i] || emptySlot(i));
+};
+
+export function assignMacroSlot(map, slotIdx, target, label = null, spec = null, opts = null) {
+  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= PERF_MAX_MACROS) return map;
   const clean = sanitizeTarget(target, spec);
   if (!clean) return map;
+  const base = ensureMacrosLen(map.macros, slotIdx);
+  const cur = base[slotIdx];
   const param = spec ? findParameterById(spec, clean.paramId) : null;
   const nextLabel = (typeof label === 'string' && label.trim())
     ? label.trim().slice(0, 14)
-    : (param ? getParameterShortLabel(param) : (map.macros[slotIdx]?.label || clean.paramId.slice(0, 14).toUpperCase()));
-  const macros = map.macros.map((s, i) => (i === slotIdx ? {
-    index: i, enabled: true, label: nextLabel, bipolar: param ? param.type === 'bipolar' : Boolean(s.bipolar), targets: [clean],
-  } : s));
+    : (param ? getParameterShortLabel(param) : (cur?.label || clean.paramId.slice(0, 14).toUpperCase()));
+  let targets = [clean];
+  if (opts?.append) {
+    const idx = cur.targets.findIndex((t) => t.paramId === clean.paramId);
+    targets = idx >= 0 ? cur.targets.map((t, j) => (j === idx ? clean : t)) : [...cur.targets, clean];
+  } else if (Number.isInteger(opts?.targetIdx) && cur.targets[opts.targetIdx]) {
+    targets = cur.targets.map((t, j) => (j === opts.targetIdx ? clean : t));
+  }
+  const macros = base.map((s, i) => (i === slotIdx ? { index: i, enabled: true, label: nextLabel, bipolar: param ? param.type === 'bipolar' : Boolean(s.bipolar), targets } : s));
   return { ...map, macros };
 }
 
+export function removeMacroTarget(map, slotIdx, paramId) {
+  if (!map || !map.macros[slotIdx]) return map;
+  const cur = map.macros[slotIdx];
+  const targets = cur.targets.filter((t) => t.paramId !== paramId);
+  const next = targets.length ? { ...cur, enabled: cur.enabled, targets } : emptySlot(slotIdx);
+  return { ...map, macros: map.macros.map((s, i) => (i === slotIdx ? next : s)) };
+}
+
 export function setMacroSlotEnabled(map, slotIdx, enabled) {
-  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= PERF_MACRO_COUNT) return map;
+  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= map.macros.length) return map;
   const slot = map.macros[slotIdx];
   if (!slot) return map;
   const canEnable = Boolean(enabled) && slot.targets.length > 0;
@@ -159,7 +147,7 @@ export function setMacroSlotEnabled(map, slotIdx, enabled) {
 }
 
 export function disableMacroSlot(map, slotIdx) {
-  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= PERF_MACRO_COUNT) return map;
+  if (!map || !Number.isInteger(slotIdx) || slotIdx < 0 || slotIdx >= map.macros.length) return map;
   return { ...map, macros: map.macros.map((s, i) => (i === slotIdx ? emptySlot(i) : s)) };
 }
 

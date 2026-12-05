@@ -4,30 +4,49 @@
  * Strict line limit: < 140 lines. 0 #hex colors.
  */
 
-import { findParameterById, getGroupedParameters } from '../../Contracts/parameterSpecCatalog.js';
-import {
-  PERF_MACRO_COUNT, assignMacroSlot, assignXyAxis,
-  disableMacroSlot, setMacroSlotEnabled, setXyPadEnabled,
-} from './performanceMapStore.js';
+import { findParameterById } from '../../Contracts/parameterSpecCatalog.js';
+import { PERF_MACRO_COUNT, PERF_MAX_MACROS } from './performanceMapCodec.js';
+import { openDeckSlotPicker, openDeckXyPicker } from './performanceDeckPickers.js';
 import { Knob } from '../knob.js';
 import { TrajectoryStick2D } from '../trajectoryStick2D.js';
+
+export { openDeckSlotPicker, openDeckXyPicker };
 
 export function formatSlotValue(slot, norm01) {
   const min = slot.min ?? 0, max = slot.max ?? 1, raw = min + norm01 * (max - min);
   return typeof slot.fmt === 'function' ? slot.fmt(raw) : `${Math.round(raw * 100)}%`;
 }
 
+export function countVisibleSlots(map, options) {
+  const baseRows = 1;
+  const maxRows = 3;
+  const arr = Array.isArray(map?.macros) ? map.macros : [];
+  let needRow = baseRows;
+  for (let r = 1; r < maxRows; r++) {
+    const start = 4 + r * 6;
+    if (arr.slice(start, start + 6).some((m) => m && m.enabled && m.targets?.length)) needRow = r + 1;
+  }
+  const manual = Number.isInteger(options?.extraRows) ? 1 + Math.max(0, options.extraRows) : baseRows;
+  const rows = Math.min(maxRows, Math.max(needRow, manual));
+  return Math.min(PERF_MAX_MACROS, 4 + rows * 6);
+}
+
 export function buildDeckSlots(map, spec, values, options) {
   if (map) {
-    return Array.from({ length: PERF_MACRO_COUNT }, (_, i) => {
+    const count = countVisibleSlots(map, options);
+    return Array.from({ length: count }, (_, i) => {
       const ms = map.macros[i] || { index: i, enabled: false, label: '', bipolar: false, targets: [] };
-      const target = ms.targets?.[0] || null;
+      const targets = Array.isArray(ms.targets) ? ms.targets : [];
+      const target = targets[0] || null;
       const pSpec = (target && spec) ? findParameterById(spec, target.paramId) : null;
-      const norm = target ? (values[target.paramId] ?? 0.5) : 0;
+      const norm = values[`slot:${i}`] ?? (target ? (values[target.paramId] ?? 0.5) : 0);
+      const baseName = pSpec?.name || target?.paramId || 'UNASSIGNED';
+      const subtitle = targets.length > 1 ? `${targets.length}× · ${baseName}` : baseName;
       const slot = {
         index: i, id: i + 1, enabled: Boolean(ms.enabled && target), title: ms.label || `SLOT ${i + 1}`,
-        label: ms.label || pSpec?.shortName || pSpec?.name || '', subtitle: pSpec?.name || target?.paramId || 'UNASSIGNED',
-        bipolar: ms.bipolar ?? pSpec?.type === 'bipolar', target, normValue: norm, min: 0, max: 1, formatted: '',
+        label: ms.label || pSpec?.shortName || pSpec?.name || '', subtitle,
+        bipolar: ms.bipolar ?? pSpec?.type === 'bipolar', target, targets, targetCount: targets.length,
+        normValue: norm, min: 0, max: 1, formatted: '',
       };
       slot.formatted = slot.enabled ? formatSlotValue(slot, norm) : 'OFF';
       return slot;
@@ -128,69 +147,5 @@ export function bindDeckInlineEdit(rootEl, handlers) {
   rootEl.addEventListener('click', (e) => {
     const presetAct = e.target.closest?.('[data-preset-act]')?.dataset.presetAct;
     if (presetAct) handlers.onPresetAction?.(presetAct);
-  });
-}
-
-export function openDeckSlotPicker(deck, slotIdx) {
-  if (!deck.map) return;
-  const ms = deck.map.macros[slotIdx] || { index: slotIdx, enabled: false, label: '', targets: [] };
-  deck.picker.open({
-    target: { kind: 'macro', slotIdx },
-    title: `SLOT ${slotIdx + 1} — ${ms.label || 'PARAMETER'}`,
-    enabled: Boolean(ms.enabled && ms.targets?.[0]),
-    currentTarget: ms.targets?.[0] || null,
-    groupedParams: deck.spec ? getGroupedParameters(deck.spec, true) : [],
-    learning: deck.learnTarget?.kind === 'macro' && deck.learnTarget.slotIdx === slotIdx,
-    accentColorVar: deck.options.accentColorVar,
-    onLearn: (tgt) => deck.setLearnTarget(tgt),
-    onToggleEnabled: () => {
-      if (!deck.map) return;
-      deck._updateMap(setMacroSlotEnabled(deck.map, slotIdx, !deck.map.macros[slotIdx]?.enabled), 'toggle-slot');
-      const cur = deck.map.macros[slotIdx];
-      deck.picker.refresh({ enabled: Boolean(cur?.enabled && cur?.targets?.[0]), currentTarget: cur?.targets?.[0] || null });
-    },
-    onUpdateRange: ({ min, max, invert }) => {
-      const cur = deck.map?.macros?.[slotIdx], curTgt = cur?.targets?.[0];
-      if (!deck.map || !curTgt) return;
-      deck._updateMap(assignMacroSlot(deck.map, slotIdx, { paramId: curTgt.paramId, min, max, invert }, cur.label, deck.spec), 'edit-range');
-      deck.picker.refresh({ currentTarget: deck.map.macros[slotIdx]?.targets?.[0] || null });
-    },
-    onSelectParam: (id) => {
-      if (!deck.map) return;
-      deck._updateMap(id ? assignMacroSlot(deck.map, slotIdx, { paramId: id, min: 0, max: 1, invert: false }, null, deck.spec) : disableMacroSlot(deck.map, slotIdx), 'assign-macro');
-    },
-  });
-}
-
-export function openDeckXyPicker(deck, axis = 'x') {
-  if (!deck.map) return;
-  const xy = deck.map.xyPad || { enabled: false, x: null, y: null };
-  deck.picker.open({
-    target: { kind: 'xy', axis },
-    title: 'XY VECTOR PAD',
-    enabled: Boolean(xy.enabled),
-    xyState: xy,
-    groupedParams: deck.spec ? getGroupedParameters(deck.spec, true) : [],
-    learning: deck.learnTarget?.kind === 'xy' && deck.learnTarget.axis === axis,
-    accentColorVar: deck.options.accentColorVar,
-    onLearn: (tgt) => deck.setLearnTarget(tgt),
-    onSwitchXyAxis: (nextAx) => deck.picker.refresh({ learning: deck.learnTarget?.kind === 'xy' && deck.learnTarget.axis === nextAx }),
-    onToggleEnabled: () => {
-      if (!deck.map) return;
-      deck._updateMap(setXyPadEnabled(deck.map, !deck.map.xyPad?.enabled), 'toggle-xy');
-      deck.picker.refresh({ enabled: Boolean(deck.map.xyPad?.enabled), xyState: deck.map.xyPad });
-    },
-    onUpdateRange: ({ min, max, invert }, tgt) => {
-      const ax = tgt?.axis || 'x', cur = deck.map?.xyPad?.[ax];
-      if (!deck.map || !cur) return;
-      deck._updateMap(assignXyAxis(deck.map, ax, { paramId: cur.paramId, min, max, invert }, deck.spec), 'assign-xy');
-      deck.picker.refresh({ xyState: deck.map.xyPad });
-    },
-    onSelectParam: (id, tgt) => {
-      const ax = tgt?.axis || 'x';
-      if (!deck.map) return;
-      deck._updateMap(assignXyAxis(deck.map, ax, id ? { paramId: id, min: 0, max: 1, invert: false } : null, deck.spec), 'assign-xy');
-      deck.picker.refresh({ enabled: Boolean(deck.map.xyPad?.enabled), xyState: deck.map.xyPad });
-    },
   });
 }

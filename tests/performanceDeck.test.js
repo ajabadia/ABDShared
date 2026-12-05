@@ -219,4 +219,52 @@ describe('PerformanceDeck UI component (Bloque B)', () => {
     expect(onPreset).toHaveBeenCalledWith('save-preset', deck.map);
     deck.destroy();
   });
+
+  it('supports expandable 6-slot rows (up to 22 slots) and multi-target Morph slots', () => {
+    const host = document.createElement('div');
+    const tbSpec = getParameterSpec('roland_tb303');
+    const baseMap = buildDefaultPerformanceMap(tbSpec);
+    baseMap.macros[0] = {
+      index: 0,
+      enabled: true,
+      label: 'MORPH 1',
+      bipolar: false,
+      targets: [
+        { paramId: 'cutoff', min: 0.2, max: 0.8, invert: false },
+        { paramId: 'resonance', min: 0.1, max: 0.7, invert: true },
+      ],
+    };
+    const onParam = vi.fn();
+    const deck = new PerformanceDeck(host, {
+      layout: 'modeless',
+      inlineEdit: true,
+      expandableRows: true,
+      spec: tbSpec,
+      map: baseMap,
+      onParamChange: onParam,
+    });
+    expect(deck.el.querySelectorAll('[data-slot-card]')).toHaveLength(10);
+    deck.el.querySelector('[data-act="add-row"]')?.click();
+    expect(deck.el.querySelectorAll('[data-slot-card]')).toHaveLength(16);
+    deck.el.querySelector('[data-act="add-row"]')?.click();
+    expect(deck.el.querySelectorAll('[data-slot-card]')).toHaveLength(22);
+    deck.el.querySelector('[data-act="rem-row"]')?.click();
+    expect(deck.el.querySelectorAll('[data-slot-card]')).toHaveLength(16);
+
+    const knob = deck.macroKnobs.get(0)?.knob;
+    expect(knob).toBeDefined();
+    knob.options.onChange?.(1);
+    expect(onParam).toHaveBeenCalledWith('cutoff', expect.closeTo(0.8, 3), 0, expect.any(String));
+    expect(onParam).toHaveBeenCalledWith('resonance', expect.closeTo(0.1, 3), 0, expect.any(String));
+
+    deck.el.querySelector('[data-act="edit"]')?.click();
+    deck.el.querySelector('[data-edit-slot="0"]')?.click();
+    expect(deck.picker.dialog.querySelectorAll('[data-target-idx]')).toHaveLength(2);
+    expect(deck.picker.dialog.querySelector('[data-param-id="resonance"]')?.classList.contains('is-in-slot')).toBe(true);
+    const otherUsed = deck.picker.dialog.querySelector('.abd-perf-picker-item.is-used-elsewhere');
+    expect(otherUsed).not.toBeNull();
+    deck.picker.dialog.querySelector('[data-remove-target="resonance"]')?.click();
+    expect(deck.map.macros[0].targets).toHaveLength(1);
+    deck.destroy();
+  });
 });

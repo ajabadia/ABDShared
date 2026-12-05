@@ -5,13 +5,8 @@
  */
 
 import { attachDialogDrag, bringToFront, registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
-import {
-  applyTargetCurve, assignMacroSlot, assignXyAxis, buildDefaultPerformanceMap,
-} from './performanceMapStore.js';
-import {
-  bindDeckInlineEdit, buildDeckSlots, buildDeckXyState,
-  formatSlotValue, mountDeckKnobs, mountDeckStick, openDeckSlotPicker, openDeckXyPicker,
-} from './performanceDeckControls.js';
+import { applyTargetCurve, assignMacroSlot, assignXyAxis, buildDefaultPerformanceMap } from './performanceMapStore.js';
+import { bindDeckInlineEdit, buildDeckSlots, buildDeckXyState, formatSlotValue, mountDeckKnobs, mountDeckStick, openDeckSlotPicker, openDeckXyPicker } from './performanceDeckControls.js';
 import { buildDeckShellHtml } from './performanceDeckViews.js';
 import { PerformanceParamPicker } from './performanceParamPicker.js';
 
@@ -27,6 +22,7 @@ export class PerformanceDeck {
     this.pinLabel = options.pinLabel || '';
     this.hasAutomationOverride = Boolean(options.hasAutomationOverride);
     this.learnTarget = null;
+    this.extraRows = Number.isInteger(options.extraRows) ? Math.max(0, options.extraRows) : 0;
     this.spec = options.spec || null;
     this.map = options.map || (this.spec ? buildDefaultPerformanceMap(this.spec) : null);
     this.values = { ...(options.values || {}) };
@@ -81,9 +77,9 @@ export class PerformanceDeck {
     else this.el.style.removeProperty('--perf-accent');
     this.el.classList.toggle('is-editing', this.editMode);
 
-    const slots = buildDeckSlots(this.map, this.spec, this.values, this.options);
+    const slots = buildDeckSlots(this.map, this.spec, this.values, { ...this.options, extraRows: this.extraRows });
     const xyState = buildDeckXyState(this.map, this.values, this.options, this.spec);
-    const uiState = { domPrefix: this.options.domPrefix || '', editMode: this.editMode, pinned: this.pinned, pinLabel: this.pinLabel, hasAutomationOverride: this.hasAutomationOverride, learnTarget: this.learnTarget };
+    const uiState = { domPrefix: this.options.domPrefix || '', editMode: this.editMode, pinned: this.pinned, pinLabel: this.pinLabel, hasAutomationOverride: this.hasAutomationOverride, learnTarget: this.learnTarget, extraRows: this.extraRows };
     this.el.innerHTML = buildDeckShellHtml(this.options, uiState, slots, xyState);
 
     const tbMount = this.el.querySelector('[data-slot="stick-toolbar"]');
@@ -96,8 +92,14 @@ export class PerformanceDeck {
       onSlotDragStart: (idx, slot) => this.options.onSlotDragStart?.(idx, slot.target?.paramId),
       onSlotDragEnd: (idx, slot) => this.options.onSlotDragEnd?.(idx, slot.target?.paramId),
       onSlotChange: (idx, norm, raw, txt, slot) => {
-        if (this.map && slot.target) { this.values[slot.target.paramId] = norm; this.options.onParamChange?.(slot.target.paramId, applyTargetCurve(norm, slot.target), idx, txt); }
-        else if (idx < 4) this.options.onMacroChange?.(slot.id, raw, txt);
+        const tgts = slot.targets?.length ? slot.targets : (slot.target ? [slot.target] : []);
+        if (this.map && tgts.length) {
+          this.values[`slot:${idx}`] = norm;
+          for (const tgt of tgts) {
+            this.values[tgt.paramId] = norm;
+            this.options.onParamChange?.(tgt.paramId, applyTargetCurve(norm, tgt), idx, txt);
+          }
+        } else if (idx < 4) this.options.onMacroChange?.(slot.id, raw, txt);
         else this.options.onControllerDepthChange?.(slot.id, raw);
       },
     });
@@ -123,6 +125,8 @@ export class PerformanceDeck {
         else if (act === 'edit') (this.options.inlineEdit ? this.setEditMode(!this.editMode) : this.options.onEdit?.());
         else if (act === 'toggle-pin') { this.setPinned(!this.pinned); this.options.onPinChange?.(this.pinned); }
         else if (act === 're-enable-auto') { this.setAutomationOverride(false); this.options.onReEnableAuto?.(); }
+        else if (act === 'add-row') { this.extraRows = Math.min(2, this.extraRows + 1); this.render(); }
+        else if (act === 'rem-row') { this.extraRows = Math.max(0, this.extraRows - 1); this.render(); }
         else if (act === 'v-dec' || act === 'v-inc') this.setVoiceLimit(Math.max(1, Math.min(this.options.maxVoices ?? 64, (this.options.voiceLimit ?? 16) + (act === 'v-inc' ? 1 : -1))));
         return;
       }

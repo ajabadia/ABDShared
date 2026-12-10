@@ -313,7 +313,8 @@ if(ABDSHARED_BUILD_BANKMANAGER OR ABDSHAREDCODE_BUILD_BANKMANAGER)
 endif()
 
 # ==============================================================================
-# 8. WebView2Bridge Module (Pure C++20 ColdStartWatch & Bridge Dispatch)
+# 8. WebView2Bridge Module (JuceWebView2Component & ResourceProvider +
+#    ColdStartWatch & Bridge Dispatch)
 # ==============================================================================
 if(NOT EMSCRIPTEN)
     add_library(ABDShared_WebView2Bridge INTERFACE)
@@ -323,11 +324,26 @@ if(NOT EMSCRIPTEN)
     target_include_directories(ABDShared_WebView2Bridge INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}
     )
+    # Los cuatro ficheros JUCE son INTERFACE porque el editor de cada sinte los
+    # compila en su propio target: el componente base viaja con sus includes.
+    # Quitarlos de aqui deja a los plugins sin cabecera y sin
+    # WebView2ResourceProvider.cpp, que es un fallo de enlace, no de estilo.
     target_sources(ABDShared_WebView2Bridge INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/CalibrationBridgeDispatch.h
         ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/ColdStartWatch.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/JuceWebView2Component.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2UserDataFolder.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.cpp
     )
     target_compile_features(ABDShared_WebView2Bridge INTERFACE cxx_std_20)
+
+    if(TARGET juce::juce_core)
+        target_link_libraries(ABDShared_WebView2Bridge INTERFACE
+            juce::juce_core
+            juce::juce_gui_extra
+        )
+    endif()
 endif()
 
 # ==============================================================================

@@ -88,6 +88,9 @@ export const UNIFIED_BANK_LABELS = {
     capTapeRestore: 'Restore Signal',
     capTapeExport: 'Export WAV Tape',
     capHardwareSyx: 'SysEx Hardware',
+    noWorkspaceTitle: 'Workspace folder required', noWorkspaceDesc: 'Configure your ABDSynths suite folder in Global Settings to manage banks on disk.',
+    configureWorkspaceBtn: 'Configure Folder...', treeShowAll: 'All', treeOnlyWithBanks: 'With banks',
+    midiHardwareBtn: 'MIDI', scanHardwareBtn: 'Scan Hardware', detectedHardwareTitle: 'Detected Hardware', noHardwareDetected: 'No matching MIDI hardware detected.',
   },
   es: {
     badge: 'BANCOS',
@@ -171,6 +174,9 @@ export const UNIFIED_BANK_LABELS = {
     capTapeRestore: 'Restaurar señal',
     capTapeExport: 'Exportar cinta WAV',
     capHardwareSyx: 'SysEx Hardware',
+    noWorkspaceTitle: 'Directorio de trabajo requerido', noWorkspaceDesc: 'Configura la carpeta de la suite ABDSynths en Ajustes Globales para gestionar tus bancos en disco.',
+    configureWorkspaceBtn: 'Configurar Carpeta...', treeShowAll: 'Todos', treeOnlyWithBanks: 'Con bancos',
+    midiHardwareBtn: 'MIDI', scanHardwareBtn: 'Detectar Hardware', detectedHardwareTitle: 'Hardware Detectado', noHardwareDetected: 'No se detectó hardware MIDI compatible.',
   },
 };
 

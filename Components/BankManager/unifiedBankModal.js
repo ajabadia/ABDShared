@@ -17,14 +17,14 @@ export class UnifiedBankView {
     this.state = {
       banks: initialBanks, unclassified: Array.isArray(options.unclassified) ? options.unclassified : [],
       activeOrigin: options.activeOrigin || 'all', activeBrand: 'all', activeModel: 'all', activeCategory: 'all',
-      selectedBankRel: options.selectedBankRel || initialBanks[0]?.relPath || '',
+      selectedBankRel: options.selectedBankRel ?? (options.useTreeView ? '' : (initialBanks[0]?.relPath || '')),
       selectedPresetIndex: options.selectedIndex ?? -1, selectedTags: [], searchQuery: '', presets: [],
       statusText: options.initialStatus || '', favorites: new Set(options.favorites || []),
       presetFavorites: new Set(options.presetFavorites || []),
-      favBanksOnly: false, favPresetsOnly: false,
-      confirmDeleteRel: '', copiedSlot: null,
+      favBanksOnly: false, favPresetsOnly: false, confirmDeleteRel: '', copiedSlot: null,
       selectedTargetId: options.initialTargetId || options.hardwareTargets?.[0]?.id || '',
       hwStatus: options.hwStatus || { connected: false, deviceName: '' },
+      workspaceReady: options.requireWorkspace ? Boolean(options.workspaceReady) : true, showAllModels: false,
     };
     this.history = createUndoHistory();
     this.el = document.createElement('div'); this.container.appendChild(this.el);
@@ -34,11 +34,9 @@ export class UnifiedBankView {
   }
 
   getSelectedTarget() {
-    const targets = this.options.hardwareTargets;
-    if (!Array.isArray(targets) || !targets.length) return null;
-    return targets.find((t) => t.id === this.state.selectedTargetId) || targets[0];
+    const t = this.options.hardwareTargets;
+    return Array.isArray(t) && t.length ? (t.find((x) => x.id === this.state.selectedTargetId) || t[0]) : null;
   }
-
   getSelectedBank() {
     return this.state.banks.find((b) => b.relPath === this.state.selectedBankRel) || this.getFilteredBanks()[0] || null;
   }
@@ -80,7 +78,8 @@ export class UnifiedBankView {
   }
 
   async loadSelectedBankPresets() {
-    const bank = this.state.banks.find((b) => b.relPath === this.state.selectedBankRel) || this.state.banks[0] || null;
+    const bank = this.state.banks.find((b) => b.relPath === this.state.selectedBankRel)
+      || (this.options.useTreeView ? null : (this.state.banks[0] || null));
     if (!bank) { this.state.presets = []; return; }
     this.state.selectedBankRel = bank.relPath;
     if (Array.isArray(bank.presets)) { this.state.presets = bank.presets; return; }
@@ -92,59 +91,52 @@ export class UnifiedBankView {
     this.state.presets = [];
   }
 
-  setStatus(text = '') {
-    this.state.statusText = String(text || '');
-    const el = this.el.querySelector('[data-el="status"]');
-    if (el) el.textContent = this.state.statusText;
-  }
+  setStatus(text = '') { this.state.statusText = String(text || ''); const el = this.el.querySelector('[data-el="status"]'); if (el) el.textContent = this.state.statusText; }
 
   async selectBank(relPath) {
     if (!relPath) return;
-    this.state.activeOrigin = 'all';
-    this.state.activeBrand = 'all'; this.state.activeModel = 'all';
-    this.state.activeCategory = 'all';
-    this.state.favPresetsOnly = false;
-    this.state.selectedBankRel = relPath;
-    this.state.confirmDeleteRel = '';
-    await this.loadSelectedBankPresets();
-    this.render();
+    Object.assign(this.state, { activeOrigin: 'all', activeBrand: 'all', activeModel: 'all', activeCategory: 'all', favPresetsOnly: false, selectedBankRel: relPath, confirmDeleteRel: '' });
+    await this.loadSelectedBankPresets(); this.render();
   }
 
+  setWorkspaceReady(ready) { this.state.workspaceReady = Boolean(ready); this.render(); }
+
   setWorkspaceData({ banks = [], unclassified = [] } = {}) {
+    if (this.options.requireWorkspace) this.state.workspaceReady = true;
     const builtIn = Array.isArray(this.options.builtInBanks) ? this.options.builtInBanks : [];
     const seen = new Set(banks.map((b) => b.relPath));
     this.state.banks = [...banks, ...builtIn.filter((b) => !seen.has(b.relPath))];
     this.state.unclassified = unclassified;
-    if (!this.state.banks.some((b) => b.relPath === this.state.selectedBankRel)) this.state.selectedBankRel = this.state.banks[0]?.relPath || '';
-    this.loadSelectedBankPresets().then(() => this.render());
+    if (!this.options.useTreeView && !this.state.banks.some((b) => b.relPath === this.state.selectedBankRel)) this.state.selectedBankRel = this.state.banks[0]?.relPath || '';
+    if (this.state.selectedBankRel) this.loadSelectedBankPresets().then(() => this.render()); else this.render();
   }
 
   render() {
+    const o = this.options;
     const allTags = Array.from(new Set(this.state.banks.flatMap((b) => b.tags || []))).sort();
     const filteredBanks = this.getFilteredBanks();
-    const selectedBank = this.state.banks.find((b) => b.relPath === this.state.selectedBankRel) || filteredBanks[0] || null;
+    const selectedBank = this.state.banks.find((b) => b.relPath === this.state.selectedBankRel) || (o.useTreeView ? null : (filteredBanks[0] || null));
+    const matchedContract = (o.hardwareContracts || []).find((c) => c.modelId === selectedBank?.modelId)
+      || (o.modelId && o.modelId !== 'multi' ? o.hardwareContracts?.[0] : null);
+    const bankSlotLimit = Number(selectedBank?.slotLimit) || Number(o.bankSlotLimit) || Number(matchedContract?.programsPerBank) || 0;
+    const isLightTheme = Boolean(typeof document !== 'undefined' && document.documentElement?.getAttribute('data-theme')?.includes('light'));
     this.el.innerHTML = renderUnifiedShellHtml({
-      modelId: this.options.modelId, allBanks: this.state.banks, filteredBanks, selectedBank,
+      modelId: o.modelId, allBanks: this.state.banks, filteredBanks, selectedBank, bankSlotLimit, hardwareContracts: o.hardwareContracts || [],
       presets: this.state.presets, selectedPresetIndex: this.state.selectedPresetIndex, unclassifiedCount: this.state.unclassified.length,
       activeOrigin: this.state.activeOrigin, activeCategory: this.state.activeCategory, allTags, selectedTags: this.state.selectedTags,
-      searchQuery: this.state.searchQuery, favorites: this.state.favorites,
-      favBanksOnly: this.state.favBanksOnly, presetFavorites: this.state.presetFavorites, favPresetsOnly: this.state.favPresetsOnly,
-      modelCatalog: this.options.modelCatalog || [], activeBrand: this.state.activeBrand, activeModel: this.state.activeModel,
-      modelCoverUrl: this.options.modelCoverUrl || '',
-      capabilities: this.options.capabilities || [], hasPickFolder: typeof this.options.onPickFolder === 'function',
-      hasSendToHardware: typeof this.options.onSendToHardware === 'function',
-      hasFetchFromHardware: typeof this.options.onFetchFromHardware === 'function',
-      hasExportBank: typeof this.options.onExportBank === 'function',
-      hasExportPreset: typeof this.options.onExportPreset === 'function',
-      hasProConvert: typeof this.options.onConvertExportSyx === 'function',
-      hasEditPreset: typeof this.options.onEditPreset === 'function',
-      hasReorderPreset: typeof this.options.onSwapPresets === 'function',
-      hasNewBank: typeof this.options.onNewBank === 'function',
-      hasDeleteBank: typeof this.options.onDeleteBank === 'function',
-      canUndo: this.history.canUndo(), canRedo: this.history.canRedo(),
-      confirmDeleteRel: this.state.confirmDeleteRel, hardwareTargets: this.options.hardwareTargets || [],
-      selectedTargetId: this.state.selectedTargetId, hwStatus: this.state.hwStatus,
-      extraToolbarHtml: typeof this.options.renderToolbarExtra === 'function' ? this.options.renderToolbarExtra(this.L) : '',
+      searchQuery: this.state.searchQuery, favorites: this.state.favorites, favBanksOnly: this.state.favBanksOnly,
+      presetFavorites: this.state.presetFavorites, favPresetsOnly: this.state.favPresetsOnly, modelCatalog: o.modelCatalog || [],
+      activeBrand: this.state.activeBrand, activeModel: this.state.activeModel, modelCoverUrl: o.modelCoverUrl || '',
+      requireWorkspace: Boolean(o.requireWorkspace), workspaceReady: this.state.workspaceReady, useTreeView: Boolean(o.useTreeView),
+      showAllModels: this.state.showAllModels, isLightTheme, hasSaveBank: typeof o.onSaveBank === 'function',
+      hasLoadBank: typeof o.onLoadBank === 'function', hasLoadSlot: typeof o.onLoadSlot === 'function', capabilities: o.capabilities || [],
+      hasSendToHardware: typeof o.onSendToHardware === 'function', hasFetchFromHardware: typeof o.onFetchFromHardware === 'function',
+      hasExportBank: typeof o.onExportBank === 'function', hasExportPreset: typeof o.onExportPreset === 'function',
+      hasEditPreset: typeof o.onEditPreset === 'function', hasReorderPreset: typeof o.onSwapPresets === 'function',
+      hasNewBank: typeof o.onNewBank === 'function', hasDeleteBank: typeof o.onDeleteBank === 'function',
+      canUndo: this.history.canUndo(), canRedo: this.history.canRedo(), confirmDeleteRel: this.state.confirmDeleteRel,
+      hardwareTargets: o.hardwareTargets || [], selectedTargetId: this.state.selectedTargetId, hwStatus: this.state.hwStatus,
+      extraToolbarHtml: typeof o.renderToolbarExtra === 'function' ? o.renderToolbarExtra(this.L) : '',
       outOfPlaceCount: this.state.banks.filter((b) => b.outOfPlace).length, statusText: this.state.statusText, L: this.L,
     });
   }
@@ -179,6 +171,7 @@ export class UnifiedBankModal {
     this.dialog.open();
   }
   setWorkspaceData(data) { this.view?.setWorkspaceData(data); }
+  setWorkspaceReady(ready) { this.view?.setWorkspaceReady(ready); }
   selectBank(relPath) { return this.view?.selectBank(relPath); }
   setHardwareStatus(status) { this.view?.setHardwareStatus(status); }
   setStatus(text) { this.view?.setStatus(text); }

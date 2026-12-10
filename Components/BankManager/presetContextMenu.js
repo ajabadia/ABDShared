@@ -57,6 +57,8 @@ export function openPresetMenu({
     if (preset?.isPro) {
       items.push({ id: 'export-pro', label: L.exportJsonPro });
       if (hasProConvert) items.push({ id: 'export-classic', label: L.convertExportSyx });
+    } else if (bank?.presetFormat === 'native' && !hasProConvert) {
+      items.push({ id: 'export-pro', label: L.exportPresetBtn });
     } else {
       items.push({ id: 'export-classic', label: L.exportSyxClassic });
     }

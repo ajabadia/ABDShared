@@ -10,6 +10,7 @@ export { resolveBankManagerUrl, openUniversalBankManager } from './bankManagerEm
 export { UnifiedBankView, UnifiedBankModal } from './unifiedBankModal.js';
 export { openBankPropertiesModal } from './bankPropertiesModal.js';
 export { openUnclassifiedTrayModal } from './unclassifiedTrayModal.js';
+export { openHardwareMidiModal, createHardwareMidiButton } from './hardwareMidiModal.js';
 export { UNIFIED_BANK_LABELS, getUnifiedBankLabels } from './unifiedBankI18n.js';
 export {
   resolveContractMeta,

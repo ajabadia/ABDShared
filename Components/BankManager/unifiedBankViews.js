@@ -6,6 +6,7 @@
 import { escAttr, escHtml } from '../../Utils/escape.js';
 import { BANK_ICONS } from '../bank/bankIcons.js';
 import { renderPresetsPane, renderStarSvg } from './unifiedBankPresetsView.js';
+import { renderTreeSidebarHtml, renderStandaloneCanvasHtml } from './unifiedBankTreeView.js';
 
 export { renderPresetsPane };
 
@@ -34,7 +35,7 @@ export function renderOriginPills({ banks = [], unclassifiedCount = 0, activeOri
   return pills.join('');
 }
 
-function buildCatalogIndex(modelCatalog = [], banks = []) {
+function buildCatalogIndex(modelCatalog = [], banks = [], isLightTheme = false) {
   const brandByModel = new Map();
   const nameByModel = new Map();
   const coverByModel = new Map();
@@ -44,7 +45,8 @@ function buildCatalogIndex(modelCatalog = [], banks = []) {
     if (m.brand) brandByModel.set(m.modelId, m.brand);
     if (m.modelName) nameByModel.set(m.modelId, m.modelName);
     if (m.modelCoverUrl) coverByModel.set(m.modelId, m.modelCoverUrl);
-    if (m.brand && m.brandLogoUrl) logoByBrand.set(m.brand, m.brandLogoUrl);
+    const logo = isLightTheme ? (m.brandLogoLightUrl || m.brandLogoUrl) : m.brandLogoUrl;
+    if (m.brand && logo) logoByBrand.set(m.brand, logo);
   }
   for (const b of banks) {
     if (b.modelId && b.brand && !brandByModel.has(b.modelId)) brandByModel.set(b.modelId, b.brand);
@@ -53,8 +55,8 @@ function buildCatalogIndex(modelCatalog = [], banks = []) {
   return { brandByModel, nameByModel, coverByModel, logoByBrand };
 }
 
-export function renderHierarchyBar({ banks = [], modelCatalog = [], activeBrand = 'all', activeModel = 'all', L }) {
-  const { brandByModel, nameByModel, logoByBrand } = buildCatalogIndex(modelCatalog, banks);
+export function renderHierarchyBar({ banks = [], modelCatalog = [], activeBrand = 'all', activeModel = 'all', isLightTheme = false, L }) {
+  const { brandByModel, nameByModel, logoByBrand } = buildCatalogIndex(modelCatalog, banks, isLightTheme);
   const brandCounts = new Map();
   const modelsMap = new Map();
   for (const m of modelCatalog) {
@@ -114,16 +116,26 @@ export function renderUnifiedShellHtml({
   modelId, allBanks = [], filteredBanks = [], selectedBank = null, presets = [], selectedPresetIndex = -1,
   unclassifiedCount = 0, activeOrigin = 'all', activeCategory = 'all', allTags = [], selectedTags = [],
   searchQuery = '', favorites = new Set(), favBanksOnly = false, presetFavorites = new Set(), favPresetsOnly = false,
-  modelCatalog = [], activeBrand = 'all', activeModel = 'all', modelCoverUrl = '', capabilities = [], hasPickFolder = false,
-  hasSendToHardware = false, hasFetchFromHardware = false, hasExportBank = false, hasExportPreset = false,
-  hasEditPreset = false, hasReorderPreset = false, hasNewBank = false, hasDeleteBank = false, confirmDeleteRel = '',
-  canUndo = false, canRedo = false,
-  hardwareTargets = [], selectedTargetId = '', hwStatus = { connected: false, deviceName: '' },
-  extraToolbarHtml = '', outOfPlaceCount = 0, statusText = '', L,
+  modelCatalog = [], activeBrand = 'all', activeModel = 'all', modelCoverUrl = '', bankSlotLimit = 0, capabilities = [],
+  hardwareContracts = [], requireWorkspace = false, workspaceReady = true, useTreeView = false, showAllModels = false, isLightTheme = false,
+  hasSaveBank = false, hasLoadBank = true, hasLoadSlot = true, hasSendToHardware = false, hasFetchFromHardware = false,
+  hasExportBank = false, hasExportPreset = false, hasEditPreset = false, hasReorderPreset = false, hasNewBank = false,
+  hasDeleteBank = false, confirmDeleteRel = '', canUndo = false, canRedo = false, hardwareTargets = [],
+  selectedTargetId = '', hwStatus = { connected: false, deviceName: '' }, extraToolbarHtml = '', outOfPlaceCount = 0, statusText = '', L,
 }) {
-  const capHtml = renderCapabilityButtons(capabilities, L);
+  if (requireWorkspace && !workspaceReady) {
+    return `
+      <div class="abd-ubm-root" data-model="${escAttr(modelId || 'multi')}">
+        <div class="abd-ubm-gate">
+          <h3>${escHtml(L.noWorkspaceTitle)}</h3>
+          <p class="abd-ubm-card-sub">${escHtml(L.noWorkspaceDesc)}</p>
+          <button type="button" class="abd-ubm-btn is-primary" data-act="open-settings">${escHtml(L.configureWorkspaceBtn)}</button>
+        </div>
+        <div class="abd-ubm-status" data-el="status">${escHtml(statusText)}</div>
+      </div>`;
+  }
+  const saveBtn = hasSaveBank ? `<button type="button" class="abd-ubm-btn is-primary" data-act="save" title="${escAttr(L.saveBtnTitle || '')}">${escHtml(L.saveBtn)}</button>` : '';
   const newBtn = hasNewBank ? `<button type="button" class="abd-ubm-btn" data-act="new-bank" title="${escAttr(L.newBankBtnTitle || '')}">${escHtml(L.newBankBtn)}</button>` : '';
-  const folderBtn = hasPickFolder ? `<button type="button" class="abd-ubm-btn" data-act="pick-folder">${escHtml(L.folderBtn)}</button>` : '';
   const orgBtn = outOfPlaceCount > 0 ? `<button type="button" class="abd-ubm-btn is-warn" data-act="organize">${escHtml(L.organizeBtn)} (${outOfPlaceCount})</button>` : '';
   const undoRedoHtml = (hasEditPreset || hasReorderPreset)
     ? `<button type="button" class="abd-ubm-btn" data-act="undo"${canUndo ? '' : ' disabled'}>${escHtml(L.undoBtn)}</button><button type="button" class="abd-ubm-btn" data-act="redo"${canRedo ? '' : ' disabled'}>${escHtml(L.redoBtn)}</button>`
@@ -134,39 +146,38 @@ export function renderUnifiedShellHtml({
   const hwPill = (hasSendToHardware || hasFetchFromHardware)
     ? `<button type="button" class="abd-ubm-hw-pill${hwStatus?.connected ? ' is-online' : ''}" data-act="open-hw-midi" title="${escAttr(hwStatus?.deviceName || (hwStatus?.connected ? L.hwConnected : L.hwDisconnected))}">${escHtml(hwStatus?.connected ? L.hwConnected : L.hwDisconnected)}</button>`
     : '';
-  const selectedTarget = Array.isArray(hardwareTargets)
-    ? (hardwareTargets.find((t) => t.id === selectedTargetId) || hardwareTargets[0] || null)
-    : null;
+  const selectedTarget = Array.isArray(hardwareTargets) ? (hardwareTargets.find((t) => t.id === selectedTargetId) || hardwareTargets[0] || null) : null;
   const tagChips = allTags.map((t) => `<button type="button" class="abd-ubm-chip${selectedTags.includes(t) ? ' is-active' : ''}" data-tag="${escAttr(t)}">${escHtml(t)}</button>`).join('');
-  const { coverByModel } = buildCatalogIndex(modelCatalog, allBanks);
+  const { coverByModel } = buildCatalogIndex(modelCatalog, allBanks, isLightTheme);
   const selectedModelCover = coverByModel.get(selectedBank?.modelId) || modelCoverUrl;
-  const hierarchyHtml = renderHierarchyBar({ banks: allBanks, modelCatalog, activeBrand, activeModel, L });
+  const originsHtml = `<div class="abd-ubm-filters">${renderOriginPills({ banks: allBanks, unclassifiedCount, activeOrigin, favorites, favBanksOnly, L })}${tagChips}</div>`;
+  const leftActsHtml = useTreeView ? '' : `<div class="abd-ubm-left-acts">${saveBtn}${newBtn}<button type="button" class="abd-ubm-btn" data-act="import">${escHtml(L.importBtn)}</button>${orgBtn}<button type="button" class="abd-ubm-btn" data-act="refresh">${escHtml(L.refreshBtn)}</button>${undoRedoHtml}${renderCapabilityButtons(capabilities, L)}${targetSelect}${hwPill}${extraToolbarHtml}</div>`;
+  const treeHtml = useTreeView
+    ? `${renderTreeSidebarHtml({ banks: allBanks, modelCatalog, activeBrand, activeModel, showAllModels, isLightTheme, L })}${originsHtml}`
+    : '';
+  const topHierarchyHtml = useTreeView
+    ? ''
+    : `${renderHierarchyBar({ banks: allBanks, modelCatalog, activeBrand, activeModel, isLightTheme, L })}${originsHtml}`;
+  const rightPaneHtml = useTreeView && !selectedBank
+    ? renderStandaloneCanvasHtml({ banks: allBanks, filteredBanks, modelCatalog, contracts: hardwareContracts, activeBrand, activeModel, showAllModels, outOfPlaceCount, hasNewBank, L })
+    : renderPresetsPane({
+        selectedBank, presets, selectedPresetIndex, searchQuery, activeCategory, presetFavorites, favPresetsOnly,
+        modelCoverUrl: selectedModelCover, bankSlotLimit, hasSendToHardware, hasFetchFromHardware, hasExportBank, hasExportPreset,
+        hasLoadBank, hasLoadSlot, hasEditPreset, hasReorderPreset, hasDeleteBank, confirmDeleteRel, hwStatus, selectedTarget, L,
+      });
 
   return `
     <div class="abd-ubm-root" data-model="${escAttr(modelId || 'multi')}">
-      <div class="abd-ubm-toolbar">
-        <button type="button" class="abd-ubm-btn is-primary" data-act="save" title="${escAttr(L.saveBtnTitle || '')}">${escHtml(L.saveBtn)}</button>
-        ${newBtn}
-        <button type="button" class="abd-ubm-btn" data-act="import">${escHtml(L.importBtn)}</button>
-        ${folderBtn}
-        ${orgBtn}
-        <button type="button" class="abd-ubm-btn" data-act="refresh">${escHtml(L.refreshBtn)}</button>
-        ${undoRedoHtml}
-        ${capHtml}
-        ${targetSelect}
-        ${hwPill}
-        ${extraToolbarHtml}
-        <input type="search" class="abd-ubm-search" data-el="search" value="${escAttr(searchQuery)}" placeholder="${escAttr(L.searchPlaceholder)}" />
-      </div>
-      ${hierarchyHtml}
-      <div class="abd-ubm-filters">${renderOriginPills({ banks: allBanks, unclassifiedCount, activeOrigin, favorites, favBanksOnly, L })}${tagChips}</div>
+      ${topHierarchyHtml}
       <div class="abd-ubm-split">
-        <aside class="abd-ubm-banks-col">${renderBanksList({ banks: filteredBanks, selectedBankRel: selectedBank?.relPath || '', favorites, modelCatalog, modelCoverUrl, L })}</aside>
-        <section class="abd-ubm-presets-col">${renderPresetsPane({
-          selectedBank, presets, selectedPresetIndex, searchQuery, activeCategory, presetFavorites, favPresetsOnly,
-          modelCoverUrl: selectedModelCover, hasSendToHardware, hasFetchFromHardware, hasExportBank, hasExportPreset,
-          hasEditPreset, hasReorderPreset, hasDeleteBank, confirmDeleteRel, hwStatus, selectedTarget, L,
-        })}</section>
+        <aside class="abd-ubm-banks-col">
+          <div class="abd-ubm-left-head">
+            <input type="search" class="abd-ubm-search" data-el="search" value="${escAttr(searchQuery)}" placeholder="${escAttr(L.searchPlaceholder)}" />
+            ${leftActsHtml}
+          </div>
+          ${treeHtml}${renderBanksList({ banks: filteredBanks, selectedBankRel: selectedBank?.relPath || '', favorites, modelCatalog, modelCoverUrl, L })}
+        </aside>
+        <section class="abd-ubm-presets-col">${rightPaneHtml}</section>
       </div>
       <div class="abd-ubm-status" data-el="status">${escHtml(statusText)}</div>
     </div>`;

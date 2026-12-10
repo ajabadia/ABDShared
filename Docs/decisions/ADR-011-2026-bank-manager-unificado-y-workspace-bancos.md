@@ -41,6 +41,10 @@ Se adopta la siguiente arquitectura unificada para toda la suite `ABDSynths`, ej
 
 ### 2.2. Directorio de trabajo compartido (`banksRootDir`) inyectado por el anfitrión
 - Toda la suite comparte una única raíz configurable guardada en `%APPDATA%/ABDSynths/suite_config.json` (valor por defecto: `Documentos/ABDSynths/Banks/`), editable desde `GlobalSettingsModal`.
+- **Única fuente de la verdad del workspace (`<SuiteWorkspaceRoot>`):** todos los instrumentos y utilidades comparten esa raíz única sin colisiones mediante rutas jerárquicas por marca y modelo:
+  - `<SuiteWorkspaceRoot>/ABDSynths/<Modelo>/Banks/` para bancos completos y patches de instrumento (incluyendo presets de rack/patch completo en `ABDModular`).
+  - `<SuiteWorkspaceRoot>/ABDSynths/<Modelo>/Presets/` para presets de sub-piezas no equivalentes a un patch completo del sinte (p. ej. módulos sueltos o selecciones parciales en `ABDModular`; Parts `.abdpart` o Multis en `ABDMCX0X`).
+  - `<SuiteWorkspaceRoot>/ABDSynths/<Modelo>/{Modules,Exports,MidiLearn,Models}/` para recursos específicos de cada instrumento (`ABDModular`, `ABDMCX0X`, etc.), junto a `<Marca>/<Modelo>/Banks/...`, `_inbox/` y `_meta/`.
 - Cada host nativo (`ABDShared::PluginWrapper` / `ABDBankManager/dry`) inyecta `banksRootDir`, `modelId`, `compatibleModels` y `capabilities` en `hostInfo`, y expone operaciones de lectura/escritura **acotadas exclusivamente a esa raíz** mediante validación de ruta canónica anti *path traversal* y escritura atómica (`.tmp` + rename) para evitar corrupción entre varias instancias abiertas en el DAW.
 - En navegador web/WASM puro se ofrece vinculación por *File System Access API* (Chrome/Edge) con fallback automático a IndexedDB y un migrador no destructivo de bancos existentes en IndexedDB hacia disco.
 - Cada instrumento muestra por defecto su subdirectorio `<modelId>/` más los de sus `compatibleModels`; `ABDBankManager` standalone expone el árbol completo de equipos.

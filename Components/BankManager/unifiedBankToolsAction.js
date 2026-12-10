@@ -11,6 +11,10 @@ import { findCrossBankDuplicates } from '../../Code/BankManager/Core/deduplicati
 import { planBankTransfer } from '../../Code/BankManager/Core/patchBulk.js';
 import { encodeSysexToSmf } from '../../Code/BankManager/Core/midiSmfExport.js';
 
+export function resolveBankSlotLimit(view, bank, contract = null) {
+  return Number(bank?.slotLimit) || Number(view.options.bankSlotLimit) || Number(contract?.programsPerBank) || Number(view.options.slotCapacity) || 128;
+}
+
 export function resolvePresetBytes(view, preset, slotIdx, bank) {
   if (typeof view.options.getPresetBytes === 'function') {
     const res = view.options.getPresetBytes(preset, slotIdx, bank);
@@ -92,7 +96,7 @@ export function openToolsForBank(view, bank) {
     },
     onTransferPresets: typeof editFn === 'function' ? async ({ targetBank, selectedIndices, mode, targetOffset }) => {
       const targetPresets = await readPresets(targetBank);
-      const cap = contract?.bankCapacity || Math.max(targetPresets.length, view.state.presets.length, 128);
+      const cap = resolveBankSlotLimit(view, targetBank, contract);
       const plan = planBankTransfer({ sourcePresets: view.state.presets, targetPresets, selectedIndices, mode, targetOffset, capacity: cap });
       if (!plan.targetUpdates.length) return 0;
       const toPatch = (p) => (p ? { pastedPatch: p.patchData || p, name: p.name || 'Patch' } : { name: 'Init', pastedPatch: { name: 'Init' } });

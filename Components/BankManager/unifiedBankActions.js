@@ -7,6 +7,7 @@ import { openCoverModal } from '../CoverPopup/coverPopup.js';
 import { openBankPropertiesModal } from './bankPropertiesModal.js';
 import { openUnclassifiedTrayModal } from './unclassifiedTrayModal.js';
 import { openPresetMenu } from './presetContextMenu.js';
+import { handleNewBankAction } from './newBankModal.js';
 import {
   exportPresetMid, handleUndoRedoAction, hasPresetParams, openHardwareMidiForView, openHexForPreset,
   openParamsForPreset, openToolsForBank, resolvePresetBytes, runRecordedEdit, runRecordedSwap,
@@ -61,14 +62,15 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
   if (act === 'preset-menu') {
     const idx = Number(presetIdx), preset = findPreset(idx), bank = findBank();
     const cats = Array.from(new Set(state.presets.map((p) => String(p?.category || '').trim()).filter(Boolean)));
+    const presetBytes = resolvePresetBytes(view, preset, idx, bank);
     openPresetMenu({
       anchorEl, preset, slotIdx: idx, bank, existingCategories: cats,
       hasExportPreset: typeof options.onExportPreset === 'function',
       hasProConvert: typeof options.onConvertExportSyx === 'function',
       hasEditPreset: typeof options.onEditPreset === 'function',
-      hasClipboard: Boolean(state.copiedSlot), hasInspectHex: true,
+      hasClipboard: Boolean(state.copiedSlot), hasInspectHex: Boolean(presetBytes),
       hasInspectParams: hasPresetParams(view, preset),
-      hasExportMid: Boolean(resolvePresetBytes(view, preset, idx, bank)), L,
+      hasExportMid: Boolean(presetBytes), L,
       onExportPreset: options.onExportPreset,
       onConvertExportSyx: options.onConvertExportSyx,
       onRename: (name) => name && runRecordedEdit(view, bank, idx, { name: preset?.name || '' }, { name }, `Rename -> ${name}`),
@@ -89,7 +91,7 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
   if (act === 'send-hw') { const b = findBank(); if (b) return target ? options.onSendToHardware?.(b, target) : options.onSendToHardware?.(b); return undefined; }
   if (act === 'fetch-hw') return target ? options.onFetchFromHardware?.(target) : options.onFetchFromHardware?.();
   if (act === 'export-bank') { const b = findBank(); if (b) return options.onExportBank?.(b, state.presets); return undefined; }
-  if (act === 'new-bank') return target ? options.onNewBank?.(target) : options.onNewBank?.();
+  if (act === 'new-bank') return handleNewBankAction(view, target);
   if (act === 'delete-bank' && rel) {
     const b = findBank();
     if (!b || b.isBuiltIn) return undefined;
@@ -132,6 +134,8 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
     return undefined;
   }
   if (act === 'open-unclassified') return openUnclassifiedTrayModal({ items: state.unclassified, models: options.models || [], locale: options.locale, onClassify: (item, meta) => options.onClassifyUnclassified?.(item, meta) });
+  if (act === 'toggle-all-models') { state.showAllModels = !state.showAllModels; view.render(); return undefined; }
+  if (act === 'open-settings') return (options.onOpenSettings || options.onPickFolder)?.();
   if (act === 'refresh') { await options.onRefresh?.(); return view.refreshHardwareStatus(); }
   if (act === 'pick-folder') return options.onPickFolder?.();
   if (act === 'import') return options.onImport?.();
@@ -165,9 +169,11 @@ export function bindUnifiedBankEvents(view) {
     const actEl = e.target.closest?.('[data-act]');
     if (actEl) { await dispatchUnifiedBankAction(view, actEl.dataset.act, actEl.dataset.rel, actEl.dataset.presetIdx, actEl); return; }
     const brandBtn = e.target.closest?.('[data-brand]');
-    if (brandBtn) { state.activeBrand = brandBtn.dataset.brand; state.activeModel = 'all'; view.render(); return; }
+    if (brandBtn) { state.activeBrand = brandBtn.dataset.brand; state.activeModel = 'all'; if (options.useTreeView) state.selectedBankRel = ''; view.render(); return; }
     const modelBtn = e.target.closest?.('[data-model-filter]');
-    if (modelBtn) { state.activeModel = state.activeModel === modelBtn.dataset.modelFilter ? 'all' : modelBtn.dataset.modelFilter; view.render(); return; }
+    if (modelBtn) { state.activeModel = state.activeModel === modelBtn.dataset.modelFilter ? 'all' : modelBtn.dataset.modelFilter; if (options.useTreeView) state.selectedBankRel = ''; view.render(); return; }
+    const modelCard = e.target.closest?.('.abd-ubm-model-card');
+    if (modelCard) { state.activeModel = modelCard.dataset.modelCard; state.selectedBankRel = ''; view.render(); return; }
     const originBtn = e.target.closest?.('[data-origin]');
     if (originBtn) { state.activeOrigin = originBtn.dataset.origin; state.favBanksOnly = false; view.render(); return; }
     const catBtn = e.target.closest?.('[data-cat]');
@@ -180,7 +186,7 @@ export function bindUnifiedBankEvents(view) {
     }
     const capBtn = e.target.closest?.('[data-cap]');
     if (capBtn) { options.onCapabilityAction?.(capBtn.dataset.cap); return; }
-    const bankRow = e.target.closest?.('.abd-ubm-bank-row');
+    const bankRow = e.target.closest?.('.abd-ubm-bank-row, .abd-ubm-bank-card');
     if (bankRow && bankRow.dataset.rel !== state.selectedBankRel) {
       state.selectedBankRel = bankRow.dataset.rel; state.activeCategory = 'all'; state.favPresetsOnly = false; state.confirmDeleteRel = '';
       await view.loadSelectedBankPresets(); view.render();

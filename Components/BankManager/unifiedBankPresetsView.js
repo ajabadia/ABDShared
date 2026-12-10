@@ -40,7 +40,7 @@ function renderCategoryBar({ presets, categories, activeCategory, favCount, favP
 }
 
 function renderFichaActions({
-  selectedBank, presetCount = 0, hasDeleteBank, confirmDeleteRel, hasExportBank,
+  selectedBank, presetCount = 0, hasDeleteBank, confirmDeleteRel, hasExportBank, hasLoadBank = true,
   hasFetchFromHardware, hasSendToHardware, hwStatus, selectedTarget, L,
 }) {
   const rel = escAttr(selectedBank.relPath);
@@ -61,15 +61,17 @@ function renderFichaActions({
   const sendHwBtn = hasSendToHardware
     ? `<button type="button" class="abd-ubm-btn" data-act="send-hw" data-rel="${rel}"${sendHwDisabled ? ' disabled' : ''} title="${escAttr(hwTitle)}">${escHtml(L.sendHwBtn)}</button>`
     : '';
-  const sendBankBtn = `<button type="button" class="abd-ubm-btn is-primary" data-act="send-bank" data-rel="${rel}">${escHtml(L.sendBankBtn)}</button>`;
+  const sendBankBtn = hasLoadBank
+    ? `<button type="button" class="abd-ubm-btn is-primary" data-act="send-bank" data-rel="${rel}">${escHtml(L.sendBankBtn)}</button>`
+    : '';
   return `${propsBtn}${delBtn}${expBtn}${toolsBtn}${fetchBtn}${sendHwBtn}${sendBankBtn}`;
 }
 
 export function renderPresetsPane({
   selectedBank, presets = [], selectedPresetIndex = -1, searchQuery = '', activeCategory = 'all',
-  presetFavorites = new Set(), favPresetsOnly = false, modelCoverUrl = '',
+  presetFavorites = new Set(), favPresetsOnly = false, modelCoverUrl = '', bankSlotLimit = 0,
   hasSendToHardware = false, hasFetchFromHardware = false,
-  hasExportBank = false, hasExportPreset = false,
+  hasExportBank = false, hasExportPreset = false, hasLoadBank = true, hasLoadSlot = true,
   hasEditPreset = false, hasReorderPreset = false, hasDeleteBank = false,
   confirmDeleteRel = '', hwStatus = { connected: false, deviceName: '' }, selectedTarget = null, L,
 }) {
@@ -99,7 +101,7 @@ export function renderPresetsPane({
     ...(selectedBank.tags || []).map((t) => `<span class="abd-ubm-tag">${escHtml(t)}</span>`),
   ].join('');
   const actionsHtml = renderFichaActions({
-    selectedBank, presetCount: presets.length, hasDeleteBank, confirmDeleteRel, hasExportBank,
+    selectedBank, presetCount: presets.length, hasDeleteBank, confirmDeleteRel, hasExportBank, hasLoadBank,
     hasFetchFromHardware, hasSendToHardware, hwStatus, selectedTarget, L,
   });
 
@@ -117,13 +119,15 @@ export function renderPresetsPane({
         const menuHtml = canMenu
           ? `<button type="button" class="abd-ubm-mini-btn" data-act="preset-menu" data-preset-idx="${slotIdx}">${escHtml(L.presetMenuBtn)}</button>`
           : '';
+        const loadHtml = hasLoadSlot
+          ? `<button type="button" class="abd-ubm-mini-btn${isCur ? ' is-active' : ''}" data-act="load-preset" data-preset-idx="${slotIdx}">${escHtml(L.loadPresetBtn)}</button>`
+          : '';
         return `
           <div class="abd-ubm-preset-row${isCur ? ' is-selected' : ''}" data-preset-idx="${slotIdx}"${canDrag ? ' draggable="true"' : ''}>
             <span class="abd-ds-num">${escHtml(label)}</span>
             ${favBtn}${proHtml}
             <span class="abd-ds-name" title="${escAttr(p.name)}">${escHtml(p.name || `Patch ${slotIdx + 1}`)}</span>
-            ${catHtml}${menuHtml}
-            <button type="button" class="abd-ubm-mini-btn${isCur ? ' is-active' : ''}" data-act="load-preset" data-preset-idx="${slotIdx}">${escHtml(L.loadPresetBtn)}</button>
+            ${catHtml}${menuHtml}${loadHtml}
           </div>`;
       }).join('')
     : `<div class="abd-ubm-empty">${escHtml(L.empty)}</div>`;
@@ -132,7 +136,7 @@ export function renderPresetsPane({
     <div class="abd-ubm-ficha">
       <div class="abd-ubm-ficha-cover" data-act="zoom-cover" data-rel="${escAttr(selectedBank.relPath)}" title="${escAttr(selectedBank.name)}">${coverHtml}</div>
       <div class="abd-ubm-ficha-meta">
-        <div><strong class="abd-ubm-pane-title">${escHtml(selectedBank.name)}</strong><span class="abd-ubm-card-sub"> (${presets.length} ${escHtml(L.presetsCount)})</span></div>
+        <div><strong class="abd-ubm-pane-title">${escHtml(selectedBank.name)}</strong><span class="abd-ubm-card-sub"> (${bankSlotLimit > 0 ? `${presets.length}/${bankSlotLimit}` : presets.length} ${escHtml(L.presetsCount)})</span></div>
         ${subParts.length ? `<span class="abd-ubm-card-sub">${escHtml(subParts.join(' · '))}</span>` : ''}
         ${selectedBank.description ? `<p class="abd-ubm-ficha-desc">${escHtml(selectedBank.description)}</p>` : ''}
         ${tagsHtml ? `<div class="abd-ubm-ficha-tags">${tagsHtml}</div>` : ''}

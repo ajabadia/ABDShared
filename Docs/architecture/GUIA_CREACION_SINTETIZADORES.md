@@ -856,6 +856,11 @@ class ProgramData {
 - **Nativo C++ (VST3 / CLAP / Standalone):** Usar `ABDShared::HardwareMidiDetect` (`LibreMidiHardwareBackend.h`, `HardwareContract.h`, `MidiHardwareBackend.h` — **100% libre de JUCE**) y `ABDShared::HardwareDrivers` (`HardwareMidiTransport.h`, `SysExCodec.h`), exponiendo el estado de conexión al WebUI mediante el bridge estándar (`ADR-010`).
 - **Regla aséptica de contratos:** Las posiciones de memoria destino (`banksCount`, `programsPerBank`, `getProgramAddress()`, `transport.hardware.memoryTargets`), capacidades (`bulk`, `dumpRequest`) y modos (`sysex`/`native`) se declaran únicamente en `ModelContract` (`ABDShared/Code/BankManager/Contracts/Models/`). Prohibido hardcodear en la UI bancos hardware (`A..H`), categorías fijas de presets ni carpetas fijas de origen del workspace.
 
+### 6.7 Estándar de Directorio de Trabajo Único (`<SuiteWorkspaceRoot>`)
+- **Obligatorio en todo sintetizador y utilidad:** Cada sintetizador debe definir y gestionar su almacenamiento en disco sobre la raíz compartida `<SuiteWorkspaceRoot>` mediante `GlobalSettingsModal` (`Edición → Ajustes Globales`) en WebUI y `BanksWorkspaceService` (`banksRootDir` en `suite_config.json`) en host nativo (ver [ADR-011 §2.2](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md#L43-L48)).
+- **Única fuente de la verdad sin colisiones:** Cada sinte escribe sus bancos completos bajo `<SuiteWorkspaceRoot>/ABDSynths/<Modelo>/Banks/` y sus recursos propios (presets de sub-piezas, módulos de usuario, exportaciones y MIDI Learn) bajo `<SuiteWorkspaceRoot>/ABDSynths/<Modelo>/{Presets,Modules,Exports,MidiLearn}/`.
+- **Prohibida la dependencia silenciosa de IndexedDB:** Si no hay directorio real en disco configurado, las vistas de gestión deben avisar y bloquear las operaciones de archivo ofreciendo acceso directo a *Ajustes Globales* para seleccionar la carpeta de trabajo.
+
 ---
 
 ## 7. WebUI Architecture

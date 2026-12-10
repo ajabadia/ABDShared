@@ -566,4 +566,151 @@ describe('UnifiedBankManager Zero-Iframe UI (Phase B3)', () => {
     dlg.close();
     expect(dispose).toHaveBeenCalledTimes(1);
   });
+
+  it('displays N/max preset capacity from contract programsPerBank and caps bank transfers to slotLimit', async () => {
+    const edited = [];
+    const srcBank = {
+      relPath: 'casio/user/src.abdbank', name: 'Source 20', modelId: 'casio-cz101', isBuiltIn: false,
+      presets: Array.from({ length: 20 }, (_, i) => ({ index: i, name: `Patch ${i + 1}` })),
+    };
+    const dstBank = {
+      relPath: 'casio/user/dst.abdbank', name: 'Target 16', modelId: 'casio-cz101', isBuiltIn: false, slotLimit: 16,
+      presets: Array.from({ length: 16 }, (_, i) => ({ index: i, name: `Init ${i + 1}` })),
+    };
+    const modal = new UnifiedBankModal({
+      modelId: 'casio-cz101',
+      bankSlotLimit: 16,
+      banks: [srcBank, dstBank],
+      onEditPreset: vi.fn(async (_b, idx) => { edited.push(idx); }),
+    });
+    modal.open();
+    const dlg = modal.dialog.dialog;
+    expect(dlg.querySelector('.abd-ubm-ficha-meta')?.textContent).toContain('(20/16');
+
+    dlg.querySelector('[data-act="bank-tools"]').click();
+    const toolsDlg = document.querySelector('[id^="abd-bank-tools-"]');
+    toolsDlg.querySelector('[data-tab="transfer"]').click();
+    toolsDlg.querySelector('[data-act="run-transfer"]').click();
+    await new Promise((r) => setTimeout(r, 15));
+
+    expect(edited).toHaveLength(16);
+    expect(edited[15]).toBe(15);
+    toolsDlg.close?.();
+    modal.close();
+  });
+
+  it('uses generic Export label and hides Inspect Hex for native banks without SysEx bytes', () => {
+    const modal = new UnifiedBankModal({
+      modelId: 'abd-modular',
+      banks: [{
+        relPath: '__builtin__/ksoloti', name: 'Ksoloti', modelId: 'abd-modular', presetFormat: 'native', isBuiltIn: true,
+        presets: [{ index: 0, slotLabel: '001', name: 'Organ Bell', isPro: false, patchData: { modules: [] } }],
+      }],
+      onExportPreset: vi.fn(),
+    });
+    modal.open();
+    const dlg = modal.dialog.dialog;
+    dlg.querySelector('[data-act="preset-menu"]').click();
+    const menuText = dlg.querySelector('.abd-ubm-menu')?.textContent || '';
+    expect(menuText).toContain('Export');
+    expect(menuText).not.toContain('.syx');
+    expect(menuText).not.toContain('Inspect Hex');
+    modal.close();
+  });
+
+  it('enforces requireWorkspace gate, matches bankSlotLimit by selected modelId, and hides synth buttons in Standalone Tree View', async () => {
+    const onOpenSettings = vi.fn();
+    const modal = new UnifiedBankModal({
+      modelId: 'multi',
+      requireWorkspace: true,
+      workspaceReady: false,
+      useTreeView: true,
+      onOpenSettings,
+      hardwareContracts: [
+        { modelId: 'casio-cz101', programsPerBank: 16 },
+        { modelId: 'behringer-deepmind12', programsPerBank: 128 },
+      ],
+      modelCatalog: [
+        { modelId: 'behringer-deepmind12', brand: 'Behringer', modelName: 'DeepMind 12', brandLogoUrl: '/w.svg', brandLogoLightUrl: '/b.svg' },
+        { modelId: 'casio-cz101', brand: 'Casio', modelName: 'CZ-101' },
+      ],
+      banks: [{
+        relPath: 'Behringer/DeepMind 12/Banks/User/u.abdbank', name: 'DM12 User', modelId: 'behringer-deepmind12',
+        brand: 'Behringer', modelName: 'DeepMind 12', origin: 'user',
+        presets: Array.from({ length: 10 }, (_, i) => ({ index: i, name: `P${i}` })),
+      }],
+    });
+    modal.open();
+    const dlg = modal.dialog.dialog;
+    expect(dlg.querySelector('.abd-ubm-gate')).not.toBeNull();
+    dlg.querySelector('[data-act="open-settings"]').click();
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+
+    modal.setWorkspaceReady(true);
+    expect(dlg.querySelector('.abd-ubm-gate')).toBeNull();
+    expect(dlg.querySelector('.abd-ubm-model-card')?.dataset.modelCard).toBe('behringer-deepmind12');
+    dlg.querySelector('.abd-ubm-bank-row').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(dlg.querySelector('.abd-ubm-ficha-meta')?.textContent).toContain('(10/128');
+    expect(dlg.querySelector('[data-act="save"]')).toBeNull();
+    expect(dlg.querySelector('[data-act="send-bank"]')).toBeNull();
+    expect(dlg.querySelector('[data-act="load-preset"]')).toBeNull();
+    expect(dlg.querySelector('[data-model-filter="behringer-deepmind12"]')).not.toBeNull();
+    expect(dlg.querySelector('[data-model-filter="casio-cz101"]')).toBeNull();
+    dlg.querySelector('[data-act="toggle-all-models"]').click();
+    expect(dlg.querySelector('[data-model-filter="casio-cz101"]')).not.toBeNull();
+    modal.close();
+  });
+
+  it('routes + New Bank contextually across root (brands accordion), locked brand (models only), and model (direct create)', async () => {
+    const created = [];
+    const modal = new UnifiedBankModal({
+      modelId: 'multi',
+      useTreeView: true,
+      hardwareContracts: [
+        { modelId: 'behringer-deepmind12', programsPerBank: 128 },
+        { modelId: 'behringer-pro800', programsPerBank: 400 },
+        { modelId: 'casio-cz101', programsPerBank: 16 },
+      ],
+      modelCatalog: [
+        { modelId: 'behringer-deepmind12', brand: 'Behringer', modelName: 'DeepMind 12' },
+        { modelId: 'behringer-pro800', brand: 'Behringer', modelName: 'Pro-800' },
+        { modelId: 'casio-cz101', brand: 'Casio', modelName: 'CZ-101' },
+      ],
+      banks: [
+        { relPath: 'Behringer/DeepMind 12/Banks/User/a.abdbank', name: 'DM12 A', modelId: 'behringer-deepmind12', brand: 'Behringer', modelName: 'DeepMind 12', origin: 'user' },
+        { relPath: 'Casio/CZ-101/Banks/User/c.abdbank', name: 'CZ A', modelId: 'casio-cz101', brand: 'Casio', modelName: 'CZ-101', origin: 'user' },
+      ],
+      onNewBank: vi.fn(async (p) => { created.push(p); }),
+    });
+    modal.open();
+    const dlg = modal.dialog.dialog;
+
+    // Case 1: Root (All) -> modal opens with brand accordions
+    dlg.querySelector('[data-act="new-bank"]').click();
+    let nbDlg = document.querySelector('[id^="abd-new-bank-"]');
+    expect(nbDlg).not.toBeNull();
+    expect(nbDlg.querySelectorAll('details.abd-ubm-tree-brand')).toHaveLength(2);
+    nbDlg.querySelector('[data-act="cancel"]').click();
+
+    // Case 2: Inside Brand (Behringer) -> modal opens with NO brand accordions, only Behringer models
+    dlg.querySelector('[data-brand="Behringer"]').click();
+    dlg.querySelector('[data-act="new-bank"]').click();
+    nbDlg = document.querySelector('[id^="abd-new-bank-"]');
+    expect(nbDlg.querySelectorAll('details.abd-ubm-tree-brand')).toHaveLength(0);
+    expect(nbDlg.querySelectorAll('[data-nb-model]')).toHaveLength(2);
+    nbDlg.querySelector('[data-nb-model="behringer-pro800"]').click();
+    nbDlg.querySelector('[data-el="nb-name"]').value = 'My Pro Bank';
+    nbDlg.querySelector('[data-el="nb-form"]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(created[0]).toEqual(expect.objectContaining({ modelId: 'behringer-pro800', name: 'My Pro Bank' }));
+
+    // Case 3: Inside specific Model -> creates directly with zero modal
+    dlg.querySelector('.abd-ubm-model-card[data-model-card="behringer-deepmind12"]').click();
+    dlg.querySelector('[data-act="new-bank"]').click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('[id^="abd-new-bank-"]')).toBeNull();
+    expect(created[1]).toEqual({ modelId: 'behringer-deepmind12' });
+    modal.close();
+  });
 });

@@ -4,7 +4,7 @@
 > **Motor C++:** `ABDShared/Code/SynthCore/PatternSequencerEngine.h`  
 > **Contrato Semántico:** `ABDShared/Contracts/abd_pattern.schema.json` & `abdPattern.ts`  
 > **Estilos:** `ABDShared/Assets/styles/components/piano-roll.css`  
-> **Estado:** Canónico y Aéptico (100 % TypeScript / JavaScript / CSS, < 200 líneas por fichero)
+> **Estado:** Contrato vigente; el diálogo flotante (`attachDialogDrag`) debe envolverse en [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`) en nuevas integraciones/refactorizaciones (< 200 líneas por fichero).
 
 ---
 
@@ -32,13 +32,13 @@
 
 ## 2. Estructura de Ficheros del Componente
 
-Todos los ficheros respetan estrictamente la regla inmutable `< 200` líneas:
+Todos los ficheros respetan el límite de tamaño de [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1 (`< 200` líneas):
 
 - `pianoRollContract.js`: Constantes, divisiones de rejilla, presets de swing, nombres MIDI y funciones auxiliares.
 - `pianoRollCanvas.js`: Renderizado del canvas de notas, interacción con ratón (añadir, arrastrar duración, borrar nota), líneas de compás y cabezal de lectura (*playhead*).
 - `pianoRollVelocityLane.js`: Renderizado del carril inferior, línea de umbral de acento, edición de velocidad y curvas de automatización.
 - `pianoRollViews.js`: Generación de la plantilla HTML y controles de la cabecera / barra de herramientas.
-- `pianoRollModal.js`: Controlador modeless con arrastre de ventana (`attachDialogDrag`), gestión de estado y sincronización de datos.
+- `pianoRollModal.js`: Controlador `modeless` sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`), gestión de estado y sincronización de datos.
 
 ---
 

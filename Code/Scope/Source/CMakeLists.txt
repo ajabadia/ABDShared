@@ -4,8 +4,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Pure header-only C++20 core (no JUCE dependency). Safe for JUCE-free consumers
-# (e.g. the standalone smoke test) and the base for the JUCE-integration target.
+# Pure header-only C++20 core. Safe for standalone native & WASM builds.
 add_library(ABDScopeCoreHeaders INTERFACE)
 
 target_include_directories(ABDScopeCoreHeaders INTERFACE
@@ -40,39 +39,9 @@ else()
   target_compile_options(ABDScopeCoreHeaders INTERFACE -fPIC)
 endif()
 
-# JUCE-integration core: pure core + JUCE glue (native/WebView2 components and the
-# embedded-asset resource provider). JUCE consumers link this one; the JUCE glue
-# sources propagate and get compiled into the consumer alongside its JUCE modules.
+# Canonical scope interface target forwarding the pure C++20 telemetry core.
 add_library(ABDScopeCore INTERFACE)
 target_link_libraries(ABDScopeCore INTERFACE ABDScopeCoreHeaders)
-
-# The JUCE glue (JuceWebScopeComponent + ScopeResourceProvider) builds on the shared
-# WebView2 bridge: URL normalization, MIME resolution and embedded-catalog lookup
-# live in Code/WebView2Bridge, so the scope only contributes its own asset catalog.
-if(TARGET ABDShared::WebView2Bridge)
-  # Consumer build: the orchestrator (Code/CMakeLists.txt) already published it.
-  target_link_libraries(ABDScopeCore INTERFACE ABDShared::WebView2Bridge)
-elseif(NOT EMSCRIPTEN)
-  # Standalone sandbox (cmake -S Code/Scope): there is no orchestrator above us, so
-  # link the in-repo bridge sources directly. Never a path outside this repository.
-  target_include_directories(ABDScopeCore INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../..>
-  )
-  target_sources(ABDScopeCore INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../WebView2Bridge/WebView2ResourceProvider.cpp
-  )
-endif()
-
-target_include_directories(ABDScopeCore INTERFACE
-  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/JUCE>
-)
-
-target_sources(ABDScopeCore INTERFACE
-  ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/JuceScopeComponent.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/JuceWebScopeComponent.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/ScopeResourceProvider.h
-  ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/ScopeResourceProvider.cpp
-)
 
 set(ABD_SCOPE_VERSION "0.4.0")
 configure_file(
@@ -110,11 +79,6 @@ install(FILES
 
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/
   DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/abd/scope/Core
-  FILES_MATCHING PATTERN "*.h"
-)
-
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/JUCE/
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/abd/scope/JUCE
   FILES_MATCHING PATTERN "*.h"
 )
 

@@ -72,9 +72,9 @@ export class BankDataSheetView {
           <span class="abd-ds-name" data-act="rename" title="${es ? 'Doble clic para renombrar' : 'Double click to rename'}">${escHtml(name)}</span>
           <span class="abd-ds-cat cat-${catId}" title="${escHtml(catLabel)}">${escHtml(catLabel)}</span>
           <div class="abd-ds-actions">
-            <button type="button" class="abd-ds-btn" data-act="audition" title="${es ? 'Audicionar' : 'Audition'}">▶</button>
-            <button type="button" class="abd-ds-btn" data-act="copy" title="${es ? 'Copiar slot' : 'Copy slot'}">📋</button>
-            <button type="button" class="abd-ds-btn" data-act="paste" title="${es ? 'Pegar slot' : 'Paste slot'}" ${!this.clipboardPatch ? 'disabled' : ''}>📥</button>
+            <button type="button" class="abd-ds-btn" data-act="load" title="${es ? 'Cargar slot' : 'Load slot'}">${es ? 'Cargar' : 'Load'}</button>
+            <button type="button" class="abd-ds-btn" data-act="copy" title="${es ? 'Copiar slot' : 'Copy slot'}">${es ? 'Copiar' : 'Copy'}</button>
+            <button type="button" class="abd-ds-btn" data-act="paste" title="${es ? 'Pegar slot' : 'Paste slot'}" ${!this.clipboardPatch ? 'disabled' : ''}>${es ? 'Pegar' : 'Paste'}</button>
           </div>
         </div>
       `);
@@ -101,7 +101,10 @@ export class BankDataSheetView {
       const idx = Number(row.dataset.slotIdx);
       const act = e.target.closest?.('[data-act]')?.dataset.act;
 
-      if (act === 'audition') {
+      if (act === 'load') {
+        e.stopPropagation();
+        this.options.onSelect?.(this.patches[idx], idx);
+      } else if (act === 'audition') {
         e.stopPropagation();
         this.options.onAudition?.(this.patches[idx], idx);
       } else if (act === 'copy') {

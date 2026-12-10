@@ -30,6 +30,10 @@ export class UnitBindingScope {
     }
   }
 
+  syncAll(state = {}, bridge = null) {
+    this.sync(state, bridge);
+  }
+
   setParamVisual(key, rawValue) {
     if (!Number.isFinite(rawValue)) return;
     const entries = this.keyMap.get(key);

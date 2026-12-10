@@ -8,6 +8,7 @@ export {
   registerEnginePanel, getEnginePanelFactory, listRegisteredEnginePanels,
   mountEnginePanel, EnginePanelHost, DEFAULT_ENGINE_METADATA,
   registerEngineMetadata, getEngineMetadata, renderEngineCoverHtml,
+  registerEngineDefinition, getEngineFactoryPresets, isRegisteredAlgorithmicEngine,
 } from './enginePanelRegistry.js';
 
 export { GenericEnginePanel, createGenericEnginePanel } from './genericEnginePanel.js';
@@ -114,3 +115,15 @@ export { JUNO601_BLOCK_ROWS, JUNO601_PARAM_SPECS } from './Juno601/juno601Blocks
 export {
   JUNO601_RE201_KEY_MAP, createJuno601Re201Bridge, toRe201Key,
 } from './Juno601/juno601Re201Bridge.js';
+
+export {
+  MikroViusEnginePanel, createMikroViusEnginePanel, MIKROVIUS_MANIFEST,
+} from './MikroVius/MikroViusEnginePanel.js';
+export { MIKROVIUS_BLOCKS, MIKROVIUS_BLOCK_ROWS, MIKROVIUS_PARAM_SPECS } from './MikroVius/mikroViusParamSpecs.js';
+export {
+  parseMikroViusSyxBuffer, encodeMikroViusSingleSyx, unpackMikroViusHexToFlatParams, unpackMikroViusBytesToFlatParams,
+} from './MikroVius/mikroViusSysexCodec.js';
+export {
+  createMikroViusBrowserBridge, createMikroViusBankManagerHostBridge,
+  registerImportedMikroViusBank, listImportedMikroViusBanks, clearImportedMikroViusBanks,
+} from './MikroVius/mikroViusSysexBankStore.js';

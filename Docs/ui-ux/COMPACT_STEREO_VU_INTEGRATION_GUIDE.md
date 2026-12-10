@@ -4,7 +4,8 @@
 > **Estilos:** `ABDShared/Assets/styles/components/compact-stereo-vu.css`  
 > **Contrato TypeScript:** `ABDShared/Components/Controls/compactStereoVu.d.ts`  
 > **Tests Unitarios:** `ABDShared/tests/compactStereoVu.test.js` (Vitest)  
-> **Componente Medidor Base:** `ABDShared/Components/stereoVuMeter.js`
+> **Componente Medidor Base:** `ABDShared/Components/stereoVuMeter.js`  
+> **Nota de vigencia (`2026-12-09`):** `CompactStereoVu` / `StereoVuMeter` unifica el medidor maestro de la suite (calibración de clip estándar `-0.5 dBFS` equivalente al `VuMeter` de `DESIGN_SYSTEM_GUIDE.md`); el diálogo modeless debe usar [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`) frente a `attachDialogDrag` directo.
 
 ---
 
@@ -16,9 +17,9 @@
 1. **Pastilla Compacta de 2 LEDs (L y R):**
    - Ocupa una fracción mínima de espacio vertical (~20px).
    - Muestra etiquetas de canal (`L`, `R`) y dos LEDs luminiscentes que reaccionan a 60 FPS con graduación cromática dinámica según el nivel de pico.
-   - Icono sutil de expansión (`⤢`) que indica interactividad.
+   - Icono SVG sutil de expansión que indica interactividad (véase [`ICONS_GUIDE.md`](ICONS_GUIDE.md)).
 2. **Modal Flotante de Medición de Estudio (*Modeless Dialog*):**
-   - Al pulsar sobre la pastilla compacta o presionar `Enter`/`Espacio`, se despliega un diálogo flotante arrastrable (`attachDialogDrag`).
+   - Al pulsar sobre la pastilla compacta o presionar `Enter`/`Espacio`, se despliega una ventana flotante sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`).
    - Lecturas numéricas True Peak en dBFS por canal (`-inf dB` a `+0.0 dB`).
    - Medidor de alta resolución `StereoVuMeter` de 24 segmentos con escala calibrada de decibelios (`CLIP`, `0 dB`, `-3`, `-6`, `-12`, `-18`, `-24`, `-36`, `-48`, `-inf`).
 

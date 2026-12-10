@@ -18,7 +18,7 @@ Fue extraído y promovido a `Code/SynthCore` para estar a disposición de toda l
 ### Coexistencia con `SynthCore/LFO.h` (Korg MS-2000)
 `SynthCore` contiene intencionadamente dos implementaciones de LFO por perfil de máquina:
 - **`abd::synth::LFO` (`SynthCore/LFO.h`):** Emulación digital del Korg MS-2000 (formas LFO1/LFO2, `SquarePlus` con ancho aleatorio por ciclo, y tabla fija de divisiones métricas SysEx Korg).
-- **`abd::synth::LfoAnalog` (`SynthCore/LfoAnalog.h`):** Emulación analógica con 7 formas continuas, retardo de fade-in no lineal, limitador de pendiente analógica (*slew*) y rango extendido hasta banda de audio (1280 Hz).
+- **`abd::synth::LfoAnalog` (`SynthCore/LfoAnalog.h`):** Emulación analógica con 8 formas (`0..7`, incluyendo `kPulse25`), retardo de fade-in no lineal, limitador de pendiente analógica (*slew*) y rango extendido hasta banda de audio (1280 Hz).
 
 Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
@@ -50,7 +50,7 @@ En tus archivos fuente C++:
 
 ## 3. Formas de Onda (`LfoAnalog::Shape`)
 
-El método `setShape(int shapeIndex)` selecciona una de las 7 formas de onda disponibles:
+El método `setShape(int shapeIndex)` selecciona una de las 8 formas de onda disponibles (`0..7`):
 
 | Índice | Enumerado | Comportamiento del Algoritmo | Rango Crudo |
 |:---:|:---|:---|:---:|
@@ -279,7 +279,7 @@ Para mantener el motor compartido limpio y portable, la política del sintetizad
 |---|---|---|
 | **Cálculo de forma de onda, delay y slew** | `abd::synth::LfoAnalog` | En el motor de `SynthCore` mediante `nextSample()`. |
 | **Modo Poly vs. Mono vs. Spread** | Sintetizador consumidor | La voz decide si invoca su instancia local `lfo.nextSample()`, lee el buffer global `globalLfo[sampleIndex]` o aplica desfase con `lfo.setPhase(voiceIndex * spreadCycles)`. |
-| **Sincronización a BPM / Arpegiador** | Sintetizador consumidor | El engine convierte la subdivisión rítmica a Hz (`bpm / 60.0 * factor`) y llama a `lfo.setRate(hz)`. |
+| **Sincronización a BPM / Arpegiador** | Mixto (`LfoAnalog` + consumidor) | `LfoAnalog` provee `setTempoSync()`, `setBpm()`, `setSyncDivision()` (20 divisiones) y `syncToSongPosition()`; el consumidor solo inyecta el BPM/posición de compás del host (o usa `setRate(hz)` si calcula tasas personalizadas). |
 | **Mapeo en Matriz de Modulación** | Sintetizador consumidor | El plugin inyecta `lfo.nextSample()` a los slots de fuentes y aplica las modulaciones de rate/delay/slew recibidas de la matriz. |
 | **Detección de Cruce por Cero (Zero-Crossing)** | Sintetizador consumidor | El lazo de voces comprueba `prevSample < 0.0f && sample >= 0.0f` para disparar el retrigger de envolventes. |
 

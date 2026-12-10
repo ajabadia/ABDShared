@@ -19,7 +19,6 @@ if(NOT TARGET ABDShared::ScopeCore)
   set_target_properties(ABDShared::ScopeCore PROPERTIES
     INTERFACE_INCLUDE_DIRECTORIES
       "${PACKAGE_PREFIX_DIR}/include/abd/scope/Core"
-      "${PACKAGE_PREFIX_DIR}/include/abd/scope/JUCE"
   )
 
   if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")

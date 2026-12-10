@@ -1,5 +1,7 @@
 # NEURONiK Bridge Protocol — contrato versionado
 
+> **⚠️ Aviso de arquitectura (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)):** El transporte nativo basado en `JUCE 8/9` (`juce::WebBrowserComponent` / `WebView2Bridge`) está **deprecado**. El transporte oficial en builds `dry/` sin JUCE es [`Code/PluginWrapper/ChocWebViewHost.cpp`](../../Code/PluginWrapper/ChocWebViewHost.cpp), que expone la API nativa `window.__ABD_BRIDGE__` y mantiene un shim compatible `window.__JUCE__.backend` (`addEventListener` con token, `removeEventListener`, `__juce__invoke`, despacho `__abdEvents`) para que este contrato siga funcionando sin cambios en WebUIs heredadas.
+
 ## Qué es
 
 El protocolo del puente de parámetros entre el host JUCE y la WebUI (WebView2) es un

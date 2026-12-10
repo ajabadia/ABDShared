@@ -1,0 +1,1145 @@
+[
+  {
+    "id": "bcos4_soundset_bcbasos4",
+    "name": "bcOS4 soundset - BCBASOS4",
+    "filename": "bcOS4_soundset_BCBASOS4.syx",
+    "author": "Access Virus B/C",
+    "count": 18,
+    "description": "18 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcos4_soundset_bcboblo2",
+    "name": "bcOS4 soundset - BCBOBLO2",
+    "filename": "bcOS4_soundset_BCBOBLO2.syx",
+    "author": "Access Virus B/C",
+    "count": 12,
+    "description": "12 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcos4_soundset_bcdrmos4",
+    "name": "bcOS4 soundset - BCDRMOS4",
+    "filename": "bcOS4_soundset_BCDRMOS4.syx",
+    "author": "Access Virus B/C",
+    "count": 24,
+    "description": "24 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcos4_soundset_bckyplk2",
+    "name": "bcOS4 soundset - BCKYPLK2",
+    "filename": "bcOS4_soundset_BCKYPLK2.syx",
+    "author": "Access Virus B/C",
+    "count": 16,
+    "description": "16 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcos4_soundset_bcsynos4",
+    "name": "bcOS4 soundset - BCSYNOS4",
+    "filename": "bcOS4_soundset_BCSYNOS4.syx",
+    "author": "Access Virus B/C",
+    "count": 34,
+    "description": "34 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcos4_soundset_singles",
+    "name": "bcOS4 soundset Singles",
+    "filename": "bcOS4_soundset_singles.syx",
+    "author": "Access Virus B/C",
+    "count": 11,
+    "description": "11 Virus patches from bcOS4 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bcbass",
+    "name": "bcsounds - bcbass",
+    "filename": "bcsounds_bcbass.syx",
+    "author": "Access Virus B/C",
+    "count": 12,
+    "description": "12 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bcblowbow",
+    "name": "bcsounds - bcblowbow",
+    "filename": "bcsounds_bcblowbow.syx",
+    "author": "Access Virus B/C",
+    "count": 13,
+    "description": "13 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bcdrumprc",
+    "name": "bcsounds - bcdrumprc",
+    "filename": "bcsounds_bcdrumprc.syx",
+    "author": "Access Virus B/C",
+    "count": 23,
+    "description": "23 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bckeyplk",
+    "name": "bcsounds - bckeyplk",
+    "filename": "bcsounds_bckeyplk.syx",
+    "author": "Access Virus B/C",
+    "count": 12,
+    "description": "12 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bcsfx",
+    "name": "bcsounds - bcsfx",
+    "filename": "bcsounds_bcsfx.syx",
+    "author": "Access Virus B/C",
+    "count": 8,
+    "description": "8 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bcsounds_bcsynth",
+    "name": "bcsounds - bcsynth",
+    "filename": "bcsounds_bcsynth.syx",
+    "author": "Access Virus B/C",
+    "count": 21,
+    "description": "21 Virus patches from bcsounds.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virus_ab_init_bank_a",
+    "name": "Virus A/B Init Bank A",
+    "filename": "Virus_AB_Init_Bank_A.syx",
+    "author": "Access Virus A/B",
+    "count": 128,
+    "description": "128 factory RAM Bank A init/factory patches for Access Virus A/B.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_ram_bank_a",
+    "name": "Virus TI RAM Bank A",
+    "filename": "VirusTI_RAM_Bank_A.syx",
+    "author": "Access Virus TI",
+    "count": 128,
+    "description": "128 factory RAM Bank A patches from Access Virus TI (compatible A/B/C core).",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_ram_bank_b",
+    "name": "Virus TI RAM Bank B",
+    "filename": "VirusTI_RAM_Bank_B.syx",
+    "author": "Access Virus TI",
+    "count": 128,
+    "description": "128 factory RAM Bank B patches from Access Virus TI (compatible A/B/C core).",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_ram_bank_c",
+    "name": "Virus TI RAM Bank C",
+    "filename": "VirusTI_RAM_Bank_C.syx",
+    "author": "Access Virus TI",
+    "count": 128,
+    "description": "128 factory RAM Bank C patches from Access Virus TI (compatible A/B/C core).",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_ram_bank_d",
+    "name": "Virus TI RAM Bank D",
+    "filename": "VirusTI_RAM_Bank_D.syx",
+    "author": "Access Virus TI",
+    "count": 128,
+    "description": "128 factory RAM Bank D patches from Access Virus TI (compatible A/B/C core).",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_c",
+    "name": "Virus C Bank C",
+    "filename": "VirusC_Bank_C.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank C.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_d",
+    "name": "Virus C Bank D",
+    "filename": "VirusC_Bank_D.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank D.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_e",
+    "name": "Virus C Bank E",
+    "filename": "VirusC_Bank_E.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank E.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_f",
+    "name": "Virus C Bank F",
+    "filename": "VirusC_Bank_F.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank F.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_g",
+    "name": "Virus C Bank G",
+    "filename": "VirusC_Bank_G.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank G.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusc_bank_h",
+    "name": "Virus C Bank H",
+    "filename": "VirusC_Bank_H.syx",
+    "author": "Access Virus C (OS 6.6)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus C (OS 6.6) ROM Bank H.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_c",
+    "name": "Virus B Bank C",
+    "filename": "VirusB_Bank_C.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank C.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_d",
+    "name": "Virus B Bank D",
+    "filename": "VirusB_Bank_D.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank D.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_e",
+    "name": "Virus B Bank E",
+    "filename": "VirusB_Bank_E.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank E.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_f",
+    "name": "Virus B Bank F",
+    "filename": "VirusB_Bank_F.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank F.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_g",
+    "name": "Virus B Bank G",
+    "filename": "VirusB_Bank_G.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank G.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusb_bank_h",
+    "name": "Virus B Bank H",
+    "filename": "VirusB_Bank_H.syx",
+    "author": "Access Virus B (OS 4.9)",
+    "count": 128,
+    "description": "128 factory patches from Access Virus B (OS 4.9) ROM Bank H.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "48virus1",
+    "name": "48virus1",
+    "filename": "48virus1.syx",
+    "author": "48virus1",
+    "count": 48,
+    "description": "48 Virus patches from 48virus1.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "andi_vax_synsun_soundset",
+    "name": "Andi Vax Synsun Soundset",
+    "filename": "Andi_Vax_Synsun_Soundset.syx",
+    "author": "Andi Vax Synsun Soundset",
+    "count": 128,
+    "description": "128 Virus patches from Andi Vax Synsun Soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "anigbrowl",
+    "name": "anigbrowl",
+    "filename": "anigbrowl.syx",
+    "author": "anigbrowl",
+    "count": 14,
+    "description": "14 Virus patches from anigbrowl.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_patches_hgsounds_astronomy_2012_astronomy",
+    "name": "Astronomy",
+    "filename": "VTI_Patches_hgsounds_Astronomy_2012_Astronomy.syx",
+    "author": "VTI Patches hgsounds Astronomy-2012",
+    "count": 68,
+    "description": "68 Virus patches from VTI Patches hgsounds Astronomy-2012.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bboja",
+    "name": "bboja",
+    "filename": "bboja.syx",
+    "author": "bboja",
+    "count": 65,
+    "description": "65 Virus patches from bboja.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bc_elektrovision_soundset",
+    "name": "BC Elektrovision Soundset",
+    "filename": "BC_Elektrovision_Soundset.syx",
+    "author": "BC Elektrovision Soundset",
+    "count": 128,
+    "description": "128 Virus patches from BC Elektrovision Soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bc2001_bc2001",
+    "name": "BC2001",
+    "filename": "BC2001_BC2001.syx",
+    "author": "BC2001",
+    "count": 128,
+    "description": "128 Virus patches from BC2001.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bc2001_bc2001_2",
+    "name": "BC2001",
+    "filename": "BC2001_BC2001_2.syx",
+    "author": "BC2001",
+    "count": 128,
+    "description": "128 Virus patches from BC2001.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "ben_crosland_signature_set_2011",
+    "name": "Ben Crosland Signature Set 2011",
+    "filename": "Ben_Crosland_Signature_Set_2011.syx",
+    "author": "Ben Crosland Signature Set 2011",
+    "count": 128,
+    "description": "128 Virus patches from Ben Crosland Signature Set 2011.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "boombatcha_soundset",
+    "name": "Boombatcha soundset",
+    "filename": "Boombatcha_soundset.syx",
+    "author": "Boombatcha soundset",
+    "count": 128,
+    "description": "128 Virus patches from Boombatcha soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "bruce_wahler_soundset",
+    "name": "Bruce Wahler Soundset",
+    "filename": "Bruce_Wahler_Soundset.syx",
+    "author": "Bruce Wahler Soundset",
+    "count": 42,
+    "description": "42 Virus patches from Bruce Wahler Soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "ccardone_patches",
+    "name": "ccardone patches",
+    "filename": "ccardone_patches.syx",
+    "author": "ccardone patches",
+    "count": 128,
+    "description": "128 Virus patches from ccardone patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "cfa_sound_thrillogy_1_demo_bank",
+    "name": "CFA-Sound Thrillogy-1 Demo Bank",
+    "filename": "CFA_Sound_Thrillogy_1_Demo_Bank.syx",
+    "author": "CFA-Sound Thrillogy-1 Demo Bank",
+    "count": 16,
+    "description": "16 Virus patches from CFA-Sound Thrillogy-1 Demo Bank.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "classic_live_patches",
+    "name": "Classic Live Patches",
+    "filename": "Classic_Live_Patches.syx",
+    "author": "Classic Live Patches",
+    "count": 128,
+    "description": "128 Virus patches from Classic Live Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "club_x_sounds_vol_4_virus_ti_demo_bank",
+    "name": "Club X Sounds Vol.4 Virus TI Demo Bank",
+    "filename": "Club_X_Sounds_Vol_4_Virus_TI_Demo_Bank.syx",
+    "author": "Club X Sounds Vol.4 Virus TI Demo Bank",
+    "count": 42,
+    "description": "42 Virus patches from Club X Sounds Vol.4 Virus TI Demo Bank.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "cosmic_dreamer_set1",
+    "name": "Cosmic Dreamer Set1",
+    "filename": "Cosmic_Dreamer_Set1.syx",
+    "author": "Cosmic Dreamer Set1",
+    "count": 128,
+    "description": "128 Virus patches from Cosmic Dreamer Set1.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "cosmicdreamer_set2",
+    "name": "CosmicDreamer Set2",
+    "filename": "CosmicDreamer_Set2.syx",
+    "author": "CosmicDreamer Set2",
+    "count": 128,
+    "description": "128 Virus patches from CosmicDreamer Set2.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "dc_breaks_demo_patches",
+    "name": "DC-Breaks-Demo-Patches",
+    "filename": "DC_Breaks_Demo_Patches.syx",
+    "author": "DC-Breaks-Demo-Patches",
+    "count": 17,
+    "description": "17 Virus patches from DC-Breaks-Demo-Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "dejavu_sounds_contemporary_electronics",
+    "name": "DejaVu Sounds Contemporary Electronics",
+    "filename": "DejaVu_Sounds_Contemporary_Electronics.syx",
+    "author": "DejaVu Sounds Contemporary Electronics",
+    "count": 128,
+    "description": "128 Virus patches from DejaVu Sounds Contemporary Electronics.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "dj_android_set",
+    "name": "DJ-Android-Set",
+    "filename": "DJ_Android_Set.syx",
+    "author": "DJ-Android-Set",
+    "count": 106,
+    "description": "106 Virus patches from DJ-Android-Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "dnb_patches",
+    "name": "DnB Patches",
+    "filename": "DnB_Patches.syx",
+    "author": "DnB Patches",
+    "count": 52,
+    "description": "52 Virus patches from DnB Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "dnb_patches_singles",
+    "name": "DnB Patches Singles",
+    "filename": "DnB_Patches_singles.syx",
+    "author": "DnB Patches",
+    "count": 53,
+    "description": "53 Virus patches from DnB Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virus_ti_edm_soundbank_2015_edm_soundbank_2",
+    "name": "EDM Soundbank 2",
+    "filename": "Virus_TI_EDM_Soundbank_2015_EDM_Soundbank_2.syx",
+    "author": "Virus TI EDM Soundbank 2015",
+    "count": 128,
+    "description": "128 Virus patches from Virus TI EDM Soundbank 2015.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "egostereo_signature_patches_2010",
+    "name": "EgoStereo Signature Patches 2010",
+    "filename": "EgoStereo_Signature_Patches_2010.syx",
+    "author": "EgoStereo Signature Patches 2010",
+    "count": 100,
+    "description": "100 Virus patches from EgoStereo Signature Patches 2010.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "ephilion_signature_bank",
+    "name": "Ephilion Signature Bank",
+    "filename": "Ephilion_Signature_Bank.syx",
+    "author": "Ephilion Signature Bank",
+    "count": 128,
+    "description": "128 Virus patches from Ephilion Signature Bank.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "essential_x_sounds_vol_1_virus_ti_soundset_demo",
+    "name": "Essential X Sounds Vol.1 Virus TI Soundset DEMO",
+    "filename": "Essential_X_Sounds_Vol_1_Virus_TI_Soundset_DEMO.syx",
+    "author": "Essential X Sounds Vol.1 Virus TI Soundset DEMO",
+    "count": 29,
+    "description": "29 Virus patches from Essential X Sounds Vol.1 Virus TI Soundset DEMO.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "fat_zound_clubzonatic_soundset_2007",
+    "name": "Fat-Zound Clubzonatic soundset 2007",
+    "filename": "Fat_Zound_Clubzonatic_soundset_2007.syx",
+    "author": "Fat-Zound Clubzonatic soundset 2007",
+    "count": 128,
+    "description": "128 Virus patches from Fat-Zound Clubzonatic soundset 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "heiko_maass_a_romeda_vol1",
+    "name": "heiko maass-a...romeda vol1",
+    "filename": "heiko_maass_a_romeda_vol1.syx",
+    "author": "heiko maass-a...romeda vol1",
+    "count": 31,
+    "description": "31 Virus patches from heiko maass-a...romeda vol1.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_allstars_set",
+    "name": "Howard Scarr Allstars Set",
+    "filename": "Howard_Scarr_Allstars_Set.syx",
+    "author": "Howard Scarr Allstars Set",
+    "count": 128,
+    "description": "128 Virus patches from Howard Scarr Allstars Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_a_extras",
+    "name": "Howard Scarr Complete - HS Virus A - Extras",
+    "filename": "Howard_Scarr_Complete_HS_Virus_A_Extras.syx",
+    "author": "Howard Scarr Complete",
+    "count": 88,
+    "description": "88 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_b_bank_f",
+    "name": "Howard Scarr Complete - HS Virus B - Bank F",
+    "filename": "Howard_Scarr_Complete_HS_Virus_B_Bank_F.syx",
+    "author": "Howard Scarr Complete",
+    "count": 128,
+    "description": "128 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_b_bank_f_2",
+    "name": "Howard Scarr Complete - HS Virus B - Bank F",
+    "filename": "Howard_Scarr_Complete_HS_Virus_B_Bank_F_2.syx",
+    "author": "Howard Scarr Complete",
+    "count": 17,
+    "description": "17 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_b_extras",
+    "name": "Howard Scarr Complete - HS Virus B - Extras",
+    "filename": "Howard_Scarr_Complete_HS_Virus_B_Extras.syx",
+    "author": "Howard Scarr Complete",
+    "count": 141,
+    "description": "141 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_b_extras_2",
+    "name": "Howard Scarr Complete - HS Virus B - Extras",
+    "filename": "Howard_Scarr_Complete_HS_Virus_B_Extras_2.syx",
+    "author": "Howard Scarr Complete",
+    "count": 14,
+    "description": "14 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_c_bank_d",
+    "name": "Howard Scarr Complete - HS Virus C - Bank D",
+    "filename": "Howard_Scarr_Complete_HS_Virus_C_Bank_D.syx",
+    "author": "Howard Scarr Complete",
+    "count": 17,
+    "description": "17 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_hs_virus_c_extras",
+    "name": "Howard Scarr Complete - HS Virus C - Extras",
+    "filename": "Howard_Scarr_Complete_HS_Virus_C_Extras.syx",
+    "author": "Howard Scarr Complete",
+    "count": 140,
+    "description": "140 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "howard_scarr_complete_singles",
+    "name": "Howard Scarr Complete Singles",
+    "filename": "Howard_Scarr_Complete_singles.syx",
+    "author": "Howard Scarr Complete",
+    "count": 2,
+    "description": "2 Virus patches from Howard Scarr Complete.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "icon_of_coil_signature_sound_bank_2011",
+    "name": "Icon-Of-Coil-Signature-Sound-Bank-2011",
+    "filename": "Icon_Of_Coil_Signature_Sound_Bank_2011.syx",
+    "author": "Icon-Of-Coil-Signature-Sound-Bank-2011",
+    "count": 128,
+    "description": "128 Virus patches from Icon-Of-Coil-Signature-Sound-Bank-2011.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "impulse_factory_hardstyle_soundset_2007",
+    "name": "Impulse Factory Hardstyle soundset 2007",
+    "filename": "Impulse_Factory_Hardstyle_soundset_2007.syx",
+    "author": "Impulse Factory Hardstyle soundset 2007",
+    "count": 83,
+    "description": "83 Virus patches from Impulse Factory Hardstyle soundset 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "influencia",
+    "name": "influencia",
+    "filename": "influencia.syx",
+    "author": "influencia",
+    "count": 128,
+    "description": "128 Virus patches from influencia.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "ioc_virus_signature_set",
+    "name": "IOC-virus-signature-set",
+    "filename": "IOC_virus_signature_set.syx",
+    "author": "IOC-virus-signature-set",
+    "count": 128,
+    "description": "128 Virus patches from IOC-virus-signature-set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "juho_lepisto_soundset",
+    "name": "Juho Lepisto SoundSet",
+    "filename": "Juho_Lepisto_SoundSet.syx",
+    "author": "Juho Lepisto SoundSet",
+    "count": 128,
+    "description": "128 Virus patches from Juho Lepisto SoundSet.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "manuel_schleis_set_3",
+    "name": "Manuel Schleis Set 3",
+    "filename": "Manuel_Schleis_Set_3.syx",
+    "author": "Manuel Schleis Set 3",
+    "count": 128,
+    "description": "128 Virus patches from Manuel Schleis Set 3.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "matt_picone_set_3",
+    "name": "Matt Picone Set 3",
+    "filename": "Matt_Picone_Set_3.syx",
+    "author": "Matt Picone Set 3",
+    "count": 128,
+    "description": "128 Virus patches from Matt Picone Set 3.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "matt_picone2004_soundset",
+    "name": "matt picone2004 soundset",
+    "filename": "matt_picone2004_soundset.syx",
+    "author": "matt picone2004 soundset",
+    "count": 128,
+    "description": "128 Virus patches from matt picone2004 soundset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "matthew_stolley_patches_2",
+    "name": "matthew stolley patches 2",
+    "filename": "matthew_stolley_patches_2.syx",
+    "author": "matthew stolley patches 2",
+    "count": 49,
+    "description": "49 Virus patches from matthew stolley patches 2.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "matthew_stolley_patches_2_singles",
+    "name": "matthew stolley patches 2 Singles",
+    "filename": "matthew_stolley_patches_2_singles.syx",
+    "author": "matthew stolley patches 2",
+    "count": 48,
+    "description": "48 Virus patches from matthew stolley patches 2.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "matthew_stolley_set_2",
+    "name": "Matthew Stolley Set 2",
+    "filename": "Matthew_Stolley_Set_2.syx",
+    "author": "Matthew Stolley Set 2",
+    "count": 128,
+    "description": "128 Virus patches from Matthew Stolley Set 2.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "mikael_hansson_dual_integration_2007",
+    "name": "Mikael Hansson Dual Integration 2007",
+    "filename": "Mikael_Hansson_Dual_Integration_2007.syx",
+    "author": "Mikael Hansson Dual Integration 2007",
+    "count": 128,
+    "description": "128 Virus patches from Mikael Hansson Dual Integration 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "mikail_hansson_set",
+    "name": "Mikail Hansson Set",
+    "filename": "Mikail_Hansson_Set.syx",
+    "author": "Mikail Hansson Set",
+    "count": 128,
+    "description": "128 Virus patches from Mikail Hansson Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "peterschelfhoutpropack",
+    "name": "PeterSchelfhoutProPack",
+    "filename": "PeterSchelfhoutProPack.syx",
+    "author": "PeterSchelfhoutProPack",
+    "count": 128,
+    "description": "128 Virus patches from PeterSchelfhoutProPack.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "picone_sigset2",
+    "name": "picone sigset2",
+    "filename": "picone_sigset2.syx",
+    "author": "picone sigset2",
+    "count": 256,
+    "description": "256 Virus patches from picone sigset2.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "prisvik_sweiland_soundset",
+    "name": "PRisvik SWeiland SoundSet",
+    "filename": "PRisvik_SWeiland_SoundSet.syx",
+    "author": "PRisvik SWeiland SoundSet",
+    "count": 51,
+    "description": "51 Virus patches from PRisvik SWeiland SoundSet.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "pssounds_new",
+    "name": "pssounds new",
+    "filename": "pssounds_new.syx",
+    "author": "pssounds new",
+    "count": 47,
+    "description": "47 Virus patches from pssounds new.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "qui_robinez_solar_set_2007",
+    "name": "Qui Robinez Solar Set 2007",
+    "filename": "Qui_Robinez_Solar_Set_2007.syx",
+    "author": "Qui Robinez Solar Set 2007",
+    "count": 128,
+    "description": "128 Virus patches from Qui Robinez Solar Set 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "realms_mythology_soundset_for_virus_c",
+    "name": "Realms Mythology Soundset for virus c",
+    "filename": "Realms_Mythology_Soundset_for_virus_c.syx",
+    "author": "Realms Mythology Soundset for virus c",
+    "count": 128,
+    "description": "128 Virus patches from Realms Mythology Soundset for virus c.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "richard_devine_signature_patches_smf",
+    "name": "Richard Devine Signature Patches SMF",
+    "filename": "Richard_Devine_Signature_Patches_SMF.syx",
+    "author": "Richard Devine Signature Patches SMF",
+    "count": 128,
+    "description": "128 Virus patches from Richard Devine Signature Patches SMF.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "rob_jevons_asl_2012",
+    "name": "Rob Jevons ASL 2012",
+    "filename": "Rob_Jevons_ASL_2012.syx",
+    "author": "Rob Jevons ASL 2012",
+    "count": 128,
+    "description": "128 Virus patches from Rob Jevons ASL 2012.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "rui_peixoto_soundset_2007",
+    "name": "Rui Peixoto Soundset 2007",
+    "filename": "Rui_Peixoto_Soundset_2007.syx",
+    "author": "Rui Peixoto Soundset 2007",
+    "count": 128,
+    "description": "128 Virus patches from Rui Peixoto Soundset 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "sasha_involver_ti_signature_set",
+    "name": "Sasha Involver TI Signature Set",
+    "filename": "Sasha_Involver_TI_Signature_Set.syx",
+    "author": "Sasha Involver TI Signature Set",
+    "count": 63,
+    "description": "63 Virus patches from Sasha Involver TI Signature Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "shin_murayama_patches",
+    "name": "shin murayama patches",
+    "filename": "shin_murayama_patches.syx",
+    "author": "shin murayama patches",
+    "count": 60,
+    "description": "60 Virus patches from shin murayama patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "sor_demo_set_2007",
+    "name": "SOR Demo Set 2007",
+    "filename": "SOR_Demo_Set_2007.syx",
+    "author": "SOR Demo Set 2007",
+    "count": 12,
+    "description": "12 Virus patches from SOR Demo Set 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "sor_set2_teaser",
+    "name": "SOR Set2 teaser",
+    "filename": "SOR_Set2_teaser.syx",
+    "author": "SOR Set2 teaser",
+    "count": 12,
+    "description": "12 Virus patches from SOR Set2 teaser.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "sound_of_revolution_com",
+    "name": "sound of revolution com",
+    "filename": "sound_of_revolution_com.syx",
+    "author": "sound of revolution com",
+    "count": 11,
+    "description": "11 Virus patches from sound of revolution com.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "thegirlnextdoor_electro_soundset_2007",
+    "name": "Thegirlnextdoor Electro soundset 2007",
+    "filename": "Thegirlnextdoor_Electro_soundset_2007.syx",
+    "author": "Thegirlnextdoor Electro soundset 2007",
+    "count": 128,
+    "description": "128 Virus patches from Thegirlnextdoor Electro soundset 2007.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "thegirlnextdoor_sound_set",
+    "name": "Thegirlnextdoor sound set",
+    "filename": "Thegirlnextdoor_sound_set.syx",
+    "author": "Thegirlnextdoor sound set",
+    "count": 128,
+    "description": "128 Virus patches from Thegirlnextdoor sound set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "thegirlnextdoor_soundset_3",
+    "name": "Thegirlnextdoor soundset 3",
+    "filename": "Thegirlnextdoor_soundset_3.syx",
+    "author": "Thegirlnextdoor soundset 3",
+    "count": 128,
+    "description": "128 Virus patches from Thegirlnextdoor soundset 3.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "thegirlnextdoor_soundset2_effects",
+    "name": "Thegirlnextdoor soundset2 EFFECTS",
+    "filename": "Thegirlnextdoor_soundset2_EFFECTS.syx",
+    "author": "Thegirlnextdoor soundset2 EFFECTS",
+    "count": 128,
+    "description": "128 Virus patches from Thegirlnextdoor soundset2 EFFECTS.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "trance_soundset_for_access_virus_ti_demo_patches_miksamusic_com",
+    "name": "trance soundset for access virus ti-demo patches-miksamusic.com",
+    "filename": "trance_soundset_for_access_virus_ti_demo_patches_miksamusic_com.syx",
+    "author": "trance soundset for access virus ti-demo patches-miksamusic.com",
+    "count": 28,
+    "description": "28 Virus patches from trance soundset for access virus ti-demo patches-miksamusic.com.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "ultimate_x_sounds_demo_bank",
+    "name": "ULTIMATE X Sounds Demo Bank",
+    "filename": "ULTIMATE_X_Sounds_Demo_Bank.syx",
+    "author": "ULTIMATE X Sounds Demo Bank",
+    "count": 50,
+    "description": "50 Virus patches from ULTIMATE X Sounds Demo Bank.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vheaven",
+    "name": "vheaven",
+    "filename": "vheaven.syx",
+    "author": "vheaven",
+    "count": 51,
+    "description": "51 Virus patches from vheaven.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virus_ti_edm_soundbank_2015_edm_soundbank_1",
+    "name": "Virus TI EDM Soundbank 2015 - EDM Soundbank 1",
+    "filename": "Virus_TI_EDM_Soundbank_2015_EDM_Soundbank_1.syx",
+    "author": "Virus TI EDM Soundbank 2015",
+    "count": 128,
+    "description": "128 Virus patches from Virus TI EDM Soundbank 2015.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virussynergyteaser_virus_abc_synergydemo",
+    "name": "VirusSynergyTeaser - Virus abc SynergyDemo",
+    "filename": "VirusSynergyTeaser_Virus_abc_SynergyDemo.syx",
+    "author": "VirusSynergyTeaser",
+    "count": 13,
+    "description": "13 Virus patches from VirusSynergyTeaser.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virussynergyteaser_virus_t1_synergydemo",
+    "name": "VirusSynergyTeaser - Virus T1 SynergyDemo",
+    "filename": "VirusSynergyTeaser_Virus_T1_SynergyDemo.syx",
+    "author": "VirusSynergyTeaser",
+    "count": 13,
+    "description": "13 Virus patches from VirusSynergyTeaser.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_42_arp_patches",
+    "name": "VirusTI 42 Arp Patches",
+    "filename": "VirusTI_42_Arp_Patches.syx",
+    "author": "VirusTI 42 Arp Patches",
+    "count": 128,
+    "description": "128 Virus patches from VirusTI 42 Arp Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_depechemode_patches_mid",
+    "name": "VirusTI DepecheMode Patches mid",
+    "filename": "VirusTI_DepecheMode_Patches_mid.syx",
+    "author": "VirusTI DepecheMode Patches mid",
+    "count": 17,
+    "description": "17 Virus patches from VirusTI DepecheMode Patches mid.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_soundset_taretith2005_tarekith_s_elemental_soundset",
+    "name": "VirusTI Soundset Taretith2005 - Tarekith's Elemental Soundset",
+    "filename": "VirusTI_Soundset_Taretith2005_Tarekith_s_Elemental_Soundset.syx",
+    "author": "VirusTI Soundset Taretith2005",
+    "count": 128,
+    "description": "128 Virus patches from VirusTI Soundset Taretith2005.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "virusti_soundset_taretith2005_tarekith_s_elemental_soundset_2",
+    "name": "VirusTI Soundset Taretith2005 - Tarekith's Elemental Soundset",
+    "filename": "VirusTI_Soundset_Taretith2005_Tarekith_s_Elemental_Soundset_2.syx",
+    "author": "VirusTI Soundset Taretith2005",
+    "count": 128,
+    "description": "128 Virus patches from VirusTI Soundset Taretith2005.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_efrain_beccera_astral_demo_patches",
+    "name": "VTI Efrain Beccera Astral Demo Patches",
+    "filename": "VTI_Efrain_Beccera_Astral_Demo_Patches.syx",
+    "author": "VTI Efrain Beccera Astral Demo Patches",
+    "count": 128,
+    "description": "128 Virus patches from VTI Efrain Beccera Astral Demo Patches.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_patches_hgsounds_astronomy_2012_starburst_lite",
+    "name": "VTI Patches hgsounds Astronomy-2012 - Starburst Lite",
+    "filename": "VTI_Patches_hgsounds_Astronomy_2012_Starburst_Lite.syx",
+    "author": "VTI Patches hgsounds Astronomy-2012",
+    "count": 30,
+    "description": "30 Virus patches from VTI Patches hgsounds Astronomy-2012.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_plughugger_virusti_partlyred_demoset",
+    "name": "VTI plughugger-virusti-partlyred-demoset",
+    "filename": "VTI_plughugger_virusti_partlyred_demoset.syx",
+    "author": "VTI plughugger-virusti-partlyred-demoset",
+    "count": 21,
+    "description": "21 Virus patches from VTI plughugger-virusti-partlyred-demoset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_signature_patches_kris_menace",
+    "name": "VTI Signature Patches Kris Menace",
+    "filename": "VTI_Signature_Patches_Kris_Menace.syx",
+    "author": "VTI Signature Patches Kris Menace",
+    "count": 48,
+    "description": "48 Virus patches from VTI Signature Patches Kris Menace.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_signature_set_theunfinished",
+    "name": "VTI Signature Set TheUnfinished",
+    "filename": "VTI_Signature_Set_TheUnfinished.syx",
+    "author": "VTI Signature Set TheUnfinished",
+    "count": 128,
+    "description": "128 Virus patches from VTI Signature Set TheUnfinished.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_trance_addicts_virus_ti_bank",
+    "name": "VTI Trance Addicts Virus TI Bank",
+    "filename": "VTI_Trance_Addicts_Virus_TI_Bank.syx",
+    "author": "VTI Trance Addicts Virus TI Bank",
+    "count": 128,
+    "description": "128 Virus patches from VTI Trance Addicts Virus TI Bank.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vti_ultimatex_signaturebank2014",
+    "name": "VTI UltimateX SignatureBank2014",
+    "filename": "VTI_UltimateX_SignatureBank2014.syx",
+    "author": "VTI UltimateX SignatureBank2014",
+    "count": 128,
+    "description": "128 Virus patches from VTI UltimateX SignatureBank2014.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_andi_vax_flat_fat_sound_set",
+    "name": "VTIPS Andi Vax - Flat Fat Sound Set",
+    "filename": "VTIPS_Andi_Vax_Flat_Fat_Sound_Set.syx",
+    "author": "VTIPS Andi Vax - Flat Fat Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Andi Vax - Flat Fat Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_ballasina_emanuele_26_patches_from_italy_sound_set",
+    "name": "VTIPS Ballasina Emanuele - 26 Patches from Italy Sound Set",
+    "filename": "VTIPS_Ballasina_Emanuele_26_Patches_from_Italy_Sound_Set.syx",
+    "author": "VTIPS Ballasina Emanuele - 26 Patches from Italy Sound Set",
+    "count": 26,
+    "description": "26 Virus patches from VTIPS Ballasina Emanuele - 26 Patches from Italy Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_bastiaan_barth_orion_sound_set",
+    "name": "VTIPS Bastiaan Barth - Orion Sound Set",
+    "filename": "VTIPS_Bastiaan_Barth_Orion_Sound_Set.syx",
+    "author": "VTIPS Bastiaan Barth - Orion Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Bastiaan Barth - Orion Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_boombox_united_weapon_x_sound_set",
+    "name": "VTIPS Boombox United - Weapon X Sound Set",
+    "filename": "VTIPS_Boombox_United_Weapon_X_Sound_Set.syx",
+    "author": "VTIPS Boombox United - Weapon X Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Boombox United - Weapon X Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_howard_scarr_patch_set_2009",
+    "name": "VTIPS Howard Scarr - Patch Set 2009",
+    "filename": "VTIPS_Howard_Scarr_Patch_Set_2009.syx",
+    "author": "VTIPS Howard Scarr - Patch Set 2009",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Howard Scarr - Patch Set 2009.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_numb_0714_sound_set",
+    "name": "VTIPS Numb - 0714 Sound Set",
+    "filename": "VTIPS_Numb_0714_Sound_Set.syx",
+    "author": "VTIPS Numb - 0714 Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Numb - 0714 Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_patt_picone_matman_2009_sound_set",
+    "name": "VTIPS Patt Picone - Matman 2009 Sound Set",
+    "filename": "VTIPS_Patt_Picone_Matman_2009_Sound_Set.syx",
+    "author": "VTIPS Patt Picone - Matman 2009 Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Patt Picone - Matman 2009 Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_richard_devine_signature_set_2010",
+    "name": "VTIPS Richard Devine - Signature Set 2010",
+    "filename": "VTIPS_Richard_Devine_Signature_Set_2010.syx",
+    "author": "VTIPS Richard Devine - Signature Set 2010",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Richard Devine - Signature Set 2010.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_rui_peixoto_aquatic_sound_set",
+    "name": "VTIPS Rui Peixoto - AquaTIc Sound Set",
+    "filename": "VTIPS_Rui_Peixoto_AquaTIc_Sound_Set.syx",
+    "author": "VTIPS Rui Peixoto - AquaTIc Sound Set",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS Rui Peixoto - AquaTIc Sound Set.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_vtg_electro_signture_set_2010",
+    "name": "VTIPS VTG Electro Signture Set 2010",
+    "filename": "VTIPS_VTG_Electro_Signture_Set_2010.syx",
+    "author": "VTIPS VTG Electro Signture Set 2010",
+    "count": 118,
+    "description": "118 Virus patches from VTIPS VTG Electro Signture Set 2010.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "vtips_zenosubmission_patch_set_2009",
+    "name": "VTIPS ZenoSubMission Patch Set 2009",
+    "filename": "VTIPS_ZenoSubMission_Patch_Set_2009.syx",
+    "author": "VTIPS ZenoSubMission Patch Set 2009",
+    "count": 128,
+    "description": "128 Virus patches from VTIPS ZenoSubMission Patch Set 2009.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "weldsingles",
+    "name": "weldsingles",
+    "filename": "weldsingles.syx",
+    "author": "weldsingles",
+    "count": 5,
+    "description": "5 Virus patches from weldsingles.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  },
+  {
+    "id": "zs_extenset",
+    "name": "zs extenset",
+    "filename": "zs_extenset.syx",
+    "author": "zs extenset",
+    "count": 91,
+    "description": "91 Virus patches from zs extenset.",
+    "coverUrl": "/assets/models/mikrovius.webp"
+  }
+]

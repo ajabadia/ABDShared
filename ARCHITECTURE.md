@@ -20,10 +20,11 @@ Para mantener un orden absoluto y evitar la dispersión de modelos en el código
 
 ---
 
-### 1. ⚙️ `Code/` — Motores Nativos C++20 / JUCE / CMake
-* **Tecnología:** C++20, CMake, bibliotecas de inclusión directa.
+### 1. ⚙️ `Code/` — Motores Nativos C++20 / CMake (JUCE-free)
+* **Tecnología:** C++20 puro, CMake, bibliotecas de inclusión directa y wrapper unificado (ver [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).
 * **Regla de oro:** **Exclusivamente código C++ nativo y su CMakeLists.txt.** Cero archivos HTML, CSS o scripts JS sueltos.
 * **Módulos:**
+  * `PluginWrapper/`: Wrapper unificado JUCE-free (`ClapPluginInstance`, `ChocWebViewHost`, `StandaloneHost`, `Vst2Wrapper`, `embed_resources.py`) que compila CLAP, VST3 (`clap-wrapper`), AUv2 (`clap-wrapper`), VST2 y Standalone (`miniaudio` + `libremidi` + `CHOC`).
   * `DspCore/`: Matemáticas deterministas, buffers portables, interpoladores y filtros resonantes TPT.
   * `SynthCore/`: Bloques de síntesis universales (ADSR, LFO con sync, osciladores PolyBLEP, matrices de modulación y VoiceAllocator).
   * `SynthEngines/`: Interfaz polimórfica JUCE-free `ISoundEngine`, enrutador de modulación RT-safe por pista `TrackModRouter` y motores completos reutilizables de la suite (`StructuredRompler` con `RomplerVoicePool` compartido).
@@ -33,7 +34,7 @@ Para mantener un orden absoluto y evitar la dispersión de modelos en el código
   * `AutoUpdater/`: Hilo en segundo plano de verificación de versiones en GitHub Releases.
   * `Scope/`: Backend C++ de telemetría de audio lock-free en tiempo real (`SpscRingBuffer`).
   * `BankManager/`: Motor C++ de gestión de bancos, volcados y persistencia.
-  * `WebView2Bridge/`: Adaptador de enlace bidireccional nativo entre JUCE y WebView2.
+  * `WebView2Bridge/`: *(⚠️ Deprecado desde `2026-12-08`, ver [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))* Adaptador legacy entre JUCE y WebView2; sustituido por `PluginWrapper/ChocWebViewHost.cpp`.
 
 ---
 
@@ -53,7 +54,7 @@ Para mantener un orden absoluto y evitar la dispersión de modelos en el código
 * **Regla de oro:** **Todo componente que se dibuja y reacciona en el DOM de la WebUI.** Cada componente es autocontenido y proporciona una API formal (`show()`, `hide()`, `toggle()`, `isOpen()`, etc.).
 * **Componentes:**
   * `LiveSysExInspector/`: Monitor y comparador reactivo en vivo de tramas SysEx con pulso de mutación byte a byte.
-  * `SynthNavBar/`: Barra superior universal de navegación con menús JUCE, submenús en cascada y atajos.
+  * `SynthNavBar/`: Barra superior universal de navegación con menús nativos, submenús en cascada y atajos.
   * `AboutDialog/`: Ventana modal de información del sintetizador, créditos y actualización online.
   * `Scope/`: Visualizador multicanal reactivo (Osciloscopio, Analizador FFT, Lissajous, Correlación de fase).
   * `BankManager/`: Interfaz web para biblioteca de presets, categorización y volcados de banco.

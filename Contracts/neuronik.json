@@ -1,0 +1,1759 @@
+{
+  "schemaVersion": "2.0",
+  "id": "neuronik",
+  "aliases": [
+    "neuronik_synth",
+    "abdneural",
+    "abd_neural",
+    "neural_synth"
+  ],
+  "displayName": "NEURONiK (ABDNeural)",
+  "description": "Sintetizador de resonadores neuronales con morfologia A/B/C/D y banco de resonadores. Perfil de softsynth: los 132 parametros son del APVTS del plugin y no tienen CC fijo, asi que todos los controles son MANUAL y se conducen por clave de motor.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "category": "Neural Resonator Synth",
+  "brand": "ABD Synths",
+  "isSoftsynth": true,
+  "midiIdentification": {
+    "manufacturer": "ABD Synths",
+    "model": "NEURONiK",
+    "portNameMatches": [
+      "NEURONiK",
+      "ABDNeural",
+      "Neuronik"
+    ]
+  },
+  "functions": [
+    {
+      "id": "master",
+      "name": "Master",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        {
+          "name": "Master Level",
+          "semanticRole": "PartVolume",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.8,
+          "unit": "normalized"
+        },
+        {
+          "name": "Master BPM",
+          "semanticRole": "PartTempo",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 20,
+          "maxVal": 400,
+          "defaultVal": 120,
+          "unit": "BPM"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "name": "Neural Engine",
+      "blockType": "NeuralCalibration",
+      "controls": [
+        {
+          "name": "Engine Type",
+          "semanticRole": "EngineModel",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "NEURONiK",
+            "Neurotik"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oscillator",
+      "name": "Neural Oscillator",
+      "blockType": "WaveShaper",
+      "controls": [
+        {
+          "name": "Osc Level",
+          "semanticRole": "Osc1Level",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "Inharmonicity",
+          "semanticRole": "OscInharmonicity",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Roughness",
+          "semanticRole": "OscRoughness",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 0.5,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Morph X",
+          "semanticRole": "MorphX",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Morph Y",
+          "semanticRole": "MorphY",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Morph Z",
+          "semanticRole": "MorphZ",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Morph Z 2",
+          "semanticRole": "MorphZ2",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Morph Z 3",
+          "semanticRole": "MorphZ3",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Excite Noise",
+          "semanticRole": "OscExciteNoise",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.1,
+          "unit": "normalized"
+        },
+        {
+          "name": "Excite Color",
+          "semanticRole": "OscExciteColor",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "Impulse Mix",
+          "semanticRole": "OscImpulseMix",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.8,
+          "unit": "normalized"
+        },
+        {
+          "name": "Bow Excite",
+          "semanticRole": "OscExciteBow",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Spectral Detune",
+          "semanticRole": "UnisonDetune",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 0.1,
+          "defaultVal": 0.01,
+          "unit": "normalized"
+        },
+        {
+          "name": "Spectral Spread",
+          "semanticRole": "UnisonSpread",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "Spectral Unison",
+          "semanticRole": "UnisonSwitch",
+          "type": "Switch",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum"
+        }
+      ]
+    },
+    {
+      "id": "resonator",
+      "name": "Resonator Bank",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        {
+          "name": "Res Bank Resonance",
+          "semanticRole": "ResonatorResonance",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.5,
+          "maxVal": 1,
+          "defaultVal": 0.99,
+          "unit": "normalized"
+        },
+        {
+          "name": "Harmonic Roll-off",
+          "semanticRole": "ResonatorRolloff",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.1,
+          "maxVal": 4,
+          "defaultVal": 0.9999999,
+          "unit": "normalized"
+        },
+        {
+          "name": "Odd/Even Balance",
+          "semanticRole": "ResonatorParity",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "Spectral Shift",
+          "semanticRole": "ResonatorShift",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.5,
+          "maxVal": 2,
+          "defaultVal": 1,
+          "unit": "normalized"
+        }
+      ]
+    },
+    {
+      "id": "amp_envelope",
+      "name": "Amp Envelope",
+      "blockType": "TimeDynamic",
+      "controls": [
+        {
+          "name": "Attack",
+          "semanticRole": "AmpEnvAttack",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.001,
+          "maxVal": 5,
+          "defaultVal": 0.01,
+          "unit": "s"
+        },
+        {
+          "name": "Decay",
+          "semanticRole": "AmpEnvDecay",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.001,
+          "maxVal": 5,
+          "defaultVal": 0.1,
+          "unit": "s"
+        },
+        {
+          "name": "Sustain",
+          "semanticRole": "AmpEnvSustain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.7,
+          "unit": "normalized"
+        },
+        {
+          "name": "Release",
+          "semanticRole": "AmpEnvRelease",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.01,
+          "maxVal": 5,
+          "defaultVal": 0.5,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "Filter",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        {
+          "name": "Cutoff",
+          "semanticRole": "FilterCutoff",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 20,
+          "maxVal": 20000,
+          "defaultVal": 20000,
+          "unit": "Hz"
+        },
+        {
+          "name": "Resonance",
+          "semanticRole": "FilterResonance",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.1,
+          "unit": "normalized"
+        }
+      ]
+    },
+    {
+      "id": "filter_envelope",
+      "name": "Filter Envelope",
+      "blockType": "TimeDynamic",
+      "controls": [
+        {
+          "name": "Filter Attack",
+          "semanticRole": "FilterEnvAttack",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.001,
+          "maxVal": 5,
+          "defaultVal": 0.01,
+          "unit": "s"
+        },
+        {
+          "name": "Filter Decay",
+          "semanticRole": "FilterEnvDecay",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.001,
+          "maxVal": 5,
+          "defaultVal": 0.1,
+          "unit": "s"
+        },
+        {
+          "name": "Filter Sustain",
+          "semanticRole": "FilterEnvSustain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.7,
+          "unit": "normalized"
+        },
+        {
+          "name": "Filter Release",
+          "semanticRole": "FilterEnvRelease",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.01,
+          "maxVal": 5,
+          "defaultVal": 0.5,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "id": "fx_bus",
+      "name": "FX Bus",
+      "blockType": "WaveShaper",
+      "controls": [
+        {
+          "name": "FX 1 Type",
+          "semanticRole": "FxSlotType",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 12,
+          "defaultVal": 4,
+          "unit": "enum",
+          "options": [
+            "Bypass",
+            "Chorus",
+            "Delay",
+            "Reverb",
+            "Saturation",
+            "Schroeder",
+            "Juno BBD Chorus",
+            "Shelf EQ",
+            "Phaser",
+            "Akai Derived Reverb",
+            "Akai Derived Chorus",
+            "Akai Derived Delay",
+            "Akai S2000 Delay (derived)"
+          ]
+        },
+        {
+          "name": "FX 1 Gain",
+          "semanticRole": "FxSlotGain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 2,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Mix",
+          "semanticRole": "FxSlotMix",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 1",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.3779645,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 2",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 3",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 4",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 5",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 6",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 7",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 8",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 9",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 10",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 11",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 1 Param 12",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Type",
+          "semanticRole": "FxSlotType",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 12,
+          "defaultVal": 1,
+          "unit": "enum",
+          "options": [
+            "Bypass",
+            "Chorus",
+            "Delay",
+            "Reverb",
+            "Saturation",
+            "Schroeder",
+            "Juno BBD Chorus",
+            "Shelf EQ",
+            "Phaser",
+            "Akai Derived Reverb",
+            "Akai Derived Chorus",
+            "Akai Derived Delay",
+            "Akai S2000 Delay (derived)"
+          ]
+        },
+        {
+          "name": "FX 2 Gain",
+          "semanticRole": "FxSlotGain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 2,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Mix",
+          "semanticRole": "FxSlotMix",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 1",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.3027878,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 2",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.2,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 3",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 4",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 5",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 6",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 7",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 8",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 9",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 10",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 11",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 2 Param 12",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Type",
+          "semanticRole": "FxSlotType",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 12,
+          "defaultVal": 2,
+          "unit": "enum",
+          "options": [
+            "Bypass",
+            "Chorus",
+            "Delay",
+            "Reverb",
+            "Saturation",
+            "Schroeder",
+            "Juno BBD Chorus",
+            "Shelf EQ",
+            "Phaser",
+            "Akai Derived Reverb",
+            "Akai Derived Chorus",
+            "Akai Derived Delay",
+            "Akai S2000 Delay (derived)"
+          ]
+        },
+        {
+          "name": "FX 3 Gain",
+          "semanticRole": "FxSlotGain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 2,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Mix",
+          "semanticRole": "FxSlotMix",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 1",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.56113,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 2",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.4210527,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 3",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 4",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 5",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 6",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 7",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 8",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 9",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 10",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 11",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 3 Param 12",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Type",
+          "semanticRole": "FxSlotType",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 12,
+          "defaultVal": 3,
+          "unit": "enum",
+          "options": [
+            "Bypass",
+            "Chorus",
+            "Delay",
+            "Reverb",
+            "Saturation",
+            "Schroeder",
+            "Juno BBD Chorus",
+            "Shelf EQ",
+            "Phaser",
+            "Akai Derived Reverb",
+            "Akai Derived Chorus",
+            "Akai Derived Delay",
+            "Akai S2000 Delay (derived)"
+          ]
+        },
+        {
+          "name": "FX 4 Gain",
+          "semanticRole": "FxSlotGain",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 2,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Mix",
+          "semanticRole": "FxSlotMix",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 1",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 2",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 3",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 4",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 5",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 6",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 7",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 8",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 9",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 10",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 11",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "FX 4 Param 12",
+          "semanticRole": "FxSlotParam",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        }
+      ]
+    },
+    {
+      "id": "fx_fixed",
+      "name": "FX Fixed Controls",
+      "blockType": "TimeDynamic",
+      "controls": [
+        {
+          "name": "Delay Time",
+          "semanticRole": "DelayTime",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.01,
+          "maxVal": 2,
+          "defaultVal": 0.3,
+          "unit": "s"
+        },
+        {
+          "name": "Delay FB",
+          "semanticRole": "DelayFeedback",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 0.95,
+          "defaultVal": 0.4,
+          "unit": "normalized"
+        },
+        {
+          "name": "Delay Sync",
+          "semanticRole": "DelaySync",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Free",
+            "Tempo Sync"
+          ]
+        },
+        {
+          "name": "Delay Division",
+          "semanticRole": "DelayDivision",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 8,
+          "defaultVal": 2,
+          "unit": "enum",
+          "options": [
+            "1/1",
+            "1/2",
+            "1/4",
+            "1/8",
+            "1/16",
+            "1/32",
+            "1/4t",
+            "1/8t",
+            "1/16t"
+          ]
+        },
+        {
+          "name": "Chorus Rate",
+          "semanticRole": "ChorusRate",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.1,
+          "maxVal": 8,
+          "defaultVal": 0.9999999,
+          "unit": "Hz"
+        },
+        {
+          "name": "Chorus Depth",
+          "semanticRole": "ChorusDepth",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.2,
+          "unit": "normalized"
+        },
+        {
+          "name": "Chorus Mix",
+          "semanticRole": "PartChorusSend",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Reverb Size",
+          "semanticRole": "ReverbSize",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "Reverb Damping",
+          "semanticRole": "ReverbDamping",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.5,
+          "unit": "normalized"
+        },
+        {
+          "name": "Reverb Width",
+          "semanticRole": "ReverbWidth",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "Reverb Mix",
+          "semanticRole": "PartReverbSend",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        }
+      ]
+    },
+    {
+      "id": "midi",
+      "name": "MIDI",
+      "blockType": "TimeDynamic",
+      "controls": [
+        {
+          "name": "MIDI Thru",
+          "semanticRole": "MidiThru",
+          "type": "Switch",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum"
+        },
+        {
+          "name": "Velocity Curve",
+          "semanticRole": "VelocityCurve",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 2,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Linear",
+            "Soft",
+            "Hard"
+          ]
+        },
+        {
+          "name": "MIDI Channel",
+          "semanticRole": "MidiChannel",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 16,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Omni",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "blockType": "TimeDynamic",
+      "controls": [
+        {
+          "name": "Random Strength",
+          "semanticRole": "RandomStrength",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0.7,
+          "unit": "normalized"
+        },
+        {
+          "name": "Freeze Resonator",
+          "semanticRole": "FreezeResonator",
+          "type": "Switch",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum"
+        },
+        {
+          "name": "Freeze Filter",
+          "semanticRole": "FreezeFilter",
+          "type": "Switch",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum"
+        },
+        {
+          "name": "Freeze Envelopes",
+          "semanticRole": "FreezeEnvelopes",
+          "type": "Switch",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum"
+        }
+      ]
+    },
+    {
+      "id": "lfo",
+      "name": "LFO",
+      "blockType": "CyclicModulator",
+      "controls": [
+        {
+          "name": "LFO 1 Wave",
+          "semanticRole": "Lfo1Waveform",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 5,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Sine",
+            "Triangle",
+            "Saw Up",
+            "Saw Down",
+            "Square",
+            "Random S&H"
+          ]
+        },
+        {
+          "name": "LFO 1 Rate",
+          "semanticRole": "Lfo1Rate",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.01,
+          "maxVal": 20,
+          "defaultVal": 1.0000001,
+          "unit": "Hz"
+        },
+        {
+          "name": "LFO 1 Sync",
+          "semanticRole": "Lfo1Sync",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Free",
+            "Tempo Sync"
+          ]
+        },
+        {
+          "name": "LFO 1 Div",
+          "semanticRole": "Lfo1Division",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 8,
+          "defaultVal": 2,
+          "unit": "enum",
+          "options": [
+            "1/1",
+            "1/2",
+            "1/4",
+            "1/8",
+            "1/16",
+            "1/32",
+            "1/4t",
+            "1/8t",
+            "1/16t"
+          ]
+        },
+        {
+          "name": "LFO 1 Depth",
+          "semanticRole": "Lfo1Depth",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "LFO 2 Wave",
+          "semanticRole": "Lfo2Waveform",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 5,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Sine",
+            "Triangle",
+            "Saw Up",
+            "Saw Down",
+            "Square",
+            "Random S&H"
+          ]
+        },
+        {
+          "name": "LFO 2 Rate",
+          "semanticRole": "Lfo2Rate",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0.01,
+          "maxVal": 20,
+          "defaultVal": 1.0000001,
+          "unit": "Hz"
+        },
+        {
+          "name": "LFO 2 Sync",
+          "semanticRole": "Lfo2Sync",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Free",
+            "Tempo Sync"
+          ]
+        },
+        {
+          "name": "LFO 2 Div",
+          "semanticRole": "Lfo2Division",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 8,
+          "defaultVal": 2,
+          "unit": "enum",
+          "options": [
+            "1/1",
+            "1/2",
+            "1/4",
+            "1/8",
+            "1/16",
+            "1/32",
+            "1/4t",
+            "1/8t",
+            "1/16t"
+          ]
+        },
+        {
+          "name": "LFO 2 Depth",
+          "semanticRole": "Lfo2Depth",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        }
+      ]
+    },
+    {
+      "id": "mod_matrix",
+      "name": "Mod Matrix",
+      "blockType": "CyclicModulator",
+      "controls": [
+        {
+          "name": "Mod 1 Source",
+          "semanticRole": "ModSlot1Source",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 7,
+          "defaultVal": 6,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "LFO 1",
+            "LFO 2",
+            "Pitch Bend",
+            "Mod Wheel",
+            "Aftertouch",
+            "ENV 1",
+            "ENV 2"
+          ]
+        },
+        {
+          "name": "Mod 1 Dest",
+          "semanticRole": "ModSlot1Destination",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 30,
+          "defaultVal": 1,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "Osc Level",
+            "Inharmonicity",
+            "Roughness",
+            "Morph X",
+            "Morph Y",
+            "Amp Attack",
+            "Amp Decay",
+            "Amp Sustain",
+            "Amp Release",
+            "Filter Cutoff",
+            "Filter Res",
+            "Filter Env Amt",
+            "Flt Attack",
+            "Flt Decay",
+            "Flt Sustain",
+            "Flt Release",
+            "Saturation",
+            "Delay Time",
+            "Delay FB",
+            "Odd/Even Bal",
+            "Spectral Shift",
+            "Harm Roll-off",
+            "Excite Noise",
+            "Excite Color",
+            "Impulse Mix",
+            "Res Bank Res",
+            "Unison Detune",
+            "Morph Z",
+            "Morph Z 2",
+            "Morph Z 3"
+          ]
+        },
+        {
+          "name": "Mod 1 Amount",
+          "semanticRole": "ModSlot1Amount",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": -1,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "Mod 2 Source",
+          "semanticRole": "ModSlot2Source",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 7,
+          "defaultVal": 7,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "LFO 1",
+            "LFO 2",
+            "Pitch Bend",
+            "Mod Wheel",
+            "Aftertouch",
+            "ENV 1",
+            "ENV 2"
+          ]
+        },
+        {
+          "name": "Mod 2 Dest",
+          "semanticRole": "ModSlot2Destination",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 30,
+          "defaultVal": 10,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "Osc Level",
+            "Inharmonicity",
+            "Roughness",
+            "Morph X",
+            "Morph Y",
+            "Amp Attack",
+            "Amp Decay",
+            "Amp Sustain",
+            "Amp Release",
+            "Filter Cutoff",
+            "Filter Res",
+            "Filter Env Amt",
+            "Flt Attack",
+            "Flt Decay",
+            "Flt Sustain",
+            "Flt Release",
+            "Saturation",
+            "Delay Time",
+            "Delay FB",
+            "Odd/Even Bal",
+            "Spectral Shift",
+            "Harm Roll-off",
+            "Excite Noise",
+            "Excite Color",
+            "Impulse Mix",
+            "Res Bank Res",
+            "Unison Detune",
+            "Morph Z",
+            "Morph Z 2",
+            "Morph Z 3"
+          ]
+        },
+        {
+          "name": "Mod 2 Amount",
+          "semanticRole": "ModSlot2Amount",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": -1,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized"
+        },
+        {
+          "name": "Mod 3 Source",
+          "semanticRole": "ModSlot3Source",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 7,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "LFO 1",
+            "LFO 2",
+            "Pitch Bend",
+            "Mod Wheel",
+            "Aftertouch",
+            "ENV 1",
+            "ENV 2"
+          ]
+        },
+        {
+          "name": "Mod 3 Dest",
+          "semanticRole": "ModSlot3Destination",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 30,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "Osc Level",
+            "Inharmonicity",
+            "Roughness",
+            "Morph X",
+            "Morph Y",
+            "Amp Attack",
+            "Amp Decay",
+            "Amp Sustain",
+            "Amp Release",
+            "Filter Cutoff",
+            "Filter Res",
+            "Filter Env Amt",
+            "Flt Attack",
+            "Flt Decay",
+            "Flt Sustain",
+            "Flt Release",
+            "Saturation",
+            "Delay Time",
+            "Delay FB",
+            "Odd/Even Bal",
+            "Spectral Shift",
+            "Harm Roll-off",
+            "Excite Noise",
+            "Excite Color",
+            "Impulse Mix",
+            "Res Bank Res",
+            "Unison Detune",
+            "Morph Z",
+            "Morph Z 2",
+            "Morph Z 3"
+          ]
+        },
+        {
+          "name": "Mod 3 Amount",
+          "semanticRole": "ModSlot3Amount",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": -1,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        },
+        {
+          "name": "Mod 4 Source",
+          "semanticRole": "ModSlot4Source",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 7,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "LFO 1",
+            "LFO 2",
+            "Pitch Bend",
+            "Mod Wheel",
+            "Aftertouch",
+            "ENV 1",
+            "ENV 2"
+          ]
+        },
+        {
+          "name": "Mod 4 Dest",
+          "semanticRole": "ModSlot4Destination",
+          "type": "Segmented",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 30,
+          "defaultVal": 0,
+          "unit": "enum",
+          "options": [
+            "Off",
+            "Osc Level",
+            "Inharmonicity",
+            "Roughness",
+            "Morph X",
+            "Morph Y",
+            "Amp Attack",
+            "Amp Decay",
+            "Amp Sustain",
+            "Amp Release",
+            "Filter Cutoff",
+            "Filter Res",
+            "Filter Env Amt",
+            "Flt Attack",
+            "Flt Decay",
+            "Flt Sustain",
+            "Flt Release",
+            "Saturation",
+            "Delay Time",
+            "Delay FB",
+            "Odd/Even Bal",
+            "Spectral Shift",
+            "Harm Roll-off",
+            "Excite Noise",
+            "Excite Color",
+            "Impulse Mix",
+            "Res Bank Res",
+            "Unison Detune",
+            "Morph Z",
+            "Morph Z 2",
+            "Morph Z 3"
+          ]
+        },
+        {
+          "name": "Mod 4 Amount",
+          "semanticRole": "ModSlot4Amount",
+          "type": "Knob",
+          "controlMethod": "MANUAL",
+          "minVal": -1,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized"
+        }
+      ]
+    }
+  ]
+}

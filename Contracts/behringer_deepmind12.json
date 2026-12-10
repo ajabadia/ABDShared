@@ -303,7 +303,8 @@
     "addressingFormat": "BANK_PATCH",
     "compatibleModels": [
       "behringer-deepmind6",
-      "behringer-deepmind12d"
+      "behringer-deepmind12d",
+      "abd-abyssmind-pro"
     ],
     "sysexProtocol": {
       "manufacturerIdHex": "002032",

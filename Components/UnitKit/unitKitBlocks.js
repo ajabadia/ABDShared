@@ -90,7 +90,13 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
       mountList(pane, inst.basic || [], 'basic');
       basicEl.appendChild(pane); basicPanes.set(inst.id, pane);
     }
-    mountList(basicEl, sharedBasic, 'basic');
+    if (sharedBasic.length) {
+      const sharedEl = document.createElement('div'); sharedEl.className = 'abd-kit-block-shared';
+      const lbl = document.createElement('span'); lbl.className = 'abd-kit-shared-label';
+      lbl.textContent = locale === 'es' ? (blockSpec.sharedLabelEs || blockSpec.sharedLabel || 'Común') : (blockSpec.sharedLabel || 'Shared');
+      const grid = document.createElement('div'); grid.className = 'abd-kit-controls';
+      mountList(grid, sharedBasic, 'basic'); sharedEl.append(lbl, grid); card.bodyEl.appendChild(sharedEl);
+    }
   } else mountList(basicEl, [...flatBasic, ...sharedBasic], 'basic');
 
   let expandedEl = null, expandBtn = null;

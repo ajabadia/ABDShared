@@ -11,7 +11,7 @@
 
 ## 1. Filosofía y Arquitectura
 
-El motor `abd::synth::Arpeggiator` es un arpegiador algorítmico determinista de precisión por muestra (*sample-accurate*) diseñado para ser compartido por todos los sintetizadores del ecosistema **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, sintetizadores WASM o nuevos desarrollos).
+El motor `abd::synth::Arpeggiator` es un arpegiador algorítmico determinista de precisión por muestra (*sample-accurate*) diseñado para sintetizadores analógicos del ecosistema **ABDSynths** (`ABDEep`, `ABDCZ101`, `ABDNeural`, sintetizadores WASM o nuevos desarrollos). Para grooveboxes y motores modernos con matriz rítmica/swing bipolar (`ABDMS2000`, `ABDMCX0X`, `ABDMikroVius`), usar `abd::synth::GrooveArpeggiator` ([`ARPEGGIATORS_GUIDE.md`](ARPEGGIATORS_GUIDE.md)).
 
 Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
@@ -24,21 +24,7 @@ Sigue el principio rector de diseño de `ABDShared/Code`:
 ---
 
 ## 2. Integración en CMake
-
-Para enlazar el módulo en el proyecto de tu sintetizador:
-
-```cmake
-# En el CMakeLists.txt de tu sintetizador:
-target_link_libraries(TuSintetizador PRIVATE
-    ABDShared::SynthCore
-)
-```
-
-En tus archivos fuente C++:
-
-```cpp
-#include "SynthCore/Arpeggiator.h"
-```
+> **SSOT:** enlazar `ABDShared::SynthCore` (`#include "SynthCore/Arpeggiator.h"`) según [`INTEGRATION_GUIDE.md`](../integration/INTEGRATION_GUIDE.md) §2 y [`ARPEGGIATORS_GUIDE.md`](ARPEGGIATORS_GUIDE.md) §4.
 
 ---
 
@@ -229,106 +215,8 @@ private:
 
 ---
 
-### Patrón B: Sintetizador basado en JUCE (como ABDEep, ABDMS2000)
-
-En plugins JUCE, la convención consiste en crear un *shim* de compatibilidad liviano en la carpeta `Source/DSP/` del proyecto. Esto aísla las cabeceras de JUCE dentro del plugin y expone una sobrecarga cómoda que escribe en `juce::MidiBuffer`.
-
-#### 1. Crear el shim de cabecera: `Source/DSP/Arpeggiator.h`
-
-```cpp
-#pragma once
-#include "SynthCore/Arpeggiator.h"
-
-namespace juce
-{
-    class MidiBuffer;
-}
-
-namespace MiSynth
-{
-    /**
-     * @brief Shim de compatibilidad JUCE para el sintetizador.
-     * Hereda el núcleo puro C++20 de abd::synth::Arpeggiator y añade la
-     * sobrecarga para juce::MidiBuffer.
-     */
-    class Arpeggiator : public abd::synth::Arpeggiator
-    {
-    public:
-        using abd::synth::Arpeggiator::Arpeggiator;
-
-        // CRÍTICO: Evita el name hiding en C++, exponiendo tanto la plantilla base
-        // como la sobrecarga de conveniencia con juce::MidiBuffer.
-        using abd::synth::Arpeggiator::generate;
-
-        /** Escribe en out los note-on y note-off de este bloque. */
-        void generate(juce::MidiBuffer& out, int numSamples);
-    };
-
-    // Alias opcionales de conveniencia
-    using NoteEvent = Arpeggiator::NoteEvent;
-    using FastRng   = Arpeggiator::FastRng;
-}
-```
-
-#### 2. Implementar el adaptador: `Source/DSP/Arpeggiator.cpp`
-
-```cpp
-#include "Arpeggiator.h"
-#include <JuceHeader.h>
-
-namespace MiSynth
-{
-    void Arpeggiator::generate(juce::MidiBuffer& out, int numSamples)
-    {
-        abd::synth::Arpeggiator::generate(numSamples, [&out](const NoteEvent& ev) {
-            if (ev.isNoteOn)
-                out.addEvent(juce::MidiMessage::noteOn(1, ev.note, ev.velocity), ev.sampleOffset);
-            else
-                out.addEvent(juce::MidiMessage::noteOff(1, ev.note, 0.0f), ev.sampleOffset);
-        });
-    }
-}
-```
-
-#### 3. Consumo en `processBlock` del plugin
-
-```cpp
-void AudioPluginAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                             juce::MidiBuffer& midiMessages)
-{
-    const int numSamples = buffer.getNumSamples();
-
-    // 1. Filtrar o enrutar eventos del teclado físico
-    for (const auto metadata : midiMessages)
-    {
-        auto msg = metadata.getMessage();
-        if (msg.isNoteOn())
-        {
-            if (arpeggiator.isEnabled())
-                arpeggiator.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
-            else
-                synthEngine.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
-        }
-        else if (msg.isNoteOff())
-        {
-            if (arpeggiator.isEnabled())
-                arpeggiator.noteOff(msg.getNoteNumber());
-            else
-                synthEngine.noteOff(msg.getNoteNumber());
-        }
-    }
-
-    // 2. Si el arpegiador está activo, reemplaza el buffer de notas hacia el motor
-    if (arpeggiator.isEnabled())
-    {
-        midiMessages.clear(); // Limpia los eventos crudos para que no suenen en paralelo
-        arpeggiator.generate(midiMessages, numSamples);
-    }
-
-    // 3. Renderizar voces con los mensajes generados por el arpegiador
-    synthEngine.renderAudio(buffer, midiMessages);
-}
-```
+### Patrón B: Shim Legacy JUCE (`MidiBuffer`)
+> **SSOT:** para wrappers legacy con `juce::MidiBuffer` (p. ej. `ABDEep`; nota: `ABDMS2000` usa `GrooveArpeggiator`), seguir el patrón único de shim con `using Base::generate;` en [`SYNTHCORE_TRIAD_GUIDE.md`](SYNTHCORE_TRIAD_GUIDE.md) §4.1 (evitando *name hiding*). En proyectos nuevos usar `PluginWrapper` ([`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md)) según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md).
 
 ---
 
@@ -359,10 +247,4 @@ arpeggiator.setStepRateHz(rateHz);
 ---
 
 ## 8. Verificación y Reglas de Calidad
-
-Cualquier cambio o extensión al arpegiador debe respetar las siguientes invariantes:
-
-1. **Compilación sin advertencias con `/W4` / `-Wall` y C++20.**
-2. **Determinismo:** Dos ejecuciones con los mismos eventos de entrada, el mismo samplerate y la misma semilla RNG deben generar exactamente los mismos `NoteEvent` muestra a muestra.
-3. **Sin fugas de notas:** Probar siempre la transición `allNotesOff()` y la desactivación `setEnabled(false)` durante la reproducción rápida; el arpegiador debe emitir todos los `Note-Off` correspondientes sin dejar voces colgadas en el sintetizador.
-4. **Respeto a las reglas de tiempo real:** No utilizar `std::vector`, `std::map`, asignaciones de memoria ni sincronización bloqueante (`std::mutex`) dentro de `generate()`.
+> **SSOT:** invariantes RT-safety, `/W4` / `-Wall` C++20, determinismo y prueba de `allNotesOff()` en [`ARPEGGIATORS_GUIDE.md`](ARPEGGIATORS_GUIDE.md) §4, [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §1.1 y [`SYNTHCORE_TRIAD_GUIDE.md`](SYNTHCORE_TRIAD_GUIDE.md) §7.

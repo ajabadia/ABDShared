@@ -152,4 +152,11 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/models/akai-z48.webp',
     description: 'Sampler de 24 bits 96 kHz Akai Z4/Z8 / MPC4000 con filtros multimodo de 6 polos y modulación avanzada.',
   },
+  mikrovius_synth: {
+    typeId: 'mikrovius_synth', displayName: 'ABDMikroVius VA', shortBadge: 'MVIU',
+    category: 'virtual_analog', accentToken: 'var(--color-cat-0)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l3-6 3 6 3-5 3 5"/><circle cx="7.5" cy="7.5" r="1"/><circle cx="16.5" cy="7.5" r="1"/></svg>',
+    defaultImage: '/assets/models/mikrovius.webp',
+    description: 'Sintetizador VA y wavetable polifónico compatible SysEx Virus A/B/C con doble filtro, matriz 6x3, unísono y reverb Shimmer.',
+  },
 });

@@ -72,10 +72,30 @@ set_target_properties(${WASM_TARGET_NAME} PROPERTIES
 ```
 
 **Puntos Críticos:**
-- **`-s MALLOC=emmalloc`:** Asignador ultraligero de baja latencia para AudioWorklet, sin la sobrecarga de dlmalloc.
+- **`-s MALLOC=emmalloc`:** Asignador ultraligero de baja latencia para `AudioWorklet`, sin la sobrecarga de `dlmalloc`.
 - **`-s INITIAL_MEMORY=33554432` con `ALLOW_MEMORY_GROWTH=1`:** Reserva 32 MB iniciales, permitiendo expandir la memoria en tiempo de ejecución al transferir bancos de muestras PCM (`.abdbank`).
-- **`HEAPF32` y `HEAPU8`:** Permiten la lectura y escritura directa de buffers de audio y archivos binarios sin copias lentas.
+- **`-s SINGLE_FILE=1` (cuando no se sirve `.wasm` en el mismo origen):** Embebe el payload `.wasm` en el cargador JS para evitar errores CORS al instanciar el `AudioWorklet`; si se mantiene `.wasm` separado, debe residir en el mismo origen que el script del worklet.
+- **`HEAPF32` y `HEAPU8`:** Permiten la lectura y escritura directa de buffers de audio y archivos binarios sin copias lentas (`subarray()` cacheado fuera de `process()`).
+- **Desnormalización de parámetros:** en `WasmBridge`, los parámetros discretos deben desnormalizarse con `std::lround()` o escalado exacto para evitar truncamientos fuera de paso.
 - **`_malloc` y `_free`:** Requeridos para asignar buffers compartidos entre JS y la memoria lineal WebAssembly.
+
+### 3.1 Patrón Estándar de `AudioWorkletProcessor`
+```javascript
+class DSPProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.port.onmessage = (e) => this.handleMessage(e.data);
+  }
+  process(inputs, outputs) {
+    // Zero-copy: usar vistas HEAPF32.subarray() cacheadas en la inicialización
+    this.wasmEngine.processAudio(this.outLPtr, this.outRPtr, 128);
+    outputs[0][0].set(this.cachedHeapL);
+    outputs[0][1].set(this.cachedHeapR);
+    return true;
+  }
+}
+registerProcessor('dsp-processor', DSPProcessor);
+```
 
 ---
 

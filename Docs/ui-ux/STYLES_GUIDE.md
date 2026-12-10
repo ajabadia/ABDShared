@@ -11,79 +11,60 @@
 
 El sistema de estilos utiliza un patron de cascada de 3 niveles:
 
-1. Host Tokens (Sintetizador / Plugin) — Define --color-bg-base, --color-panel-bg, --color-accent
-2. Global Shared Tokens (Assets/styles/tokens.css) — Provee valores estandar y temas preconfigurados
-3. Component Tokens (scope.css, keyboard.css) — Mapea variables especificas con fallback automatico al Host
+1. Host Tokens (Sintetizador / Plugin, `themes/*.css`) — Define `--color-bg-base`, `--color-panel-bg`, `--color-accent`, `--kbd-*` (pares `<modelo>.css` + `<modelo>-light.css` de `THEME_FAMILIES`)
+2. Global Shared Tokens (`Assets/styles/tokens.css` + `tokens/*.css`) — Provee la paleta base (`--color-*`, `--text-*`, `--space-*`, `--radius-*`, `--shadow-*`) y el bloque `[data-theme="light"]`
+3. UnitKit, WebFrame & Component Tokens (`styles/components/unit-kit.css` con `@layer abd.kit.*`, `modal-dialog.css`, `scope.css`, `keyboard.css`) — Mapea variables internas de componente (`--scope-*`, `--kbd-*`, `--abd-*`) con fallback automático al Host
 
 ---
 
-## 2. Tokens Globales Disponibles (tokens.css)
+## 2. Tokens Globales Disponibles (`tokens/base-core.css` y `tokens/themes-light.css`)
 
-### Surfaces & Backgrounds (4 niveles)
-- --color-bg-base: Canvas, fondo principal (#0a0e14)
-- --color-panel-bg: Cards, paneles, sidebars (#0f1620)
-- --color-panel-surface: Paneles anidados, modulos (#151f2e)
-- --color-panel-surface-elevated: Modals, popovers, tooltips (#1c2a3d)
+Los valores reales de paleta oscuros (`:root`) y claros (`[data-theme="light"]`) se verifican contra [`Assets/styles/tokens/base-core.css`](../../Assets/styles/tokens/base-core.css) y [`Assets/styles/tokens/themes-light.css`](../../Assets/styles/tokens/themes-light.css) (**contraste WCAG `>= 4.5:1`** en textos principales, etiquetas muted y acentos de modo claro; `0 #hex`/`rgba` en componentes):
 
-### Borders (3 niveles)
-- --color-panel-border: Borde sutil por defecto (rgba(0,195,255,0.2))
-- --color-panel-border-strong: Borde enfatizado / focused (rgba(0,195,255,0.45))
-- --color-panel-border-dim: Separadores casi invisibles (rgba(0,195,255,0.1))
+| Categoría / Token | Rol semántico | Oscuro (`:root`) | Claro (`[data-theme="light"]`) |
+|---|---|---|---|
+| `--color-bg-base` | Canvas, fondo principal | `#0a0e14` | `#e8ecf1` |
+| `--color-panel-bg` | Cards, paneles, sidebars | `#0f1620` | `#f7f9fc` |
+| `--color-panel-surface` | Paneles anidados, módulos | `#151f2e` | `#ffffff` |
+| `--color-panel-surface-elevated` | Modals, popovers, tooltips | `#1c2a3d` | `#ffffff` |
+| `--color-panel-border` / `-strong` / `-dim` | Bordes (defecto / foco / sutil) | `rgba(0,195,255, 0.2 / 0.45 / 0.1)` | `rgba(0,96,170, 0.28 / 0.55 / 0.14)` |
+| `--color-accent` / `-hover` / `-active` / `-dim` | Acento interactivo | `#00c3ff` / `#38d3ff` / `#0099cc` / `0.15` | `#0069b8` / `#0080dc` / `#00528f` / `0.12` |
+| `--color-text-main` / `-muted` / `-dim` | Jerarquía de texto | `#f0f7ff` / `#7e9bb5` / `#4a637a` | `#14202b` / `#47586a` / `#6d7f90` |
+| `--color-success` | Nominal / OK / Sincronizado | `#00e676` | `#0a8f4c` |
+| `--color-warning` | Advertencia / Clip preventivo | `#ffaa00` | `#b26a00` |
+| `--color-danger` | Clipping (`>= -0.5 dBFS`) / Fallo | `#ff3344` | `#d92638` |
+| `--color-lcd-bg` / `--color-lcd-text` | LCD autoiluminado (fijo) | `#102216` / `#44ff77` | `#102216` / `#44ff77` |
 
-### Accent & Interactive States
-- --color-accent: #00c3ff
-- --color-accent-rgb: 0, 195, 255
-- --color-accent-hover: #38d3ff
-- --color-accent-active: #0099cc
-- --color-accent-dim: rgba(0, 195, 255, 0.15)
-
-### Typography — Colors (3 niveles)
-- --color-text-main: #f0f7ff (headings, active labels)
-- --color-text-muted: #7e9bb5 (body text, descriptions)
-- --color-text-dim: #4a637a (secondary info, placeholders)
+### Tipografía, Familias y Regla `tabular-nums`
+- **Sans principal (`--font-sans`):** `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` (sin `@import` remoto en builds offline; cargas locales del host).
+- **Mono / Telemetría (`--font-mono`, `--font-lcd`):** `'JetBrains Mono', 'Roboto Mono', 'Courier New', monospace`.
+- **`font-variant-numeric: tabular-nums` obligatorio:** en lecturas numéricas dinámicas (frecuencias `Hz`/`kHz`, `dBFS`, `ms`, valores MIDI `CC`, direcciones hexadecimales y LCD) para evitar salto horizontal de cifras.
 
 ### Text Size Scale (8 niveles)
-- --text-2xs: 7px | --text-xs: 8px | --text-sm: 9px | --text-md: 10px
-- --text-base: 11px | --text-lg: 12px | --text-xl: 13px | --text-2xl: 18px
+- `--text-2xs: 7px` | `--text-xs: 8px` | `--text-sm: 9px` | `--text-md: 10px`
+- `--text-base: 11px` | `--text-lg: 12px` | `--text-xl: 13px` | `--text-2xl: 18px`
 
-### Spacing (11 niveles)
---space-1 (2px) hasta --space-20 (40px)
+### Spacing (11 niveles), Transitions, Radii y Shadows
+- **Spacing:** `--space-1` (`2px`) hasta `--space-20` (`40px`).
+- **Transitions:** `--transition-fast: 0.15s ease`, `--transition-normal: 0.2s ease`, `--transition-slow: 0.35s ease`, `--transition-spring: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)`.
+- **Radii:** `--radius-sm: 2px`, `--radius-md: 4px`, `--radius-lg: 8px`, `--radius-panel: 4px`, `--radius-chassis: 6px`.
+- **Shadows:** `--shadow-elevation-1/2/3`, `--shadow-inset-bevel` (suavizadas con tinte `rgba(22, 40, 60, ...)` en `[data-theme="light"]`).
 
-### Transitions
-- --transition-fast: 0.15s ease
-- --transition-normal: 0.2s ease
-- --transition-slow: 0.35s ease
-- --transition-spring: 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)
-
-### Radii & Geometry
-- --radius-sm: 2px | --radius-md: 4px | --radius-lg: 8px
-- --radius-panel: 4px | --radius-chassis: 6px
-
-### Shadows (4 niveles)
-- --shadow-elevation-1/2/3: Elevacion creciente
-- --shadow-inset-bevel: Efecto bisel inset
-
-### Z-Index Scale
---z-base(1) > --z-panel(10) > --z-navbar(30) > --z-dropdown(50) > --z-modal(100) > --z-overlay(500) > --z-toast(900)
+### Z-Index Scale (`WebFrame v2`)
+Jerarquía canónica en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md) §2 (`Workspace 1..50` < `Drawers 50..100` < `Modals 10000..19999` < `SynthNavBar 100000..100003`).
 
 ### Layout Constants
-- --navbar-height: 44px
-- --module-header-height: 28px
-- --panel-gap: var(--space-4)
+- `--navbar-height: 44px` | `--module-header-height: 28px` | `--panel-gap: var(--space-4)`
 
 ---
 
-## 3. Temas Predefinidos (styles/themes/)
+## 3. Temas Predefinidos (`styles/themes/`, 11+ Familias Claro/Oscuro)
 
-Para aplicar un tema, anade data-theme o clase skin-* en el elemento contenedor:
+Cada instrumento aporta su pareja `<modelo>.css` (oscuro) y `<modelo>-light.css` (claro) mediante `data-theme` aplicado en `<html>` y `<body>` simultáneamente (`themeCatalog.js` -> `THEME_FAMILIES`: `ms2000`, `cz101`, `deepmind`, `juno`, `audiolab`, `virus-snow`, etc.; polaridad Dark/Light independiente de la familia).
 
-- data-theme="ms2000" — Korg MS2000 (Azul cian / verde LCD)
-- data-theme="cz101" — Casio CZ-101 (Rojo vintage / gris pizarra)
-- data-theme="deepmind" — Behringer DeepMind (Amber / grafito)
-- data-theme="juno" — Roland Juno-106 (Franjas tricolor / verde LCD)
-- data-theme="audiolab" — ABDAudioLab (Verde nordico / oscuro cientifico)
+Cada tema overridea: 4 bg, 3 bordes, accent+hover+active+dim, 3 text, LCD, 3 scrollbar y tokens `--kbd-*`. El principio de separación es **`Skin` cambia FORMA (`registerSkin`), `Theme` cambia COLOR (tokens CSS)**.
 
-Cada tema overridea: 4 bg, 3 bordes, accent+hover+active+dim, 3 text, LCD, 3 scrollbar.
+**Contrato de modo claro y pruebas:** `tokens/themes-light.css` solo define color y sombras (hereda tamaños, fuentes, radios y z-index de `:root`, vigilado bidireccionalmente por `tests/tokens.test.js`). El bloque `[data-theme="light"]` funciona tanto en `<html>` como en `<body>` porque `backgrounds.css` re-resuelve `--abd-bg-tint` sobre `[data-theme]`, y los LCD autoiluminados mantienen contraste oscuro fijo.
 
 Nota (2026-09-05): los modulos (scope, keyboard) ya NO embeben paletas por tema en su CSS; conservan solo fallbacks canonicos en `:root`. El color por tema llega por esta cascada de temas + el adaptador del componente (`styles/components/scope.css`, `keyboard.css`), que el host debe cargar DESPUES del css del modulo para que el mapeo gane por orden de fuente.
 
@@ -154,7 +135,7 @@ sean la `vector`) puedan enterarse sin tener que preguntar al control.
 
 Un knob bipolar **sigue siendo 0..1**: el puntero, el `aria-valuenow` y el gesto no
 cambian. Lo que cambia es de donde crece el relleno. El `format` que lo muestre con
-signo es del host, que es quien sabe el rango real.
+signo es del host, que es quien sabe el rango real. La interacción JS y especificación de geometría viven en [`CONTROLS_CATALOG_REFERENCE.md`](CONTROLS_CATALOG_REFERENCE.md).
 
 ### 4.6 Envelope (envelope.css)
 
@@ -250,23 +231,23 @@ el total embebido no puede volver a acercarse a los 8,1 MB.
 
 ## 5. Como Consumir los Estilos
 
-### Opcion A: Bundle completo
-@import './shared/index.css';
+> **Estandar vigente (`UnitKit` + `Core`):** Las apps consumidoras importan paquetes `@abdsynths/shared/*` (sin copiar `.css` localmente); las clases legacy de §4 (`panels.css`, `buttons.css`, `controls.css`) se conservan para retrocompatibilidad y los nuevos desarrollos usan `unit-kit.css` + `WebFrame v2`.
 
-### Opcion B: Importacion selectiva
-@import './shared/tokens.css';
-@import './shared/themes/ms2000.css';
-@import './shared/components/panels.css';
-@import './shared/components/buttons.css';
+### Opcion A: Bundle ligero recomendado (`Core` + par de temas)
+Importa únicamente los estilos compartidos esenciales (`tokens.css` + `panels`, `buttons`, `controls`, `widgets`, `navbar`, `modal-dialog`, `unit-kit`) en lugar de arrastrar las 18+ hojas de tema y 34 hojas de `@abdsynths/shared/styles`:
+```css
+@import '@abdsynths/shared/styles/core';
+@import '@abdsynths/shared/themes/<modelo>.css';
+@import '@abdsynths/shared/themes/<modelo>-light.css';
+```
 
-/* Si tu synth tiene envolventes, la hoja va DESPUÉS de la del tema: el
-   componente se lleva el color, el tema solo pone los tokens. */
-@import './shared/components/envelope.css';
+### Opcion B: Bundle completo (11+ familias y todas las hojas)
+`@import '@abdsynths/shared/styles';`
 
-### Opcion C: Custom host tokens
-@import './shared/tokens.css';
-@import './shared/components/buttons.css';
-:root { --color-accent: #ff6600; --color-accent-dim: rgba(255,102,0,0.15); }
+### Opcion C: Hojas modulares en `ABDShared`
+`@import '@abdsynths/shared/styles/tokens.css';`
+`@import '@abdsynths/shared/styles/components/unit-kit.css';`
+`@import '@abdsynths/shared/styles/components/backgrounds.css';` (usa `bg_tile512.webp` + `--abd-bg-lighting`)
 
 ---
 
@@ -321,10 +302,6 @@ Para visualizar todos los componentes, abre demo/demo.html en un navegador.
 
 ## 8. UnitKit & Shells (Sintetizadores y Efectos)
 
-Todos los paneles de motores de sintetizador (`Components/SynthEngines/*`) y carátulas de efectos (`Components/FxFaceplates/*`) convergen sobre el sistema declarativo unificado **UnitKit** (`Assets/styles/components/unit-kit.css` + `Components/UnitKit/`):
-- Skin canónico por defecto `'ms2000'` y 4 tallas semánticas de knob (`xs: 28`, `sm: 34`, `md: 38`, `lg: 48`).
-- Capas de cascada `@layer abd.kit.tokens, abd.kit.shell, abd.kit.cards, abd.kit.controls, abd.kit.overrides` y consultas `@container`.
-- Para aplicaciones nuevas que solo carguen su par de temas (`<modelo>.css` + `<modelo>-light.css`), se recomienda el bundle ligero `@abdsynths/shared/styles/core` (`tokens.css` + `panels`, `buttons`, `controls`, `widgets`, `navbar`, `modal-dialog`, `unit-kit`) en lugar de arrastrar los 18 temas y 34 hojas de `@abdsynths/shared/styles`.
-- Documentación técnica, de integración, overrides y arquitectura modular para terceros: ver [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md) y la hoja de ruta operativa en [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
+La especificación completa de `UnitKit v2` (`unit-kit.css` con `@layer abd.kit.*`, shells, tallas de knob `xs..lg`, `@container` y overrides) vive en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) (plan de adopción histórico en [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)).
 
 

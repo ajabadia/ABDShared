@@ -57,7 +57,7 @@ export class Re201Faceplate {
           </div>
         </div>
         <div class="abd-kit-row">
-          <button type="button" class="abd-re201-div-btn" id="btn-re201-sync">SYNC</button>
+          <button type="button" class="abd-kit-btn abd-re201-sync-btn" id="btn-re201-sync">SYNC</button>
           <div class="abd-kit-row" id="re201-divs">${divsHtml}</div>
         </div>
       </div>`;

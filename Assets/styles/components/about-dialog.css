@@ -1,9 +1,7 @@
 /**
  * @file about-dialog.css
  * @brief Estilos universales para el diálogo "About..." de la suite ABDSynths.
- * 
- * Integra tokens de diseño compartidos, accesibilidad visual, modo oscuro con
- * acentos reactivos y sección de actualización de firmware / motor DSP.
+ * Strictly < 200 lines. 0 #hex/rgb literals.
  */
 
 dialog.abd-about-dialog--split { width: min(680px, 95vw); }
@@ -11,122 +9,127 @@ dialog.abd-about-dialog--split .abd-modal-body { padding: 0; }
 dialog.abd-about-dialog.is-dragging, dialog.abd-about-dialog[style*="left"] { inset: auto; margin: 0; }
 
 .abd-about-box {
-  width: 100%; text-align: center; color: var(--color-text-main);
+  width: 100%; display: flex; flex-direction: column; gap: 10px;
+  padding: 6px 4px 2px; text-align: left; color: var(--color-text-main);
   font-family: var(--font-sans, sans-serif); position: relative; box-sizing: border-box;
+}
+.abd-about-box [hidden], .abd-about-update-section[hidden],
+.abd-about-action[hidden], .abd-btn-download-update[hidden], .abd-btn-retry-update[hidden] {
+  display: none !important;
 }
 
 .abd-about-title {
-  color: var(--color-accent);
-  font-size: var(--text-2xl, 18px);
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  margin: 0 0 var(--space-2, 4px);
-  text-transform: uppercase;
+  color: var(--color-accent); font-size: 18px; font-weight: 800;
+  letter-spacing: 0.06em; margin: 0; text-transform: uppercase;
 }
+.abd-modal-title.abd-about-title { font-size: 13px; color: var(--color-text-main); margin: 0; }
 
 .abd-about-sub {
-  color: var(--color-text-muted);
-  font-size: var(--text-base, 11px);
-  font-weight: 500;
-  margin: 0 0 var(--space-4, 8px);
-  letter-spacing: 0.5px;
+  color: var(--color-text-main); font-size: 13px; font-weight: 600;
+  line-height: 1.35; margin: 0;
 }
-
 .abd-about-desc {
-  color: var(--color-text-main);
-  font-size: var(--text-sm, 9px);
-  line-height: 1.5;
-  margin: 0 0 var(--space-3, 6px);
-  opacity: 0.9;
+  color: var(--color-text-muted); font-size: 11.5px; line-height: 1.5; margin: 0;
 }
-
+.abd-about-details {
+  color: var(--color-text-dim); font-size: 10.5px; line-height: 1.45; margin: 0;
+}
 .abd-about-build {
-  font-family: var(--font-mono, monospace);
-  font-size: var(--text-xs, 8px);
-  color: var(--color-text-dim);
-  margin: 0 0 var(--space-4, 8px);
-  letter-spacing: 0.5px;
+  font-family: var(--font-mono, monospace); font-size: 10px;
+  color: var(--color-text-dim); margin: 0; letter-spacing: 0.03em;
+}
+.abd-about-meta {
+  font-size: 10px; color: var(--color-text-dim); margin: 2px 0 0;
+  padding-top: 8px; border-top: 1px solid var(--color-panel-border-dim);
+  letter-spacing: 0.02em;
 }
 
 .abd-about-update-section {
-  margin: var(--space-4, 8px) 0 var(--space-6, 12px);
-  padding: var(--space-3, 6px) var(--space-4, 8px);
-  background: var(--color-bg-base);
+  margin: 2px 0 0; padding: 10px 12px;
+  background: var(--color-panel-surface);
   border: 1px solid var(--color-panel-border);
-  border-radius: var(--radius-md, 4px);
-  text-align: left;
+  border-radius: var(--radius-md, 6px);
+  display: flex; flex-direction: column; gap: 8px; text-align: left;
 }
-
-.about-update-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 6px); }
-
+.about-update-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.about-update-ver-group { display: inline-flex; align-items: center; gap: 6px; }
 .about-update-label {
-  font-size: var(--text-xs, 8px);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: 10px; color: var(--color-text-muted); text-transform: uppercase;
+  font-weight: 700; letter-spacing: 0.05em;
+}
+.abd-about-version {
+  font-family: var(--font-mono, monospace); font-size: 11.5px;
+  font-weight: 700; color: var(--color-accent);
 }
 
-.abd-about-version { font-family: var(--font-mono, monospace); font-size: var(--text-base, 11px); font-weight: 700; color: var(--color-accent); }
-.abd-btn-check-updates { font-size: var(--text-xs, 8px); padding: 4px 10px; cursor: pointer; min-height: auto; }
+.abd-btn-check-updates, .abd-btn-retry-update, .btn-update-avail {
+  font-size: 10.5px; height: 28px; padding: 0 12px; letter-spacing: 0.04em;
+}
+.abd-btn-check-updates:disabled { opacity: 0.55; cursor: wait; }
 
 .abd-about-status {
-  margin-top: var(--space-2, 4px);
-  font-size: var(--text-xs, 8px);
-  min-height: 1.2rem;
-  color: var(--color-text-muted);
-  transition: color var(--transition-fast, 0.15s) ease;
+  margin: 0; font-size: 11px; line-height: 1.4; min-height: 0;
+  color: var(--color-text-muted); transition: color var(--transition-fast, 0.15s) ease;
 }
+.abd-about-status:empty { display: none; }
+.abd-about-status.info { color: var(--color-text-muted); }
 .abd-about-status.success { color: var(--color-success); font-weight: 600; }
 .abd-about-status.warning { color: var(--color-warning); font-weight: 600; }
 .abd-about-status.error { color: var(--color-danger); font-weight: 600; }
 
-.abd-about-action { margin-top: var(--space-3, 6px); text-align: center; }
-.abd-about-action[hidden] { display: none !important; }
-
+.abd-about-action { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
 .btn-update-avail {
-  display: inline-block;
+  display: inline-flex; align-items: center; justify-content: center;
   background: linear-gradient(135deg, var(--color-update-from), var(--color-update-to)) !important;
-  color: var(--color-bg-base) !important;
-  font-weight: 800;
-  text-decoration: none;
-  font-size: var(--text-xs, 8px);
-  padding: 6px 14px;
-  border-radius: var(--radius-sm, 2px);
-  box-shadow: 0 0 14px rgba(var(--color-update-glow-rgb), 0.4);
-  cursor: pointer;
-  transition: transform var(--transition-fast, 0.15s) ease, box-shadow var(--transition-fast, 0.15s) ease;
+  color: var(--color-bg-base) !important; font-weight: 800; text-decoration: none;
+  border-radius: var(--radius-sm, 4px);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  cursor: pointer; transition: transform var(--transition-fast, 0.15s) ease;
 }
-.btn-update-avail[hidden] { display: none !important; }
-.btn-update-avail:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(var(--color-update-glow-rgb), 0.6); }
-
-.abd-btn-about-close { width: 100%; margin-top: var(--space-2, 4px); font-size: var(--text-md, 10px); letter-spacing: 1px; }
+.btn-update-avail:hover { transform: translateY(-1px); }
 
 .abd-about-split {
-  max-width: 660px; width: 95%; padding: 0 !important; display: flex !important; flex-direction: row !important;
-  overflow: hidden; text-align: left !important; border-radius: var(--radius-lg) !important;
+  max-width: 660px; width: 100%; padding: 0 !important; display: flex !important;
+  flex-direction: row !important; gap: 0; overflow: hidden; text-align: left !important;
+  border-radius: var(--radius-lg, 8px) !important;
   background: var(--color-panel-bg) !important;
   border: 1px solid var(--color-panel-border-strong) !important;
-  box-shadow: var(--shadow-elevation-3), 0 0 24px rgba(var(--color-accent-rgb), 0.12) !important;
 }
-
-.abd-about-media { position: relative; width: 44%; min-height: 340px; background: var(--color-bg-base); flex-shrink: 0; overflow: hidden; }
+.abd-about-media {
+  position: relative; width: 44%; min-height: 340px;
+  background: var(--color-bg-base); flex-shrink: 0; overflow: hidden;
+}
 .abd-about-img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.abd-about-content { width: 56%; padding: 24px 28px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; }
-.abd-about-category { color: var(--color-accent); font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 8px; }
-.abd-about-split .abd-about-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; color: var(--color-text-main); margin: 0 0 4px 0; text-transform: none; }
-.abd-about-split .abd-about-sub { font-size: 12px; color: var(--color-text-muted); margin: 0 0 14px 0; line-height: 1.4; }
-.abd-about-version-line { font-size: 11px; font-family: var(--font-sans, sans-serif); color: var(--color-text-muted); margin: 0 0 12px 0; }
-.abd-about-details { font-size: 10px; line-height: 1.4; color: var(--color-text-dim); margin: 0 0 10px 0; }
-.abd-about-copyright { font-size: 10px; color: var(--color-text-dim); margin: 0 0 20px 0; }
-.abd-about-footer-row { display: flex; align-items: center; gap: 14px; margin-top: auto; }
-
+.abd-about-content {
+  width: 56%; padding: 22px 26px; display: flex; flex-direction: column;
+  justify-content: center; gap: 8px; box-sizing: border-box;
+}
+.abd-about-category {
+  color: var(--color-accent); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase; margin: 0;
+}
+.abd-about-split .abd-about-title {
+  font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--color-text-main); margin: 0; text-transform: none;
+}
+.abd-about-split .abd-about-sub { font-size: 12px; color: var(--color-text-muted); margin: 0; }
+.abd-about-version-line {
+  font-size: 11px; font-family: var(--font-mono, monospace);
+  color: var(--color-text-muted); margin: 2px 0 4px;
+}
+.abd-about-split .abd-about-details { font-size: 10.5px; margin: 0; }
+.abd-about-copyright { font-size: 10px; color: var(--color-text-dim); margin: 0 0 8px; }
+.abd-about-footer-row {
+  display: flex; align-items: center; gap: 10px; margin-top: auto; flex-wrap: wrap;
+}
 .abd-about-footer-row .abd-btn-check-updates {
   background: var(--color-panel-surface-elevated);
-  border: 1px solid rgba(var(--color-text-main-rgb), 0.15);
-  color: var(--color-text-main); font-size: 11px; padding: 6px 14px; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s ease;
+  border: 1px solid var(--color-panel-border); color: var(--color-text-main);
 }
-.abd-about-footer-row .abd-btn-check-updates:hover { border-color: var(--color-accent); color: var(--color-accent); }
-.abd-about-footer-row .abd-about-status { font-size: 11px; color: var(--color-text-muted); margin: 0; }
-
+.abd-about-footer-row .abd-btn-check-updates:hover:not(:disabled) {
+  border-color: var(--color-accent); color: var(--color-accent);
+}
+.abd-about-footer-row .abd-about-status { font-size: 11px; margin: 0; }

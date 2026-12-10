@@ -64,3 +64,60 @@
   transform: translateY(1px);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
 }
+
+/* Canonical createLcdPanel screen & D-pad base styling (100% tokenized) */
+.abd-lcd-panel__screen {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.abd-lcd-panel__screen .abd-lcd {
+  background: var(--color-lcd-bg);
+  border: 1px solid var(--color-lcd-border);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 10px var(--color-bg-base);
+  font-family: var(--font-lcd, var(--font-mono));
+  font-variant-numeric: tabular-nums;
+  color: var(--color-lcd-text);
+  padding: 4px 10px;
+  min-block-size: 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.abd-lcd__line {
+  font-size: var(--text-md, 12px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.5px;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abd-lcd-panel__pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(26px, auto));
+  gap: 3px;
+}
+
+.abd-lcd-panel__btn {
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  color: var(--color-text-main);
+  font-family: var(--font-lcd, var(--font-mono));
+  font-size: var(--text-xs, 10px);
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  line-height: 1.15;
+}
+
+.abd-lcd-panel__btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

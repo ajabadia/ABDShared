@@ -61,17 +61,18 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
-| [CALIDAD_Y_ESTANDARES_VST3.md](architecture/CALIDAD_Y_ESTANDARES_VST3.md) | Estándar | 🟡 | Checklist de calidad VST3/JUCE; conserva ítems pendientes marcados y notas de revisión fechadas. **§11** fija la distribución portable (WebView2 estático, `UserDataFolder`, `BinaryData` y validación en equipo limpio) |
+| [CALIDAD_Y_ESTANDARES_VST3.md](architecture/CALIDAD_Y_ESTANDARES_VST3.md) | Estándar | 🟡 | Checklist de calidad VST3; **ejemplos JUCE (`APVTS`, `juce::AbstractFifo`) deprecados (`2026-12-08`, [`ADR-010`](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))** en favor de `ABDShared::PluginWrapper`, `FlatParamStore` y `SpscQueue`. **§11** fija la distribución portable |
 | [COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md](architecture/COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md) | Estándar | ✅ | 32 bits, `/arch:IA32`, VST 2.4 y despliegue en SM Pro Audio V-Machine |
-| [DEPRECATION_POLICY.md](architecture/DEPRECATION_POLICY.md) | Política | ✅ | Ciclo de vida de APIs compartidas y alias de parámetros retirados |
+| [DEPRECATION_POLICY.md](architecture/DEPRECATION_POLICY.md) | Política | ✅ | Ciclo de vida de APIs compartidas, registro de deprecación de JUCE y alias de parámetros retirados |
 | [DSP_MODULE_PROMOTION_WORKFLOW.md](architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) | Procedimiento | ✅ | Promoción de un algoritmo a `SynthCore` en 6 fases |
-| [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) | Blueprint | ✅ | Guía maestra para crear un sintetizador nuevo de la familia (incluye §4.9: desacoplo de JUCE, `float32`, Raspberry Pi y MCU/M-VAVE FM-1) |
+| [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) | Blueprint | 🟡 | Guía maestra para crear un sintetizador nuevo (incluye §4.9 JUCE-free). **Plantillas legacy JUCE deprecadas (`2026-12-08`, [`ADR-010`](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))**; usar `ABDShared::PluginWrapper` |
 | [I18N_MULTI_LANGUAGE_STANDARD.md](architecture/I18N_MULTI_LANGUAGE_STANDARD.md) | Estándar | ✅ | i18n en dos capas y regla de no traducir acrónimos de síntesis |
 | [LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY.md](architecture/LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY.md) | Catálogo de lecciones | 🟡 | La parte normativa son las lecciones; los **anexos** finales son una auditoría de proyecto y están pendientes de contraste |
 | [MODULAR_PACKAGES_STANDARD.md](architecture/MODULAR_PACKAGES_STANDARD.md) | Estándar | ✅ | Subpaquetes, metapaquete sombrilla y política Zero-Fork |
 | [MODULE_CATALOG.md](architecture/MODULE_CATALOG.md) | Referencia | 🟡 | Inventario de módulos C++/WebUI; puede quedar desfasado respecto a `Code/` |
 | [MODULE_CONSUMERS_MAP.md](architecture/MODULE_CONSUMERS_MAP.md) | Referencia | 🟡 | Qué consume cada producto; observación, no inventario exhaustivo |
 | [PATRON_DUAL_ENGINE_SANCTUARY.md](architecture/PATRON_DUAL_ENGINE_SANCTUARY.md) | Patrón | ✅ | Motor clásico intocable + motor expandido, reglas RT y paridad nativa ↔ WASM (§6) |
+| [PLUGIN_WRAPPER_DRY_STANDARD.md](architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) | Estándar | ✅ | Wrapper único `PluginWrapper` 100 % libre de JUCE (`CLAP` + `clap-wrapper` + `CHOC WebView` + `miniaudio` + `libremidi` + `vst2sdk`) |
 | [PLUGINVAL_Y_CONVENCIONES_CI.md](architecture/PLUGINVAL_Y_CONVENCIONES_CI.md) | Criterio de CI | ✅ | `pluginval` a strictness 10 y convenciones de merge |
 | [SECURITY_STANDARDS.md](architecture/SECURITY_STANDARDS.md) | Estándar | ✅ | Seguridad app/web y puente local |
 | [SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md](architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) | Estándar | ✅ | Arquitectura en 4 capas del Kit de Sintetizadores para despliegue dual (Standalone icónico vs Host Multimotor `ABDMCX0X`) |
@@ -97,6 +98,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 |---|---|---|---|
 | [INTEGRATION_GUIDE.md](integration/INTEGRATION_GUIDE.md) | Índice maestro | ✅ | Punto de entrada: CMake, WebUI, componentes y contratos |
 | [INTEGRACION_PERFORMANCE_DECK.md](integration/INTEGRACION_PERFORMANCE_DECK.md) | Guía de componente | ✅ | Superficie universal aséptica `PerformanceDeck` (CDD v2.0, modos `overlay`/`modeless`, `EDIT`/`LEARN`, `.abdperf.json` y motion sin saltos) |
+| [PLUGIN_WRAPPER_INTEGRATION_GUIDE.md](integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) | Procedimiento | ✅ | Migración paso a paso de un sintetizador a `PluginWrapper` (`IPluginEngine` + `abd_add_synth_plugin`) |
 | [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | ✅ | Contratos, CMake y pasos; **PASO 6** reformateado (`2026-12-01`) y enlazado a `ABDBankManagerCore` |
 | [CLEAN_MACHINE_VERIFICATION_CHECKLIST.md](integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) | Plantilla + acta | ✅ | Acta de verificación en equipo limpio Windows 11 (`S11.11`, `T7.5`): instalación, `UserDataFolder`, recorrido de UI y veredicto por plugin |
 | [BUILD_AND_PACKAGING_GUIDE.md](integration/BUILD_AND_PACKAGING_GUIDE.md) | Guía | 🟡 | Parcialmente superada según [`ADR-003`](decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: credenciales en CLI, WiX 3, generador fijado y binario no universal |
@@ -111,7 +113,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [THREE_TIER_HARDWARE_ARCHITECTURE.md](integration/THREE_TIER_HARDWARE_ARCHITECTURE.md) | Guía | 🟡 | Contratos JSON → drivers → fachadas. Numeración y rutas de contratos corregidas el 2026-11-10; la prosa aún nombra repositorios fusionados |
 | [WASM_DSP_BUILD_GUIDE.md](integration/WASM_DSP_BUILD_GUIDE.md) | Guía | 🟡 | Ya prohíbe copiar JUCE y exige `DspSources.cmake`; falta el gate de paridad en CI |
 | [WEBUI_COMPONENT_WRAPPERS.md](integration/WEBUI_COMPONENT_WRAPPERS.md) | Guía (legado) | 🟡 | Wrappers locales `ABDMS2000`; **superado el 2026-11-28** por `UnitKit` (`UNIT_UI_KIT_AND_SHELL_GUIDE.md`) para nuevos sintes y migraciones |
-| [WEBVIEW_BRIDGE_PROTOCOL.md](integration/WEBVIEW_BRIDGE_PROTOCOL.md) | Contrato | 🟡 | Mensajes y sincronización; faltan `.d.ts` generado y acuse en mutaciones |
+| [WEBVIEW_BRIDGE_PROTOCOL.md](integration/WEBVIEW_BRIDGE_PROTOCOL.md) | Contrato | 🟡 | Mensajes y sincronización; transporte JUCE 8/9 **deprecado (`2026-12-08`, [`ADR-010`](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))** y sustituido por `ChocWebViewHost` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) |
 
 ### 3.4 `specs/` — protocolos y datos
 
@@ -138,13 +140,14 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [ABOUT_DIALOG.md](ui-ux/ABOUT_DIALOG.md) | Guía de componente | ✅ | Versión, build, créditos y `AutoUpdater` (incluye el caso sin red) |
 | [LCD_GUIDE.md](ui-ux/LCD_GUIDE.md) | Estándar y guía de componente | ✅ | `Components/LcdDisplay/`, bus universal `DisplayStateBus` (`P0..P4`, anti-eco) y `mountUniversalLcd` (`strip`/`character`/`oled`/`seven-segment`) |
 | [MOD_MATRIX_GUIDE.md](ui-ux/MOD_MATRIX_GUIDE.md) | Estándar y guía de componente | ✅ | `ModMatrix v2` (`8/32` slots, edición inline, `List / Graph` Bezier, `Compact`, `setLive`) e integración C++ `ModMatrixT` |
-| [LIVE_SYSEX_INSPECTOR.md](ui-ux/LIVE_SYSEX_INSPECTOR.md) | Guía de componente | ✅ | Inspector de solo lectura del edit buffer, con `getByteMeta`/`setByte` |
+| [LIVE_SYSEX_INSPECTOR.md](ui-ux/LIVE_SYSEX_INSPECTOR.md) | Guía de componente | ✅ | Monitor y editor interactivo byte-a-byte del edit buffer (`getByteMeta`/`setByte`, `validateSysExByte`) |
 | [MINI_WAVE_SCOPE.md](ui-ux/MINI_WAVE_SCOPE.md) | Guía de componente | ✅ | Visor de onda de 128 muestras; pantalla, no analizador |
 | [STEP_MATRIX.md](ui-ux/STEP_MATRIX.md) | Guía de componente | ✅ | Matriz de pasos editable; vista, no secuenciador |
 | [COMPACT_STEREO_VU_INTEGRATION_GUIDE.md](ui-ux/COMPACT_STEREO_VU_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `compactStereoVu` sobre `stereoVuMeter`: medidor estéreo compacto y su contrato `.d.ts` |
 | [COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE.md](ui-ux/COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `compactTransportBar` con `metronomeClicker`: barra de transporte universal aséptica |
 | [GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md](ui-ux/GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `globalLfoModal`: LFOs globales (Master/Session) sobre `LfoAnalog` |
 | [PIANO_ROLL_INTEGRATION_GUIDE.md](ui-ux/PIANO_ROLL_INTEGRATION_GUIDE.md) | Guía de componente | ✅ | `pianoRollModal` y `PatternSequencerEngine` sobre el contrato `abd_pattern` |
+| [RECORD_WAV_MODAL_GUIDE.md](ui-ux/RECORD_WAV_MODAL_GUIDE.md) | Guía de componente | ✅ | `RecordWavModal` (`WebFrame v2`) + `createLiveRecordingSession` para grabación WAV en vivo en WASM |
 
 ### 3.6 `decisions/` — actas y ADR
 
@@ -161,6 +164,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [ADR-007](decisions/ADR-007-2026-perfil-lfo-j6-j60.md) | 2026-11-13 | Unificación del perfil LFO del Juno-6/60 en SynthCore | ✅ Adoptado |
 | [ADR-008](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) | 2026-11-28 | `UnitKit`, identidad por arquetipo y Dual-Kit compositivo | ✅ Adoptado |
 | [ADR-009](decisions/ADR-009-2026-contrato-modulacion-abdeep.md) | 2026-10-06 | Etiquetas honestas `Dest N` en matriz `abdeep` (rescatado `2026-11-28`) | ✅ Adoptado |
+| [ADR-010](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) | 2026-12-08 | Deprecación oficial de JUCE y adopción de `CLAP` + `clap-wrapper` + `CHOC` | ✅ Adoptado |
 
 Índice detallado, con el resumen de cada decisión: [decisions/README.md](decisions/README.md).
 
@@ -172,6 +176,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | `ABDJUNiO601` | [ANALOG_MODELING_RESEARCH_KR106.md](projects/ABDJUNiO601/ANALOG_MODELING_RESEARCH_KR106.md) | 📋 Investigación de referencia |
 | `ABDJUNiO601` | [HARDWARE_CALIBRATION_REFERENCE.md](projects/ABDJUNiO601/HARDWARE_CALIBRATION_REFERENCE.md) | ✅ Referencia |
 | `ABDCZ101` | [PLAN_ESTANDARIZACION.md](projects/ABDCZ101/PLAN_ESTANDARIZACION.md) | 📋 Plan transcrito, no revalidado |
+| `ABDCZ101` | [CZ101_PD_SYSEX_REFERENCE.md](projects/ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md) | Referencia hardware PD / SysEx |
 
 Índice y reglas de la carpeta: [projects/README.md](projects/README.md).
 
@@ -183,6 +188,9 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos a `abd::dsp` | ✅ Fases 1–6 cerradas; cifra e identificadores en [`EFECTOS_CATALOGO_EMULACION.md` §3](dsp/EFECTOS_CATALOGO_EMULACION.md) (medición `2026-12-01`, consolidación `2026-12-02`) |
 | [HOJA_RUTA_CONSOLIDACION_SCOPE.md](status/HOJA_RUTA_CONSOLIDACION_SCOPE.md) | Consolidación de Scope en `Code/Scope` y registro de `ABDShared::Scope*` | ✅ Fases 2–4 completadas (2026-11-10) |
 | [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados` y migración de motores, efectos y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | ✅ Completado (T0.1..T3.6) |
+| [CHECKLIST_MAESTRO_ESTANDARES_SUITE.md](status/CHECKLIST_MAESTRO_ESTANDARES_SUITE.md) | Auditoría transversal de estándares (`ABDShared/Docs` + `ABDSKILLS`), veredictos `ABDMikroVius` y promoción desde sintes | Completado (Fases 1–4 cerradas 2026-12-09) |
+| [ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md](status/ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) | Mapa de Nav-Bar por sinte, utilidades adoptadas/huérfanas en `ABDShared`, auditoría `ABDAudioLab`/Contratos y checklist MCD | Vigente (`2026-12-09`) |
+| [ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md](status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) | Roadmap vivo Fase 0–2 (críticos transversales + migración técnica/funcional de los 11 sintes) | Activo (`2026-12-09`) |
 
 Reglas de la carpeta: [status/README.md](status/README.md).
 
@@ -199,6 +207,23 @@ Reglas de la carpeta: [status/README.md](status/README.md).
 7. **Tablas de referencia no se duplican.** Un catálogo vive en un solo documento; el resto lo enlaza.
 8. **Nombres de archivo:** `MAYUSCULAS_CON_GUIONES.md` para documentos; `ADR-NNN-AAAA-tema.md` para actas.
 9. **Repositorios fusionados:** el proyecto es hoy `ABDShared` (`Code/`, `Assets/`, `Contracts/`, `Components/`). Los nombres `ABDSharedCode` y `ABDSharedAssets` se normalizaron en toda la documentación el 2026-11-10; sólo sobreviven donde son **registro histórico** (tabla de [`DEPRECATION_POLICY.md`](architecture/DEPRECATION_POLICY.md) §4, changelogs, actas y el informe de evaluación de la fusión), nunca como ruta de trabajo.
+
+### 4.1 Propietario único por dominio (SSOT)
+
+Operacionalizando la regla 7, cada dominio normativo tiene un único propietario SSOT; el resto de guías y skills en `D:\desarrollos\ABDSKILLS` solo enlazan al propietario sin duplicar tablas, umbrales ni snippets:
+
+| Dominio Normativo | Documento Propietario Único (SSOT) | Documentos y Skills que Solo Enlazan (No Duplican) |
+|---|---|---|
+| **Wrappers de Plugin sin JUCE (`IPluginEngine`, `CHOC`, `CLAP`, VST3/2, AUv2)** | [`PLUGIN_WRAPPER_DRY_STANDARD.md`](architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) + [`ADR-010`](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) | `INTEGRATION_GUIDE.md`, `PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`, `CALIDAD_Y_ESTANDARES_VST3.md` §9, `ABDSKILLS/audio/*` |
+| **Creación de Sintes, Dual-Host, Clean-Room y Embedded** | [`GUIA_CREACION_SINTETIZADORES.md`](architecture/GUIA_CREACION_SINTETIZADORES.md) + [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) | `UNIFIED_ENGINE_REGISTRATION_CONTRACT.md`, `SYNTH_ENGINE_INTEGRATION_GUIDE.md`, `ABDSKILLS/audio/abd-synth-creation-guide` |
+| **DSP RT-Safety, Filtros y Efectos** | [`CALIDAD_Y_ESTANDARES_VST3.md`](architecture/CALIDAD_Y_ESTANDARES_VST3.md) + `dsp/` | `LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY.md`, `GUIA_CREACION_SINTETIZADORES.md` §5, `ABDSKILLS/audio/juce-audio-hybrid-plugin` |
+| **Contratos `CDD v2.0`, `SymBipolar` y LUTs** | [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) + [`ADR-004`](decisions/ADR-004-2026-specs-cdd-wire-bipolar.md) | `GUIA_CREACION_SINTETIZADORES.md` §3, `INTEGRACION_PERFORMANCE_DECK.md` §2.1, `CALIDAD_Y_ESTANDARES_VST3.md` §5.2 |
+| **`UnitKit v2`, Shells, Límites CSS/JS y Overrides** | [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) + [`ADR-008`](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) | `DESIGN_SYSTEM_GUIDE.md` §4.2, `STYLES_GUIDE.md` §8, `SYNTH_ENGINE_INTEGRATION_GUIDE.md` Capa 4, `CONTROLS_CATALOG_REFERENCE.md` |
+| **`WebFrame v2`, Primitivas `<dialog>` y Z-Index** | [`WEB_FRONTEND_FRAMEWORK.md`](ui-ux/WEB_FRONTEND_FRAMEWORK.md) | `STYLES_GUIDE.md` §2 (Z-Index), `ABOUT_DIALOG.md`, `GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md`, `PIANO_ROLL_INTEGRATION_GUIDE.md`, `COMPACT_STEREO_VU_INTEGRATION_GUIDE.md`, `LIVE_SYSEX_INSPECTOR.md` |
+| **Tokens, Temas, Fondos e Iconografía (`0 #hex`, `0` emojis)** | [`STYLES_GUIDE.md`](ui-ux/STYLES_GUIDE.md) + [`ICONS_GUIDE.md`](ui-ux/ICONS_GUIDE.md) | `DESIGN_SYSTEM_GUIDE.md` §2, `CONTROLS_CATALOG_REFERENCE.md`, `ABDSKILLS/ui/*` |
+| **`i18n` Híbrido 2 Capas y Acrónimos** | [`I18N_MULTI_LANGUAGE_STANDARD.md`](architecture/I18N_MULTI_LANGUAGE_STANDARD.md) | `GUIA_CREACION_SINTETIZADORES.md` §12, `SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md` §5.6, `WEB_FRONTEND_FRAMEWORK.md` §3.1, `ABDSKILLS/core/i18n-ux` |
+| **Seguridad (`S1..S12`, Frontera C++, Samples, Zip-Slip)** | [`SECURITY_STANDARDS.md`](architecture/SECURITY_STANDARDS.md) | `BUILD_AND_PACKAGING_GUIDE.md`, `ABDSKILLS/core/security` |
+| **QA, `pluginval` Nivel 10, CI y Equipo Limpio** | [`PLUGINVAL_Y_CONVENCIONES_CI.md`](architecture/PLUGINVAL_Y_CONVENCIONES_CI.md) + [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) | `CALIDAD_Y_ESTANDARES_VST3.md` §10–§11, `BUILD_AND_PACKAGING_GUIDE.md`, `GUIA_CREACION_SINTETIZADORES.md` §0.7/§10–§12 |
 
 ---
 

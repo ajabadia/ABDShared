@@ -12,9 +12,9 @@
 #pragma once
 
 #include "LutEvaluatorSimd.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
-#include <juce_audio_basics/juce_audio_basics.h>
 
 namespace abd::lutdsp
 {
@@ -58,8 +58,8 @@ public:
     {
         if (voiceIndex >= 0 && voiceIndex < kMaxVoices)
         {
-            p1Target[voiceIndex] = juce::jlimit(0.0f, 1.0f, param1);
-            p2Target[voiceIndex] = juce::jlimit(0.0f, 1.0f, param2);
+            p1Target[voiceIndex] = std::clamp(param1, 0.0f, 1.0f);
+            p2Target[voiceIndex] = std::clamp(param2, 0.0f, 1.0f);
         }
     }
 
@@ -70,8 +70,8 @@ public:
     {
         if (voiceIndex >= 0 && voiceIndex < kMaxVoices)
         {
-            float c1              = juce::jlimit(0.0f, 1.0f, param1);
-            float c2              = juce::jlimit(0.0f, 1.0f, param2);
+            float c1              = std::clamp(param1, 0.0f, 1.0f);
+            float c2              = std::clamp(param2, 0.0f, 1.0f);
             p1Target[voiceIndex]  = c1;
             p2Target[voiceIndex]  = c2;
             p1Current[voiceIndex] = c1;
@@ -157,6 +157,9 @@ public:
         }
     }
 
+    AnalogLutFilterModule(const AnalogLutFilterModule&) = delete;
+    AnalogLutFilterModule& operator=(const AnalogLutFilterModule&) = delete;
+
 private:
     float smoothingCoef{0.01f};
 
@@ -164,8 +167,6 @@ private:
     alignas(32) std::array<float, kMaxVoices> p2Current;
     alignas(32) std::array<float, kMaxVoices> p1Target;
     alignas(32) std::array<float, kMaxVoices> p2Target;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AnalogLutFilterModule)
 };
 
 } // namespace abd::lutdsp

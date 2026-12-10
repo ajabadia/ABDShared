@@ -5,7 +5,8 @@
 - **Especificación de Voz de Sampler**: [`Contracts/sampler_voice_parameter_spec.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/sampler_voice_parameter_spec.json)
 - **Tablas LUT de Firmware**: [`Contracts/lut_tables.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lut_tables.json) + [`Contracts/lutRegistry.js`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lutRegistry.js)
 - **Contrato de Matriz de Modulación**: [`Contracts/modulation_matrix.schema.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/modulation_matrix.schema.json)
-- **Documento Complementario Wire <-> Domain**: [`Docs/specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](file:///D:/desarrollos/ABDSynths/ABDShared/Docs/specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md
+- **Catálogo *browser-safe*:** [`Contracts/parameterSpecCatalog.js`](../../Contracts/parameterSpecCatalog.js) (`@abdsynths/shared/contracts/parameter-catalog`)
+- **Acta y Decisión Wire/Bipolar:** [`ADR-004`](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md)
 
 ---
 
@@ -80,14 +81,18 @@ $$p_0 = D_{\min}, \qquad p_1 = \ln\!\left(\frac{D_{\max}}{D_{\min}}\right)$$
 ### 4.2 Curva Potencial (`curve: "Pow"`)
 $$y = D_{\min} + (D_{\max} - D_{\min}) \cdot x^{p_1}, \qquad x = \left(\frac{y - D_{\min}}{D_{\max} - D_{\min}}\right)^{1/p_1}$$
 
-### 4.3 Curva Bipolar Simétrica Centrada en Cero Hardware (`curve: "SymBipolar"`)
+### 4.3 Curva Bipolar Simétrica Centrada en Cero Hardware (`curve: "SymBipolar"`) y Continuidad $C^1$
 Para parámetros bipolares con $D_{\min} = -D_{\max}$ y un centro entero $W_0$ (`wireZeroCenter`, p. ej. $W_0 = 64$ en `[0..127]` o $W_0 = 0$ en `[-64..+63]`):
 $$y(w) = \begin{cases}
 0, & w = W_0 \\[4pt]
 D_{\max} \cdot \dfrac{w - W_0}{W_{\max} - W_0}, & w > W_0 \\[6pt]
 -D_{\min} \cdot \dfrac{w - W_0}{W_0 - W_{\min}}, & w < W_0
 \end{cases}$$
-Esto garantiza que el centro físico del hardware (`64` en MIDI CC/SysEx o `0` en `SndDat`) produzca **exactamente `0.0f`** en el motor DSP sin deriva de coma flotante.
+Esto garantiza que el centro físico del hardware (`64` en MIDI CC/SysEx o `0` en `SndDat`) produzca **exactamente `0.0f`** en el motor DSP sin deriva de coma flotante (`wireToDomain(64) == 0.0f` y `domainToWire(0.0f) == 64`).
+
+**Curvas bipolares no lineales sin «codo» en el centro (continuidad $C^1$):** cuando un parámetro bipolar emplea funciones exponenciales o logarítmicas, un mapeo por tramos (una curva negativa y otra positiva unidas en `0.5`) es continuo en valor pero discontinuo en pendiente. Debe usarse una única función de transferencia $C^1$-continua en el centro (`x·|x|`, `sinh`, `tanh` o `sign(x)·f(|x|)` con $f(0)=0$ y $f'(0)$ finita) y verificarse con un test de barrido de `-1` a `+1` comprobando que la primera diferencia no presenta escalón en el centro.
+
+**Capa obligatoria de 3 dominios (`Wire` / `Normalized` / `Domain`) y prohibición de números mágicos en DSP:** las clases DSP trabajan exclusivamente en unidades físicas naturales (prohibido dividir entre `127.0f` o `255.0f` dentro del motor), conectadas mediante las **6 funciones `noexcept` generadas (`Conversion.gen.h`)**: `wireToNormalized`, `normalizedToWire`, `normalizedToDomain`, `domainToNormalized`, `wireToDomain` y `domainToWire`.
 
 ---
 
@@ -141,18 +146,26 @@ La tabla **no es exponencial ni lineal**: una `Exp` con los coeficientes que dec
 
 ---
 
-## 5. Flujo Paso a Paso para Integrar o Actualizar un Proyecto
+## 5. Campos Extendidos de `ParameterEntry`, Generadores y Flujo de Integración
 
-1. **Validar / Migrar el Contrato en `ABDShared/Contracts/<modelo>_parameter_spec.json`**:
-   - Añadir `"$schema": "./parameter_dictionary.schema.json"`, `"schemaVersion": "2.0.0"`, `"id"`, `"displayName"` y `"topology"`.
-   - Normalizar `type` y `unit` al vocabulario canónico de la sección 2.
-   - Añadir `semanticRole` en los parámetros principales (filtro, envolventes, LFO, afinación, volumen, pan) para habilitar la traducción automática entre instrumentos y con `ABDNeuModMakr` / `ABDAudioLab`.
-2. **Sincronizar Artefactos Generados (`npm run gen:registry` / `npm run check:registry`)**:
-   - El generador de cada sintetizador lee el JSON de `ABDShared/Contracts/` y emite `ParameterRegistry.gen.h`, `Conversion.gen.h` y `registry.gen.js`.
-3. **Ejecutar Gate de Round-Trip (`Contracts.test.js` + `ParamConversionUnitTests`)**:
-   - Verificar que para todo parámetro continuo y bipolar:
-     - `wireToDomain(domainToWire(raw)) == raw` en los extremos (`min`, `max`) y en el centro (`wireZeroCenter`).
-     - Ningún extremo (`0.0`, `0.5`, `1.0`, `NaN`, `Inf`) produce `NaN` o `Inf` en el dominio físico.
+### 5.1 Campos de UI/Automatización, Bloque `"performanceDeck"` y Catálogo *Browser-Safe*
+Cada `ParameterEntry` del contrato admite, además de los campos base:
+- `shortName` *(opcional, máx. 10 caracteres)*: etiqueta compacta para celdas pequeñas y macros.
+- `automatable` *(opcional, por defecto `true`)*: si es `false`, excluye el parámetro de menús `EDIT` y grabación de automatización/movimiento.
+- `automationInterp` *(opcional: `'linear' | 'step'`)*: interpolación por defecto (`'linear'` para continuos/bipolares, `'step'` para discretos).
+
+En la raíz del contrato, el bloque opcional **`"performanceDeck"`** asigna macros por defecto, `xyPad` y capas de stick (véase [`INTEGRACION_PERFORMANCE_DECK.md`](../integration/INTEGRACION_PERFORMANCE_DECK.md) §2.2 para esquema completo y fallback automático por `semanticRole`). Todo contrato v2.0 debe registrarse además en `Contracts/parameterSpecCatalog.js` (`@abdsynths/shared/contracts/parameter-catalog`), módulo sin `node:fs` que expone `getParameterSpec`, `resolveCanonicalSpecId`, `getGroupedParameters` y `getParameterAutomationInterp`.
+
+### 5.2 Reglas del Generador de Registro y Artefactos
+- IDs estables (`sysex: false` para parámetros virtuales), tipos normalizados (`bool` -> `boolean`) y offsets SysEx secuenciales calculados automáticamente por el generador (prohibido fijar offsets a mano). El generador aborta en build-time ante IDs, CCs u offsets duplicados.
+- **Artefactos generados por proyecto:** `ParameterRegistry.gen.h`, `ParameterRegistry.gen.cpp` (`Source/State/`), `Conversion.gen.h`, `registry.gen.js` (`WebUI/src/contracts/`) y `parameter-registry.data.json` (`schemas/`).
+- **Otros esquemas transversales (`ajv`):** `Contracts/schemas/{audio-ab-manifest,calibration-run,patch-sysex}.schema*.json`.
+
+### 5.3 Flujo de Trabajo en 4 Pasos (The Golden Workflow)
+1. **Validar / Declarar el Contrato en `ABDShared/Contracts/<modelo>_parameter_spec.json`:** añadir `"$schema": "./parameter_dictionary.schema.json"`, `"schemaVersion": "2.0.0"`, `"id"`, `"displayName"`, `"topology"`, `domainMin`/`domainMax`/`unit`, `curve`, `semanticRole` y (opcional) `"performanceDeck"`.
+2. **Sincronizar Artefactos (`npm run generate` / `npm run check:registry`):** regenerar las tablas C++ y JS y verificar sincronía en CI.
+3. **Conectar UI Declarativa (`UnitKit`):** añadir la entrada en `<model>ParamSpecs.js` / manifiesto `UnitKit` para que `mountKitSpecCell` resuelva widget, unidades, `data-param-id` y gestos.
+4. **Ejecutar Gate de Round-Trip (`Contracts.test.js` + `ParamConversionUnitTests`):** verificar `wireToDomain(domainToWire(raw)) == raw` en extremos, centro `wireZeroCenter`, barrido $C^1$ y ausencia de `NaN`/`Inf`.
 
 ---
 

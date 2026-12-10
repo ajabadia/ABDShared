@@ -2,7 +2,7 @@
 
 > **Tipo:** Seguimiento (playbook operativo paso a paso, no normativo)  
 > **Alcance:** Ordenación de temas/skins en `ABDShared`, rescate selectivo de `_Deprecados/ABDSharedAssets` y migración secuencial de motores (`ABDMCX0X`), faceplates FX y plugins standalone hacia `UnitKit`  
-> **Estado (última comprobación: `2026-11-28`):** 📋 Núcleo `UnitKit` (`Components/UnitKit/` + `unit-kit.css` + `tests/unitKitAndShell.test.js`) entregado y en verde (`89/89` suites en `ABDShared`); tareas `T0.1`..`T3.6` listas para ejecución atómica (`1` tarea por turno) por cualquier agente o modelo ligero  
+> **Estado (cierre: `2026-12-01`):** Completado — núcleo `UnitKit` (`Components/UnitKit/` + `unit-kit.css` + `WebFrame v2`) y tareas `T0.1`..`T3.6` / `T6.0`..`T6.5` ejecutados y cerrados (ver [status/README.md](README.md)).  
 > **Norma canónica:** [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md) y [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md)
 
 ---

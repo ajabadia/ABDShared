@@ -5,6 +5,7 @@
  * Strictly < 200 lines.
  */
 import { AKAI_Z48_UNIFIED_BINDINGS } from './akaiZ48UnifiedBindings.js';
+import { MIKROVIUS_UNIFIED_BINDINGS } from './mikroViusUnifiedBindings.js';
 import { TR_DRUM_UNIFIED_BINDINGS, TR_DRUM_DRAWER_CAPABILITIES } from './trDrumsUnifiedBindings.js';
 export const UNIFIED_COMMON_SPECS = Object.freeze([
   { id: 'coarse', section: 'osc', semanticRole: 'OscCoarseTune', label: 'Coarse', labelEs: 'Semitonos', min: -48, max: 48, defaultValue: 0, bipolar: true, intStep: true },
@@ -146,6 +147,7 @@ export const ENGINE_BINDINGS = {
     level: { key: 'masterLevel', label: 'Level', labelEs: 'Nivel', min: 0, max: 127, defaultValue: 100 }, pan: { key: 'masterPan', label: 'Pan', labelEs: 'Panorama', min: 0, max: 127, defaultValue: 64, bipolar: false },
   },
   akai_z48_synth: AKAI_Z48_UNIFIED_BINDINGS,
+  mikrovius_synth: MIKROVIUS_UNIFIED_BINDINGS,
   external_midi: {
     cutoffHz: {}, resonance: {}, attack: {}, decay: {}, release: {}, lfoDepth: {}, chorusSend: {}, level: {}, pan: {},
   },
@@ -174,11 +176,9 @@ const FULL_DRAWER_CAPS = Object.freeze({
 });
 export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
   ...TR_DRUM_DRAWER_CAPABILITIES,
-  structured_rompler: FULL_DRAWER_CAPS,
-  jv880_synth: FULL_DRAWER_CAPS,
-  la50_synth: FULL_DRAWER_CAPS,
-  cm32_synth: FULL_DRAWER_CAPS,
-  ms2000_synth: FULL_DRAWER_CAPS,
+  structured_rompler: FULL_DRAWER_CAPS, jv880_synth: FULL_DRAWER_CAPS,
+  la50_synth: FULL_DRAWER_CAPS, cm32_synth: FULL_DRAWER_CAPS, ms2000_synth: FULL_DRAWER_CAPS,
+  mikrovius_synth: FULL_DRAWER_CAPS,
   emax_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, portaMode: false, drive: false },
   eos_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, pitchFine: false, portaMode: false, drive: false },
   tb303_synth: { ...FULL_DRAWER_CAPS, envAttackOffset: false, envReleaseOffset: false },

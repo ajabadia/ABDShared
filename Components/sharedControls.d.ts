@@ -81,26 +81,49 @@ export interface SynthNavMenu {
 }
 
 export interface SynthNavBarAboutDialog {
+  id?: string;
   appName?: string;
   subtitle?: string;
+  subtitleEs?: string;
+  description?: string;
+  descriptionEs?: string;
+  details?: string;
+  detailsEs?: string;
+  category?: string;
+  categoryEs?: string;
   version?: string;
+  buildNumber?: string | number;
+  buildDate?: string;
   repo?: string;
+  manifestUrl?: string;
+  allowPrerelease?: boolean;
   buildInfo?: string;
+  buildInfoEs?: string;
   author?: string;
   copyright?: string;
+  imageSrc?: string;
+  locale?: 'en' | 'es' | (string & {});
+  theme?: string | null;
+  mode?: 'light' | 'dark' | 'auto' | null;
+  [option: string]: unknown;
 }
 
 export interface SynthNavBarOptions {
   container?: HTMLElement | string | null;
   locale?: 'en' | 'es' | (string & {});
+  theme?: string | null;
+  mode?: 'light' | 'dark' | 'auto' | null;
   brand?: { title?: string; subtitle?: string; logoHtml?: string };
   brandPosition?: 'left' | 'right';
   menus?: SynthNavMenu[];
   centerSlot?: HTMLElement | string | null;
   rightSlot?: HTMLElement | string | null;
   enableGlobalShortcuts?: boolean;
+  responsive?: boolean;
+  compactMenuBreakpoint?: number;
+  overflowRightSlot?: boolean;
   activeValues?: Record<string, unknown> | ((action: string) => unknown);
-  aboutDialog?: SynthNavBarAboutDialog;
+  aboutDialog?: SynthNavBarAboutDialog | false;
   onAction?: (action: string, value?: unknown, event?: Event) => void;
 }
 
@@ -134,3 +157,18 @@ export declare function renderMenuItemHtml(
   locale?: string
 ): string;
 export declare const SysExIcon: string;
+
+export interface RecordWavModalOptions {
+  defaultName?: string;
+  defaultBitDepth?: 16 | 32;
+  defaultChannels?: 1 | 2;
+  defaultMaxSeconds?: number;
+  locale?: string;
+  labels?: Partial<Record<
+    'title' | 'subtitle' | 'filename' | 'bitDepth' | 'bit16' | 'bit32' | 'channels' | 'stereo' | 'mono' | 'maxSeconds' | 'hint' | 'cancel' | 'start' | 'close',
+    string
+  >> | null;
+  onStart?: (options: { filename: string; bitDepth: 16 | 32; channels: 1 | 2; maxSeconds: number }) => void | Promise<void>;
+}
+
+export declare function openRecordWavModal(options?: RecordWavModalOptions): unknown;

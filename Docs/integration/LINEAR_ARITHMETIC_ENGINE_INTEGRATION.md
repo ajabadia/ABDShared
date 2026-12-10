@@ -65,4 +65,4 @@ En grooveboxes multitímbricas con 64 partes pre-asignadas (`McxEngineRegistry::
    - En `prepareToPlay(sr, bs)`: cargar el `.abdbank` local de `roland_d50` en `wavePool()` y llamar `engine().prepare(sr, bs)`.
    - Exponer `APVTS` mapeado mediante `setParamByKey` / `getParamByKey` y `loadSysexBytes` para arrastrar archivos `.syx` reales del D-50 o timbres `.syx` del MT-32.
 3. **WebView Frontend (`ABDLA50/WebUI/`):**
-   - Montar el componente `La50EnginePanel` importándolo desde `@abdsynths/shared/components/synth-engines` pasándole el bridge del plugin (`getState`, `setParam`, `getFactoryPresets`, `loadFactoryPreset`, `subscribe`). Zero duplicación de carátula ni lógica DSP.
+   - Montar el componente `La50EnginePanel` importándolo desde `@abdsynths/shared/components/synth-engines` pasándole el bridge del plugin (`getState`, `setParam`, `getFactoryPresets`, `loadFactoryPreset`, `subscribe`). Zero duplicación de carátula ni lógica DSP. *(Nota `UnitKit`, `T1.11`: las antiguas hojas `la50-panel.css` y el helper `mountRomplerKnob` fueron eliminados en favor de `UnitEngineShell` / `UnitKit v2` con `0` `*-panel.css`).*

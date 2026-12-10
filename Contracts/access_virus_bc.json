@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "2.0",
+  "id": "access_virus_bc",
+  "aliases": ["access-virus-b", "access-virus-c", "mikrovius"],
+  "displayName": "Access Virus B / C / Indigo (ABDMikroVius VA)",
+  "description": "Polyphonic Virtual Analog & Wavetable Synthesizer compatible with Access Virus A/B/C MIDI CC (Page A), Polypressure (Page B), and 267-byte Single / Bank SysEx dumps.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "isSoftsynth": true,
+  "brand": "Access Music",
+  "brandLogo": "brands/access-logo.svg",
+  "modelImage": "models/mikrovius.webp",
+  "midiIdentification": {
+    "manufacturer": "Access Music",
+    "manufacturerIdHex": "00 20 33",
+    "model": "Virus B / C",
+    "modelIdHex": "01",
+    "sysexHeaderHex": "00 20 33 01 10 10",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": ["Virus", "Virus B", "Virus C", "Virus TI", "ABDMikroVius"]
+  },
+  "lifecycle": {
+    "preSessionSetup": [
+      { "description": "Reset Filter 1 Cutoff fully open (CC 40 = 127)", "method": "MIDI_CC", "channel": 1, "cc": 40, "normalizedValue": 1.0, "settlingDelayMs": 20 },
+      { "description": "Reset Filter 1 Resonance to 0 (CC 42 = 0)", "method": "MIDI_CC", "channel": 1, "cc": 42, "normalizedValue": 0.0, "settlingDelayMs": 20 },
+      { "description": "Bypass Chorus Mix (CC 105 = 0)", "method": "MIDI_CC", "channel": 1, "cc": 105, "normalizedValue": 0.0, "settlingDelayMs": 20 },
+      { "description": "Bypass Delay/Reverb Send (CC 113 = 0)", "method": "MIDI_CC", "channel": 1, "cc": 113, "normalizedValue": 0.0, "settlingDelayMs": 20 }
+    ],
+    "postSessionTeardown": [
+      { "description": "Silence active notes (CC 123 = 0)", "method": "MIDI_CC", "channel": 1, "cc": 123, "normalizedValue": 0.0, "settlingDelayMs": 50 }
+    ]
+  },
+  "functions": [
+    {
+      "id": "dsp_dual_osc",
+      "name": "Dual Morphing Oscillator + Sub + FM",
+      "blockType": "WaveShaper",
+      "suggestedStimulus": "SUSTAINED_NOTE",
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On + CC Page A -> Bus virtual/hardware Access Virus B/C",
+        "responseInput": "Main Stereo Out (L/R) -> Entradas Audio 1 y 2",
+        "notes": "Captura de formas de onda, sub-oscilador y profundidad FM manteniendo filtro abierto y FX en bypass."
+      },
+      "controls": [
+        { "index": 1, "name": "Osc 1 Shape", "semanticRole": "Osc1Waveform", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 17, "ccNumber": 17, "minVal": 0, "maxVal": 1, "defaultVal": 0.5, "unit": "0-127" },
+        { "index": 2, "name": "Osc 1 Wavetable", "semanticRole": "Osc1SubWave", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 19, "ccNumber": 19, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" },
+        { "index": 3, "name": "Osc 2 Detune", "semanticRole": "Osc2Detune", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 26, "ccNumber": 26, "minVal": 0, "maxVal": 1, "defaultVal": 0.25, "unit": "0-127" },
+        { "index": 4, "name": "Osc 2 FM Amount", "semanticRole": "Osc2FmDepth", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 27, "ccNumber": 27, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" },
+        { "index": 5, "name": "Osc Balance", "semanticRole": "OscMix", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 33, "ccNumber": 33, "minVal": 0, "maxVal": 1, "defaultVal": 0.5, "unit": "0-127" }
+      ]
+    },
+    {
+      "id": "dsp_dual_filter",
+      "name": "Dual Resonant ZDF Filters + Saturation",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "routingGuide": {
+        "stimulusOutput": "Entrada de audio externa o pulso de voz -> Filtro dual Virus",
+        "responseInput": "Main Stereo Out (L/R) -> Entradas Audio 1 y 2",
+        "notes": "Medicion de corte, resonancia, enrutamiento dual SER4/SER6/PAR/SPLT y etapas de saturacion."
+      },
+      "controls": [
+        { "index": 1, "name": "Filter 1 Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 40, "ccNumber": 40, "minVal": 0, "maxVal": 1, "defaultVal": 1, "unit": "0-127" },
+        { "index": 2, "name": "Filter 2 Cutoff", "semanticRole": "Filter2Cutoff", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 41, "ccNumber": 41, "minVal": 0, "maxVal": 1, "defaultVal": 0.5, "unit": "0-127" },
+        { "index": 3, "name": "Filter 1 Resonance", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 42, "ccNumber": 42, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" },
+        { "index": 4, "name": "Filter 2 Resonance", "semanticRole": "Filter2Resonance", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 43, "ccNumber": 43, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" },
+        { "index": 5, "name": "Filter Routing", "semanticRole": "FilterRouting", "type": "RotarySwitch", "controlMethod": "MIDI_CC", "cc": 53, "ccNumber": 53, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "Mode", "options": ["SER4", "SER6", "PAR", "SPLT"] },
+        { "index": 6, "name": "Saturation Type", "semanticRole": "DistortionType", "type": "RotarySwitch", "controlMethod": "MIDI_CC", "cc": 49, "ccNumber": 49, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "Type", "options": ["Off", "Light", "Soft", "Mid", "Hard", "Digi", "Shpr", "Rect", "Bit", "Rate", "LP", "HP"] }
+      ]
+    },
+    {
+      "id": "dsp_chorus_space",
+      "name": "Stereo Chorus, Phaser, Delay/Reverb & Shimmer",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "IMPULSE",
+      "routingGuide": {
+        "stimulusOutput": "Impulso / nota corta -> Cadena Chorus, Delay y Reverb",
+        "responseInput": "Main Stereo Out (L/R) -> Entradas Audio 1 y 2",
+        "notes": "Captura de cola temporal estereo del chorus BBD y envios de delay/reverb."
+      },
+      "controls": [
+        { "index": 1, "name": "Chorus Mix", "semanticRole": "PartChorusSend", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 105, "ccNumber": 105, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" },
+        { "index": 2, "name": "Delay / Reverb Mode", "semanticRole": "EffectMode", "type": "RotarySwitch", "controlMethod": "MIDI_CC", "cc": 112, "ccNumber": 112, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "Mode", "options": ["OFF", "DLY", "REV2", "REV3", "REV4"] },
+        { "index": 3, "name": "Delay / Reverb Send", "semanticRole": "PartDelaySend", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 113, "ccNumber": 113, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0-127" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 1024,
+    "banksCount": 8,
+    "programsPerBank": 128,
+    "patchDataSize": 256,
+    "patchNameMaxLength": 10,
+    "categories": ["Lead", "Bass", "Pad", "Pluck", "Acid", "SFX", "Vocoder", "Init"],
+    "defaultCategory": "Lead",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": [],
+    "sysexProtocol": {
+      "manufacturerIdHex": "00 20 33",
+      "modelIdByteHex": "01",
+      "dumpCommandHex": "10",
+      "requestCommandHex": "30",
+      "allRequestCommandHex": "31",
+      "paramChangeCommandHex": "70",
+      "checksumAlgorithm": "SUM_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 20,
+      "dumpTimeoutMs": 3000,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10"
+    }
+  }
+}

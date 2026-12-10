@@ -15,7 +15,7 @@ import { allYamahaContracts } from './yamaha-dx7.ts';
 import { allRolandAiraContracts } from './roland-aira.ts';
 import { allRolandD50Contracts } from './roland-d50.ts';
 import { allRolandCm32Contracts } from './roland-cm32.ts';
-import { hydratedContractMap } from './jsonContractHydrator.ts';
+import { allJsonHydratedContracts, hydratedContractMap } from './jsonContractHydrator.ts';
 import { HARDWARE_QUEUE_CONFIGS } from '../HardwareQueueConfigs.ts';
 export type { HARDWARE_QUEUE_CONFIGS } from '../HardwareQueueConfigs.ts';
 
@@ -35,8 +35,8 @@ export * from './roland-d50.ts';
 export * from './roland-cm32.ts';
 export * from './jsonContractHydrator.ts';
 
-// All contracts combined
-export const allModelContracts = [
+// Contratos artesanales TS (referencia de paridad/legacy)
+export const allHandcraftedModelContracts = [
   ...allCasioContracts,
   ...allRolandJunoContracts,
   ...allKorgContracts,
@@ -49,6 +49,12 @@ export const allModelContracts = [
   ...allRolandAiraContracts,
   ...allRolandD50Contracts,
   ...allRolandCm32Contracts
+];
+
+// All contracts combined (SSOT unificado: TS + JSON hidratados)
+export const allModelContracts = [
+  ...allHandcraftedModelContracts,
+  ...allJsonHydratedContracts
 ];
 
 // Lookup by modelId
@@ -116,7 +122,7 @@ export interface MidiConfig {
  */
 export function getMidiConfig(modelId: string): MidiConfig {
   const contract = getModelContract(modelId);
-  const isHydrated = !modelContractMap.has(modelId) && hydratedContractMap.has(modelId);
+  const isHydrated = hydratedContractMap.has(modelId);
   const queueKey = contract ? MANUFACTURER_TO_QUEUE_KEY[contract.manufacturer] : undefined;
   const queue = queueKey ? HARDWARE_QUEUE_CONFIGS[queueKey] : undefined;
 

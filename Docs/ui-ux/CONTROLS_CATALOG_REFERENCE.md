@@ -268,83 +268,20 @@ con `file://` y con cualquier servidor estático. Para páginas en subcarpetas (
 `demo/`), el knob acepta `spriteUrl` explícita. Las otras skins no necesitan assets.
 
 ### Fondo de lienzo tintable (`assets/backgrounds/`)
+> **SSOT:** la especificación completa (`bg_neutral.png`, `bg_tile512.webp` 341 KB, `.abd-theme-bg`, `--abd-bg-tint`, `soft-light`) vive en [`STYLES_GUIDE.md`](STYLES_GUIDE.md) §4b.
 
-`bg_neutral.png` (1672x941, gris medio-acromático) es el fondo GENÉRICO de la suite y el
-MÁSTER bit-exacto; `bg_tile512.webp` (341 KB, tile seamless sin pérdida) es el que se sirve
-por defecto (`repeat`, costura medida 0.000, banding 267/MP — 3x mejor que el master); 
-`bg_neutral.webp` (1.9 MB) es la variante FULL-BLEED opt-in (`.abd-theme-bg--full`, `cover`).
-Métricas completas en `docs/STYLES_GUIDE.md` §4b. El PNG: no lleva color — el tema lo tiñe. Uso: `class="abd-theme-bg"` en el contenedor y
-`--abd-bg-tint` con el color del tema (`styles/components/backgrounds.css`, mezcla
-`soft-light` para que el tono y la luminancia del tema manden y la textura module). Un
-tema puede usar OTRO fondo con `--abd-bg-image` (URL relativa a SU css). Pesos y
-convención de nombres de fondos nuevos: ver la cabecera de `backgrounds.css`.
+### Temas — modo claro (`[data-theme="light"]`) y selector `ThemeSwitcher`
+> **SSOT de tokens claro/oscuro y colocación dual:** [`STYLES_GUIDE.md`](STYLES_GUIDE.md) §3 (`tests/tokens.test.js`, `backgrounds.css`, `Skin = forma` vs `Theme = color`).
 
-### Temas — modo claro (`[data-theme="light"]`)
+**Selector universal — `components/themeSwitcher.js` (`ThemeSwitcher`):** el interruptor es compartido, los TEMAS son de cada synth. Aplica `data-theme` en el elemento raíz que se le dé (`<html>` o `<body>`), persiste opcionalmente y su `destroy()` desacopla listeners de verdad. El tema `dark` se aplica SIN atributo (es el `:root`): el default de la página no depende del atributo. Tres funciones universales probadas en MS2000 (migrado el 2026-09-20):
 
-`styles/tokens.css` define el tema oscuro en `:root` y el MODO CLARO en `[data-theme="light"]`:
-el MISMO juego de tokens de color/sombra con valores de contraste medido (ratios WCAG en la
-cabecera del bloque). El test `tests/tokens.test.js` vigila las dos direcciones: todo token
-de color/sombra del :root tiene version clara, y el claro no inventa tokens ni pisa
-tamanos/espaciados/fuentes. Se activa con `data-theme="light"` en `<html>` (convencion
-MS2000) o en `<body>` (convencion del demo, que tiene un boton Light). El LCD no cambia —
-es autoiluminado como el hardware. El fondo tintable sigue automaticamente: `--abd-bg-tint`
-por defecto es `var(--color-bg-base)` y `backgrounds.css` re-resuelve el tinte en el
-elemento tematizado (`[data-theme]`), asi funciona con las dos convenciones de colocacion.
+- `variant: 'select'` — un `<select>` único compacto (alternativa a los botones), accesible de serie. El `value` del select ES el id del tema; `setValue()` lo sincroniza.
+- `bodyClass` por tema — la clase de skin (`skin-*`) viaja como DATO del tema; el switcher la aplica en `<body>` con política de DUEÑO único (retira la anterior al cambiar y al `destroy`). Un synth ya no toca `document.body.className` a mano.
+- `payload` por tema — dato opaco del synth (MS2000 manda el índice de `synthMode`) que `onChange(themeId, payload)` entrega como segundo argumento y `.payload` expone.
 
-**Selector universal — `components/themeSwitcher.js` (`ThemeSwitcher`):** el interruptor es
-compartido, los TEMAS son de cada synth. Aplica `data-theme` en el elemento raiz que se le de
-(`<html>` o `<body>`), persiste opcionalmente y su `destroy()` desacopla listeners de verdad.
-El tema `dark` se aplica SIN atributo (es el `:root`): el default de la pagina no depende del
-atributo. Tres funciones universales probadas en MS2000 (migrado el 2026-09-20):
+Su CSS vive en `styles/components/widgets.css` (`.abd-theme-switcher` y variante `--select`), resuelto con tokens de la cascada.
 
-- `variant: 'select'` — un `<select>` unico compacto (alternativa a los botones), accesible
-  de serie. El value del select ES el id del tema; `setValue()` lo sincroniza.
-- `bodyClass` por tema — la clase de skin (`skin-*`) viaja como DATO del tema; el switcher
-  la aplica en `<body>` con politica de DUENO unico (retira la anterior al cambiar y al
-  destroy). Un synth ya no toca `document.body.className` a mano.
-- `payload` por tema — dato opaco del synth (MS2000 manda el indice de `synthMode`) que
-  `onChange(themeId, payload)` entrega como segundo argumento y `.payload` expone.
-
-Su CSS vive en `styles/components/widgets.css` (`.abd-theme-switcher` y variante
-`--select`), resuelto con tokens de la cascada.
-
-El principio de la suite aqui: un synth define SOLO los tokens de color (bloques
-`[data-theme=...]`) y ELIGE los tipos de elemento que usa (knob, slider, XYPad, fondo
-tintable, LCD...). Los estilos de los elementos, las sombras, el comportamiento y los
-mecanismos (temas, fondo, ajuste al viewport) son UNIVERSALES en este paquete: los skins
-cambian FORMA (registerSkin), los temas cambian COLOR (tokens), ambos se resuelven con las
-mismas variables.
-
-**FitStage — `components/fitStage.js` (`computeFit`, `mountFitStage`):** el ajuste del
-lienzo de diseno al viewport, como infraestructura de pagina (NO es un control: no lleva
-el contrato constructor/setValue). El lienzo es de tamano FIJO y la ventana cambia: sin
-ajuste, una ventana mas baja que el diseno corta por abajo el pie y la franja de teclado.
-`mountFitStage(stage, { width, height })` escala con `transform` y centra el eje que
-sobra; `computeFit` es el calculo puro (testeable sin DOM). Las cotas son parametro
-(`minScale`/`maxScale`, defaults 0.25x..3x): cada synth decide si quiere tope o no.
-
-REQUISITO de uso (composicion de la pagina, no mecanismo): el CSS de la pagina debe llevar
-`body { overflow: hidden }` — `transform` no cambia el box de layout y sin esa regla el
-lienzo sin escalar generaria scrollbars. El tamano de diseno SIEMPRE por parametro: el
-paquete no conoce lienzos ajenos (NEURONiK pasa su `CANVAS` de sections.js; CZ101, su
-1409x768).
-
-CONSUMIDORES (los cuatro synths): NEURONiK y MS2000 importan del barrel
-(`@abdsynths/shared/components`) — NEURONiK con su lienzo fijo (`CANVAS` de sections.js);
-MS2000 en modo FLUIDO: floor de diseno (`min-width/min-height` 1080x680 en `#app`) +
-`onlyShrink: true` — identidad por encima del diseno, escala por debajo; las media queries
-del dashboard siguen mandando el reflow (el fit solo garantiza que nada se corte).
-CZ101 y ABDEep no tienen bundler: COPIA GESTIONADA — `node scripts/sync_shared.js` (CZ101)
-o `node scripts/sync_shared.mjs` (ABDEep) copian el modulo verbatim a
-`WebUI/src/shared/fitStage.js` (ABDEep anade el glue ESM `js/fit-stage.js`, unico modulo de
-su app) y el test de cada uno lo compara byte a byte contra el paquete — editar la copia a
-mano rompe la suite a proposito. El LCD universal debera elegir el mismo camino.
-
-`onlyShrink` (paginas fluidas): a identidad los margenes de centrado son 0 y el transform se
-LIMPIA — un `scale(1)` residual crea containing block y re-anclaria overlays
-`position: fixed` (drawer, modales). `stageWidth`/`stageHeight` declaran la caja NATURAL del
-stage cuando su CSS puede exceder el diseno (el floor de una pagina fluida): el centrado
-apunta a la caja escalada real, no al diseno, y no recorta el eje no limitante.
+**FitStage — `components/fitStage.js` (`computeFit`, `mountFitStage`):** infraestructura de escalado para réplicas hardware 1:1 rígidas y variantes `onlyShrink` con `stageWidth`/`stageHeight`; véase [`DESIGN_SYSTEM_GUIDE.md`](DESIGN_SYSTEM_GUIDE.md) §4.0.
 
 **LCD universal — `components/lcdMachine.js` + `lcdScreen.js` + `lcdPanel.js`:** la maquina
 de estados es PURA (Idle/Navigation/Edit, arbol de menu INYECTADO por el synth, items
@@ -435,34 +372,10 @@ cd ABDShared && npx vite . --port 5199   # o cualquier servidor estático
 El bootstrap de la sección vive en `demo/demo-controls.js` (HTML declarativo, controles
 instanciados desde el módulo).
 
-Todo control **nuevo** se mantiene por debajo de 300 líneas; si un control crece, se divide.
-
-La división que funciona aquí no es partir un fichero en trozos, sino
-**sacar la clase base**: `Select` y `Segmented` compartian el valor, el veto, las
-notas y el teardown, y con eso basta para pasarse. Ahora eso vive en
-`IndexControl` (259 líneas) y lo que no necesita DOM en `optionIndex.js` (188), de
-modo que los dos controles quedan en 240 y 300 y las dos entradas que ocupaban en la
-lista de excepciones se han ido. Se reparte el trabajo por lo que se REUTILIZA, no
-por tamaño del trozo: un troceo que nadie mas hereda solo ha movido el problema.
-
-Los que aún no caben siguen fichados uno a uno en
-`EXCEPCIONES_DE_TAMANO` (`tests/ciContract.test.js`), y el contract lo comprueba en las dos
-direcciones — un sexto por encima del límite sale en rojo, y una excepción cuyo fichero ya
-cabe también, para que la lista se vaya vaciando sola en vez de crecer en silencio. Los
-nombres no se cuentan aquí a propósito: una segunda lista en la guía sería otra cosa que se
-queda vieja sin que nadie lo note.
+Los límites de tamaño (`< 200` líneas por módulo nuevo frente a la lista legada `< 300` / `EXCEPCIONES_DE_TAMANO` en `tests/ciContract.test.js`, más extracción de clases base compartidas como `IndexControl` + `optionIndex.js`) se rigen por [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1.
 
 ## Consumo sin NTFS junctions
-
-La vía preferida hoy es **npm/pnpm**, no enlaces de directorio:
-
-- Proyectos del workspace pnpm: `"@abdsynths/shared": "workspace:*"` (como ya hace
-  `@abdsynths/midi-keyb` en ABDMS2000).
-- Proyectos fuera del workspace (ABDNeural/WebPilot): instalar con
-  `pnpm add @abdsynths/shared --workspace-root` no aplica; usar `file:../ABDShared`
-  en `dependencies`, o servir `components/` y `styles/` como recursos estáticos del host.
-  Los NTFS junctions de `docs/INTEGRATION_GUIDE.md` quedan como mecanismo legacy para
-  los proyectos que ya los usan; nada nuevo debe depender de ellos.
+> **SSOT:** usar `"@abdsynths/shared": "workspace:*"` o subpaquetes según [`MODULAR_PACKAGES_STANDARD.md`](../architecture/MODULAR_PACKAGES_STANDARD.md) (quedan obsoletos los NTFS junctions legacy).
 
 ## Auditoría de documentación (13 reglas)
 
@@ -1021,62 +934,14 @@ la raíz, así que no tendría ni un caso, y el código que no se puede activar 
 código que no está.
 
 ## AboutDialog — Diálogo transversal "About..." con AutoUpdater
-
-Modal universal para identidad del instrumento, versión, build y sincronización con el
-backend C++ `ABDShared::AutoUpdater` (o fallback a GitHub Releases en modo web/WASM).
-
-```js
-import { AboutDialog, createAboutDialog } from '@abdsynths/shared/components';
-
-const about = createAboutDialog({
-  appName: 'ABD CZ-101',
-  subtitle: 'Phase Distortion Synthesizer — Native / Web',
-  description: 'Authentic DSP hardware emulator and modern expanded engine.',
-  version: '1.0.0',
-  buildNumber: '20261012',
-  repo: 'ajabadia/ABDSynths',
-  getJuceBackend: () => window.getJuceBackend?.(),
-});
-
-about.open(triggerButton); // Foco atrapado, inert en fondo, restaura foco al cerrar
-about.close();
-about.checkForUpdates();    // Dispara verificación activa
-```
+> **SSOT:** opciones canónicas (`appName`, `subtitle`, `buildNumber`, `repo`, `getJuceBackend`), timeout e integración `AutoUpdater` en [`ABOUT_DIALOG.md`](ABOUT_DIALOG.md).
 
 ## SynthNavBar — Barra de Navegación y Menús Universal
-
-Barra superior con menús declarativos estilo DAW (File, Edit, Mode, View, Help),
-submenús en cascada (`▸`), checkmarks reactivos (`✓`), chips de atajos (`<kbd>`) y slots
-para marca, selectores centrales y acciones a la derecha.
-
-```js
-import { SynthNavBar, createSynthNavBar, DEFAULT_NAVBAR_MENUS } from '@abdsynths/shared/components';
-
-const navBar = createSynthNavBar({
-  container: document.getElementById('navbar-container'),
-  brand: {
-    title: 'ABD CZ-101',
-    subtitle: 'PHASE DISTORTION SYNTHESIZER',
-  },
-  menus: DEFAULT_NAVBAR_MENUS,
-  actions: {
-    loadBank: () => bankFileInput.click(),
-    saveBank: () => engine.saveBank(),
-    undo: () => undoManager.undo(),
-    redo: () => undoManager.redo(),
-  },
-  activeValues: {
-    theme: 'dark',
-    operationMode: 1,
-  },
-  // Auto-conexión: 'about' y 'checkForUpdates' abren AboutDialog de forma transparente
-  aboutDialog: about,
-});
-```
+> **SSOT:** API, responsive, overflow y opciones completas en [`SYNTH_NAVBAR.md`](SYNTH_NAVBAR.md).
 
 ## Añadir un control nuevo
 
-1. Crear `components/<nombre>.js` con el contrato de arriba (menos de 300 líneas).
+1. Crear `components/<nombre>.js` cumpliendo la política de tamaño (`< 200` líneas; véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1).
 2. Añadir su CSS a `styles/components/widgets.css` (o fichero propio si es grande).
 3. Exportarlo en `components/index.js` y añadir un renderer para su `CONTROL_KIND`
    en la skin `vector` (si no, `applySkin` lanza "no renderer for control kind").

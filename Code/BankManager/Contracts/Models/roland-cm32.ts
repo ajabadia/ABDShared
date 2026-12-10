@@ -27,7 +27,7 @@ function isCm32Dt1Frame(msg: Uint8Array): boolean {
   return msg.length >= 11 && msg[0] === 0xF0 && msg[1] === 0x41 && msg[3] === 0x16 && msg[4] === 0x12 && msg[msg.length - 1] === 0xF7;
 }
 
-function parseCm32Stream(data: Uint8Array): { rawData: Uint8Array; slot: number }[] {
+function parseCm32Stream(data: Uint8Array, acceptAllTouched = false): { rawData: Uint8Array; slot: number }[] {
   const msgs = splitSysexMessages(data).filter(isCm32Dt1Frame);
   if (msgs.length === 0) return [];
   const bank = new Uint8Array(CM32_BANK_CAPACITY * CM32_SLOT_STRIDE);
@@ -48,9 +48,10 @@ function parseCm32Stream(data: Uint8Array): { rawData: Uint8Array; slot: number 
       for (let i = 0; i < payload.length && off + i < CM32_SLOT_STRIDE; i++) { temp[off + i] = payload[i]; hasTemp = true; }
     }
   }
+  const singleOrExplicit = acceptAllTouched || msgs.length === 1;
   const res: { rawData: Uint8Array; slot: number }[] = [];
   for (let s = 0; s < CM32_BANK_CAPACITY; s++) {
-    if (touched[s] && (bank[s * CM32_SLOT_STRIDE + 12] & 0x0F) !== 0) {
+    if (touched[s] && (singleOrExplicit || (bank[s * CM32_SLOT_STRIDE + 12] & 0x0F) !== 0)) {
       res.push({ rawData: bank.slice(s * CM32_SLOT_STRIDE, s * CM32_SLOT_STRIDE + CM32_TIMBRE_SIZE), slot: s });
     }
   }
@@ -100,7 +101,7 @@ export const rolandCm32Contract: ModelContract = {
     body[0] = aa; body[1] = bb; body[2] = 0x00; body.set(payload, 3);
     return new Uint8Array([0xF0, 0x41, Math.max(0, channel - 1) & 0x0F, 0x16, 0x12, ...body, yamahaChecksum(body), 0xF7]);
   },
-  parsePatchSysEx: (sysex: Uint8Array) => parseCm32Stream(sysex)[0] ?? null,
+  parsePatchSysEx: (sysex: Uint8Array) => parseCm32Stream(sysex, true)[0] ?? null,
   buildDumpRequest: (slot: number | 'all', channel: number): Uint8Array => {
     const s = slot === 'all' ? 0 : Math.max(0, Math.min(CM32_BANK_CAPACITY - 1, slot));
     const aa = 0x08 + ((s * 2) >> 7), bb = (s * 2) & 0x7F;

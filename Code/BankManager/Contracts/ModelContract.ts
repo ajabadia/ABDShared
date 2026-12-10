@@ -65,12 +65,23 @@ export interface TransportChannel {
   audition?: boolean;
 }
 
+/** Posición de memoria o banco destino en el equipo hardware físico. */
+export interface HardwareMemoryTarget {
+  id: string;
+  label: string;
+  slotOffset: number;
+  slotCount: number;
+  writable?: boolean;
+}
+
 /** Extremo hardware: un equipo físico, por MIDI/SysEx. */
 export interface HardwareTransport extends TransportChannel {
   /** Volcado por lotes (`buildBulkSysEx`). */
   bulk?: boolean;
   /** Petición de volcado (`buildDumpRequest`). */
   dumpRequest?: boolean;
+  /** Bancos o posiciones de memoria física declaradas por el equipo. */
+  memoryTargets?: HardwareMemoryTarget[];
 }
 
 /** Extremo software: el synth que **hospeda** al Bank Manager, por el bridge. */

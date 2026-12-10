@@ -1,0 +1,63 @@
+name: Reusable Static QA and Property Fuzzing
+
+on:
+  workflow_call:
+    inputs:
+      webui-dir:
+        description: WebUI scripts/source directory to scan for XSS sinks.
+        required: false
+        type: string
+        default: 'WebUI/src'
+      repo-root:
+        description: Consumer repository root for line-limit audit.
+        required: false
+        type: string
+        default: '.'
+      fuzz-command:
+        description: Optional npm/node fuzzing script to execute.
+        required: false
+        type: string
+        default: ''
+      node-version:
+        description: Node.js version.
+        required: false
+        type: string
+        default: '20'
+
+jobs:
+  qa-and-fuzz:
+    name: Security Scan, Line Limits & Property Fuzzing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ABDShared sibling
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: _deps/ABDShared
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Run XSS static security scan
+        shell: bash
+        run: |
+          if [ -d "${{ inputs.webui-dir }}" ]; then
+            node _deps/ABDShared/Scripts/qa/security_scan.mjs --dir "${{ inputs.webui-dir }}"
+          else
+            echo "Skipping security_scan: '${{ inputs.webui-dir }}' not found."
+          fi
+
+      - name: Run file line-limit audit
+        shell: bash
+        run: |
+          python3 _deps/ABDShared/Scripts/hygiene/audit_line_limits.py --root "${{ inputs.repo-root }}"
+
+      - name: Run consumer property fuzzing suite (optional)
+        if: inputs.fuzz-command != ''
+        shell: bash
+        run: ${{ inputs.fuzz-command }}

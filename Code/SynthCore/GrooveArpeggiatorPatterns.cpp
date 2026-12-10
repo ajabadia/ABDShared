@@ -1,4 +1,5 @@
 #include "GrooveArpeggiator.h"
+#include "VirusArpPatterns.h"
 
 namespace abd::synth
 {
@@ -64,6 +65,48 @@ void GrooveArpeggiator::loadFactoryBeatPattern(int presetIdx0to7) noexcept
         steps_[i].velocityScale = (i % 4 == 0) ? 1.2f : ((i % 2 == 0) ? 0.95f : 0.78f);
         steps_[i].tie = (p == 4 && (i % 4 == 1));
     }
+}
+
+void GrooveArpeggiator::loadVirusPattern(int patternIdx0to63) noexcept
+{
+    resetPatternSteps();
+    const VirusArpPatternView pat = VirusArpPatterns::getPattern(patternIdx0to63);
+    if (pat.steps == nullptr || pat.stepCount <= 0)
+    {
+        patternLength_ = 8;
+        return;
+    }
+
+    int cursor = 0;
+    for (int s = 0; s < pat.stepCount && cursor < kMaxPatternSteps; ++s)
+    {
+        const VirusArpStep& vs = pat.steps[s];
+        const int dur = std::max(1, static_cast<int>(vs.duration16ths));
+        const float velScale = std::clamp(static_cast<float>(vs.velocity) / 100.0f, 0.2f, 1.5f);
+        const float firstGate = std::clamp(static_cast<float>(vs.gateQ4) / 16.0f, 0.1f, 1.0f);
+
+        steps_[cursor].active = true;
+        steps_[cursor].tie = false;
+        steps_[cursor].velocityScale = velScale;
+        steps_[cursor].gateScale = firstGate;
+        steps_[cursor].transposeSt = 0;
+        ++cursor;
+
+        for (int k = 1; k < dur && cursor < kMaxPatternSteps; ++k)
+        {
+            const int remQ4 = static_cast<int>(vs.gateQ4) - k * 16;
+            const bool held = remQ4 > 0;
+            steps_[cursor].active = held;
+            steps_[cursor].tie = held;
+            steps_[cursor].velocityScale = velScale;
+            steps_[cursor].gateScale = held ? std::clamp(static_cast<float>(remQ4) / 16.0f, 0.1f, 1.0f) : 1.0f;
+            steps_[cursor].transposeSt = 0;
+            ++cursor;
+        }
+    }
+
+    patternLength_ = std::clamp(cursor, 1, kMaxPatternSteps);
+    stepMaskEnabled_ = true;
 }
 
 int GrooveArpeggiator::selectStepNotes(int* outNotes, int maxNotes) noexcept

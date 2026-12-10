@@ -11,6 +11,7 @@ import rolandMc303Json from '../../../../Contracts/roland_mc303.json';
 import rolandD2Json from '../../../../Contracts/roland_d2.json';
 import rolandSc55Json from '../../../../Contracts/roland_sc55.json';
 import abdMcx0xJson from '../../../../Contracts/abd_mcx0x.json';
+import accessVirusBcJson from '../../../../Contracts/access_virus_bc.json';
 
 export interface JsonControlSpec {
   index?: number; name: string; semanticRole?: string; defaultVal?: number;
@@ -148,7 +149,7 @@ export function hydrateHardwareProfileContract(profile: JsonProfileContract): Mo
   const contract: ModelContract = {
     modelId, displayName: profile.displayName,
     manufacturer: profile.midiIdentification?.manufacturer ?? profile.brand ?? 'Generic',
-    icon: profile.brandLogo, thumbnail: profile.modelImage,
+    icon: profile.brandLogo, thumbnail: (profile.modelImage || '').split('/').pop() || 'placeholder-synth.svg',
     bankCapacity: bm.bankCapacity, banksCount: bm.banksCount, programsPerBank: bm.programsPerBank,
     getProgramAddress: (idx: number): string => bm.banksCount === 1
       ? `${idx + 1}` : `${Math.floor(idx / bm.programsPerBank) + 1}.${String((idx % bm.programsPerBank) + 1).padStart(3, '0')}`,
@@ -188,7 +189,7 @@ export function hydrateHardwareProfileContract(profile: JsonProfileContract): Mo
   return contract;
 }
 
-export const jsonProfileCatalog: JsonProfileContract[] = [bossDr5Json, rolandMc303Json, rolandD2Json, rolandSc55Json, abdMcx0xJson] as JsonProfileContract[];
+export const jsonProfileCatalog: JsonProfileContract[] = [bossDr5Json, rolandMc303Json, rolandD2Json, rolandSc55Json, abdMcx0xJson, accessVirusBcJson] as JsonProfileContract[];
 export const jsonProfileByModelId = new Map<string, JsonProfileContract>(jsonProfileCatalog.map(p => [resolveCanonicalModelId(p), p]));
 export const allJsonHydratedContracts: ModelContract[] = jsonProfileCatalog.map(hydrateHardwareProfileContract);
 export const hydratedContractMap = new Map<string, ModelContract>(allJsonHydratedContracts.map(c => [c.modelId, c]));

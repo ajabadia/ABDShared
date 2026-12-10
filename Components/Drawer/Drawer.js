@@ -1,21 +1,25 @@
 /**
- * createDrawer — cajón lateral deslizante de la familia ABD (paquete compartido).
+ * createDrawer — cajon lateral deslizante de la familia ABD (WebFrame v2).
  */
 
 import { createOverlayFocus } from '../OverlayFocus/index.js';
+import { registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
 import { buildDrawerDom } from './drawerDom.js';
 
 const OPEN_CLASS = 'drawer--open';
 const BACKDROP_CLASS = 'drawer-backdrop--visible';
+const DRAWER_Z_INDEX = '80';
 
 export function createDrawer({
-  id,
+  id = 'abd-drawer',
   title = '',
   badge = '',
   closeLabel = 'Cerrar (Esc)',
+  side = 'right',
+  closeOnEsc = true,
   onOpen = null,
   onClose = null,
-}) {
+} = {}) {
   const {
     backdrop,
     element,
@@ -24,7 +28,7 @@ export function createDrawer({
     titleElement,
     closeButton,
     body,
-  } = buildDrawerDom({ id, title, badge, closeLabel });
+  } = buildDrawerDom({ id, title, badge, closeLabel, side });
 
   let open = false;
   let destroyed = false;
@@ -33,16 +37,15 @@ export function createDrawer({
     root: element,
     body,
     isClosed: () => !open,
-    onEscape: () => closeDrawer(),
+    onEscape: null,
   });
 
-  closeButton.addEventListener('click', () => closeDrawer());
-  backdrop.addEventListener('click', () => closeDrawer());
-  focus.attach();
+  let unregisterEscape = null;
 
   function closeDrawer() {
     if (destroyed || !open) return;
     open = false;
+    element.removeAttribute('open');
     element.classList.remove(OPEN_CLASS);
     backdrop.classList.remove(BACKDROP_CLASS);
     focus.restoreFocus();
@@ -54,11 +57,20 @@ export function createDrawer({
     if (destroyed || open) return;
     focus.rememberTrigger();
     open = true;
+    if (!element.style.zIndex) element.style.zIndex = DRAWER_Z_INDEX;
+    element.setAttribute('open', '');
     element.classList.add(OPEN_CLASS);
     focus.releaseInert();
     backdrop.classList.add(BACKDROP_CLASS);
     onOpen?.(api);
     focus.focusFirst();
+  }
+
+  closeButton.addEventListener('click', () => closeDrawer());
+  backdrop.addEventListener('click', () => closeDrawer());
+  focus.attach();
+  if (closeOnEsc !== false) {
+    unregisterEscape = registerFloatingDialog(element, () => closeDrawer());
   }
 
   document.body.append(backdrop, element);
@@ -83,6 +95,8 @@ export function createDrawer({
     },
     destroy() {
       destroyed = true;
+      unregisterEscape?.();
+      unregisterEscape = null;
       focus.detach();
       backdrop.remove();
       element.remove();

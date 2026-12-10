@@ -2,7 +2,7 @@
 
 > **Alcance y estado (2026-11-08).** Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en `master`. El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.1 (**criterio 16** de la matriz comparativa); aquí se registra el criterio vigente, cómo lo aplica el workflow y el procedimiento de merge, para que ambos no se separen.
 
-Los workflows no viven en este repositorio: el estándar es transversal, la ejecución es por proyecto (`ABDAxionikVS/.github/workflows/pluginval.yml`).
+Los workflows no viven en este repositorio: el estándar es transversal, la ejecución es por proyecto (`ABDAxionikVS/.github/workflows/pluginval.yml`). La taxonomía canónica de CI comprende **8 jobs**: `schema-validation` (JSON vs gen), `registry-generation` (idempotencia), `vitest` (WebUI), `cpp-unit-tests` (headless + C++), `wasm-build` (`emcmake` + `AudioWorklet`), `pluginval` (strictness 10), `allocation-audit` (`0 allocs` en RT audio) y `security-scan` (XSS/sanitización).
 
 ---
 
@@ -26,6 +26,28 @@ pluginval.exe --strictness-level 10 --skip-gui-tests --timeout-ms 120000 --outpu
 **Cuándo se ejecuta.** En cada push a `master`, en cada pull request y a mano (`workflow_dispatch`).
 
 **Antecedente en verde.** El run `42424775480` de GitHub Actions sobre `ABDAxionikVS` terminó en `SUCCESS`, según recoge `CALIDAD_Y_ESTANDARES_VST3.md` §10; su fecha no consta en esa fuente y por eso no se fija aquí.
+
+### 1.1 Matriz de Tests, Benchmarks y Presupuesto Pre-Release
+
+Todo sintetizador / plugin debe cubrir antes de release:
+- **Tests C++ headless:** extremos (`0.0`, `0.5`, `1.0`), tamaños de bloque variables (`32..4096` muestras), tolerancia multi-instancia (`8+` instancias simultáneas), `0` muestras no finitas y conversión/roundtrip de contratos.
+- **Benchmarks RT:** `< 50 %` del presupuesto de tiempo real de bloque y **`0` asignaciones en heap** (`operator new` auditado en CI).
+- **Tiempo de arranque (cold-scan):** carga e instanciación en DAW `< 1.5 s`.
+- **Tests WebUI (Vitest):** fuzzing de controles, i18n, a11y, contratos JSON y puente.
+
+### 1.2 Secuencia Local Estándar de Verificación Pre-Release (6 Pasos)
+1. Validar contratos y registro: `npm run check:registry` (o `Contracts.test.js`).
+2. Ejecutar suite web y bundle de producción: `npm test` y `npx vite build`.
+3. Compilar WASM y nativo: `wasm\build_wasm.bat` y `build.bat` (Release).
+4. Ejecutar tests unitarios C++ (`ctest --output-on-failure`).
+5. Ejecutar benchmarks de tiempo real (`*_Benchmarks`, verificando `0 allocs`).
+6. Validar artefacto VST3: `pluginval.exe --strictness-level 10 --skip-gui-tests --validate-in-process --random-seed 42 --output-dir reports --validate "<ruta>.vst3"`.
+
+### 1.3 Reglas de Higiene en Tests y Guardas de CI
+- **Código muerto y tests rotos:** no dejar funciones/cabeceras/archivos huérfanos en el repo ni mantener tests rotos marcados en rojo: se corrigen o eliminan en el mismo cambio junto con su código.
+- **Pruebas independientes del directorio de trabajo (CWD):** validar desde al menos dos CWDs distintos resolviendo rutas mediante jerarquía explícita (`env` -> ruta relativa al ejecutable -> fallback CWD).
+- **Allowlists por migración:** mantener allowlists separadas por dominio y podarlas conforme avanzan las migraciones (nunca reciclar una allowlist obsoleta para ocultar deuda nueva).
+- **Guardas verificadas contra falsos negativos:** exigir `scanned > 0` al recorrer árboles de archivos, normalizar separadores de ruta (`/` vs `\`) y comprobar que la guarda realmente falla si se inyecta una regresión sintética. Auditar helpers existentes antes de diseñar utilidades nuevas.
 
 ---
 
@@ -102,6 +124,10 @@ git diff --stat <commit-antiguo> <replay>        # vacío: los commits reaplicad
 ### 3.6 Nada se publica sin autorización
 
 Reescribir historial, hacer `push`, borrar ramas remotas o forzar `origin` son operaciones externas: se hacen cuando se piden, y el resultado declarado es el que se ha comprobado (`git rev-parse`, `git diff`, `git status`), no el que se esperaba.
+
+**Disparadores y checklist previo a commit (`git tag -a` en releases):**
+- Ejecutar commit al cerrar una fase probada, tras arreglar un bug verificado o antes de un refactor grande; en hitos/releases etiquetar con `git tag -a vX.Y.Z -m "..."`.
+- Antes de cada commit: (1) builds nativo + WASM + Vite en verde, (2) 0 archivos temporales o basura en staging, (3) 0 secretos/claves o `DBG` activos, (4) mensaje Conventional Commit claro y verificado con `git status`.
 
 ### 3.7 El CI no debe duplicar trabajo
 

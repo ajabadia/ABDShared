@@ -1,0 +1,40 @@
+/* ============================================================================
+ * ABDShared — Master Control Skins & Shared Component Styles (100% DRY)
+ * Single entry point for every synth WebUI consuming @abdsynths/shared.
+ * ============================================================================ */
+@import './tokens.css';
+
+/* Core UI & Controls */
+@import './components/panels.css';
+@import './components/buttons.css';
+@import './components/controls.css';
+@import './components/skins-junio.css';
+@import './components/unit-kit.css';
+@import './components/unit-kit-controls.css';
+@import './components/unit-kit-tooltip.css';
+@import './components/navbar.css';
+@import './components/widgets.css';
+@import './components/kbd-buttons.css';
+@import './components/keyboard.css';
+@import './components/wheels.css';
+@import './components/lcd.css';
+@import './components/scope.css';
+@import './components/step-matrix.css';
+@import './components/step-button-strip.css';
+@import './components/compact-stereo-vu.css';
+@import './components/compact-transport-bar.css';
+@import './components/compact-transport-navbar.css';
+
+/* Modals & Managers */
+@import './components/modal-dialog.css';
+@import './components/modals.css';
+@import './components/about-dialog.css';
+@import './components/bank-manager.css';
+@import './components/mod-matrix.css';
+@import './components/midi-learn.css';
+@import './components/groove-arpeggiator-modal.css';
+@import './components/control-sequencer-modal.css';
+@import './components/chord-modal.css';
+@import './components/fx.css';
+@import './components/fx-faceplates.css';
+@import './components/fx-picker.css';

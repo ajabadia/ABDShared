@@ -1,6 +1,9 @@
-# Guía de problemas a evitar — ABDAudioLab
+# Registro Histórico y Post-Mortem — DSP & Thread Safety (`ABDAudioLab`)
 
-Lecciones aprendidas del audit de calidad del código. Ordenada por impacto real observado.
+> **Tipo:** registro histórico / post-mortem (**no normativo**; estado consolidado el `2026-12-09`)  
+> **SSOT normativo:** toda regla vigente derivada de estos incidentes vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §1–§2 y [`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md) §1.3.
+
+Lecciones aprendidas e incidentes reales del audit de calidad del código, ordenados por impacto observado.
 
 ---
 

@@ -32,7 +32,13 @@ export { PerformanceDeck } from './PerformanceDeck/performanceDeck.js';
 
 // Gesto de automatización de un control arrastrable, con el puente del host
 // inyectado: el mismo cableado para todos los sintetizadores.
-export { gestureFor, gestureForGroup, createParamGestures } from './paramGesture.js';
+export { createGestureTracker, gestureFor, gestureForGroup, createParamGestures } from './paramGesture.js';
+export { createNoticeLog, createNoticeService } from './NoticeService/index.js';
+export { createGlobalSettingsModal } from './AudioMidiSettings/GlobalSettingsModal.js';
+export { ThemeManager, createThemeManager } from './Theme/ThemeManager.js';
+export { SavePresetModal, createSavePresetModal } from './bank/savePresetModal.js';
+export { filterWavetableCatalog, createWavetableBrowserModal } from './WavetableBrowser/index.js';
+export { computeDeltaDb, createCalibrationSession } from './CalibrationLab/index.js';
 export { ThemeSwitcher } from './themeSwitcher.js';
 export { THEME_FAMILIES, getThemeFamily, listThemeIds } from './Theme/themeCatalog.js';
 export { computeFit, mountFitStage } from './fitStage.js';
@@ -73,7 +79,6 @@ export { createDisplayStateBus, formatDisplayLines } from './LcdDisplay/displayS
 export { mountUniversalLcd } from './LcdDisplay/universalLcd.js';
 export { buildS950Catalogue, formatS950Name, isS950Bipolar, S950_ENCODINGS, S950_GROUPS } from './s950PatchFields.js';
 export { buildS950Calibration, s950AxisFor, s950Coverage, S950_UNITS } from './s950Calibration.js';
-export { enhanceRangeInputs, destroyEnhancedRangeInputs } from '../Utils/index.js';
 export { WAVE_ICONS, FILTER_ICONS, CONTROL_ICONS, FLAG_ICONS } from './icons.js';
 export { SevenSegmentDisplay } from './sevenSegmentDisplay.js';
 export { SilverFilmstripKnob } from './silverFilmstripKnob.js';
@@ -87,20 +92,6 @@ export { announceMovement, announceSettled, createContinuousNotices } from './co
 // Contrato compartido de TEXTOS DE LCD: el aviso se compone una vez y todos los
 // consumidores (menu, panel, drawer, bridge) pintan el mismo builder.
 export { buildWriteCompletedNotice } from './lcdNotices.js';
-
-// Temas de los modulos de efecto del rack FX: el tema va por FAMILIA
-// (reverb, tape, space...) y no por efecto, porque hay 57 ids y once
-// familias. El aspecto de verdad esta en styles/components/fx.css y un
-// test ata las dos mitades para que no se separen.
-export {
-  FX_THEME_TOKENS,
-  registerFxTheme,
-  getFxTheme,
-  getNeutralFxTheme,
-  fxThemeNames,
-  fxThemeStyle,
-  buildFxThemeIndex,
-} from './fxTheme.js';
 
 // Inspector de tramas SysEx en vivo (reactivo, diff A/B, exportador .syx)
 export {
@@ -116,7 +107,7 @@ export {
 export {
   AboutDialog,
   createAboutDialog,
-} from './aboutDialog.js';
+} from './AboutDialog/index.js';
 
 // Barra de navegación superior universal con menús declarativos y atajos
 export {
@@ -125,8 +116,10 @@ export {
   DEFAULT_NAVBAR_MENUS,
   isItemChecked,
   renderMenuItemHtml,
+  attachNavRightOverflow,
   SysExIcon,
 } from './synthNavBar.js';
+export { HistoryManager, createHistoryManager } from '../Utils/HistoryManager.js';
 
 // Medición de señal VU y analizador espectral logarítmico (ABDAudioLab / ABDScope)
 export { StereoVuMeter } from './stereoVuMeter.js';
@@ -136,11 +129,11 @@ export { SpectrumPlotter } from './spectrumPlotter.js';
 // que le da el host o, si no hay, una onda cuadrada sintetica de idle. El
 // scope completo es '@abdsynths/shared/scope'; el analisis espectral, arriba.
 export { MiniWaveScope } from './Scope/miniWaveScope.js';
-export { HardwareRoutingDiagram } from './hardwareRoutingDiagram.js';
 export { StudioTopology } from './studioTopology.js';
 export {
   PatchCableManager,
   JackRegistry,
+  createPortJack,
   createPortSocket,
   createUnitRackShell,
 } from './PatchCables/index.js';
@@ -167,6 +160,13 @@ export {
   isDiscreteTriggerSourceType,
   attachMidiLearnUI,
   createMidiLearnDrawerContent,
+  parseMidiLearnCatalogJson,
+  matchProfileByDeviceId,
+  matchProfileByPortName,
+  matchProfileByIdentityReply,
+  createMidiLearnAutoDetector,
+  mergeMidiLearnMappings,
+  createMidiLearnPersistence,
 } from './midiLearn.js';
 
 // Motor universal reactivo de Internacionalización (i18n)
@@ -178,7 +178,7 @@ export { GlobalLfoModal, GLOBAL_LFO_WAVES, LFO_SYNC_DIVISIONS, GLOBAL_LFO1_TARGE
 export { PianoRollModal } from './PianoRoll/pianoRollModal.js';
 export { MpcPadModal } from './Pads/MpcPadModal.js';
 export { GrooveArpeggiatorModal } from './Arpeggiator/GrooveArpeggiatorModal.js';
-export { ARP_MOTIFS, ARP_RATES, ARP_CLOCK_DIVIDERS, ARP_VEL_GATE_MODES, ARP_PATTERNS, ARP_LATCH_MODES, DEFAULT_ARP_STATE, createDefaultArpSteps } from './Arpeggiator/grooveArpeggiatorContract.js';
+export { ARP_MOTIFS, ARP_RATES, ARP_SYNC_RATES_16, ARP_CLOCK_DIVIDERS, ARP_VEL_GATE_MODES, ARP_PATTERNS, ARP_VIRUS_PATTERNS, ARP_LATCH_MODES, DEFAULT_ARP_STATE, createDefaultArpSteps } from './Arpeggiator/grooveArpeggiatorContract.js';
 export * from './ControlSequencer/index.js';
 export * from './ChordMemory/index.js';
 export { GrooveShuffleModal } from './GrooveShuffle/grooveShuffleModal.js';
@@ -198,4 +198,19 @@ export * from './FxFaceplates/index.js';
 export * from './MidiFaceplates/index.js';
 export * from './WebFrame/index.js';
 export * from './BankManager/index.js';
+export { renderModulationArcSvg, createModulationRingsController } from './Controls/ModulationRings.js';
+export { attachHoldRepeat } from './Controls/HoldRepeat.js';
+export { createMidiActivityLed } from './Controls/MidiActivityLed.js';
+export { normalizeMsegNodes, evaluateMseg, sampleMsegPolyline, validateMsegLoop } from './Controls/msegCurve.js';
+export { createMsegEditor } from './Controls/msegEditor.js';
+export { createRackZoomController } from './PatchCables/rackZoom.js';
+export { computeMinimapLayout, createRackMinimap } from './PatchCables/rackMinimap.js';
+export {
+  rectIntersectsRect,
+  segmentIntersectsRect,
+  polylineIntersectsRect,
+  createRackSelectionController,
+} from './PatchCables/rackSelection.js';
+export { formatSignalProbeReadout, createSignalProbeTooltip } from './UnitKit/signalProbeTooltip.js';
+export { openRecordWavModal } from './RecordWavModal.js';
 

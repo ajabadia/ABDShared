@@ -1,14 +1,15 @@
 const CLOSE_SVG = '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/></svg>';
 
-export function buildDrawerDom({ id, title, badge, closeLabel }) {
+export function buildDrawerDom({ id, title, badge, closeLabel, side = 'right' }) {
   const backdrop = document.createElement('div');
   backdrop.className = 'drawer-backdrop';
   backdrop.dataset.drawerBackdrop = id;
 
   const element = document.createElement('aside');
-  element.className = 'drawer';
+  element.className = side === 'left' ? 'drawer drawer--left' : 'drawer';
   element.id = id;
   element.dataset.drawer = id;
+  element.dataset.drawerSide = side === 'left' ? 'left' : 'right';
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-modal', 'true');
   element.setAttribute('aria-label', title);

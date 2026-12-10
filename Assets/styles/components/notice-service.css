@@ -1,0 +1,79 @@
+/**
+ * @file notice-service.css
+ * @brief Tokenized accessible toast/notice stack & session log styles for ABDSynths WebUIs.
+ */
+
+.abd-notices {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-10, 20px);
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 6px);
+  max-width: min(560px, 90vw);
+  pointer-events: none;
+  font-family: var(--font-sans, sans-serif);
+}
+
+.abd-notice {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4, 8px);
+  padding: var(--space-4, 8px) var(--space-6, 12px);
+  border-radius: var(--radius-md, 6px);
+  background: var(--abd-notice-bg, var(--color-panel-surface-elevated));
+  color: var(--abd-notice-text, var(--color-text-main));
+  border: 1px solid var(--abd-notice-border, var(--color-panel-border));
+  box-shadow: var(--shadow-lg, 0 8px 24px rgba(0, 0, 0, 0.35));
+  font-size: var(--text-lg, 12px);
+  line-height: 1.4;
+}
+
+.abd-notice--info {
+  border-left: 3px solid var(--abd-accent, var(--color-accent));
+}
+
+.abd-notice--success {
+  border-left: 3px solid var(--abd-success, var(--color-lcd-text));
+}
+
+.abd-notice--warning {
+  border-left: 3px solid var(--abd-warning, var(--color-warning));
+}
+
+.abd-notice--error {
+  border-left: 3px solid var(--abd-danger, var(--color-danger));
+}
+
+.abd-notice__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.abd-notice__detail {
+  margin: var(--space-2, 4px) 0 0;
+  padding-left: var(--space-8, 16px);
+  max-height: 120px;
+  overflow: auto;
+  font-size: var(--text-base, 11px);
+  color: var(--color-text-muted);
+}
+
+.abd-notice__action,
+.abd-notice__close {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm, 4px);
+  padding: var(--space-1, 2px) var(--space-3, 6px);
+  font-size: var(--text-base, 11px);
+  cursor: pointer;
+}
+
+.abd-notice__action:hover,
+.abd-notice__close:hover {
+  border-color: var(--color-panel-border-strong);
+}

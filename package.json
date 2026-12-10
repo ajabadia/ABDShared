@@ -24,6 +24,10 @@
       "default": "./Contracts/hardwareIdentityCatalog.js"
     },
     "./contracts/*": "./Contracts/*",
+    "./bank-manager-contracts": "./Code/BankManager/Contracts/index.ts",
+    "./bank-manager-contracts/*": "./Code/BankManager/Contracts/*",
+    "./bank-manager-core": "./Code/BankManager/Core/index.js",
+    "./bank-manager-core/*": "./Code/BankManager/Core/*",
     "./components": {
       "types": "./Components/index.d.ts",
       "default": "./Components/index.js"
@@ -60,6 +64,11 @@
       "types": "./Components/midiLearn.d.ts",
       "default": "./Components/midiLearn.js"
     },
+    "./components/notice-service": {
+      "types": "./Components/NoticeService/index.d.ts",
+      "default": "./Components/NoticeService/index.js"
+    },
+    "./components/wavetable-browser": "./Components/WavetableBrowser/index.js",
     "./components/i18n.js": {
       "types": "./Components/i18n.d.ts",
       "default": "./Components/i18n.js"
@@ -109,6 +118,14 @@
     "./utils": {
       "types": "./Utils/index.d.ts",
       "default": "./Utils/index.js"
+    },
+    "./utils/hardware-sync": {
+      "types": "./Utils/HardwareSync/index.d.ts",
+      "default": "./Utils/HardwareSync/index.js"
+    },
+    "./utils/midi": {
+      "types": "./Utils/Midi/index.d.ts",
+      "default": "./Utils/Midi/index.js"
     },
     "./utils/*": "./Utils/*",
     "./visualizers/*": "./Code/visualizers/*",

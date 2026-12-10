@@ -160,6 +160,7 @@ export const SHARED_EN = {
   },
 
   aboutDialog: {
+    badge: 'ABOUT',
     versionLabel: 'Version:',
     buildPrefix: 'Build #',
     checkForUpdates: 'CHECK FOR UPDATES',
@@ -170,6 +171,8 @@ export const SHARED_EN = {
     upToDate: 'You are running the latest version.',
     updateCheckFailed: 'Could not check for updates. Check your connection and retry.',
     updateCheckTimeout: 'The update check timed out. Check your connection and retry.',
+    updateCheckRateLimited: 'GitHub rate limit reached. Try again later.',
+    updateCheckNotFound: 'No published releases found for this repository.',
     retryCheck: 'RETRY',
     close: 'CLOSE',
   },

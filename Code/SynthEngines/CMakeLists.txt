@@ -559,6 +559,53 @@ target_link_libraries(ABDShared_MinMgSynth PUBLIC
 )
 
 # ==============================================================================
+# ABDMikroVius — Polyphonic VA & Wavetable Engine (mikrovius_synth)
+# ==============================================================================
+add_library(ABDShared_MikroViusSynth STATIC
+    MikroVius/MikroViusPatch.cpp
+    MikroVius/MikroViusFactoryPresets.cpp
+    MikroVius/MikroViusPatchJson.cpp
+    MikroVius/MikroViusSysEx.cpp
+    MikroVius/MikroViusTables.cpp
+    MikroVius/MikroViusTablesWaves.cpp
+    MikroVius/MikroViusVoice.cpp
+    MikroVius/MikroViusVoiceMod.cpp
+    MikroVius/MikroViusVoiceRender.cpp
+    MikroVius/MikroViusFx.cpp
+    MikroVius/MikroViusFxSpace.cpp
+    MikroVius/MikroViusCore.cpp
+    MikroVius/MikroViusCoreNotes.cpp
+    MikroVius/MikroViusSoundEngine.cpp
+)
+add_library(ABDShared::MikroViusSynth ALIAS ABDShared_MikroViusSynth)
+add_library(abd_mikrovius_synth ALIAS ABDShared_MikroViusSynth)
+
+target_sources(ABDShared_MikroViusSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusPatch.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusParamMapper.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusSysEx.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusTables.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusVoice.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusVoiceInternal.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusFx.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusFxInternal.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusCore.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusSoundEngine.h
+)
+target_include_directories(ABDShared_MikroViusSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/MikroVius"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_MikroViusSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_MikroViusSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::DspEffects
+)
+
+# ==============================================================================
 # TrDrums — TR-808 / TR-909 / TR Digital drum machines
 #   tr808_synth, tr909_synth, tr_digital_synth en una sola libreria
 # ==============================================================================

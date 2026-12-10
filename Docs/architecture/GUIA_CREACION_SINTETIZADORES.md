@@ -2,7 +2,8 @@
 
 > **Tipo:** Blueprint y estándar de ingeniería  
 > **Alcance:** Creación de nuevos sintetizadores, motores embebibles, efectos y aplicaciones de audio en la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-12-01` — actualizado con arquitectura compositiva Dual-Kit, frontales declarativos `UnitKit`/`Shells`, núcleo DSP puro desacoplado de JUCE y portabilidad multi-plataforma Desktop/WASM/Raspberry Pi/MCU)  
+> **Estado:** 🟡 Vigente con sección legacy deprecada (`2026-12-08` — **JUCE está formalmente deprecado por [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)**)  
+> **⚠️ Nota obligatoria sobre wrappers (2026-12-08):** Para todo sintetizador nuevo o migración `dry/`, queda **prohibido usar plantillas de `juce_*` / `APVTS` / `juce_add_plugin`**. El estándar vigente es [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) + [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](../integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) (`ABDShared::PluginWrapper`: `CLAP` + `clap-wrapper` VST3/AUv2 + `CHOC WebView`/`choc::json` + `miniaudio` + `libremidi`). Las menciones a JUCE en §§2–11 de este documento permanecen solo como referencia de productos heredados anteriores a `2026-12-08`.
 > **Purpose:** A comprehensive, reusable guide for creating new virtual synthesizers and audio applications in the ABD family (`ABDSynths`). Derived from hard-won lessons across **ABDMS2000**, **ABDEep**, **ABDCZ101**, **ABDJUNiO601**, **ABDAxionikVS**, **ABDNeural**, **ABDMCS48SE**, and **ABDMCX0X**, and standardized around the shared C++20 DSP modules and `UnitKit` WebUI architecture in `ABDShared`.
 
 ---
@@ -53,7 +54,8 @@ The agent will read the full document and apply its architecture patterns, anti-
 | §10 QA & Testing | Setting up test suites |
 | §12 Release Checklist | Pre-release validation |
 | §13 Anti-Patterns | Avoiding known bugs from ABDEep/ABDCZ101/ABDMS2000 |
-| Appendix D | Implementing CZ-101 Phase Distortion synthesis |
+| Appendix D (CZ-101) | [CZ101_PD_SYSEX_REFERENCE.md](../projects/ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md) |
+| Appendix D (Audio Fallback) | Audio fallback & fault isolation (reubicado a propietarios §14 / `PLUGIN_WRAPPER` / `DIAGNOSTIC_PROBE`) |
 
 ---
 
@@ -255,61 +257,7 @@ npm run generate && build.bat
 
 ### 0.7 Git Commit Rules
 
-**Every phase must be committed to GitHub when tests pass.** This creates a recoverable history and enables code review.
-
-#### Commit Convention
-
-```
-<type>(<scope>): <description>
-
-[optional body]
-
-[optional footer]
-```
-
-| Type | When to Use |
-|---|---|
-| `feat` | New feature (new oscillator, new panel, new SysEx command) |
-| `fix` | Bug fix (wrong param ID, audio artifact, crash) |
-| `refactor` | Code restructure (no behavior change) |
-| `test` | Adding or updating tests |
-| `docs` | Documentation only (README, HANDOFF, CHANGELOG) |
-| `chore` | Build config, CI, dependency updates |
-
-#### Examples
-
-```bash
-feat(osc): add PolyBLEP sawtooth with anti-aliasing
-feat(filter): implement TPT/ZDF 4-pole lowpass with resonance compensation
-feat(sysex): implement 7-to-8 bit Korg codec with roundtrip test
-feat(webui): add registry-driven panel factory with RotaryKnob
-feat(wasm): compile DSP engine to WebAssembly with AudioWorklet
-fix(filter): correct self-oscillation threshold at high sample rates
-test(sysex): add roundtrip encode/decode test for all 128 patches
-docs: update HANDOFF.md with Phase 1 DSP architecture decisions
-chore(ci): add pluginval job to GitHub Actions pipeline
-```
-
-#### When to Commit
-
-| Trigger | Action |
-|---|---|
-| **All tests pass** | `git add -A && git commit` with descriptive message |
-| **Phase complete** | Commit + push to `main` or `develop` branch |
-| **Pre-release** | Tag: `git tag -a v1.0.0 -m "Initial release"` |
-| **Bug fix** | Commit fix + regression test together |
-
-#### Commit Checklist
-
-Before every commit:
-- [ ] All C++ tests pass (`cmake --build build --target ABD<SYNTH>_Tests && build/...Tests`)
-- [ ] All WebUI tests pass (`npm test`)
-- [ ] No compilation errors or warnings
-- [ ] New/modified tests included in the commit
-- [ ] HANDOFF.md updated (if phase completed)
-- [ ] ROADMAP.md updated (if phase completed)
-
-> **Never commit broken code.** If tests fail, fix them before committing. The commit history is the project's safety net.
+> **SSOT:** las convenciones de commit (`<type>(<scope>): <desc>`), historial lineal, etiquetas de release (`git tag -a`) y checklist previo a commit viven en [`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md) §3.
 
 ### 0.8 Test Creation Requirements
 
@@ -348,12 +296,7 @@ WebUI/tests/                     # JavaScript tests (Vitest)
 | **Phase 5** | Sample rate resilience, buffer size variance | Full test suite regression |
 
 #### Reglas para Tests
-
-- **Autocontenidos:** Sin rutas hardcodeadas a directorios externos (`C:/Users/...`, etc.). Usar fixtures locales en `tests/fixtures/` o mocks deterministas.
-- **Sin skips silenciosos:** Si un test requiere un recurso opcional, debe fallar con mensaje claro o generar su propio fixture. Prohibido `skip`/`xit` encubierto por "archivo no encontrado".
-- **Sin telemetría falsa:** Los tests de telemetría deben verificar valores reales o marcar explícitamente como estimados.
-- **Centralización de índices:** Al testear mapeos de parámetros, usar las constantes centralizadas (`*ParamIndices`) en lugar de números mágicos.
-- **Rutas únicas de parámetros:** Validar que no existan rutas duales ambiguas; si las hay, testear la precedencia.
+Véase [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §1.1 y [`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md) §1.3 (tests autocontenidos, 0 skips silenciosos, sin telemetría falsa y 2 CWDs).
 
 #### Test Patterns
 
@@ -623,28 +566,7 @@ ABD<SYNTH_NAME>/
 
 ### 2.2 Binary Data Embedding (CMake)
 
-JUCE uses `juce_add_binary_data()` to embed assets at compile time. Most projects need **two** separate binary data targets:
-
-```cmake
-# 1. WebUI assets (HTML, CSS, JS, images)
-juce_add_binary_data(WebUIAssets
-    HEADER_NAME "WebUIAssets.h"
-    NAMESPACE "WebUIAssets"
-    SOURCES ${WEBUI_ASSETS}
-)
-
-# 2. DSP-specific binary data (wavetable ROMs, preset banks, etc.)
-juce_add_binary_data(DWGSBinary
-    HEADER_NAME "DWGSBinary.h"
-    NAMESPACE "DWGSBinary"
-    SOURCES
-        "DOCS/DW-8000/DW-8000_All.m1"
-        "DOCS/AKWF/AKWF_0001-0100.m1"
-        # ... more ROM files
-)
-```
-
-> **Why two targets?** WebUI assets change frequently (hot-reload in dev). Wavetable ROMs are static. Separate targets avoid re-embedding everything when only the UI changes.
+> **SSOT:** en proyectos `PluginWrapper` (`ADR-010`), los recursos WebUI se incrustan con `embed_resources.py` mediante `abd_add_synth_plugin(...)` ([`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) y [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](../integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md)). Mantener objetivos separados entre assets WebUI (frecuentes) y tablas ROM DSP estáticas evita re-embebidos innecesarios.
 
 ### 2.3 Build Version Generation
 
@@ -659,82 +581,15 @@ node Scripts/build_webui.js
 
 Both files contain: `version`, `buildNumber` (YYYY.MM.DD.HHMM), `buildTimestamp` (ISO 8601).
 
-### 2.4 Git Submodule for JUCE
+### 2.4 Host Wrapper Dependency (Sin Submódulo JUCE en Proyectos Nuevos)
 
-```bash
-# Add JUCE as submodule
-git submodule add https://github.com/juce-framework/JUCE.git GITS/JUCE
-git submodule update --init --recursive
-```
-
-CMake fallback chain: `GITS/JUCE/` → `C:/JUCE/` → `find_package(JUCE 8.0.12)`.
+> **Legacy (`ADR-010`):** el submódulo JUCE aplica solo a mantenimiento legacy; todo proyecto nuevo enlaza `ABDShared::PluginWrapper` (`SDKs/` vendoreados offline). Véase [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) y [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md).
 
 ---
 
 ## 3. Parameter Registry System
 
-> **THE single most important architectural decision.** The JSON schema is the Single Source of Truth for all parameters across C++, JS, and documentation.
-
-### 3.1 Schema Design
-
-```json
-{
-  "schemaVersion": "1.0.0",
-  "parameters": [
-    {
-      "id": "osc1Wave",
-      "name": "OSC1 Waveform",
-      "group": "OSC1",
-      "cc": 77,
-      "min": 0,
-      "max": 7,
-      "default": 0,
-      "type": "choice",
-      "choices": ["Saw", "Square", "Triangle", "Sine", "VoxWave", "DWGS", "Noise", "AudioIn"],
-      "sysex": true
-    },
-    {
-      "id": "masterVolume",
-      "name": "Master Volume",
-      "group": "Master",
-      "cc": 7,
-      "min": 0.0,
-      "max": 1.0,
-      "default": 0.8,
-      "type": "continuous",
-      "sysex": false
-    }
-  ]
-}
-```
-
-### 3.2 Conventions
-
-| Rule | Description |
-|---|---|
-| **IDs are stable** | Changing an ID breaks DAW automation. Use `sysex: false` for virtual-only params |
-| **Sysex offsets auto-calculated** | The generator computes byte positions sequentially (0, 1, 2...) — NEVER write offsets manually |
-| **Types:** `continuous`, `integer`, `choice`, `boolean` | `bool` is normalized to `boolean` automatically |
-| **Validation at build time** | Generator ABORTS on duplicate IDs, duplicate CCs, duplicate offsets, or invalid types |
-| **`sysex: false`** | Excludes params from SysEx byte map (global params, advanced-only features) |
-
-### 3.3 Generated Artifacts
-
-| Artifact | Destination | Consumer |
-|---|---|---|
-| `ParameterRegistry.gen.h` | `Source/State/` | C++ lookup |
-| `ParameterRegistry.gen.cpp` | `Source/State/` | C++ implementation |
-| `registry.gen.js` | `WebUI/src/contracts/` | JS UI + WASM |
-| `parameter-registry.data.json` | `schemas/` | Validation & docs |
-
-### 3.4 Adding a New Parameter (The Golden Workflow)
-
-> ✅ **Actualizado 2026-11-28:** El mapeo declarativo en UI se realiza sobre `UnitKit` (`createManifestEnginePanel` / `mountKitSpecCell`) y contratos CDD v2.0 (`Contracts/<modelo>_parameter_spec.json`), sustituyendo al antiguo `panelFactory.js` local.
-
-1. Add entry to `Contracts/<model>_parameter_spec.json` (or `schemas/parameters-spec.schema.v1.json` in standalone registry projects) with wire range, physical domain (`domainMin`/`domainMax`/`unit`), `curve`, and `semanticRole`.
-2. Run `npm run generate` (regenerates C++ and JS parameter contracts).
-3. Add 1 declarative spec entry in your `UnitKit` manifest (`synthManifest.js` or `ABDShared/Components/SynthEngines/<Model>/<model>ParamSpecs.js`) — `mountKitSpecCell` automatically resolves the canonical control (`Knob`, `Segmented`, `Select`, `Toggle`, `Slider`), range/log math, `.abd-kit-val` readout, `data-param-id`, and automation gestures.
-4. *(Optional)* If the parameter is a main performance target, bind it in `"performanceDeck"` inside `Contracts/<model>_parameter_spec.json`.
+> **SSOT:** la especificación `CDD v2.0`, reglas de `sysexOffset` / normalización de tipos, tabla de artefactos generados (`ParameterRegistry.gen.*`, `Conversion.gen.h`, `registry.gen.js`, `parameter-registry.data.json`), esquema `SymBipolar` / LUTs y el flujo Golden Workflow en 4 pasos viven en [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) y [`ADR-004`](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md); el montaje declarativo en WebUI usa `UnitKit` ([`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §4).
 
 ---
 
@@ -858,10 +713,16 @@ Al modelar o emular instrumentos inspirados en hardware comercial o vintage, rig
    - Se prioriza siempre la evaluación matemática analítica en tiempo real.
    - Si la evaluación analítica directa es inviable por presupuesto de CPU en el bucle de audio, o si la función no alcanza la tolerancia requerida de forma cerrada, se autoriza una Look-Up Table (LUT).
    - **Condición ineludible:** la LUT debe generarse deterministamente por código propio (en tiempo de compilación con `constexpr`, durante `prepare()` o mediante un generador documentado y versionado a partir de nuestra curva analítica). Jamás se incrustan tablas estáticas copiadas de la ROM.
+   - **Excepción legacy acotada (`2026-12-09`):** Se conservan únicamente tablas históricas previas ya auditadas en sus repositorios (como `MS2000FirmwareTables.h` referenciada en [`ADR-004`](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md)), quedando prohibido repetir este patrón en desarrollos nuevos.
 
 5. **Punto único de calibración y tratamiento de lo desconocido:**
    - Centralizar todas las curvas del motor en un módulo aislado (`*Curves.h/.cpp` o `*ParamCodec.cpp`).
    - Lo no medido con certeza empírica se documenta explícitamente como `// sin medir` o estado nominal por diseño, prohibiendo inventar datos o asumir ceros silenciosos.
+
+6. **Higiene de ingeniería inversa (RE Hygiene) e idioma del código fuente:**
+   - Prohibido incrustar referencias de desensamblado (offsets IDA, símbolos Ghidra `FUN_*`) dentro de archivos C++/TS del motor DSP: esas trazas viven exclusivamente en documentación de paridad (`DOCS/reverse-engineering/`).
+   - Todo factor de escala empírico (p. ej. divisiones por `64.0f`, `127.0f`, `200.0f`) debe documentar su derivación física o matemática.
+   - Todo el código fuente (clases, métodos, variables y comentarios técnicos en C++ y TypeScript) se redacta de forma consistente en **inglés**.
 
 ### 4.9 Portabilidad Multi-Plataforma y Desacoplamiento de JUCE (Desktop, WASM, Raspberry Pi y MCU / M-VAVE FM-1)
 
@@ -930,95 +791,7 @@ using PhaseReal = double;
 
 ## 5. Real-Time Audio Safety
 
-### 5.1 The Golden Rules
-
-| # | Rule | Enforcement |
-|---|---|---|
-| 1 | **Zero heap allocation** | No `new`, `malloc`, `vector::push_back` in `processBlock()` |
-| 2 | **Zero locks** | No `mutex`, `CriticalSection` — use atomics or lock-free queues |
-| 3 | **Zero I/O** | No file read/write, no network, no console logging |
-| 4 | **Zero string operations** | No `std::string`, no `juce::String` concatenation in audio thread |
-| 5 | **Denormal prevention** | `juce::ScopedNoDenormals` at start of every `processBlock()` |
-
-### 5.2 Lock-Free Communication Patterns
-
-```
-UI → Audio:  juce::AbstractFifo + fixed-size ring buffer
-Audio → UI:  Triple-buffered snapshot (VisTripleBuffer) or atomic pointer swap
-Parameters:  std::atomic<float> per parameter (read in audio, write from UI)
-```
-
-#### 5.2.1 Payloads in SPSC Queues Must Be Trivially Copyable
-
-`juce::AbstractFifo` only moves bytes: the payload is copied with `memcpy`. If it embeds a `juce::MidiMessage`, a `juce::String` or a `std::vector`, only the heap pointer is copied, and the producer may free it while the consumer is still reading. Large SysEx payloads are the usual trigger, because `juce::MidiMessage` itself may allocate.
-
-```cpp
-// GOOD: POD payload with inline capacity, no hidden heap pointer
-struct QueuedMidiPacket {
-    uint8_t  data[256];   // inline bytes: trivially copyable
-    int32_t  numBytes;
-    double   timestamp;
-};
-static_assert(std::is_trivially_copyable_v<QueuedMidiPacket>);
-
-// BAD: copying this through the FIFO copies a heap pointer, not the payload
-struct QueuedMidiPacketBad { juce::MidiMessage message; };
-```
-
-Rule: every struct that crosses a lock-free queue must be `std::is_trivially_copyable` (asserted with `static_assert`) and must size its buffers inline (`uint8_t data[N]`), never with owning pointers.
-
-#### 5.2.2 UI → Audio Goes One Way: Atomic Flags, Never Locks
-
-A `SpinLock` shared between the UI and the audio thread is a priority inversion waiting to happen: the message thread can be descheduled while holding it, and the audio thread spins until the block deadline is already missed.
-
-- UI → audio: a single `std::atomic<uint32_t>` of flags (`panicRequested`, `allNotesOff`, `presetLoadBatch`), read once per block. No lock is taken on the audio side.
-- Audio → UI: triple buffer or atomic snapshot; never a lock held by the audio thread.
-- If a critical section is truly unavoidable in the audio thread, it must be `SpinLock::ScopedTryLockType`, and a failed try must skip the work instead of blocking.
-
-```cpp
-// Audio thread: never blocks, never yields
-void panic() {
-    const juce::SpinLock::ScopedTryLockType lock(stateLock);
-    if (!lock.isLocked()) return;   // skip this block; retried on the next one
-    ...
-}
-```
-
-#### 5.2.3 Bypass Must Keep the Tails Alive
-
-Cutting notes in `processBlockBypassed()` is not enough. Delay and reverb lines keep their content while bypassed; if processing stops, re-enabling bypass replays a "ghost echo" from the past.
-
-- Keep the FX chains running with silent input while bypassed (feed zeros) so the tails decay naturally.
-- Or freeze the buffers and reset them on bypass exit: never leave stale energy in the lines.
-- `getTailLengthSeconds()` must describe the real tail so the host knows how long to render after bypass.
-
-### 5.3 Parameter Smoothing
-
-Every parameter that controls frequency, amplitude, or filter coefficient MUST use temporal smoothing:
-
-```cpp
-// 1-pole exponential smoother
-smoothed = smoothed + alpha * (target - smoothed);
-// where alpha = 1 - exp(-2π * cutoffHz / sampleRate)
-```
-
-Or use `juce::LinearSmoothedValue<float>` with ~1ms ramp time.
-
-### 5.4 Voice Stealing
-
-- Fade-out active voice over ~5ms before reassignment
-- Reset all voice states on noteOn (envelopes, LFO phases)
-- Priority: Re-trigger > Sustain held > Last note > FIFO
-- **Clear or interpolate the filter state, not only the VCA.** Fading the gain to zero does not remove the energy stored in ZDF/TPT integrators, ladder capacitors or BBD lines. Stealing a voice with a hot filter produces a low-frequency thump even with the VCA at 0. Reset the filter memories on steal, or cross-fade old and new states inside the same ~5 ms ramp.
-- **Reset modulation state too:** LFO phases, envelope stages and every smoothed parameter of the stolen voice start from a defined value, never from the previous note.
-
-### 5.5 Bipolar Curves Without a Knee at Zero
-
-Exact symmetry at the physical centre (MIDI 64, normalized 0.5, raw 0) is not enough for bipolar parameters driven by exponential or logarithmic transfer functions. A piecewise mapping — one curve for the negative half, another for the positive half, joined at the centre — is continuous in value but discontinuous in slope: the "mathematical knee" is audible as a jump in modulation depth every time the control crosses zero.
-
-- Use a single transfer function that is C1-continuous at the centre: odd-symmetric shapes (`x·|x|`, `sinh`, `tanh`) or `sign(x)·f(|x|)` with `f(0) = 0` and `f'(0)` finite.
-- Keep the `SymBipolar` exact-zero-at-0.5 mapping as the baseline; slope continuity is the additional requirement.
-- Verify with a sweep test: modulate slowly from -1 to +1 and assert the first difference has no step at the centre.
+> **SSOT:** las reglas normativas completas de seguridad en tiempo real (zero-alloc, SPSC lock-free `std::is_trivially_copyable`, atomics/RCU, bypass con colas vivas, smoother 1-polo `alpha = 1 - exp(-2*pi*cutoffHz/sr)` y prioridad de voice stealing `Re-trigger > Sustain held > Last note > FIFO`) viven en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §1–§3; la continuidad $C^1$ sin codo en curvas bipolares vive en [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) §4.3.
 
 ---
 
@@ -1070,156 +843,25 @@ class ProgramData {
 - **NRPN support:** For params > 127 range (14-bit: CC#99/98 MSB/LSB + CC#6/38 Data)
 
 ### 6.5 NRPN / RPN State Machine & Lifecycle Rules
-
-- **Stateful Parsing:** NRPN parameters span 4 distinct CC messages (`CC#99` MSB, `CC#98` LSB, `CC#6` Data MSB, `CC#38` Data LSB). The parser must track active parameter state per MIDI channel.
-- **Mandatory Reset Triggers:** The NRPN state machine must reset active MSB/LSB to invalid (`0x7F` / `-1`) on:
-  1. `CC#121` (Reset All Controllers)
-  2. `CC#123` (All Notes Off)
-  3. `Program Change` / Bank Select
-  4. Sequence timeout (if Data Entry does not arrive within a reasonable window, e.g., 500ms)
+> **SSOT:** reglas de estado por canal MIDI, reset (`CC#121`, `CC#123`, Program Change) y timeout de secuencia (`500 ms`) en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §7.1.
 - **Channel Isolation:** Never store NRPN state in shared global variables across channels. Each MIDI channel must maintain isolated state.
+
+### 6.6 Estándar DRY de Detección y Transporte MIDI Hardware (Sin Bridges MIDI Ad-Hoc)
+- **WebUI / Navegador (obligatorio):** Prohibido implementar puentes Web MIDI propios (`navigator.requestMIDIAccess`, listas de puertos ad-hoc o escáneres locales por instrumento). Todo sintetizador debe reutilizar el sistema unificado de `ABDShared`:
+  - Transporte y enumeración de puertos: `WebMidiService` (`@abdsynths/shared/utils/Midi/webMidiService.js`).
+  - Detección automática e identificación por Universal Identity Inquiry + heurística de puertos: `WebMidiDiscovery` (`@abdsynths/shared/utils/Midi/webMidiDiscovery.js`) respaldado por el matcher puro `@abdsynths/shared/contracts/hardwareIdentityMatcher.js`.
+  - **Inyección por sintetizador (obligatorio):** Cada sintetizador debe importar e inyectar **únicamente** los contratos de los equipos que emula (`contracts: [...]` en `WebMidiDiscovery` / `hardwareContracts: [...]` en `UnifiedBankModal`, y `std::vector<HardwareContract>` en C++ `HardwareMidiDetect`) para no compilar ni empaquetar los 39 contratos del catálogo en cada plugin. **Solo herramientas multi-equipo como `ABDBankManager` standalone y `ABDAudioLab`** cargan el catálogo completo (`hardwareIdentityCatalog.js` / directorio `Contracts/`).
+  - Estado hardware y supresión de eco RX (TTL `300 ms`): `createHardwareSyncStore` (`@abdsynths/shared/utils/HardwareSync/hardwareSyncStore.js`).
+  - Resolución de capacidades de banco en el Bank Manager: `detectHardwareStatus()` y `resolveContractMeta()` (`@abdsynths/shared/components/BankManager/contractBankHelper.js`).
+- **Nativo C++ (VST3 / CLAP / Standalone):** Usar `ABDShared::HardwareMidiDetect` (`LibreMidiHardwareBackend.h`, `HardwareContract.h`, `MidiHardwareBackend.h` — **100% libre de JUCE**) y `ABDShared::HardwareDrivers` (`HardwareMidiTransport.h`, `SysExCodec.h`), exponiendo el estado de conexión al WebUI mediante el bridge estándar (`ADR-010`).
+- **Regla aséptica de contratos:** Las posiciones de memoria destino (`banksCount`, `programsPerBank`, `getProgramAddress()`, `transport.hardware.memoryTargets`), capacidades (`bulk`, `dumpRequest`) y modos (`sysex`/`native`) se declaran únicamente en `ModelContract` (`ABDShared/Code/BankManager/Contracts/Models/`). Prohibido hardcodear en la UI bancos hardware (`A..H`), categorías fijas de presets ni carpetas fijas de origen del workspace.
 
 ---
 
 ## 7. WebUI Architecture
 
-### 7.0 Arquitectura Unificada `UnitKit` y Carcasas Canónicas (`2026-11-28` — Obligatorio)
-
-Toda interfaz nueva o migrada en la suite se construye sobre el sistema compartido **`UnitKit`** (`@abdsynths/shared/components/unit-kit` + `Assets/styles/components/unit-kit.css`) y el marco **`WebFrame`** (`@abdsynths/shared/components/webframe`), bajo las siguientes reglas inquebrantables:
-- **Límite de tamaño:** `< 200` líneas estrictas por cada archivo `.js`, `.ts`, `.tsx` o `.css`.
-- **Cero colores literales (`0 #hex`, `0 rgb/rgba`):** Prohibidos fuera de `ABDShared/Assets/styles/tokens/*.css` y `themes/*.css`.
-- **Separación estricta de superficies LCD:** Todo bloque tipo pantalla usa `.abd-kit-lcd` / `createKitLcdStrip` (`--color-lcd-bg`, `--color-lcd-text`, `--color-lcd-border`); jamás `--color-text-main` sobre fondo LCD.
-- **Protección del puente y aislamiento UI:** Toda escritura al motor pasa por `safeSetBridgeParam` (bloquea `NaN`/`Infinity`) y el renderizado/sincronización se ejecuta dentro de `runUnitBoundary`.
-- **Protección contra selección accidental de texto (`user-select: none`):** Toda la interfaz del sintetizador (`body`, chasis, paneles, knobs, faders, cables y pads) debe declarar `user-select: none; -webkit-user-select: none;` para que los arrastres rápidos de ratón nunca seleccionen etiquetas ni interfieran con la manipulación de controles o cables. Restaurar `user-select: text; -webkit-user-select: text;` únicamente en `input`, `textarea`, `[contenteditable="true"]` y editores de código embebidos (p. ej. Monaco).
-
-#### Los 4 Arquetipos de Aplicación en `ABDSynths` y su Carcasa Correspondiente
-
-| Arquetipo | Ejemplos | Carcasa / Base Obligatoria | Política de Skin y Overrides |
-|---|---|---|---|
-| **1. Motor de Sinte Embebido** | Motores en `ABDMCX0X` (`tb303_synth`, `la50_synth`, `minmg_synth`, samplers...) | `UnitEngineShell` o `createManifestEnginePanel` (`UnitKit`) | **`0` overrides activos:** `skin: 'ms2000'` uniforme, 4 tallas de knob (`xs: 28`, `sm: 34`, `md: 38`, `lg: 48`), `.abd-kit-val` visible y `0` hojas `*-panel.css` duplicadas. |
-| **2. Plugin / App Sinte Standalone** | `ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`, `ABDMCS48SE`, `ABDNeural`, `ABDAxionikVS` | `StandaloneSynthShell` (`SynthNavBar` + `mountFitStage` + lienzo `UnitKit` + `Drawer` + `@abdsynths/midi-keyb`). Si reutiliza un `*EnginePanel` compartido, pasa `showHeaderBar: false`. | **Conserva su estética icónica de hardware** registrando `registerUnitOverride(unitId, { skin, knobSizes, components })` + `@abdsynths/shared/themes/<modelo>.css` sobre el **mismo motor DRY de `UnitKit`**. |
-| **3. Efecto de Rack (19'')** | 72 algoritmos en `MultiBusFxRack` / `FxFaceplateModal` | `UnitFxShell` o `createKitFxFaceplate` (`UnitKit`) | `skin: 'ms2000'` uniforme, knobs `lg` (`48 px`) por defecto, selector `Segmented` de modo y slot opcional `mountVisual(host, shell)`. |
-| **4. Estación Científica / Utilidad** | `ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`, `ABDOmegaUnified` | Tokens globales (`@abdsynths/shared/styles`) + `WebFrame` (`createModalDialog`, `SynthNavBar`, `createDrawer`) + `Scope` + controles puntuales de `UnitKit` | No fuerza `UnitEngineShell`; usa flujos de tabla, medición o wizard propios sobre la Capa 1 de tokens y modales `WebFrame`. |
-
-Referencia normativa completa y API detallada: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`DESIGN_SYSTEM_GUIDE.md`](../ui-ux/DESIGN_SYSTEM_GUIDE.md) y [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md).
-
-### 7.1 Registry / Manifest-Driven Panel Generation (`UnitKit`)
-
-> 🟡 **Nota histórica (2026-11-28):** Los ejemplos de `PANEL_DEFS` + `<select>` crudo + `RotaryKnob` local que siguen en §7.1–§7.2 reflejan la primera generación de `ABDMS2000`. En proyectos actuales, usa **`createManifestEnginePanel`** (100% declarativo, 0 DOM manual) o **`UnitEngineShell` + `createKitCard` + `mountKitSpecCell`** documentados en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §4.
-
-**Never hardcode param HTML.** Declare sections and parameter specs over `UnitKit`:
-
-```javascript
-import { createManifestEnginePanel } from '@abdsynths/shared/components/unit-kit';
-
-export const createMySynthPanel = createManifestEnginePanel({
-  engineTypeId: 'my_synth',
-  tabs: [
-    {
-      id: 'voice',
-      label: 'Oscillators & Filter',
-      labelEs: 'Osciladores y Filtro',
-      sections: [
-        {
-          id: 'osc1',
-          title: 'OSC 1',
-          params: [
-            { key: 'osc1Wave', label: 'Wave', kind: 'segmented', choices: ['SAW', 'SQR', 'TRI', 'SIN'], defaultValue: 0 },
-            { key: 'osc1Semi', label: 'Semitone', min: -24, max: 24, intStep: true, bipolar: true, signed: true, unit: 'st', defaultValue: 0 },
-            { key: 'cutoff', label: 'Cutoff', min: 20, max: 20000, log: true, unit: 'Hz', size: 'lg', defaultValue: 2400 },
-          ],
-        },
-      ],
-    },
-  ],
-});
-```
-
-### 7.2 Widget Mapping (`mountKitSpecCell`)
-
-| Spec `kind` / Parameter Shape | Canonical `ABDShared` Widget (`UnitKit`) | Typical Use |
-|---|---|---|
-| `'knob'` (default continuous / integer) | `mountKitKnob` (`Knob`, skin `'ms2000'`, sizes `xs:28`/`sm:34`/`md:38`/`lg:48`) | Continuous & stepped synth/FX parameters with `.abd-kit-val` readout |
-| `'segmented'` (`2..4` mutually exclusive options) | `mountKitSegmented` (`Segmented`) | Waveforms, filter modes (`LPF`/`BPF`/`HPF`), FX modes |
-| `'select'` (`> 4` discrete options) | `mountKitSelect` (`Select`) | PCM waves, mod matrix sources/destinations, multi-model lists |
-| `'toggle'` / `'switch'` (boolean `0`/`1`) | `mountKitToggle` (`Toggle`, or `Switch`/`EffectLEDButton` via standalone override) | Binary switches (Glide On/Off, Key Sync, Enable) |
-| `'slider'` / `'fader'` | `mountKitSlider` / `mountKitFader` (`Slider`) | Linear/vertical fader banks (Juno, DeepMind, graphic EQs) |
-
-### 7.3 Bridge IPC Protocol
-
-```
-WebUI → C++:  { action: "setParam", paramId: "osc1Wave", value: 0.5 }
-C++ → WebUI:  { action: "paramChanged", paramId: "osc1Wave", value: 0.5 }
-WebUI → C++:  { action: "requestFullState" }
-C++ → WebUI:  { action: "syncAllParams", data: { ... } }
-```
-
-### 7.4 CSS Token Theming (`ABDShared` Cascade)
-
-> ✅ **Actualizado 2026-11-28:** No se declaran bloques `:root` con literales `#hex` ni variables locales `--synth-*` en los proyectos consumidores. Importa siempre `@abdsynths/shared/styles` (que incluye `tokens.css` y `unit-kit.css` con `@layer abd.kit.*`) más el tema oficial en `@abdsynths/shared/themes/<instrumento>.css` (con su par `-light.css`). Véase [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md).
-
-```css
-/* WebUI/src/styles/main.css */
-@import '@abdsynths/shared/styles';
-@import '@abdsynths/shared/themes/ms2000.css';
-@import '@abdsynths/shared/themes/ms2000-light.css';
-
-/* Si un standalone necesita ajustar un token de layout en UnitKit, usa la capa oficial sin !important: */
-@layer abd.kit.overrides {
-  .abd-kit-surface[data-engine="my_standalone_synth"] {
-    --abd-kit-knob-lg: 52px;
-  }
-}
-```
-
-### 7.5 Multi-Skin & Hardware Identity System
-
-- **En hosts multimotor (`ABDMCX0X`):** `0` overrides activos (`skin: 'ms2000'` uniforme en todos los motores y efectos) para garantizar coherencia visual absoluta.
-- **En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`):** Se conserva y realza la estética icónica del instrumento físico (maderas, faders, botoneras LED, paletas oscuras y claras) mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` y `ThemeSwitcher` sobre `data-theme="<familia>-dark" | "<familia>-light"`, sin duplicar la lógica de controles de `UnitKit`.
-- Skin/theme switching remains decoupled from DSP mode — user can switch dark/light or hardware variants at runtime.
-
-### 7.6 Binding Scope & Centralized UI State Sync (`UnitBindingScope`)
-
-> ✅ **Actualizado 2026-11-28:** Cuando usas `UnitEngineShell`, `UnitFxShell` o `createManifestEnginePanel`, la instancia interna **`UnitBindingScope`** (`Components/UnitKit/unitBindingScope.js`) gestiona automáticamente el registro de cada control montado con `mountKitSpecCell`, la sincronización en bloque (`shell.syncFromBridge()`), las agujas de modulación en vivo y el `destroy()` determinista sin fugas de listeners. Solo necesitas un `ParamStore` propio en el host si coordina múltiples vistas externas fuera de la carcasa:
-
-```javascript
-class ParamStore {
-  constructor() {
-    this.controls = new Map();  // paramId → Set of UI controls
-    this.values = new Map();    // paramId → current value
-  }
-
-  // Register a UI element (RotaryKnob, <select>, <input>)
-  register(paramId, control) {
-    if (!this.controls.has(paramId))
-      this.controls.set(paramId, new Set());
-    this.controls.get(paramId).add(control);
-    // Apply current value immediately
-    if (this.values.has(paramId))
-      this.applyToControl(control, this.values.get(paramId));
-  }
-
-  // Batch-update all controls from C++ state sync
-  syncAll(data) {
-    for (const [paramId, value] of Object.entries(data)) {
-      this.values.set(paramId, value);
-      for (const ctrl of this.controls.get(paramId) || [])
-        this.applyToControl(ctrl, value);
-    }
-  }
-}
-```
-
-**Usage:** `paramStore.register('osc1Wave', knobInstance)` → auto-updates when patch loads.
-
-### 7.7 RotaryKnob Interaction Patterns
-
-| Interaction | Behavior |
-|---|---|
-| **Vertical drag** | Up = increase, down = decrease |
-| **Shift + drag** | Fine-tune (0.2x speed multiplier) |
-| **Mouse wheel** | Increment/decrement by step |
-| **Double-click** | Reset to default value |
+### 7.0–7.7 Arquitectura `UnitKit`, Shells, Tokens, Bridge IPC y Controles
+> **SSOT:** las reglas de arquitectura WebUI, shells (`UnitEngineShell`, `UnitFxShell`, `StandaloneSynthShell`), límites `< 200` líneas / `main < 150` líneas, `user-select: none/text`, arquetipos y overrides viven en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md); tokens y cascada de temas en [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md); gestos e interacciones de controles en [`CONTROLS_CATALOG_REFERENCE.md`](../ui-ux/CONTROLS_CATALOG_REFERENCE.md); puente nativo (`window.__ABD_BRIDGE__` / telemetría ~30 Hz) en [`WEBVIEW_BRIDGE_PROTOCOL.md`](../integration/WEBVIEW_BRIDGE_PROTOCOL.md) y [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md).
 
 ### 7.8 Wavetable Browser (Advanced Mode)
 
@@ -1252,412 +894,44 @@ For synths with wavetable expansion (512+ slots), implement a modal browser:
 - Keyboard navigation (↑/↓/Enter/Esc)
 - Syncs catalog from C++ engine via bridge on open
 
-### 7.9 MIDI Activity Callback (C++ → UI)
+### 7.9–7.13 Telemetry, Resources & Frontend Standards
 
-The PluginEditor registers a callback for real-time MIDI telemetry:
-
-```cpp
-// In PluginEditor constructor:
-audioProcessor_.getMIDITelemetry().setActivityCallback([this](const MidiActivityEvent& ev) {
-    juce::MessageManager::callAsync([this, ev]() {
-        if (bridge_ != nullptr) {
-            juce::DynamicObject::Ptr obj = new juce::DynamicObject();
-            obj->setProperty("channel", ev.channel);
-            obj->setProperty("cc", ev.ccNumber);
-            obj->setProperty("value", ev.value);
-            obj->setProperty("isIncoming", ev.isIncoming);
-            bridge_->sendEventToJs("midiActivity", juce::var(obj.get()));
-        }
-    });
-});
-```
-
-### 7.10 Timer-Based UI Polling
-
-PluginEditor uses a 30 Hz timer for periodic UI updates (VU meters, oscilloscope, sequencer playhead):
-
-```cpp
-class PluginEditor : public AudioProcessorEditor, public Timer {
-    void timerCallback() override {
-        const auto& snap = audioProcessor_.getEngine().getSnapshot();
-        // Update VU meters, scope, voice indicators...
-    }
-};
-// In constructor:
-startTimerHz(30);
-```
-
-### 7.11 Resize Constraints
-
-```cpp
-setSize(1080, 680);          // Default size
-setResizable(true, true);     // Allow resize
-setResizeLimits(800, 500, 1920, 1200);  // Min/Max
-```
-
-### 7.12 Resource Provider (Hot-Reload in Dev)
-
-```cpp
-// PluginEditor_ResourceProvider.cpp
-// 1. Try loading from disk (development hot-reload)
-// 2. Fallback to BinaryData (release build)
-std::optional<Resource> pluginResourceProvider(const String& url) {
-    // Check disk paths first (dev mode)
-    File devFile = File::getSpecialLocation(File::currentExecutableFile)
-        .getParentDirectory().getChildFile("WebUI/").getChildFile(relativePath);
-    if (devFile.existsAsFile())
-        return Resource{ devFile.loadFileAsString() };
-    // Fallback to BinaryData (release)
-    // ...
-}
-```
-
-### 7.13 Frontend Architecture & Code Quality Standards (TypeScript / Vite)
-
-1. **Layer Separation (Anti-Monolith):**
-   - `main.ts`: Minimal application bootstrap (< 150 lines). Does NOT contain inline DOM creation, complex UI state, or business logic.
-   - `src/state/`: Centralized reactive state store (`AppStore`). No ad-hoc mutable globals (`window.__*`).
-   - `src/bridge/`: Typed communication coordinator.
-   - `src/ui/`: Modular drawers, panels, and self-contained components.
-2. **Encapsulation & Private API Integrity:**
-   - Never access component internals via bracket notation (e.g., `navbar['callbacks'].onAction()`).
-   - Components must communicate via clean public events, interfaces, or callback options.
-   - Never scrape DOM text (`element.innerText`) to determine business state (e.g., current model/preset). Use structured state from the store.
-3. **Symbolic Parameter Constants:**
-   - Never use hardcoded parameter indices in UI code (`setParam(41, val)`).
-   - Always import symbolic constants generated from the registry (`ParamIDs` or `ParameterRegistry.gen.ts`).
-4. **Strict Bridge Typing (Zero Any Abuse):**
-   - Define TypeScript Discriminated Unions for all bridge messages and actions.
-   - Disallow blind `any` casts on bridge message payloads.
-5. **Event Listener Lifecycle & Memory Management:**
-   - Every dynamic component must implement a `dispose()` or `destroy()` method that removes registered window/document `addEventListener` handlers.
-6. **No Mockup Stubs in Production:**
-   - Do not ship buttons or UI controls that trigger `alert("Not implemented")` or no-op console logs. If a feature is unsupported in the current engine, disable or hide the control.
+> **SSOT:** el puente de telemetría (~30 Hz), `PluginWrapper` y recursos embebidos en Release (`0 __FILE__`, `S11.5`) viven en [`WEBVIEW_BRIDGE_PROTOCOL.md`](../integration/WEBVIEW_BRIDGE_PROTOCOL.md), [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) y [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](../integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md); la modularidad de frontend (`main < 150` líneas, tipos de bridge y ciclo de vida `destroy()`) en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1 y [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) Parte II §3.1.
 
 ---
 
 ## 8. WASM / Web Deployment
 
-### 8.1 Headless Engine Architecture & Anti-Drift (DspSources.cmake)
-
-```
-DspSources.cmake (Single Source of Truth)
-   ├── Native (CMakeLists.txt)  → VST3 / Standalone (JUCE 9 + WebView2)
-   └── WASM   (wasm/CMakeLists.txt) → WasmBridge.cpp (C API) → AudioWorklet
-```
-
-**Golden Rules:**
-1. **Single-Source Anti-Drift:** Toda la lista de código DSP C++20 vive en `DspSources.cmake` en la raíz del proyecto. Tanto el build nativo como el build WebAssembly consumen exactamente la misma lista de archivos sin divergencia.
-2. **Zero-JUCE en WASM:** Los archivos listados en `DspSources.cmake` deben ser C++20 puro o tener dependencias de JUCE protegidas con `#if defined(JUCE_VERSION)`. Enlaza con `ABDShared::SynthCore`, `ABDShared::DspCore` y `ABDShared::DspEffects`.
-
-### 8.2 Critical WASM Configuration
-
-```cmake
-# Linker flags (essential in wasm/CMakeLists.txt)
-set_target_properties(<synth>_dsp PROPERTIES
-    OUTPUT_NAME "<synth>_dsp"
-    SUFFIX ".js"
-    LINK_FLAGS "-s MALLOC=emmalloc -s ALLOW_MEMORY_GROWTH=1 -s INITIAL_MEMORY=33554432 -s EXPORTED_RUNTIME_METHODS=['ccall','cwrap','getValue','setValue','HEAPF32','HEAPU8'] -s EXPORTED_FUNCTIONS=['_initEngine','_processAudio','_noteOn','_noteOff','_allNotesOff','_setTempoBPM','_setPartParam','_setMasterVolume','_loadBankFromMemory','_getAudioSnapshot','_resetToFactory','_malloc','_free'] -O3"
-)
-```
-
-### 8.3 Canonical C-API Bridge Interface (`WasmBridge.h`)
-
-| Function | Signature | Purpose |
-|---|---|---|
-| `initEngine` | `(sampleRate: double) → void` | Initializes DSP engine at browser AudioContext sample rate |
-| `processAudio` | `(outL: float*, outR: float*, numSamples: int) → void` | Renders audio block to preallocated float buffers |
-| `noteOn` | `(partOrChan: int, note: int, velocity: float) → void` | Triggers Note On in voice manager |
-| `noteOff` | `(partOrChan: int, note: int) → void` | Triggers Note Off in voice manager |
-| `allNotesOff` | `() → void` | Immediate panic silence across all voices |
-| `setTempoBPM` | `(bpm: float) → void` | Syncs host tempo for arpeggiators, LFOs, and delay effects |
-| `setParamNormalized` | `(paramId: int, val: float) → void` | Updates continuous/bipolar parameters |
-| `setMasterVolume` | `(vol: float) → void` | Master gain stage control |
-| `loadBankFromMemory` | `(data: uint8_t*, sizeBytes: int) → int` | De-bakes and loads `.abdbank` PCM container from JS memory |
-| `getAudioSnapshot` | `(peakL: float*, peakR: float*, activeVoices: int*) → void` | Telemetry for VU-meters and voice monitoring |
-| `resetToFactory` | `() → void` | Restores default factory soundbank |
-
-### 8.4 Critical WASM Pitfalls
-
-| Pitfall | Solution |
-|---|---|
-| `juce::Random()` default constructor crashes in AudioWorklet | Always use seeded constructor: `Random(12345)` or inline LCG |
-| `HEAPF32` / `HEAPU8` stripped by optimizer | Add to `EXPORTED_RUNTIME_METHODS` |
-| Memory exhaustion loading sample banks | Set `INITIAL_MEMORY=33554432` with `ALLOW_MEMORY_GROWTH=1` |
-| Parameter normalization mismatch | Desnormalize in WasmBridge with `std::lround()` or mathematical scaling |
-| GC pressure from TypedArray creation in process() | Cache `HEAPF32.subarray()` at init, reuse in process loop |
-| CORS failures loading separate .wasm | Use `-s SINGLE_FILE=1` or stage `.js` and `.wasm` in same public origin |
-
-### 8.4 AudioWorklet Pattern
-
-```javascript
-class DSPProcessor extends AudioWorkletProcessor {
-    constructor() {
-        super();
-        this.port.onmessage = (e) => this.handleMessage(e.data);
-    }
-    process(inputs, outputs) {
-        // Zero-copy: use cached HEAPF32 subarray references
-        this.wasmEngine.processAudio(outputs[0][0], outputs[0][1], 128);
-        return true;
-    }
-}
-registerProcessor('dsp-processor', DSPProcessor);
-```
+> **SSOT:** `DspSources.cmake`, flags de Emscripten (`emmalloc`, `INITIAL_MEMORY=32MB`, `SINGLE_FILE=1`), C-API de `WasmBridge`, `AudioWorkletProcessor` y diagnóstico de fallos viven en [`WASM_DSP_BUILD_GUIDE.md`](../integration/WASM_DSP_BUILD_GUIDE.md).
 
 ---
 
 ## 9. Bank Manager & State Persistence
 
-### 9.1 Universal Bank Manager
-
-Reuse the same bank manager across all ABD synths via **Model Adapters**:
-
-```javascript
-const ModelContract = {
-    modelId: "korg-ms2000",
-    bankCapacity: 128,
-    banksCount: 8,
-    programsPerBank: 16,
-    getProgramAddress: (i) => `${bankLetter}.${progNum}`,
-    sysEx: {
-        modelIdByte: 0x58,
-        buildDumpRequest: (ch) => [...],
-        validateSysEx: (bytes) => bytes[3] === 0x58
-    }
-};
-```
-
-### 9.2 State Persistence (DAW Save/Restore)
-
-```cpp
-// getStateInformation — serializes everything
-void getStateInformation(juce::MemoryBlock& destData) override {
-    auto xml = apvts.copyState().createXml();
-    xml->setAttribute("presetName", currentPresetName);
-    xml->setAttribute("version", 1);
-    copyXmlToBinary(*xml, destData);
-}
-
-// setStateInformation — validates and restores
-void setStateInformation(const void* data, int size) override {
-    auto xml = getXmlFromBinary(data, size);
-    if (xml && xml->hasTagName(apvts.state.getType())) {
-        apvts.replaceState(ValueTree::fromXml(*xml));
-        currentPresetName = xml->getStringAttribute("presetName", "Init");
-        updateHostDisplay(ChangeDetails().withProgramChanged(true));
-    }
-}
-```
-
-### 9.3 State Snapshot (Lock-Free Audio→UI)
-
-```cpp
-struct AudioThreadSnapshot {
-    float vuLevelL, vuLevelR;
-    int activeVoices;
-    float lfoPhases[4];
-    float envValues[4];
-    float scopeBuffer[512];
-};
-// Transfer via atomic pointer swap — zero locks in audio thread
-```
+> **SSOT:** gestión de bancos compartida (`BankManager`) en [`BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md); persistencia DAW (`serializeStateJson` / `deserializeStateJson` / `getStateInformation`), sanitización y `AudioThreadSnapshot` lock-free en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §1.2, §6 y [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md).
 
 ---
 
 ## 10. Quality Assurance & Testing
 
-### 10.1 Test Pyramid
+### 10.1–10.3 Pirámide de QA, Tests y `pluginval` (Strictness 10)
+> **SSOT:** criterios `pluginval --strictness-level 10`, matriz de tests (`0/0.5/1.0`, `32..4096`, `8+` instancias) y benchmarks en [`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md) §1 y [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.
 
-```
-        ┌────────────────────┐
-        │   pluginval         │  ← Industry standard validation
-        │   (strictness 10)   │
-        ├────────────────────┤
-        │   C++ Unit Tests    │  ← DSP correctness, SysEx roundtrip
-        │   (JUCE TestRunner) │     boundary values, NaN/Inf checks
-        ├────────────────────┤
-        │   WebUI Vitest      │  ← Contract tests, param normalization,
-        │   (unit/integration)│     bridge roundtrip, registry sync
-        ├────────────────────┤
-        │   CI Pipeline       │  ← Build verification, schema validation,
-        │   (GitHub Actions)  │     corpus roundtrip, allocation audit
-        └────────────────────┘
-```
-
-### 10.2 Essential Test Categories
-
-| Category | What It Validates |
-|---|---|
-| **SysEx Roundtrip** | `encode(decode(bytes)) == bytes` — zero data loss |
-| **Parameter Roundtrip** | `applyToAPVTS(extractFromAPVTS()) == original` |
-| **NaN/Inf Detection** | All param combinations produce valid audio output |
-| **Boundary Values** | Params at 0, 0.5, 1.0 produce expected results |
-| **Rapid Sweep** | Linear param sweeps detect discontinuities or clicks |
-| **Allocation Audit** | 0 heap allocations in processBlock across all scenarios |
-| **Sample Rate Resilience** | Correct behavior at 44.1k, 48k, 88.2k, 96k, 192k |
-| **Buffer Size Variance** | Works with buffers of 32, 64, 128, 256, 512, 1024, 2048, 4096 |
-| **Multi-Instance** | 8+ simultaneous instances don't share static state |
-| **Plugin Validation** | pluginval strictness 10 passes ALL TESTS PASSED |
-
-### 10.3 pluginval Integration
-
-```bash
-# Must pass before any release
-pluginval --strictness-level 10 --skip-gui-tests --timeout-ms 120000 --validate "YourSynth.vst3"
-```
-
-### 10.4 Modo de Diagnóstico y Aislamiento DSP (Diagnostic Test Mode & Bypass)
-
-Para depurar de forma inmediata problemas de silenciamiento de audio en tiempo de ejecución (tanto en Standalone/VST3 con WebView2 como en WASM Web Audio), la arquitectura incluye un **Modo de Diagnóstico Integrado**:
-
-```
-[OSC 1 / Noise] ──(5)──> [Mixer] ──(4)──> [VCF Filter] ──(3)──> [Dist/VCA] ──(2)──> [ModFX/Delay/EQ] ──(1)──> [Master Out]
-```
-
-1. **Generador de Tono de Prueba 440 Hz Inyectable**:
-   - Permite inyectar un tono sinusoidal con frecuencia y volumen ajustables en 5 puntos estratégicos de la cadena:
-     - **Punto 1 (Post-Master)**: Verificación directa de salida de hardware y buffer JUCE/WebAudio.
-     - **Punto 2 (Pre-Master)**: Antes del volumen maestro.
-     - **Punto 3 (Pre-Efectos / Post-VCA)**: Aísla el bloque de modulación, delay y EQ.
-     - **Punto 4 (Pre-Filtro / Post-Mezclador)**: Aísla el filtro multimodo y las envolventes.
-     - **Punto 5 (Directo a OSC 1 / Mezclador)**: Inyección directa en la entrada del mixer de voz.
-2. **Disparador Directo de Notas al Motor C++ (Bypass de Teclado/MIDI)**:
-   - Botones rápidos (`C3`, `C4`, `E4`, `G4`, `A4`, `C5`) con modo continuo (**Latch**) para probar la síntesis saltándose el teclado virtual o eventos MIDI externos.
-3. **Bypass Modular de Componentes (Aislamiento de Etapas DSP)**:
-   - Interruptores individuales para puentear:
-     - `Bypass Filtro VCF`: Salta el filtro multimodo (ZDF/TPT) directo a la distorsión/VCA.
-     - `Bypass Envolvente / VCA`: Fuerza apertura del VCA al 100% y reproducción continua sin requerir disparo de nota (`noteOn`).
-     - `Bypass Mezclador`: Fuerza ganancia de oscilador 1 al 100%.
-     - `Bypass Distorsión`: Desactiva la saturación analógica.
-     - `Bypass Mod FX / Delay FX / Master EQ`: Desactiva procesadores de efectos individualmente.
-   - Botón `Desactivar todos los Bypass` para retornar al estado estándar del sintetizador.
-4. **Visibilidad en Producción**:
-   - Controlada por una bandera booleana (`SHOW_DEV_TEST_MODE = false` en `diagnosticModal.js`) para ocultar el botón y modal en versiones finales.
+### 10.4 Modo de Diagnóstico y Aislamiento DSP
+> **SSOT:** sonda 440 Hz de 5 puntos, toggles de bypass por etapa, disparo directo `C3..C5` y bandera `SHOW_DEV_TEST_MODE` en [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](../integration/DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md).
 
 ---
 
 ## 11. Build System & CI/CD
 
-### 11.1 CMake Configuration
-
-```cmake
-juce_add_plugin(ABD<SYNTH>
-    VERSION 1.0.0
-    COMPANY_NAME "ABD Synths"
-    IS_SYNTH TRUE
-    NEEDS_MIDI_INPUT TRUE
-    NEEDS_MIDI_OUTPUT TRUE
-    PLUGIN_CODE <Xyyy>     # 4-char unique code
-    MANUFACTURER_CODE Abad
-    FORMATS VST3 AU Standalone
-    PRODUCT_NAME "<Synth Name>"
-)
-```
-
-### 11.2 Build Scripts
-
-```bash
-# build.bat — Windows
-node Scripts/registry_generator.js    # 1. Generate param registry
-node Scripts/build_webui.js           # 2. Generate BuildVersion.h + buildVersion.js
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release  # 3. Configure
-cmake --build build --config Release  # 4. Build
-```
-
-### 11.3 FetchContent for WebView2 (Windows)
-
-Auto-download the WebView2 NuGet package so users don't need to install it manually:
-
-```cmake
-if(WIN32)
-    include(FetchContent)
-    FetchContent_Declare(
-        webview2
-        URL https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.2592.51
-        DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-    )
-    FetchContent_MakeAvailable(webview2)
-endif()
-
-# Link statically (no WebView2Loader.dll needed)
-if(WIN32 AND DEFINED webview2_SOURCE_DIR)
-    target_include_directories(${PROJECT_NAME} PRIVATE
-        ${webview2_SOURCE_DIR}/build/native/include
-    )
-    target_link_libraries(${PROJECT_NAME} PRIVATE
-        ${webview2_SOURCE_DIR}/build/native/x64/WebView2LoaderStatic.lib
-        version.lib
-    )
-endif()
-```
-
-### 11.4 WebUI Binary Data Packaging (Vite `dist/` Bundle)
-
-> ✅ **Actualizado 2026-11-28:** Nunca empaquetes `WebUI/src/*` en crudo dentro de `juce_add_binary_data`, porque WebView2 nativo no puede resolver bare imports del workspace (`@abdsynths/shared/*`, `@abdsynths/midi-keyb`). Ejecuta primero el build de Vite (`pnpm --dir WebUI build` -> `WebUI/dist/`) e incrusta únicamente los artefactos compilados de `WebUI/dist/`:
-
-```cmake
-# Embeds the Vite-bundled WebUI/dist assets (with @abdsynths/shared resolved) as C++ binary data
-file(GLOB_RECURSE WEBUI_ASSETS CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/WebUI/dist/*"
-)
-juce_add_binary_data(WebUIAssets
-    HEADER_NAME "WebUIAssets.h"
-    NAMESPACE "WebUIAssets"
-    SOURCES ${WEBUI_ASSETS}
-)
-target_link_libraries(ABD<SYNTH> PRIVATE WebUIAssets)
-```
-
-### 11.5 CI Pipeline Jobs
-
-| Job | Runner | Purpose |
-|---|---|---|
-| `schema-validation` | ubuntu | Verify .gen files match schema |
-| `registry-generation` | ubuntu | Generator idempotency check |
-| `vitest` | ubuntu | WebUI test suite |
-| `cpp-unit-tests` | windows | C++ test execution |
-| `wasm-build` | ubuntu | WASM compilation verification |
-| `pluginval` | windows | Plugin validation (strictness 10) |
-| `allocation-audit` | windows | 0 allocs in RT audio |
-| `security-scan` | ubuntu | XSS & DOM injection audit |
+> **SSOT:** wrappers nativos `PluginWrapper` + `abd_add_synth_plugin` en [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) y [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](../integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md); enlace estático WebView2 y empaquetado Release en [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](../integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) §0; taxonomía de 8 jobs CI en [`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md).
 
 ---
 
 ## 12. Release Checklist
 
-### Pre-Release (Mandatory)
-
-- [ ] All C++ tests pass (0 failures)
-- [ ] All WebUI tests pass (0 failures)
-- [ ] `pluginval --strictness-level 10 --skip-gui-tests --timeout-ms 120000` passes
-- [ ] 0 heap allocations in processBlock (allocation audit)
-- [ ] SysEx roundtrip test passes (byte-identical)
-- [ ] State save/restore verified in DAW
-- [ ] Sample rate resilience tested (44.1k–192k)
-- [ ] Buffer size variance tested (32–4096)
-- [ ] No `mutex`, `new`, `malloc`, file I/O in audio thread
-- [ ] `ScopedNoDenormals` in every processBlock
-- [ ] Parameter smoothing on all frequency/amplitude params
-- [ ] Voice stealing with fade-out (~5ms)
-- [ ] `getTailLengthSeconds()` returns realistic value
-- [ ] `getNumPrograms()` returns ≥ 1
-- [ ] `getProgramName()` returns actual preset name
-- [ ] `beginChangeGesture()` / `endChangeGesture()` on all UI interactions (contrato completo: [PARAMETER_GESTURES.md](../integration/PARAMETER_GESTURES.md))
-- [ ] Block `"performanceDeck"` declared in `Contracts/<modelo>_parameter_spec.json` (`macros[0..10]`, `xyPad | null`, `automatable`) and registered in `Contracts/parameterSpecCatalog.js` (ver guía [INTEGRACION_PERFORMANCE_DECK.md](../integration/INTEGRACION_PERFORMANCE_DECK.md))
-- [ ] WebUI built on `UnitKit` + canonical Shells (`StandaloneSynthShell` / `UnitEngineShell` / `UnitFxShell` + `mountFitStage`), with `< 200` lines per `.js`/`.ts`/`.css` file, `0` `#hex`/`rgb` outside `tokens/` & `themes/`, and `.abd-kit-lcd` verified in both dark and `-light` themes (ver [UNIT_UI_KIT_AND_SHELL_GUIDE.md](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md))
-- [ ] `updateHostDisplay()` on program changes
-- [ ] No hardcoded development paths in production code
-- [ ] No `DBG()` or logging in audio thread
-- [ ] Multi-instance test (8+ instances)
-
-### Platform-Specific
-
-- [ ] **Windows:** Code signing with valid certificate
-- [ ] **macOS:** Code signing + notarization with Apple
-- [ ] **macOS:** `codesign --verify` and `spctl --assess` pass
-- [ ] **Web:** Domain lock prevents unauthorized hosting
-- [ ] **Web:** AudioWorklet loads without CORS errors
+> **SSOT:** todas las compuertas pre-release viven en sus propietarios: C++/DSP RT-safety ([`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md)), `pluginval` y CI ([`PLUGINVAL_Y_CONVENCIONES_CI.md`](PLUGINVAL_Y_CONVENCIONES_CI.md)), equipo limpio (`S11.1`–`S11.12`) ([`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](../integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md)), Dual-Host / `SynthNavBar` / Undo-Redo / WASM ([`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) §5), `i18n` ([`I18N_MULTI_LANGUAGE_STANDARD.md`](I18N_MULTI_LANGUAGE_STANDARD.md)), seguridad ([`SECURITY_STANDARDS.md`](SECURITY_STANDARDS.md)), firma/notarización ([`BUILD_AND_PACKAGING_GUIDE.md`](../integration/BUILD_AND_PACKAGING_GUIDE.md)) y `PluginWrapper` ([`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md)).
+> - [ ] **Web específico (`H-06`):** Lock de dominio para evitar hosting no autorizado cuando aplique distribución web restringida.
 
 ---
 
@@ -1682,7 +956,7 @@ target_link_libraries(ABD<SYNTH> PRIVATE WebUIAssets)
 | Synchronous file writes in audio thread | 2-15ms blocking per event | Replace all with `DBG()` (Debug only) |
 | `juce::Random()` without seed in WASM | AudioWorklet crash | Always `Random(12345)` or inline LCG |
 | No pluginval validation | Undetected DAW incompatibilities | Mandate pluginval before every release |
-| Hardcoded dev paths in ResourceProvider | Confusion when project moves | Use `__FILE__` relative paths |
+| Hardcoded dev paths in ResourceProvider | Crash or blank screen on clean machine in Release (`S11.5`) | Serve `100%` from embedded `WebUI/dist/` in Release (`embed_resources.py`); guard dev HMR/disk fallback behind debug/dev flags (`0 __FILE__` in Release) |
 | `getTailLengthSeconds()` returning 0.0 | Reverb/delay cut off prematurely | Return realistic value (2-10s) |
 | No `ScopedNoDenormals` | CPU spikes on signal decay | Add at start of every processBlock |
 | No `beginChangeGesture()` | Ableton doesn't register automation | Wrap all UI param changes |
@@ -1723,367 +997,16 @@ target_link_libraries(ABD<SYNTH> PRIVATE WebUIAssets)
 
 ### 13.4 Critical Rules for Audio Startup, WebUI & SysEx (The "Never Again" Rules)
 
-#### Rule 1: Audio Bus Configuration in Synths & Sound Generators
-- In `PluginProcessor.cpp`, synths that primarily generate audio must **never** make the input bus mandatory:
-  ```cpp
-  // CORRECT: Input bus is optional/disabled by default
-  ABDMS2000AudioProcessor::ABDMS2000AudioProcessor()
-      : AudioProcessor(BusesProperties()
-          .withOutput("Output", juce::AudioChannelSet::stereo(), true)
-          .withInput("Input", juce::AudioChannelSet::stereo(), false)) // false = optional!
-  ```
-- If an input bus is enabled (`true`), Windows WASAPI / macOS CoreAudio Standalone host will refuse to stream audio output unless an active recording microphone/input device is plugged in and authorized.
-
-#### Rule 2: WebUI ↔ APVTS Normalization Contract
-- JUCE `RangedAudioParameter::setValueNotifyingHost(float newValue)` **strictly requires** a normalized value in the range `[0.0, 1.0]`.
-- When WebUI sends a parameter update via `bridge.setParam(id, rawValue)` where `rawValue` is in human/hardware units (e.g., Cutoff `0..127`, Semitone `-24..+24`):
-  ```cpp
-  // BridgeActions.cpp
-  if (auto* param = processor_.getAPVTS().getParameter(paramId))
-  {
-      float normValue = param->convertTo0to1(rawValue); // CRITICAL!
-      param->setValueNotifyingHost(normValue);
-  }
-  ```
-- Failure to call `convertTo0to1` means sending `127.0f`, which gets clamped to `1.0` (or `0.0` for negative values), corrupting synthesizer state.
-
-#### Rule 3: SysEx Program Buffer Memory Layout & Defaults
-- In hardware-modeled synthesizers (MS2000, microKORG, CZ-101, etc.), raw SysEx patch dumps contain header metadata (Name, Voice Mode, etc.) before the timbre parameters:
-  - Header: `[0x00..0x0B]` (12 bytes Name) + `[0x0C]` (Voice Byte) + `[0x0D]` (Reserved) = **14 bytes (`0x0E`)**.
-  - Timbre parameters: start at index `TIMBRE_START = 0x0E`.
-- **Always add `TIMBRE_START`** when reading/writing timbre parameters:
-  ```cpp
-  const auto off = TIMBRE_START + static_cast<size_t>(meta.sysexOffset);
-  ```
-- **Never zero-fill without defaults**: `MS2000ProgramData::reset()` must populate every parameter with its default value from `ParameterRegistry`. If reset() leaves memory at 0, loading or selecting a preset will set Cutoff=0, Amp=0, and Sustain=0, completely muting the synthesizer.
-- **Use typed setters in Factory Banks**: Never write raw hex offsets (`rawData[0x1C] = ...`). Always use `d.setParam(ParamIDs::filterCutoff, 127.0f)`.
-
-#### Rule 4: UI Bipolar Controls & Parameter ID Precision
-- Every rotary knob, slider, and select in `WebUI` must have its min/max/default matching `ParameterRegistry.gen.cpp`:
-  - `filterEg1Int`: `min: -63, max: 63, defaultValue: 0` (NOT `min: 0, max: 127`).
-  - `ampPan`: `min: -64, max: 63, defaultValue: 0` (NOT `min: 0, max: 127`).
-  - `osc2Semitone`: `min: -24, max: 24, defaultValue: 0`.
-- Verify parameter IDs against `ParamIDs` constants — a typo like `ampPanpot` fails silently because APVTS cannot find the parameter.
-
-#### Rule 5: Performance MIDI Controls in the Bridge
-- Standard performance controllers (`pitchBend`, `modWheel`, `sustainPedal`, `aftertouch`) must be wired:
-  1. From DAW MIDI buffer in `PluginProcessor::processBlock` → `synthEngine_.setPitchBend(...)`
-  2. From WebUI virtual wheels/keys in `BridgeActions::handleJsEvent` → `synthEngine_.setPitchBend(...)`
-  3. Stored as `std::atomic<float>` in `SynthEngine` and read thread-safely in `Voice::renderNextSample`.
-
-#### Rule 6: NRPN Stateful Processing & Reset Lifecycle
-- Any parser receiving multi-part MIDI messages (`CC#99`/`CC#98` followed by `CC#6`/`CC#38`) must explicitly clear its active MSB/LSB state upon receiving:
-  - `CC#121` (Reset All Controllers)
-  - `CC#123` (All Notes Off)
-  - `Program Change` / `Bank Select`
-  - Timeout after incomplete transmission
-- Storing NRPN state in unreset static/member variables leaks stale parameters across clips and tracks.
-
-#### Rule 7: Bulk APVTS Synchronization & Callback Reentrancy Guard
-- When updating APVTS parameters from a loaded preset or DSP engine snapshot (`syncApvtsFromDspEngine`):
-  - Guard the update loop with `std::atomic<bool> isSyncingPreset_ { true };`
-  - Temporarily suppress change listeners to prevent reciprocal echo storms (APVTS → UI → DSP → APVTS).
-  - Atomically drain and clear pending UI change queues before re-enabling listeners.
-
-#### Rule 8: Defensive Deserialization in State Restoration
-- In `setStateInformation(const void* data, int sizeInBytes)`:
-  - Always verify `data != nullptr` and `sizeInBytes >= kMinimumStateBytes` before calling `getXmlFromBinary()`.
-  - Validate and clamp bank/program indices in `Program Change` handlers (`slot = std::clamp(bank * 100 + prog, 0, maxSlots - 1)`).
+> **SSOT:**
+> - **Bus de entrada deshabilitado por defecto en Standalone y matriz fallback `(0,2)->(2,2)`:** [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) §3.8.
+> - **Normalización `Wire`/`Normalized`/`Domain`, SysEx offset y `ParamIDs`:** [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) y [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md).
+> - **NRPN reset (`500 ms`), Bulk Sync (`isSyncingPreset_`) y deserialización defensiva:** [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §5.4, §6 y §7.1.
 
 ---
 
-## Appendix D: Casio CZ-101 Hardware Reference
+## Referencia Relocalizada: Casio CZ-101
 
-> **Casio CZ-101** (1984) introduced **Phase Distortion Synthesis** — a unique alternative to FM and subtractive synthesis. Understanding its architecture is essential for the ABDCZ101 project and any future ABD synth based on Casio PD technology.
-
-### D.1 The Three Stages: DCO → DCW → DCA
-
-Unlike standard VA (OSC → Filter → Amp), the CZ-101 signal flow is:
-
-```
-┌─────────────┐     ┌─────────────┐     ┌─────────────┐
-│     DCO     │────►│     DCW     │────►│     DCA     │──► OUT
-│  (Phase     │     │  (Digital   │     │  (Digital   │
-│  Distortion │     │  Clock      │     │  Controlled │
-│  Oscillator)│     │  Waveform)  │     │  Amplifier) │
-└─────────────┘     └─────────────┘     └─────────────┘
-     ▲                    ▲                    ▲
-     │                    │                    │
-  Waveform            DCW Envelope         DCA Envelope
-  Selection           (Timbre/Filter)      (Amplitude)
-```
-
-| Stage | What It Does | Analogy in VA Synth |
-|---|---|---|
-| **DCO** | Generates waveform via phase distortion (not raw oscillator) | Oscillator |
-| **DCW** | Controls timbre by distorting the phase of the waveform | Filter cutoff |
-| **DCA** | Controls amplitude over time | VCA / Amp envelope |
-
-**Key insight:** There is NO traditional filter in the CZ-101. The "filter" is the DCW timbre control — it reshapes the waveform itself rather than removing harmonics.
-
----
-
-### D.2 Phase Distortion Oscillator (DCO)
-
-Phase Distortion works by distorting the phase accumulator of a sine wave to generate harmonics. The DCW amount controls how much distortion is applied:
-
-```
-DCW = 0.0  → Pure sine wave (no distortion)
-DCW = 0.5  → Moderate harmonic content
-DCW = 1.0  → Maximum harmonic content (full waveform)
-```
-
-#### Waveforms (8 total)
-
-| Index | Name | Character |
-|---|---|---|
-| 0 | **Sawtooth** | Bright, classic analog-like |
-| 1 | **Square** | Hollow, organ-like |
-| 2 | **Pulse** | Narrow spike, nasal |
-| 3 | **Double Sine** | Two sine cycles per period, bell-like |
-| 4 | **Saw+Pulse** | Composite: saw first half, pulse second |
-| 5 | **Reso1** | Resonant formant peak |
-| 6 | **Reso2** | Different resonant formant |
-| 7 | **Reso3** | Third resonant formant |
-
-#### Window Functions (applied to composite waveforms)
-
-| Window | Effect |
-|---|---|
-| `WIN_NONE` | No windowing |
-| `WIN_SAW` | Saw-shaped window |
-| `WIN_TRIANGLE` | Triangle window |
-| `WIN_TRAPEZOID` | Trapezoidal window |
-| `WIN_PULSE` | Pulse window |
-| `WIN_DOUBLESAW` | Double-saw window |
-
-#### Composite Waveforms
-
-The CZ-101 allows combining two waveforms with a window function:
-```cpp
-osc.setWaveforms(firstWave, secondWave, window);
-// Example: Saw + Square with Triangle window = complex timbre
-```
-
-#### Phase Distortion Algorithm
-
-Each waveform has a piecewise-linear distortion curve defined by breakpoints:
-
-```cpp
-// Sawtooth: fast ramp 0→0.5 in first m-fraction, slow ramp 0.5→1 for rest
-static constexpr PDCurve kSawtoothPD[] = {
-    {0.00f,  0.0f, 0.0f},  // Start at 0
-    {0.00f,  1.0f, 0.5f},  // Breakpoint slides with DCW (m parameter)
-    {1.00f,  0.0f, 1.0f}   // End at 1
-};
-
-// m parameter: m = 0.5 - dcwValue * 0.49
-// m = 0.50 → pure sine (DCW = 0.00)
-// m = 0.01 → max distortion (DCW = 1.00)
-
-// Final output = cos(2π × distortedPhase)
-//             ≡ getSine(distortedPhase + 0.25)  // 90° phase shift trick
-```
-
-#### Anti-Aliasing
-
-Use **PolyBLEP** on the distorted waveform edges to prevent aliasing at high frequencies:
-```cpp
-float sample = applyPhaseDistortion(phase, dcwAmount, waveform);
-sample = cos(2.0 * M_PI * (sample + 0.25));  // Sine lookup
-// Apply PolyBLEP correction at phase discontinuities
-```
-
----
-
-### D.3 8-Stage Envelope Architecture
-
-The CZ-101 uses a unique **8-stage envelope** (not standard ADSR). Each stage has:
-
-```cpp
-struct Stage {
-    float level = 0.0f;  // Target level [0.0, 1.0]
-    float rate  = 0.5f;  // Speed to reach level [0.0, 1.0]
-    // 1.0 = instant, 0.0 = very slow
-};
-```
-
-#### Envelope State Machine
-
-```
-Stage 0 → Stage 1 → ... → Sustain Point (holds while key pressed)
-                                    ↓
-                              Key Released
-                                    ↓
-                           Stage N → ... → End Point → Idle
-```
-
-| Parameter | Description |
-|---|---|
-| **Sustain Point** | Stage index where envelope holds while key is held (-1 = no sustain / one-shot) |
-| **End Point** | Final stage index (default 7 = all 8 stages) |
-| **Control Rate** | Polled every 8 samples (not per-sample) for CPU efficiency |
-
-#### Typical CZ-101 Envelope Configurations
-
-**Piano-like (percussive):**
-```
-Stage 0: Rate=0.9, Level=1.0  (fast attack)
-Stage 1: Rate=0.3, Level=0.6  (decay to 60%)
-Stage 2: Rate=0.0, Level=0.5  (slow further decay)
-Stage 3: Rate=0.99, Level=0.5 (sustain hold)
-Sustain Point: 3
-End Point: 7
-```
-
-**Pad (slow swell):**
-```
-Stage 0: Rate=0.2, Level=1.0  (slow attack)
-Stage 1: Rate=0.5, Level=0.8  (gentle decay)
-Stage 2: Rate=0.3, Level=0.7  (further decay)
-Stage 3: Rate=0.99, Level=0.7 (sustain hold)
-Sustain Point: 3
-End Point: 7
-```
-
-**One-shot FX:**
-```
-Stage 0: Rate=0.8, Level=0.3  (quick rise)
-Stage 1: Rate=0.1, Level=1.0  (slow swell)
-Stage 2: Rate=0.2, Level=0.0  (fade out)
-Sustain Point: -1  (no sustain)
-End Point: 2
-```
-
-#### ADSR → 8-Stage Converter
-
-For familiar workflow, convert standard ADSR to 8-stage:
-
-```cpp
-// Stage 0: Attack    → ramp 0 → 1.0
-// Stage 1: Decay     → ramp 1.0 → sustainLevel
-// Stage 2: Sustain   → hold at sustainLevel (rate ≈ 0.99)
-// Stage 3: Release   → ramp sustainLevel → 0.0
-// Stages 4-7: unused (rate=0, level=0)
-
-auto msToRate = [](float ms) -> float {
-    float sec = std::clamp(ms / 1000.0f, 0.003f, 25.0f);
-    float norm = std::pow((sec - 0.003f) / 25.0f, 1.0f / 4.5f);
-    return std::clamp(1.0f - norm, 0.0f, 1.0f);
-};
-```
-
-#### Two Independent Envelopes
-
-| Envelope | Target | What It Controls |
-|---|---|---|
-| **DCW Envelope** | DCW amount (timbre) | How much phase distortion is applied (like a filter envelope) |
-| **DCA Envelope** | Amplitude (volume) | Output level over time |
-
-Both use the same 8-stage architecture but with independent stage configurations.
-
----
-
-### D.4 Line Modulation Modes
-
-The CZ-101 has three modulation modes between OSC1 and OSC2:
-
-| Mode | Description | Effect |
-|---|---|---|
-| **Off** | No modulation | Two independent oscillators |
-| **Ring Mod** | `output = OSC1 × OSC2` | Metallic, bell-like inharmonic tones |
-| **Hard Sync** | OSC2 phase resets on OSC1 zero-crossing | Screaming sync leads |
-| **Mod Special** | Ring mod + sync combined | Complex harmonics |
-
----
-
-### D.5 Casio SysEx Protocol
-
-The CZ-101 uses a **4-bit nibble packing** scheme (different from Korg 7-bit or Roland checksum):
-
-#### SysEx Header
-```
-F0 44 [ModelID] [DeviceID] [Command] [Data...] F7
-```
-
-| Byte | Value | Description |
-|---|---|---|
-| `F0` | — | SysEx start |
-| `44` | — | Casio Manufacturer ID |
-| `ModelID` | `0x00` (CZ-101) | Model identifier |
-| `DeviceID` | `0x0n` | MIDI channel (n = 0-F) |
-
-#### Commands
-
-| Command | Description |
-|---|---|
-| `0x00` | Single Patch Send (1 tone) |
-| `0x01` | Single Patch Receive |
-| `0x10` | Bulk Patch Send (all tones in bank) |
-| `0x11` | Bulk Patch Receive |
-
-#### 4-Bit Nibble Unpacking
-
-```cpp
-// CZ-101 packs 2 data nibbles per byte (LSB first)
-// Byte layout: [nibble0_low] [nibble0_high][nibble1_low] [nibble1_high]...
-
-void unpackCasioNibbles(const uint8_t* sysex, uint8_t* unpacked, size_t unpackedSize) {
-    for (size_t i = 0; i < unpackedSize; ++i) {
-        uint8_t lo = sysex[i * 2]     & 0x0F;  // Low nibble
-        uint8_t hi = sysex[i * 2 + 1] & 0x0F;  // High nibble
-        unpacked[i] = lo | (hi << 4);           // Combine into byte
-    }
-}
-```
-
-#### Patch Data Layout (64 bytes unpacked)
-
-| Offset | Size | Parameter |
-|---|---|---|
-| `0x00` | 1 | Waveform Selection (OSC1 first, OSC2 second) |
-| `0x01` | 1 | DCO Waveform (combines first/second/window) |
-| `0x02` | 1 | DCW Waveform |
-| `0x03` | 1 | DCA Waveform |
-| `0x04-0x0B` | 8 | DCW Envelope (8 × rate+level pairs) |
-| `0x0C-0x13` | 8 | DCA Envelope (8 × rate+level pairs) |
-| `0x14` | 1 | Sustain Point |
-| `0x15` | 1 | End Point |
-| `0x16-0x1F` | 10 | Reserved / Performance params |
-| `0x20-0x2F` | 16 | Patch Name (ASCII) |
-| `0x30-0x3F` | 16 | Additional parameters |
-
----
-
-### D.6 CZ-101 vs Standard VA Architecture
-
-| Feature | CZ-101 (Phase Distortion) | Standard VA (MS2000/DeepMind) |
-|---|---|---|
-| **Oscillator** | Phase-distorted sine wave | PolyBLEP Saw/Square/Tri |
-| **"Filter"** | DCW timbre control (reshapes waveform) | Resonant low-pass filter (removes harmonics) |
-| **Envelope** | 8-stage (rate+level per stage) | 4-stage ADSR (exponential curves) |
-| **Modulation** | Ring Mod, Hard Sync, Mod Special | Ring Mod, Hard Sync, Cross Mod |
-| **Wavetables** | 8 waveforms + 6 windows + composites | 64+ hardware waveforms |
-| **SysEx packing** | 4-bit nibbles (Casio) | 7-bit (Korg) or checksum (Roland) |
-| **Voice count** | 4 (8 in CZ-5000) | 4 (expandable in advanced mode) |
-| **Special feature** | Reso1-3 formant waveforms | DWGS wavetable, Vocoder |
-
----
-
-### D.7 Implementation Checklist for Phase Distortion Synth
-
-- [ ] **PhaseDistOscillator:** Piecewise-linear PD curves for all 8 waveforms
-- [ ] **PolyBLEP anti-aliasing** on distorted waveform edges
-- [ ] **Composite waveforms:** first + second + window function
-- [ ] **DCW Envelope:** 8-stage envelope controlling timbre (not a filter)
-- [ ] **DCA Envelope:** 8-stage envelope controlling amplitude
-- [ ] **ADSR → 8-stage converter** for familiar workflow
-- [ ] **Line Modulation:** Ring Mod, Hard Sync, Mod Special
-- [ ] **4-bit nibble SysEx codec** (Casio-specific)
-- [ ] **Patch name:** 16-char ASCII with Casio encoding
-- [ ] **Velocity sensitivity** on DCW and DCA independently
-- [ ] **Glide/Portamento** with legato detection
-- [ ] **LFO** (1 per voice) with standard waveforms
+La referencia de producto Casio CZ-101 (síntesis Phase Distortion DCO/DCW/DCA, envolvente de 8 etapas y protocolo SysEx nibble) se trasladó a su carpeta de producto en [`Docs/projects/ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md`](../projects/ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md).
 
 ---
 
@@ -2286,14 +1209,8 @@ git push origin main --tags
 
 ---
 
-## Appendix A: Quick Reference — Parameter Type → Widget Mapping
-
-| Schema Type | C++ APVTS | JS Widget | Bridge Event |
-|---|---|---|---|
-| `boolean` | `AudioParameterBool` | Checkbox toggle | `setParam(id, 0\|1)` |
-| `choice` | `AudioParameterChoice` | `<select>` dropdown | `setParam(id, index)` |
-| `integer` | `AudioParameterInt` | RotaryKnob (integer snap) | `setParam(id, Math.round(v))` |
-| `continuous` | `AudioParameterFloat` | RotaryKnob (smooth) | `setParam(id, v)` |
+## Appendix A: Quick Reference — Parameter Type -> Widget Mapping
+> **SSOT:** taxonomía semántica (`continuous`, `boolean`, `choice`, `select`, `slider`, `fader`) y mapeo `mountKitSpecCell` en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §3.2 y §3.4.
 
 ## Appendix B: SysEx Validation Checklist
 
@@ -2307,57 +1224,10 @@ git push origin main --tags
 - [ ] All Data Dump contains exactly `bankCapacity` programs
 
 ## Appendix C: AudioWorklet Debugging Cheat Sheet
-
-| Symptom | Likely Cause | Fix |
-|---|---|---|
-| `libc++abi: terminating` | `juce::Random()` without seed | Use `Random(12345)` or LCG |
-| Silent audio | `HEAPF32` not exported | Add to `EXPORTED_RUNTIME_METHODS` |
-| Parameter changes ignored | Float not desnormalized | Use `std::lround()` in WasmBridge |
-| Periodic audio glitches | GC from TypedArray in process() | Cache subarray refs at init |
-| CORS error loading .wasm | Separate file fetch blocked | Use `-s SINGLE_FILE=1` |
-| Huge binary size | Using dlmalloc | Switch to `-s MALLOC=emmalloc` |
+> **SSOT:** véase [`WASM_DSP_BUILD_GUIDE.md`](../integration/WASM_DSP_BUILD_GUIDE.md) §3 y §7.
 
 ## Appendix D: Audio Output Diagnostic & Device Fallback Standards
-
-### 1. Standalone AudioDeviceManager Fallback Matrix
-
-| Fallback Step | Method Call | Trigger Condition | Rationale |
-|---|---|---|---|
-| **Primary** | `initialise(0, 2, xml.get(), true)` | `settings->getXmlValue("audioDeviceState") != nullptr` | Restores user's chosen sound card and buffer settings |
-| **Secondary** | `initialiseWithDefaultDevices(0, 2)` | Primary returned error OR `currentAudioDevice == nullptr` | Requests default OS audio output |
-| **Tertiary (Safe)** | `initialise(2, 2, nullptr, true)` | Secondary returned error OR `currentAudioDevice == nullptr` | Fixes Windows WASAPI/DirectSound drivers requiring matched I/O |
-
-### 2. Multi-Point DSP Diagnostic Mode & Fault Isolation Protocol
-To rapidly isolate audio signal loss across complex DSP graphs, all ABD synthesizers include a **Multi-Point Test Injector & Direct Note Trigger**:
-
-#### A. 5-Point Injection Architecture
-```cpp
-enum class DiagnosticTonePoint {
-    Disabled = 0,
-    PostMasterVolume = 1, // Final DAC bus output
-    PreMasterVolume  = 2, // Pre-Master Volume Gain attenuation
-    PreEffects       = 3, // Voices/Vocoder output, before ModFX / Delay / EQ
-    PreFilter        = 4, // Inside Voice: before MultiModeFilter (tests VCF, VCA, ADSR)
-    OscillatorDirect = 5  // Inside Voice: replaces OSC1 wave (tests Mixer, VCF, VCA)
-};
-```
-
-#### B. Direct DSP Note Trigger (Bypass MIDI/DOM Keyboards)
-Provides direct hardware `noteOn(1, note, vel)` and `noteOff(1, note, vel)` triggers directly from the test UI modal to completely decouple GUI/DOM keyboard events from DSP rendering.
-
-#### C. Fault Isolation Decision Table
-| Diagnostic Test Result | Identified Root Cause | Corrective Action |
-|---|---|---|
-| **Silent in [1] & [2]** | AudioDeviceManager or Driver Error | Verify sample rate, channels, and device manager XML settings |
-| **Sounds in [1] & [2], Silent in [3]** | FX Chain Blocking Signal | Check ModFX, DelayFX, and MasterEQ dry/wet and bypass state |
-| **Sounds in [3], Silent in [4]** | Filter, VCA, or EG2 Envelope Idle | Check VCF cutoff range, resonance bounds, and `eg2_.isIdle()` gating |
-| **Sounds in [4], Silent in [5]** | Voice Mixer Muted | Verify `osc1Level` and `osc2Level` parameter mapping and APVTS sync |
-| **Tone sounds in all [1..5], Notes Silent** | Voice Allocation / Note Gating | Verify `VoiceManager::process` active voice loop and `eg2_.noteOn()` |
-
-### 3. Web Audio / Hybrid Bridge Rules
-- `isWebView` must be evaluated dynamically via a getter (`window.__JUCE__ !== undefined && window.__JUCE__.backend !== undefined`).
-- Always hide pure web buttons (e.g. `#btn-audio-init`) when running inside native JUCE WebView2.
-- Always trigger `await this.audioCtx.resume()` on the first keyboard or pointer interaction to bypass autoplay restrictions.
+> **SSOT:** fallback de audio en 3 pasos `(0,2) -> (2,2)` en [`PLUGIN_WRAPPER_DRY_STANDARD.md`](PLUGIN_WRAPPER_DRY_STANDARD.md) §3.8; sonda 440 Hz y tabla de aislamiento en [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](../integration/DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) §3.1; ciclo de vida Web Audio y botón de desbloqueo en [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) §5.8.
 
 ---
 

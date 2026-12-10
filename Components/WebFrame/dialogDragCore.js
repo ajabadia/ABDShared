@@ -8,6 +8,11 @@ const Z_KEY = '__abdFloatingZCounter';
 const STACK_KEY = '__abdFloatingStack';
 const ESC_KEY = '__abdFloatingEscBound';
 
+// El coordinador escucha en `document` Y en `window`, asi que un mismo ESC que
+// burbujea llega a los dos: el que actua marca el evento y el segundo oyente lo
+// ignora. Sin esto, una pulsacion cerraria dos dialogos de la pila.
+const HANDLED_ESCAPES = new WeakSet();
+
 function getFloatingStack() {
   if (!(globalThis[STACK_KEY] instanceof Map)) globalThis[STACK_KEY] = new Map();
   return globalThis[STACK_KEY];
@@ -16,7 +21,7 @@ function getFloatingStack() {
 const supportsSel = (sel) => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports(`selector(${sel})`);
 
 function handleGlobalFloatingEscape(ev) {
-  if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+  if (ev.key !== 'Escape' || ev.defaultPrevented || HANDLED_ESCAPES.has(ev)) return;
   if (typeof document === 'undefined') return;
   if (supportsSel(':popover-open') && document.querySelector('[popover]:popover-open')) return;
   if (supportsSel(':modal') && document.querySelector('dialog:modal')) return;
@@ -32,6 +37,7 @@ function handleGlobalFloatingEscape(ev) {
     if (z >= topZ) { topZ = z; topEl = el; topClose = closeFn; }
   }
   if (topEl && typeof topClose === 'function') {
+    HANDLED_ESCAPES.add(ev);
     ev.stopPropagation();
     topClose();
   }
@@ -44,6 +50,13 @@ export function registerFloatingDialog(dialog, closeFn) {
   if (typeof window !== 'undefined' && !globalThis[ESC_KEY]) {
     globalThis[ESC_KEY] = true;
     window.addEventListener('keydown', handleGlobalFloatingEscape);
+    // En `document` y no solo en `window`: un Escape sintetico que no burbujea
+    // (como el que envian los tests de la WebUI) se queda en `document` y no
+    // llega al oyente de `window`. Con los dos, el cierre funciona con los dos
+    // origenes y el evento de arriba evita que se ejecute dos veces.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', handleGlobalFloatingEscape);
+    }
   }
   return () => { stack.delete(dialog); };
 }

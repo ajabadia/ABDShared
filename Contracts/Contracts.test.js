@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { listContracts, listSchemas, getContract, MidiTranslationEngine } from './index.js';
+import hardwareProfileSchema from './hardware_profile.schema.json' with { type: 'json' };
 import { DRUM_MAP_MODES, getDrumMapProfile, getDrumSlotName, resolveRemappedDrumNote } from './abdDrumMapProfiles.ts';
 import { SEMANTIC_ROLE_CATEGORIES, getSemanticRoleCategory, getDefaultMidiCC, isPerVoiceSemanticRole, isBipolarSemanticRole, normalizeSemanticRole } from './semanticRoles.ts';
 import { validateModelContract } from '../Code/BankManager/Contracts/ModelContract.ts';
-import { allJsonHydratedContracts, buildParameterMidiStreamFromContract, getMidiConfig, getModelContract } from '../Code/BankManager/Contracts/Models/index.ts';
+import { allHandcraftedModelContracts, allJsonHydratedContracts, buildParameterMidiStreamFromContract, getMidiConfig, getModelContract, jsonProfileByModelId } from '../Code/BankManager/Contracts/Models/index.ts';
 import { allJsonHardwareLinks, getExportAdapter, getImportAdapter } from '../Code/BankManager/Contracts/Adapters/index.ts';
 import { createStandaloneRegistry, createUniversalContractRegistry } from '../Code/BankManager/Contracts/ContractRegistry.ts';
 
@@ -64,8 +65,8 @@ describe('@abdsynths/contracts', () => {
     expect(cz101).toBeDefined();
   });
 
-  it('hydrates aseptic JSON contracts (DR-5, MC-303, D-2, SC-55, ABDMCX0X) into valid ModelContracts', () => {
-    const expectedIds = ['boss-dr5', 'roland-mc303', 'roland-d2', 'roland-sc55', 'abd-mcx0x'];
+  it('hydrates aseptic JSON contracts (DR-5, MC-303, D-2, SC-55, ABDMCX0X, Access Virus B/C) into valid ModelContracts', () => {
+    const expectedIds = ['boss-dr5', 'roland-mc303', 'roland-d2', 'roland-sc55', 'abd-mcx0x', 'access-virus-b'];
     expect(allJsonHydratedContracts.map(c => c.modelId)).toEqual(expectedIds);
 
     for (const contract of allJsonHydratedContracts) {
@@ -76,7 +77,8 @@ describe('@abdsynths/contracts', () => {
       expect(getExportAdapter(contract.modelId)).toBeDefined();
 
       const raw = new Uint8Array(contract.patchDataSize);
-      for (let i = 0; i < raw.length; i++) raw[i] = (i * 37 + 0x81) & 0xFF;
+      const isRaw7Bit = jsonProfileByModelId.get(contract.modelId)?.bankManagement?.sysexProtocol?.encoding === 'RAW_7BIT';
+      for (let i = 0; i < raw.length; i++) raw[i] = isRaw7Bit ? ((i * 37 + 0x21) & 0x7F) : ((i * 37 + 0x81) & 0xFF);
       const frame = contract.buildPatchSysEx(raw, 3, 10);
       expect(frame[0]).toBe(0xF0);
       expect(frame[frame.length - 1]).toBe(0xF7);
@@ -89,10 +91,11 @@ describe('@abdsynths/contracts', () => {
     }
   });
 
-  it('preserves createStandaloneRegistry while createUniversalContractRegistry exposes JSON devices and DR-5 MIDI stream', () => {
+  it('unifies handcrafted and JSON hydrated contracts in createStandaloneRegistry & createUniversalContractRegistry', () => {
     const baseRegistry = createStandaloneRegistry();
     const universalRegistry = createUniversalContractRegistry();
-    expect(universalRegistry.getModels().length).toBe(baseRegistry.getModels().length + allJsonHydratedContracts.length);
+    expect(baseRegistry.getModels().length).toBe(allHandcraftedModelContracts.length + allJsonHydratedContracts.length);
+    expect(universalRegistry.getModels().length).toBe(baseRegistry.getModels().length);
     expect(universalRegistry.getIssues()).toEqual([]);
     expect(allJsonHardwareLinks.length).toBe(allJsonHydratedContracts.length);
 
@@ -193,15 +196,15 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 23 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 25 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(23);
+    expect(ids).toHaveLength(25);
     expect(ids).toEqual(expect.arrayContaining([
-      'abdmcx0x', 'abdmcs48', 'casio_cz101', 'roland_juno106', 'roland_tb303',
+      'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'roland_juno106', 'roland_tb303',
       'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital',
     ]));
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
@@ -435,5 +438,102 @@ describe('@abdsynths/contracts', () => {
     expect(fx.geometry.fxProcessors).toBe(4);
     expect(fx.provenance.capturedMessages).toBe(false);
     expect(fx.types.every((t) => t.measured === false && t.tolerance === 'sin medir')).toBe(true);
+  });
+
+  it('registers normalized Access Virus B/C (ABDMikroVius) contracts in catalogs', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId } = await import('./parameterSpecCatalog.js');
+    expect(resolveCanonicalSpecId('mikrovius_synth')).toBe('access_virus_bc');
+    expect(resolveCanonicalSpecId('mikrovius')).toBe('access_virus_bc');
+    expect(resolveCanonicalSpecId('virus_c')).toBe('access_virus_bc');
+
+    const spec = getParameterSpec('mikrovius_synth');
+    expect(spec).toBeDefined();
+    expect(spec.schemaVersion).toBe('2.0.0');
+    expect(spec.totalParameters).toBe(spec.parameters.length);
+    expect(spec.totalParameters).toBe(55);
+    const allowedTypes = new Set(['continuous', 'bipolar', 'integer', 'choice', 'boolean']);
+    for (const p of spec.parameters) {
+      expect(allowedTypes.has(p.type)).toBe(true);
+      if (p.type === 'choice') {
+        expect(Array.isArray(p.choices) && p.choices.length > 0).toBe(true);
+      }
+      expect(p.default).toBeGreaterThanOrEqual(p.min);
+      expect(p.default).toBeLessThanOrEqual(p.max);
+    }
+
+    const hw = getContract('access_virus_bc.json');
+    expect(hw.isSoftsynth).toBe(true);
+    expect(hw.lifecycle?.preSessionSetup?.length).toBeGreaterThan(0);
+    expect(hw.lifecycle?.postSessionTeardown?.length).toBeGreaterThan(0);
+    expect(hw.functions.every((f) => f.routingGuide && f.routingGuide.stimulusOutput && f.routingGuide.responseInput)).toBe(true);
+    const controls = hw.functions.flatMap((f) => f.controls);
+    expect(controls.every((c) => (c.controlMethod === 'MIDI_CC' ? Number.isInteger(c.cc) : true))).toBe(true);
+  });
+
+  it('registers NEURONiK (ABDNeural) 132-parameter spec and softsynth profile', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId, findParameterById, getGroupedParameters } = await import('./parameterSpecCatalog.js');
+    expect(listContracts()).toEqual(expect.arrayContaining(['neuronik.json', 'neuronik_parameter_spec.json']));
+    for (const alias of ['neuronik', 'neuronik_synth', 'abdneural', 'abd_neural', 'neural_synth']) {
+      expect(resolveCanonicalSpecId(alias)).toBe('neuronik');
+    }
+    expect(resolveCanonicalSpecId('neuron')).toBe('hartmann_neuron');
+
+    const spec = getParameterSpec('neuronik_synth');
+    expect(spec.schemaVersion).toBe('2.0.0');
+    expect(spec.engineId).toBe('neuronik_synth');
+    expect(spec.topology).toBe('fixed');
+    expect(spec.totalParameters).toBe(132);
+    expect(spec.parameters).toHaveLength(132);
+    expect(new Set(spec.parameters.map((p) => p.id)).size).toBe(132);
+    const allowedTypes = new Set(['continuous', 'bipolar', 'integer', 'choice', 'boolean']);
+    for (const p of spec.parameters) {
+      expect(allowedTypes.has(p.type)).toBe(true);
+      expect(p.group.length).toBeGreaterThan(0);
+      expect(p.default).toBeGreaterThanOrEqual(p.min);
+      expect(p.default).toBeLessThanOrEqual(p.max);
+      expect(p.wire).toMatch(/^(CC|Nrpn|None|SysEx)$/);
+      expect(p.shortName.length).toBeLessThanOrEqual(12);
+      if (p.type === 'choice') expect(p.choices.length).toBe(p.max - p.min + 1);
+    }
+
+    const fxBus = getGroupedParameters(spec).find((g) => g.group === 'FX Bus');
+    expect(fxBus.params).toHaveLength(60);
+    for (let slot = 1; slot <= 4; slot += 1) {
+      expect(findParameterById(spec, `fx${slot}Type`).choices).toHaveLength(13);
+      expect(findParameterById(spec, `fx${slot}Type`).choices[0]).toBe('Bypass');
+      expect(spec.parameters.filter((p) => p.id.startsWith(`fx${slot}Param`))).toHaveLength(12);
+    }
+    expect(findParameterById(spec, 'fx1Type').default).toBe(4);
+    expect(findParameterById(spec, 'fx2Type').default).toBe(1);
+    expect(findParameterById(spec, 'fx3Type').default).toBe(2);
+    expect(findParameterById(spec, 'fx4Type').default).toBe(3);
+    expect(findParameterById(spec, 'fx3Mix').default).toBe(0.5);
+    expect(findParameterById(spec, 'fx1Type').choices.slice(-1)).toEqual(['Akai S2000 Delay (derived)']);
+    expect(findParameterById(spec, 'fx1Param1').default).toBeCloseTo(0.3779645, 6);
+    expect(findParameterById(spec, 'fx2Param2').default).toBeCloseTo(0.2, 6);
+    expect(findParameterById(spec, 'mod2Destination').choices).toHaveLength(31);
+    expect(findParameterById(spec, 'filterCutoff').max).toBe(20000);
+
+    for (const m of spec.performanceDeck.macros) {
+      expect(findParameterById(spec, m.paramId)).not.toBeNull();
+      expect(m.label.length).toBeLessThanOrEqual(14);
+    }
+    expect(findParameterById(spec, spec.performanceDeck.xyPad.x)?.id).toBe('morphX');
+    expect(findParameterById(spec, spec.performanceDeck.xyPad.y)?.id).toBe('morphY');
+    expect(spec.performanceDeck.xyPad.labels).toHaveLength(4);
+
+    const hw = getContract('neuronik.json');
+    expect(hw.deviceType).toBe('AUTOMATED_MIDI_CC');
+    expect(hw.isSoftsynth).toBe(true);
+    expect(hw.aliases).toContain('neuronik_synth');
+    const controls = hw.functions.flatMap((f) => f.controls);
+    expect(controls).toHaveLength(132);
+    expect(controls.every((c) => c.controlMethod === 'MANUAL' && c.cc === undefined)).toBe(true);
+    expect(controls.map((c) => c.name).sort()).toEqual(spec.parameters.map((p) => p.name).sort());
+    const allowedBlockTypes = hardwareProfileSchema.properties.functions.items.properties.blockType.enum;
+    for (const fn of hw.functions) {
+      expect(allowedBlockTypes).toContain(fn.blockType);
+      expect(fn.controls.length).toBeGreaterThan(0);
+    }
   });
 });

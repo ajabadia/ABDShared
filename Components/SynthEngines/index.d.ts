@@ -46,6 +46,15 @@ export declare function getEngineMetadata(typeId: string): EngineMetadata;
 export declare function renderEngineCoverHtml(typeId: string, coverUrl?: string, title?: string, size?: number): string;
 
 export declare function registerEnginePanel(engineTypeId: string, factory: EnginePanelFactory): void;
+export declare function registerEngineDefinition(def: {
+  typeId: string;
+  createPanel?: EnginePanelFactory;
+  metadata?: Partial<EngineMetadata>;
+  factoryPresets?: readonly string[];
+  isAlgorithmic?: boolean;
+}): void;
+export declare function getEngineFactoryPresets(typeId: string): string[];
+export declare function isRegisteredAlgorithmicEngine(typeId: string): boolean;
 export declare function getEnginePanelFactory(engineTypeId: string): EnginePanelFactory | null;
 export declare function listRegisteredEnginePanels(): string[];
 export declare function mountEnginePanel(
@@ -193,6 +202,49 @@ export declare function flattenRomplerStateJson(stateJson: string, engineTypeId?
 export declare function extractRomplerPatchMeta(stateJson: string): EnginePatchMeta;
 export declare function resolveTrDigitalP4Cover(name?: string, presetIndex?: number): string;
 
+export declare const MIKROVIUS_BLOCK_ROWS: readonly any[];
+export declare function bytesToHex(u8: Uint8Array): string;
+export declare function hexToBytes242(hex: string): Uint8Array | null;
+export declare function decodeDeepMindRaw242(raw: Uint8Array): Record<string, any>;
+export declare function decodeDeepMindFxRaw242(raw: Uint8Array): Record<string, any>;
+export declare function decodeDeepMindFxFromState(state: unknown): Record<string, any>;
+export declare function encodeDeepMindSingleSyx(
+  name: string,
+  params?: Record<string, number>,
+  devId?: number,
+  bank?: number,
+  prog?: number
+): Uint8Array<ArrayBuffer>;
+export declare function createAbyssMindBrowserBridge(
+  bridge: Partial<Omit<EnginePanelBridge, 'getDescriptor'>> & { getDescriptor?: () => Record<string, any> } & Record<string, any>
+): EnginePanelBridge & {
+  listBrowserSources(): Promise<EngineBrowserSource[]>;
+  listBrowserItems(sourceId: string): Promise<EngineBrowserItem[]>;
+};
+export declare function registerImportedAbyssMindBank(name: string, buffer: ArrayBufferLike, meta?: Record<string, any>): any;
+export declare function clearImportedAbyssMindBanks(): void;
+export declare function registerImportedD50Bank(
+  name: string,
+  buffer: ArrayBufferLike,
+  bankIndex?: number,
+  engineKind?: string
+): any;
+export declare function registerImportedJv880Bank(name: string, buffer: ArrayBufferLike, meta?: Record<string, any>): any;
+export declare function encodeMikroViusSingleSyx(
+  name: string,
+  params?: Record<string, number>,
+  devId?: number,
+  bank?: number,
+  prog?: number
+): Uint8Array<ArrayBuffer>;
+export declare function createMikroViusBrowserBridge(
+  bridge: Partial<Omit<EnginePanelBridge, 'getDescriptor'>> & { getDescriptor?: () => Record<string, any> } & Record<string, any>
+): EnginePanelBridge & {
+  listBrowserSources(): Promise<EngineBrowserSource[]>;
+  listBrowserItems(sourceId: string): Promise<EngineBrowserItem[]>;
+};
+export declare function registerImportedMikroViusBank(name: string, buffer: ArrayBufferLike, meta?: Record<string, any>): any;
+export declare function clearImportedMikroViusBanks(): void;
 export * from './Emax/emaxTypes';
 export * from './Eos/eosTypes';
 export * from './Tb303/tb303Types';

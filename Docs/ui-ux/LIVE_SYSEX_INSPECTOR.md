@@ -1,4 +1,4 @@
-# ⚡ LiveSysExInspector — Guía de Componente
+# LiveSysExInspector — Guía de Componente
 
 > **Ubicación:** `ABDShared/Components/LiveSysExInspector/`  
 > **Exportación:** `@abdsynths/shared/components` (`LiveSysExInspector`, `createLiveSysExInspector`, `decodeSysExHeader`, `toHexByte`)
@@ -11,7 +11,7 @@ El **`LiveSysExInspector`** es un monitor y depurador reactivo de tramas MIDI Sy
 
 A diferencia de un visor estático de bancos (`BankManager`), este componente está acoplado al **Edit Buffer activo del sintetizador**:
 * Cada vez que el músico o diseñador de sonido mueve un slider, perilla o selector, los bytes correspondientes de la trama emiten un **destello visual reactivo** (`sysex-pulse`), demostrando en vivo qué parámetros mutan.
-* No invade la carátula vintage del instrumento: opera como una **ventana flotante desacoplable** (`floating: true`) con arrastre acotado al viewport, minimizable y con cierre rápido con tecla `Escape`.
+* No invade la carátula vintage del instrumento: opera como ventana flotante `modeless` desacoplable (`floating: true`; en nuevas integraciones vía [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) `createModalDialog`, `mode: 'modeless'`), minimizable y con `hide()` no destructivo.
 
 ---
 
@@ -108,14 +108,14 @@ audioEngine.onSysExUpdated = (bytes) => {
    * Tag `SYS/EX` en cian brillante.
    * LED animado en el badge `LIVE` que parpadea suavemente indicando escucha en tiempo real.
 2. **Rejilla Hexagonal y ASCII:**
-   * Numeración de offsets fija (`0000:`, `0010:`, ...) con tipografía `'Share Tech Mono'`.
-   * Celdas hex de 23 px con resaltado para bytes clave (`F0` azul, `44` violeta, `F7` coral).
-   * Micro-animación `sysex-pulse`: resplandor verde neón (`#00ffaa`) con caída suave en 800 ms al mutar un parámetro.
+   * Numeración de offsets fija (`0000:`, `0010:`, ...) y resaltado semántico tokenizado (`F0`, fabricante, `F7`) conforme a [`STYLES_GUIDE.md`](STYLES_GUIDE.md) (`0 #hex`).
+   * Micro-animación `sysex-pulse` (`--color-accent` / `--color-success`) con caída suave en 800 ms al mutar un parámetro.
+   * **Envoltorio modal (`WebFrame v2`):** la ventana flotante se alinea con [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, sin `data-theme` fijo).
 3. **Modo Diff A/B:**
    * Permite capturar un "Snapshot A" antes de modificar el sonido.
    * Resalta en ámbar todos los bytes alterados con un tooltip explicativo `A (0x00) → B (0x0A)` y un contador `Δ N B`.
-4. **Cierre y Atajo `Escape`:**
-   * Pulsar `Escape` o el botón `✕` oculta la ventana sin destruirla, manteniendo intacto el estado para la próxima apertura.
+4. **Ocultación No Destructiva (`hide`):**
+   * Al cerrar oculta la ventana vía `hide()` sin destruir el inspector ni su Snapshot A; la precedencia de `Escape` durante edición inline sigue §5.5 (reglas globales de `<dialog>` en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)).
 
 ---
 

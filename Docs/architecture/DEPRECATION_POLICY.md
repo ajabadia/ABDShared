@@ -53,6 +53,8 @@ export function legacyUiHelper() {
 | **`ABDSharedCode`** | `d:/desarrollos/ABDSynths/ABDSharedCode` | `ABDShared/Code/` | 🟢 **Migración completada en la suite.** Consumido canónicamente por `ABDAudioLab`, `ABDEep`, `ABDCZ101`, `ABDMS2000`, `ABDNeural` y `ABDJUNiO601`. Listo para archivar en `_Deprecados/`. |
 | **`ABDSharedAssets`** | `d:/desarrollos/ABDSynths/ABDSharedAssets` | `ABDShared/Assets/` y `ABDShared/Contracts/` | 🟢 **Migración completada en la suite.** Consumido canónicamente por `ABDAudioLab`, `ABDEep`, `ABDCZ101`, `ABDMS2000`, `ABDNeural` y `ABDJUNiO601`. Listo para archivar en `_Deprecados/`. |
 | **`convertSysExToCutoffHz`** | Global | `conversion::normToCutoffHz` | 🔴 Retirado |
+| **JUCE (`juce_*`, `APVTS`, `juce_add_plugin`, `juce_add_binary_data`, `juce::WebBrowserComponent`)** | `CMakeLists.txt` raíz de plugins y cabeceras legacy | [`ABDShared::PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md) (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi` + `embed_resources.py`) y `FlatParamStore` / `IPluginEngine` | 🟡 **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Prohibido en nuevos desarrollos; targets legacy congelados en transición. |
+| **`Code/WebView2Bridge/`** | `ABDShared/Code/WebView2Bridge/` | `Code/PluginWrapper/ChocWebViewHost.cpp` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) | 🟡 **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Solo para mantenimiento de editores JUCE legacy. |
 
 > **Estado de la documentación (2026-11-10):** toda la documentación del repositorio usa ya las rutas actuales (`Code/`, `Assets/`, `Contracts/`, `Components/`). Los nombres `ABDSharedCode` y `ABDSharedAssets` sólo sobreviven en esta tabla, en las actas (`Docs/decisions/`), en los changelogs y en el informe de evaluación de la fusión.
 
@@ -69,8 +71,10 @@ Eliminar un parámetro del APVTS no es un cambio interno: **rompe el *recall* de
 3. **`setStateInformation` migra antes de aplicar.** Se lee `schemaVersion` del XML; si es anterior, se aplica la tabla de alias y se escriben los IDs nuevos antes de `state.replaceState()`. Si es más nuevo que el plugin, se ignoran las claves desconocidas y se registra un aviso, sin fallar.
 4. **La tabla de alias es código, no documentación.** Vive junto al registro de parámetros (`ParameterAliases.gen.h` o equivalente) y tiene su propio test; una tabla en un `.md` no se ejecuta.
 
+> **Nota (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)):** El ejemplo siguiente ilustra el patrón **Legacy JUCE (deprecado)**. En el estándar actual `ABDShared::PluginWrapper`, la migración de `schemaVersion` y alias de parámetros se aplica en `IPluginEngine::deserializeStateJson()` usando `<choc/text/choc_JSON.h>`.
+
 ```cpp
-// Orden correcto en setStateInformation()
+// [Legacy JUCE — deprecado] Orden correcto en setStateInformation()
 auto xml = juce::parseXML(static_cast<const char*>(data), sizeInBytes);
 if (xml == nullptr) return;                          // estado corrupto: mantener el actual
 const int version = xml->getIntAttribute("schemaVersion", 1);

@@ -30,6 +30,9 @@ public:
     void setSustain(float sustain0to1) noexcept;
     void setRelease(float release0to1) noexcept;
 
+    /** Fija los cuatro parametros y recalcula las pendientes una sola vez. */
+    void setTimes(float attack0to1, float decay0to1, float sustain0to1, float release0to1) noexcept;
+
     /** Enables exact Korg MS2000 v1.07 ROM 0x27D54 timing table (sample-rate agnostic). */
     void setHardwareMS2000Mode(bool enabled) noexcept
     {

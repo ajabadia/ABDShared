@@ -30,12 +30,12 @@ import { BehringerPro800ImportAdapter, BehringerPro800ExportAdapter, BehringerPr
 import { RolandAiraImportAdapter, RolandAiraExportAdapter, RolandAiraHardwareLink } from './rolandAiraAdapter';
 import { RolandD50ImportAdapter, RolandD50ExportAdapter, RolandD50HardwareLink } from './rolandD50Adapter';
 import { RolandCm32ImportAdapter, RolandCm32ExportAdapter, RolandCm32HardwareLink } from './rolandCm32Adapter';
-import { allJsonImportAdapters, allJsonExportAdapters } from './jsonContractAdapter';
+import { allJsonImportAdapters, allJsonExportAdapters, allJsonHardwareLinks } from './jsonContractAdapter';
 import type { ImportAdapter } from '../ImportAdapter';
 import type { ExportAdapter } from '../ExportAdapter';
 import type { HardwareLinkContract } from '../HardwareLinkContract';
 
-export const allImportAdapters: ImportAdapter[] = [
+export const allHandcraftedImportAdapters: ImportAdapter[] = [
   new RolandAiraImportAdapter(),
   new RolandJunoImportAdapter(),
   new KorgMs2000ImportAdapter(),
@@ -47,7 +47,7 @@ export const allImportAdapters: ImportAdapter[] = [
   new RolandCm32ImportAdapter()
 ];
 
-export const allExportAdapters: ExportAdapter[] = [
+export const allHandcraftedExportAdapters: ExportAdapter[] = [
   new RolandAiraExportAdapter(),
   new RolandJunoExportAdapter(),
   new KorgMs2000ExportAdapter(),
@@ -59,7 +59,7 @@ export const allExportAdapters: ExportAdapter[] = [
   new RolandCm32ExportAdapter()
 ];
 
-export const allHardwareLinks: HardwareLinkContract[] = [
+export const allHandcraftedHardwareLinks: HardwareLinkContract[] = [
   new RolandAiraHardwareLink(),
   new RolandJunoHardwareLink(),
   new KorgMs2000HardwareLink(),
@@ -70,6 +70,10 @@ export const allHardwareLinks: HardwareLinkContract[] = [
   new RolandD50HardwareLink(),
   new RolandCm32HardwareLink()
 ];
+
+export const allImportAdapters: ImportAdapter[] = [...allHandcraftedImportAdapters, ...allJsonImportAdapters];
+export const allExportAdapters: ExportAdapter[] = [...allHandcraftedExportAdapters, ...allJsonExportAdapters];
+export const allHardwareLinks: HardwareLinkContract[] = [...allHandcraftedHardwareLinks, ...allJsonHardwareLinks];
 
 export function getImportAdapter(modelId: string): ImportAdapter | undefined {
   return allImportAdapters.find(adapter => adapter.targetModelIds.includes(modelId))

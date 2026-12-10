@@ -83,6 +83,7 @@ Todos los algoritmos base (`Contracts/fx-effects.json` / `FXSlot_Factory.cpp`) m
 | **DST** | `wave_shaper` | 51 | Analog Wave Shaper / Sine Folder | `wave_shaper.webp` |
 | **DST** | `tape_sat` | 58 | Discrete Preamp & Tape Saturation | `saturation.webp` |
 | **DST** | `ms2000_distortion` | 72 | Korg MS2000 Voice Distortion & Cab | `korg_ms2000r.webp` |
+| **DST** | `virus_saturation` | 94 | Access Virus C 12-Mode Saturation | `saturation.webp` |
 | **FLT** | `mood_filter` | 8 | Moog 24dB Transistor Ladder Filter | `mood_filter.webp` |
 | **FLT** | `midas_eq` | 30 | Midas Heritage 4-Band Studio EQ | `midas_eq.webp` |
 | **FLT** | `harmonic_reso`| 47 | Bode Resonant Bandpass Filter Bank | `harmonic_reso.webp` |

@@ -1,0 +1,117 @@
+name: Reusable pluginval VST3 Gate
+
+on:
+  workflow_call:
+    inputs:
+      vst3-target:
+        description: CMake target name producing the .vst3 bundle.
+        required: true
+        type: string
+      vst3-name:
+        description: Output .vst3 bundle name (including .vst3 suffix).
+        required: true
+        type: string
+      strictness-level:
+        description: Minimum pluginval strictness level (Suite standard is 10).
+        required: false
+        type: number
+        default: 10
+      timeout-ms:
+        description: Per-test timeout in milliseconds.
+        required: false
+        type: number
+        default: 120000
+      cmake-source-dir:
+        description: Path to CMake source directory.
+        required: false
+        type: string
+        default: '.'
+      cmake-extra-args:
+        description: Additional CMake configure arguments.
+        required: false
+        type: string
+        default: ''
+      install-webview2:
+        description: Whether to install Microsoft.Web.WebView2 SDK on Windows.
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  pluginval:
+    name: pluginval VST3 (strictness ${{ inputs.strictness-level }})
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ABDShared sibling
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: _deps/ABDShared
+
+      - name: Setup WebView2 SDK
+        if: inputs.install-webview2
+        uses: ./_deps/ABDShared/.github/actions/setup-webview2-sdk
+
+      - name: Configure CMake (Release)
+        shell: pwsh
+        env:
+          ABDSHARED_CODE_DIR: ${{ github.workspace }}/_deps/ABDShared/Code
+        run: |
+          $argsList = @('-B', 'build', '-S', '${{ inputs.cmake-source-dir }}', '-DCMAKE_BUILD_TYPE=Release')
+          if ('${{ inputs.cmake-extra-args }}'.Trim()) {
+            $argsList += ('${{ inputs.cmake-extra-args }}'.Trim() -split '\s+')
+          }
+          cmake @argsList
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
+
+      - name: Build VST3 target
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --target '${{ inputs.vst3-target }}' --parallel
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed" }
+
+      - name: Download pluginval
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip" -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath pluginval
+
+      - name: Run pluginval (strictness ${{ inputs.strictness-level }})
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem -Path pluginval -Recurse -Filter pluginval.exe | Select-Object -First 1).FullName
+          if (-not $exe) { throw "pluginval.exe not found" }
+          $vst3 = (Get-ChildItem -Path build -Recurse -Filter '${{ inputs.vst3-name }}' | Select-Object -First 1).FullName
+          if (-not $vst3) { throw "${{ inputs.vst3-name }} not found under build/" }
+          New-Item -ItemType Directory -Force -Path reports | Out-Null
+          $pvArgs = @(
+            '--strictness-level', '${{ inputs.strictness-level }}',
+            '--skip-gui-tests',
+            '--timeout-ms', '${{ inputs.timeout-ms }}',
+            '--output-dir', 'reports',
+            '--validate', "`"$vst3`""
+          )
+          $proc = Start-Process -FilePath $exe -ArgumentList $pvArgs -NoNewWindow -Wait -PassThru
+          Write-Host "pluginval exit code: $($proc.ExitCode)"
+          if ($proc.ExitCode -ne 0) { throw "pluginval failed with exit code $($proc.ExitCode)" }
+
+      - name: Verify non-empty pluginval report
+        shell: pwsh
+        run: |
+          $reports = @(Get-ChildItem -Path reports -Filter *.txt -File -ErrorAction SilentlyContinue)
+          if ($reports.Count -eq 0) { throw "pluginval did not emit any .txt report" }
+          $nonEmpty = @($reports | Where-Object { $_.Length -gt 0 })
+          if ($nonEmpty.Count -eq 0) { throw "All pluginval .txt reports are empty" }
+          $reports | ForEach-Object { Write-Host ("Report: {0} ({1} bytes)" -f $_.Name, $_.Length) }
+
+      - name: Upload pluginval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pluginval-report
+          path: reports/
+          if-no-files-found: warn

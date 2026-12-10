@@ -80,6 +80,8 @@ export const DEFAULT_NAVBAR_MENUS = [
           { id: 303, label: '150%', action: 'zoom', value: 1.5 },
         ],
       },
+      { separator: true },
+      { id: 390, label: 'Audio / MIDI Settings...', labelEs: 'Ajustes Audio / MIDI...', action: 'audioMidiSettings', shortcut: 'Ctrl+,' },
     ],
   },
   {

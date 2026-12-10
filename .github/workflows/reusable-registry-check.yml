@@ -1,0 +1,60 @@
+name: Reusable Registry Drift Check
+
+on:
+  workflow_call:
+    inputs:
+      schema-path:
+        description: Path to parameter JSON schema inside consumer repo.
+        required: true
+        type: string
+      cpp-out:
+        description: Path to generated C++ header to check.
+        required: false
+        type: string
+        default: ''
+      js-out:
+        description: Path to generated JS module to check.
+        required: false
+        type: string
+        default: ''
+      namespace:
+        description: C++ namespace passed to registry CLI.
+        required: false
+        type: string
+        default: 'ABD::Registry'
+      node-version:
+        description: Node.js version.
+        required: false
+        type: string
+        default: '20'
+
+jobs:
+  registry-check:
+    name: Registry Codegen --check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ABDShared sibling
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: _deps/ABDShared
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Verify generated parameter registries
+        shell: bash
+        run: |
+          args=(--input "${{ inputs.schema-path }}" --namespace "${{ inputs.namespace }}" --check)
+          if [ -n "${{ inputs.cpp-out }}" ]; then
+            args+=(--cpp "${{ inputs.cpp-out }}")
+          fi
+          if [ -n "${{ inputs.js-out }}" ]; then
+            args+=(--js "${{ inputs.js-out }}")
+          fi
+          node _deps/ABDShared/Scripts/registry/cli.mjs "${args[@]}"

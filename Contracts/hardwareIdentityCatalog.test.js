@@ -1,5 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { getContract } from './index.js';
+import hardwareProfileSchema from './hardware_profile.schema.json' with { type: 'json' };
 import {
   buildIdentityQueries, getHardwareIdentity, hardwareAliasesFor, hexBytes,
   listHardwareIdentityIds, matchHardwareIdentityReply, resolveHardwareId,
@@ -22,6 +24,8 @@ describe('hardwareIdentityCatalog', () => {
     expect(hexBytes('00 20 32')).toEqual([0x00, 0x20, 0x32]);
     expect(resolveHardwareId('emax_synth')).toBe('emu_emax2');
     expect(hardwareAliasesFor('emu-emax2')).toContain('emax_synth');
+    expect(resolveHardwareId('mikrovius')).toBe('access_virus_bc');
+    expect(matchHardwareIdentityReply(reply([0x00, 0x20, 0x33], 0x01))?.hardwareId).toBe('access_virus_bc');
   });
 
   it('derives identity queries from contracts and deduplicates them', () => {
@@ -53,5 +57,41 @@ describe('hardwareIdentityCatalog', () => {
     expect(matchHardwareIdentityReply(bytes)).toBeNull();
     expect(matchHardwareIdentityReply(bytes, ['boss_dr5', 'roland_mc303'])?.hardwareId).toBe('boss_dr5');
     expect(matchHardwareIdentityReply(bytes, ['roland_mc303', 'boss_dr5'])?.hardwareId).toBe('roland_mc303');
+  });
+
+  it('registers the NEURONiK softsynth identity of the ABDNeural plugin', () => {
+    const ids = listHardwareIdentityIds();
+    expect(ids).toContain('neuronik');
+    expect(resolveHardwareId('abdneural')).toBe('neuronik');
+    expect(resolveHardwareId('neuronik_synth')).toBe('neuronik');
+    const entry = getHardwareIdentity('neuronik');
+    expect(entry.hardwareId).toBe('neuronik');
+    expect(entry.portNameMatches).toEqual(expect.arrayContaining(['NEURONiK', 'ABDNeural']));
+    expect(hardwareAliasesFor('neuronik')).toContain('abd_neural');
+  });
+
+  it('registers moog_minimoog, roland_tr808, roland_tr909, roland_tr_digital, behringer_modular_140, abd_mcs48 and valid access_virus_bc blockTypes', () => {
+    const ids = listHardwareIdentityIds();
+    for (const id of ['moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'behringer_modular_140', 'abd_mcs48']) {
+      expect(ids).toContain(id);
+      expect(getHardwareIdentity(id)?.hardwareId).toBe(id);
+    }
+    expect(resolveHardwareId('abdmcs48se')).toBe('abd_mcs48');
+    expect(resolveHardwareId('mcs48_synth')).toBe('abd_mcs48');
+    expect(resolveHardwareId('tr808_synth')).toBe('roland_tr808');
+    expect(resolveHardwareId('tr909')).toBe('roland_tr909');
+    expect(resolveHardwareId('minimoog')).toBe('moog_minimoog');
+
+    const allowedBlockTypes = hardwareProfileSchema.properties.functions.items.properties.blockType.enum;
+    const virus = getContract('access_virus_bc.json');
+    for (const fn of virus.functions) {
+      expect(allowedBlockTypes).toContain(fn.blockType);
+    }
+    const mcs48 = getContract('abd_mcs48.json');
+    expect(mcs48.functions.length).toBeGreaterThan(0);
+    for (const fn of mcs48.functions) {
+      expect(allowedBlockTypes).toContain(fn.blockType);
+      expect(Array.isArray(fn.controls)).toBe(true);
+    }
   });
 });

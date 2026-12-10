@@ -1,91 +1,89 @@
-# ℹ️ AboutDialog — Guía de Componente
+# AboutDialog — Guía de Componente
 
 > **Ubicación:** `ABDShared/Components/AboutDialog/`  
-> **Exportación:** `@abdsynths/shared/components` (`AboutDialog`, `createAboutDialog`)
+> **Exportación:** `@abdsynths/shared/components` (`AboutDialog`, `createAboutDialog`)  
+> **Estado (`2026-12-09`):** Implementación única unificada sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`). El antiguo shim `Components/aboutDialog.js` ha sido retirado definitivamente y `Components/AboutDialog/` es la única implementación.
 
 ---
 
 ## 1. Propósito
 
-**`AboutDialog`** es el diálogo modal universal de identidad, información de versión y comprobación de actualizaciones para los sintetizadores de la suite ABD.
+**`AboutDialog`** es el diálogo modal universal de identidad, información de versión y comprobación de actualizaciones para los sintetizadores y utilidades de la suite ABD.
 
-Está conectado de forma nativa con **`ABDShared::AutoUpdater`** (C++), permitiendo comprobar en segundo plano si existen nuevas versiones del firmware o del plugin en GitHub Releases, o bien consultar la API de GitHub mediante fetch si se ejecuta en modo standalone web / WASM.
+* Montaje exclusivo sobre `<dialog>` nativo (`WebFrame v2`, `mode: 'modal'`, `closedby="any"`), con cierre único en cabecera (`X`, sin botón `CLOSE` duplicado al pie).
+* Soporte nativo bilingüe **EN / ES** (`SHARED_EN.aboutDialog` / `SHARED_ES.aboutDialog`, `setLocale()`, evento global `abd:locale-change`).
+* Control de apariencia desde el hospedador mediante **`theme`**, **`mode`** (`'light' | 'dark' | 'auto'`) y suscripción opcional a `themeManager` (o herencia en vivo del documento si no se fijan).
+* Dos diseños desde una única clase: **estándar** (`sm`) y **split con imagen** (`md` cuando se pasa `imageSrc`).
+* Conectado de forma nativa con **`ABDShared::AutoUpdater`** (C++), con manifiestos estáticos centralizados (`manifestUrl` en `ajabadia/ABDSynths-releases`) o con GitHub Releases vía `fetch` en modo standalone web / WASM.
+* Ver guía completa del flujo de publicaciones y manifiestos en [`AUTO_UPDATER_RELEASES.md`](../integration/AUTO_UPDATER_RELEASES.md).
 
 ---
 
-## 2. Características
+## 2. Opciones y API del Hospedador
 
-> ✅ **Resuelto 2026-11-08 (ADR-005 P6).** Timeout y comportamiento sin red documentados en §2.1.
+| Opción | Tipo | Descripción |
+|---|---|---|
+| `appName` | `string` | Nombre de la aplicación/sintetizador |
+| `subtitle` / `subtitleEs` | `string` | Subtítulo en EN / ES |
+| `description` / `descriptionEs` | `string` | Descripción en EN / ES |
+| `details` / `detailsEs` | `string` | Detalles técnicos / DSP opcionales |
+| `category` / `categoryEs` | `string` | Badge de cabecera (`ABOUT` por defecto) |
+| `version`, `buildNumber`, `buildDate`, `buildInfo` | `string \| number` | Metadatos de versión y compilación |
+| `author`, `copyright` | `string` | Pie de autoría/copyright |
+| `imageSrc`, `statusText` / `statusTextEs` | `string` | Activa el layout split con arte lateral |
+| `repo` | `string` | Repositorio GitHub (`owner/repo`) para Releases heredado |
+| `manifestUrl` | `string` | URL de manifest JSON estático centralizado (prioritario sobre `repo`) |
+| `allowPrerelease` | `boolean` | Si `true`, acepta versiones marcadas con `"prerelease": true` en `manifestUrl` |
+| `locale` | `'en' \| 'es'` | Idioma inicial (actualizable con `setLocale()`) |
+| `theme` | `string \| null` | Familia o ID de tema (`ms2000`, `juno-light`, etc.) |
+| `mode` | `'light' \| 'dark' \| 'auto' \| null` | Esquema de color explícito o automático |
+| `themeManager` | `ThemeManager` | Suscripción automática a `onChange(family, scheme)` |
+| `getJuceBackend` | `() => Backend \| null` | Adaptador nativo JUCE / CHOC (`__ABD_BRIDGE__`) |
 
-1. **Ficha de Identidad del Instrumento:**
-   * Nombre oficial del sintetizador, versión SemVer, build number y fecha de compilación.
-   * Créditos de modelado DSP, arquitectura y diseño.
-2. **Actualizador Integrado:**
-   * Botón `Check for Updates`.
-   * Estados reactivos: `Checking...`, `Up to date (vX.Y.Z)` o `New version available (vX.Y.Z)` con botón directo para abrir el enlace de descarga oficial en el navegador predeterminado del sistema.
-3. **Accesibilidad y Ergonomía:**
-   * Trampa de foco accesible y aislamiento `inert` en el resto del árbol DOM (`overlayFocus.js`).
-   * Cierre con tecla `Escape`, botón `✕` o clic en el backdrop oscuro con desenfoque.
+Métodos públicos: `open(triggerEl?)`, `close()`, `setLocale(locale)`, `setTheme(theme, mode?)`, `setMode(mode)`, `setAppearance({ theme, mode, locale })`, `checkForUpdates()`, `queryUpdateStatus()`, `renderUpdateResult(data)`, `renderUpdateError(reason)`, `destroy()`.
 
-### 2.1 Timeout y comportamiento sin red
+---
 
-La comprobación es asíncrona en las dos rutas, y cada una tiene su propio reloj:
+## 3. Timeout, Errores y Comportamiento Sin Red
 
 | Ruta | Quién consulta | Timeout |
 |---|---|---|
-| Nativa (WebView2) | `ABDShared::AutoUpdater::fetchLatestRelease` | **10 s** de conexión (`withConnectionTimeoutMs(10000)`), más el `stopThread(5000)` del destructor |
-| Web / WASM | `fetch` a `api.github.com/.../releases/latest` desde el diálogo | el del navegador: **no hay timeout propio** |
+| Nativa (JUCE / WebView2) | `ABDShared::AutoUpdater::fetchLatestRelease` | **4 s** por intento HTTP (`withConnectionTimeoutMs(4000)` + `fetchAttempts` reintentos) y **15 s** de guarda en el diálogo |
+| Web / WASM / fallback CHOC sin handler | `fetch` a `manifestUrl` o `api.github.com/.../releases/latest` con `AbortController` | **10 s** (`fetchTimeoutMs ?? 10000`) |
 
-Estados y qué se pinta:
+Estados y contrato del updater:
 
 | Situación | Estado mostrado |
 |---|---|
-| Consulta en curso | `Checking for updates...` (clase `warning`, botón de descarga oculto) |
-| Hay versión nueva (SemVer remota > local, `isNewerVersion`) | `New version available: vX.Y.Z` + `DOWNLOAD UPDATE` con la URL del release |
-| Respondió y no hay nada más nuevo | `You are running the latest version.` |
-| Sin red / API caída / JSON ilegible | **hoy:** `You are running the latest version.` en las dos rutas |
+| Consulta en curso | `Checking for updates...` / `Buscando actualizaciones...` (botón deshabilitado) |
+| Hay versión nueva (`isNewerVersion`, soportando prefijo `v` y sufijos prerelease) | `New version available: vX.Y.Z` + `DOWNLOAD {version}` |
+| Respondió y no hay nada más nuevo | `You are running the latest version.` / `Estás ejecutando la última versión.` |
+| Sin red / `checkFailed: true` / JSON inválido | Mensaje de error + botón `RETRY` / `REINTENTAR` |
+| Timeout (`AbortError` o expiración backend) | Mensaje de timeout + botón `RETRY` / `REINTENTAR` |
+| GitHub HTTP 403 / 404 | Mensaje específico de límite de peticiones / sin releases + `RETRY` |
 
-Las dos rutas fallan de la misma manera y por el mismo motivo: en la nativa,
-`performCheck()` notifica con `info.version = currentVersion` y
-`updateAvailable = false` cuando `fetchLatestRelease` devuelve `false`; en la web,
-el `.catch()` del `fetch` llama a `renderUpdateResult` con ese mismo payload. El
-resultado no lleva campo de error, así que el diálogo **no puede distinguir «sin
-red» de «estás al día»** y afirma lo segundo. Es el único sitio donde un updater
-asíncrono miente, y es peor que quedarse en `Checking...`.
-
-Contrato que debe cumplir el consumidor (y que hoy el diálogo compartido aún no
-implementa: queda como deuda en `aboutDialog.js` y en el payload del puente):
-
-1. **Timeout explícito en la ruta web**, con `AbortController` a 10 s para igualar
-   la nativa; sin él, un `fetch` colgado deja `Checking...` hasta que el navegador
-   desiste (minutos), y `isChecking` ya se liberó a los 2 s, así que el botón
-   vuelve a estar activo mientras el estado sigue "comprobando".
-2. **Estado de error propio** (`No se pudo comprobar (sin conexión)` + `Retry`),
-   nunca `latest version`. Para eso el puente tiene que propagar un motivo junto al
-   resultado (`error: 'offline' | 'timeout' | 'parse'`), o `renderUpdateResult`
-   tiene que aceptar un payload sin `latestVersion` como fallo.
-3. **El fallo no fija el estado permanente:** al reabrir el diálogo se vuelve a
-   consultar (`queryUpdateStatus`), y un `Retry` reutiliza el mismo camino.
-4. **Nada de diálogos bloqueantes:** la comprobación nunca ocurre en el hilo de
-   mensajes de JUCE; el `juce::Thread` del updater y el `AsyncUpdater` ya lo
-   garantizan.
+En `__ABD_BRIDGE__` (CHOC), un retorno vacío `"{}"` en `getUpdateStatus` no se interpreta como "al día", y si `checkForUpdates` responde `"{}"` o `{ handled: false }`, el diálogo hace fallback automático a `fetch` en GitHub Releases.
 
 ---
 
-## 3. Ejemplo de Uso
+## 4. Ejemplo de Uso
 
 ```javascript
 import { createAboutDialog } from '@abdsynths/shared/components';
 
 const dialog = createAboutDialog({
-  name: 'ABD CZ-101',
-  version: '1.0.0',
-  build: '2026.10',
-  description: 'Casio CZ-101 Phase Distortion Synthesizer Hybrid WebUI & WASM Engine.',
-  repoUrl: 'https://github.com/ajabadia/ABDCZ101',
-  juceBackend: window.getJuceBackend?.(),
+  appName: 'ABDAXModular',
+  subtitle: 'Virtual Eurorack Modular Synthesizer',
+  subtitleEs: 'Sintetizador Modular Eurorack Virtual',
+  version: '0.1.0-alpha',
+  manifestUrl: 'https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/abdmodular.json',
+  locale: 'es',
+  theme: 'ms2000',
+  mode: 'dark',
 });
 
-// Para abrirlo manualmente o desde el menú Help:
+// Cambios dinámicos desde el host:
+dialog.setTheme('cz101', 'light');
+dialog.setLocale('en');
 dialog.open();
 ```

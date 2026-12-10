@@ -36,8 +36,12 @@ export function buildArpeggiatorHtml(state, locale = 'es', opts = {}) {
   const hint = isEs ? curMotif.desc : (curMotif.descEn || curMotif.desc);
   const stepCount = [8, 16, 32].includes(opts.stepCount) ? opts.stepCount : 32;
   const steps = Array.from({ length: stepCount }, (_, i) => (state.steps?.[i] !== undefined ? Number(state.steps[i]) : 1));
+  const patterns = Array.isArray(opts.patterns) && opts.patterns.length ? opts.patterns : ARP_PATTERNS;
   const showPatternSelects = opts.showPatternSelects ?? (opts.showPatternEditor !== false);
   const showStepGrid = opts.showStepGrid ?? (opts.showPatternEditor !== false);
+  const showVelGate = opts.showVelGate !== false;
+  const swingMin = Number.isFinite(opts.swingMin) ? opts.swingMin : 50;
+  const swingMax = Number.isFinite(opts.swingMax) ? opts.swingMax : 75;
 
   const actionBtnsHtml = `
     <div class="abd-arp-btn-group">
@@ -70,15 +74,15 @@ export function buildArpeggiatorHtml(state, locale = 'es', opts = {}) {
     <div class="abd-arp-ctrl-group">
       <label class="abd-arp-ctrl-label" for="abd-arp-pattern-sel">${isEs ? 'PATRÓN (64)' : 'PATTERN (64)'}</label>
       <select class="abd-arp-select" id="abd-arp-pattern-sel" data-act="pattern">
-        ${ARP_PATTERNS.map((p) => `<option value="${p.id}"${p.id === state.pattern ? ' selected' : ''}>${p.label}</option>`).join('')}
+        ${patterns.map((p) => `<option value="${p.id}"${p.id === state.pattern ? ' selected' : ''}>${p.label}</option>`).join('')}
       </select>
     </div>
-    <div class="abd-arp-ctrl-group">
+    ${showVelGate ? `<div class="abd-arp-ctrl-group">
       <label class="abd-arp-ctrl-label" for="abd-arp-velgate-sel">VEL GATE</label>
       <select class="abd-arp-select" id="abd-arp-velgate-sel" data-act="velGate">
         ${ARP_VEL_GATE_MODES.map((v) => `<option value="${v.id}"${v.id === state.velGate ? ' selected' : ''}>${v.label}</option>`).join('')}
       </select>
-    </div>` : '';
+    </div>` : ''}` : '';
 
   return `
     <div class="abd-arp-body">
@@ -125,7 +129,7 @@ export function buildArpeggiatorHtml(state, locale = 'es', opts = {}) {
         <div class="abd-arp-ctrl-group">
           <label class="abd-arp-ctrl-label">SHUFFLE / SWING</label>
           <div class="abd-arp-slider-wrap">
-            <input type="range" class="abd-arp-range" min="50" max="75" step="1" value="${state.swing}" data-act="swing" />
+            <input type="range" class="abd-arp-range" min="${swingMin}" max="${swingMax}" step="1" value="${state.swing}" data-act="swing" />
             <span class="abd-arp-range-val" id="abd-arp-swing-val">${state.swing}%</span>
           </div>
         </div>

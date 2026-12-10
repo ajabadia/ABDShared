@@ -9,7 +9,7 @@
 `PerformanceDeck` (`ABDShared/Components/PerformanceDeck/`) es el componente universal que evoluciona el antiguo drawer `<NUKE>` de `ABDAxionikVS` hacia una superficie de interpretación **100 % aséptica, modular y desacoplada del motor**.
 
 - **Cero nomenclatura propietaria en contratos y API:** ni el esquema CDD v2.0, ni las tiendas de mapeo, ni las clases compartidas contienen referencias a motores concretos.
-- **Módulos compactos y tokenizados:** cada archivo JS/TS/CSS se mantiene por debajo de 200 líneas y usa exclusivamente design tokens de `@abdsynths/shared` (`0` colores `#hex` literales).
+- **Módulos compactos y tokenizados:** límites `< 200` líneas ([`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1) y tokens `--color-*` con `0 #hex` ([`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md)).
 - **Anatomía fija (10 knobs asépticos + Joystick 2D):**
   1. **Zona superior (`main-deck`):** **4 knobs principales** (2 en el ala izquierda, 2 en el ala derecha) + **Joystick XY central (`TrajectoryStick2D`)** con ranura extensible opcional en cabecera (`getStickToolbarSlot()`).
   2. **Zona inferior (`secondary-knobs`):** **6 knobs secundarios asépticos**. En `ABDAxionikVS` su adaptador fino los cablea a los 6 moduladores bipolares clásicos (`Aftertouch`, `Modulation`, `Breath`, `CC 03`, `Foot`, `Expression`); en hosts multi-motor como `ABDMCX0X`, controlan directamente 6 parámetros más del motor activo.
@@ -22,28 +22,8 @@
 
 Todo motor conectado a `PerformanceDeck` se describe en su JSON bajo `ABDShared/Contracts/*_parameter_spec.json` conforme a `ABDShared/Contracts/parameter_dictionary.schema.json`.
 
-### 2.1 Campos de `ParameterEntry` relevantes
-
-```json
-{
-  "id": "cutoff",
-  "name": "Filter Cutoff",
-  "shortName": "CUTOFF",
-  "group": "Filter",
-  "semanticRole": "FilterCutoff",
-  "automatable": true,
-  "automationInterp": "linear",
-  "type": "continuous",
-  "min": 0,
-  "max": 1,
-  "default": 0.65,
-  "cc": 74
-}
-```
-
-- `shortName` *(opcional)*: etiqueta breve para celdas compactas.
-- `automatable` *(opcional, por defecto `true`)*: si es `false` (ej. contadores o selectores globales no automatizables), excluye el parámetro de los desplegables de `EDIT` y de la grabación de movimiento.
-- `automationInterp` *(opcional: `'linear' | 'step'`)*: por defecto `'linear'` en continuos/bipolares y `'step'` en `choice`/`boolean`/`discrete`.
+### 2.1 Campos de `ParameterEntry`
+> **SSOT:** la especificación completa de `ParameterEntry` (`shortName`, `automatable`, `automationInterp`) y el registro en `Contracts/parameterSpecCatalog.js` (`@abdsynths/shared/contracts/parameter-catalog`) viven en [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) §5.1.
 
 ### 2.2 Bloque raíz opcional `"performanceDeck"`
 
@@ -65,14 +45,7 @@ Todo motor conectado a `PerformanceDeck` se describe en su JSON bajo `ABDShared/
 }
 ```
 
-- **Fallback automático por `semanticRole`:** si un contrato aún no define `"performanceDeck"`, `buildDefaultPerformanceMap(spec)` rellena automáticamente los primeros slots buscando roles transversales (`semanticRole`) y marcando los slots restantes como `enabled: false`.
-- **Catálogo *browser-safe*:** registrar el contrato en `ABDShared/Contracts/parameterSpecCatalog.js` (sin dependencia de `node:fs`) para consumirlo desde navegador o WebView2 mediante `@abdsynths/shared/contracts/parameter-catalog`:
-  - `getParameterSpec(engineIdOrAlias)`
-  - `resolveCanonicalSpecId(engineIdOrAlias)`
-  - `getGroupedParameters(spec, onlyAutomatable)`
-  - `getParameterAutomationInterp(param)`
-
-Ver el estándar completo de diccionarios en [COMMON_DATA_DICTIONARY_AND_INTEGRATION.md](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md).
+- **Fallback automático por `semanticRole` y catálogo *browser-safe*:** si un contrato no define `"performanceDeck"`, `buildDefaultPerformanceMap(spec)` rellena los primeros slots por `semanticRole` y deshabilita el resto (`enabled: false`); registrar el contrato en [`parameterSpecCatalog.js`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md).
 
 ---
 
@@ -100,7 +73,7 @@ Cada slot almacena:
 
 | Característica | `layout: 'overlay'` (Standalone) | `layout: 'modeless'` (Multi-motor / Groovebox) |
 |---|---|---|
-| Comportamiento DOM | Drawer superpuesto clásico | `<dialog>` no modal (`show()`, arrastrable, no cierra al clicar fuera) |
+| Comportamiento DOM | Drawer superpuesto clásico | Diálogo `modeless` sobre [`WebFrame v2`](../ui-ux/WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`) |
 | `inlineEdit` | `false` (ej. botón `Edit` abre `MatrixDrawer`) | `true` (desplegable por `group`, `LEARN`, `ON/OFF`, `Min/Max/INV`, presets) |
 | Acento visual | Tema del instrumento | `accentColorVar` dinámico en cabecera (ej. color de Banco `var(--color-bank-a..h)`) |
 | `hasPinToggle` | `false` | `true` (`FOLLOW` vs `PIN Pxx`) |
@@ -219,7 +192,7 @@ En `ABDMCX0X/WebUI/src/app/McxPerformanceMotion.ts` (`McxPerformanceMotionContro
 - [ ] El contrato `Contracts/*_parameter_spec.json` declara `id`, `group`, `automatable` cuando proceda y bloque `performanceDeck` (o roles semánticos completos), y pasa los tests de `ABDShared/Contracts/Contracts.test.js`.
 - [ ] El contrato está registrado en `ABDShared/Contracts/parameterSpecCatalog.js`.
 - [ ] El consumidor importa CSS (`performanceDeck.css`) y usa `@abdsynths/shared/components` sin copiar código del componente (`Zero-Fork`).
-- [ ] Módulos de integración `< 200` líneas cada uno y `0` `#hex` literales.
+- [ ] Módulos de integración conforme a [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1 (`< 200` líneas) y [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md) (`0 #hex`).
 - [ ] Gestos `Start`/`End` y slots sobrantes deshabilitados verificados.
 - [ ] Si soporta grabación de movimiento: guarda por `paramId` real y respeta `automationInterp`, `TOUCH`/`LATCH` y anti-jump en reproducción.
 

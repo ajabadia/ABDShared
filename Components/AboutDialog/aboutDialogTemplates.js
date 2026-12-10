@@ -4,59 +4,94 @@ import {
   escapeAboutHtml as esc,
 } from './aboutDialogUpdater.js';
 
-export function buildSplitAboutHtml(options, fullVer, buildFull) {
-  const verLine = buildFull ? `${fullVer} • ${buildFull}` : fullVer;
+function setElVisible(el, visible) {
+  if (!el) return;
+  el.hidden = !visible;
+  el.style.display = visible ? '' : 'none';
+}
+
+export function buildSplitAboutHtml({
+  appName, imageSrc, category, subtitle, fullVer, buildFull, details, copyright, statusText,
+  showUpdates = true, checkLabel = 'CHECK FOR UPDATES', downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY',
+}) {
+  const buildSuffix = buildFull ? `<span class="abd-about-build-inline"> • ${esc(buildFull)}</span>` : '';
+  const updateFooter = showUpdates ? `
+        <div class="abd-about-footer-row">
+          <button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>
+          <span class="abd-about-status" aria-live="polite">${esc(statusText)}</span>
+          <div class="abd-about-action" hidden style="display:none">
+            <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:none">${esc(downloadLabel)}</a>
+            <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden style="display:none">${esc(retryLabel)}</button>
+          </div>
+        </div>` : (statusText ? `<div class="abd-about-footer-row"><span class="abd-about-status" aria-live="polite">${esc(statusText)}</span></div>` : '');
+
   return `
     <div class="abd-about-box abd-about-split">
       <div class="abd-about-media">
-        <img src="${options.imageSrc}" alt="${esc(options.appName)}" class="abd-about-img" />
+        <img src="${esc(imageSrc)}" alt="${esc(appName)}" class="abd-about-img" />
       </div>
       <div class="abd-about-content">
-        ${options.category ? `<div class="abd-about-category">${esc(options.category)}</div>` : ''}
-        <h3 class="abd-about-title">${esc(options.appName)}</h3>
-        <p class="abd-about-sub">${esc(options.subtitle)}</p>
-        <p class="abd-about-version-line abd-about-version">${esc(verLine)}</p>
-        ${options.details ? `<p class="abd-about-details">${esc(options.details)}</p>` : ''}
-        <p class="abd-about-copyright">${esc(options.copyright)}</p>
-        <div class="abd-about-footer-row">
-          <button type="button" class="abd-kit-btn abd-btn-check-updates">Check for Updates...</button>
-          <span class="abd-about-status">${esc(options.statusText)}</span>
-          <div class="abd-about-action" hidden>
-            <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">DOWNLOAD UPDATE</a>
-            <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden>RETRY</button>
-          </div>
-        </div>
+        ${category ? `<div class="abd-about-category">${esc(category)}</div>` : ''}
+        <h3 class="abd-about-title">${esc(appName)}</h3>
+        <p class="abd-about-sub"${subtitle ? '' : ' hidden'}>${esc(subtitle)}</p>
+        <p class="abd-about-version-line"><span class="abd-about-version">${esc(fullVer)}</span>${buildSuffix}</p>
+        <p class="abd-about-details"${details ? '' : ' hidden'}>${esc(details)}</p>
+        <p class="abd-about-copyright"${copyright ? '' : ' hidden'}>${esc(copyright)}</p>${updateFooter}
       </div>
     </div>
   `;
 }
 
 export function buildStandardAboutHtml({
-  appName, subtitle, description, buildStr, fullVer,
-  versionLabel = 'Version:', checkLabel = 'CHECK FOR UPDATES',
-  downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY', closeLabel = 'CLOSE',
+  subtitle, description, details, buildStr, fullVer, metaText,
+  showUpdates = true, versionLabel = 'Version:', checkLabel = 'CHECK FOR UPDATES',
+  downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY',
 }) {
+  const checkBtnHtml = showUpdates
+    ? `<button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>`
+    : '';
+  const updateStateHtml = showUpdates ? `
+        <div class="about-update-status abd-about-status" aria-live="polite"></div>
+        <div class="about-update-action abd-about-action" hidden style="display:none">
+          <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:none">${esc(downloadLabel)}</a>
+          <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden style="display:none">${esc(retryLabel)}</button>
+        </div>` : '';
+
   return `
     <div class="abd-about-box">
-      <h3 class="abd-about-title">${esc(appName)}</h3>
-      <p class="abd-about-sub">${esc(subtitle)}</p>
-      <p class="abd-about-desc">${esc(description)}</p>
-      <p class="abd-about-build">${esc(buildStr)}</p>
+      <p class="abd-about-sub"${subtitle ? '' : ' hidden'}>${esc(subtitle)}</p>
+      <p class="abd-about-desc"${description ? '' : ' hidden'}>${esc(description)}</p>
+      <p class="abd-about-details"${details ? '' : ' hidden'}>${esc(details)}</p>
+      <p class="abd-about-build"${buildStr ? '' : ' hidden'}>${esc(buildStr)}</p>
       <div class="about-update-section abd-about-update-section">
         <div class="about-update-row">
-          <span class="about-update-label">${esc(versionLabel)}</span>
-          <span class="about-update-val abd-about-version">${esc(fullVer)}</span>
-          <button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>
-        </div>
-        <div class="about-update-status abd-about-status"></div>
-        <div class="about-update-action abd-about-action" hidden>
-          <a class="abd-kit-btn is-primary btn-update-avail abd-btn-download-update" href="#" target="_blank" rel="noopener noreferrer">${esc(downloadLabel)}</a>
-          <button type="button" class="abd-kit-btn abd-btn-retry-update" hidden>${esc(retryLabel)}</button>
-        </div>
+          <div class="about-update-ver-group">
+            <span class="about-update-label">${esc(versionLabel)}</span>
+            <span class="about-update-val abd-about-version">${esc(fullVer)}</span>
+          </div>${checkBtnHtml}
+        </div>${updateStateHtml}
       </div>
-      <button type="button" class="abd-kit-btn abd-btn-about-close">${esc(closeLabel)}</button>
+      <p class="abd-about-meta"${metaText ? '' : ' hidden'}>${esc(metaText)}</p>
     </div>
   `;
+}
+
+export function buildAboutContentHtml(options, txt, dict, showUpdates = true) {
+  const retryLabel = options.retryLabel || dict.retryCheck;
+  if (options.imageSrc) {
+    return buildSplitAboutHtml({
+      appName: options.appName, imageSrc: options.imageSrc, category: txt.category,
+      subtitle: txt.subtitle, fullVer: txt.fullVer, buildFull: txt.buildLine,
+      details: txt.details, copyright: options.copyright, statusText: txt.statusText,
+      showUpdates, checkLabel: dict.checkForUpdates, downloadLabel: dict.downloadUpdate, retryLabel,
+    });
+  }
+  return buildStandardAboutHtml({
+    subtitle: txt.subtitle, description: txt.description, details: txt.details,
+    buildStr: txt.buildLine, fullVer: txt.fullVer, metaText: txt.metaText,
+    showUpdates, versionLabel: dict.versionLabel, checkLabel: dict.checkForUpdates,
+    downloadLabel: dict.downloadUpdate, retryLabel,
+  });
 }
 
 export function cacheAboutDomRefs(dialog) {
@@ -65,13 +100,14 @@ export function cacheAboutDomRefs(dialog) {
   dialog.actionEl = dialog.rootEl.querySelector('.abd-about-action');
   dialog.downloadBtn = dialog.rootEl.querySelector('.abd-btn-download-update');
   dialog.retryBtn = dialog.rootEl.querySelector('.abd-btn-retry-update');
+  dialog.checkBtn = dialog.rootEl.querySelector('.abd-btn-check-updates');
   dialog.versionTextEl = dialog.rootEl.querySelector('.abd-about-version');
 }
 
 export function hideAboutActions(dialog) {
-  if (dialog.actionEl) dialog.actionEl.hidden = true;
-  if (dialog.downloadBtn) dialog.downloadBtn.hidden = true;
-  if (dialog.retryBtn) dialog.retryBtn.hidden = true;
+  setElVisible(dialog.actionEl, false);
+  setElVisible(dialog.downloadBtn, false);
+  setElVisible(dialog.retryBtn, false);
 }
 
 export function paintAboutUpdateResult(dialog, data, dict) {
@@ -82,20 +118,24 @@ export function paintAboutUpdateResult(dialog, data, dict) {
   }
   clearAboutResultTimeout(dialog);
   dialog.isChecking = false;
+  if (dialog.checkBtn) dialog.checkBtn.disabled = false;
   if (!dialog.statusEl) return true;
-  const curVer = (data && data.currentVersion) || dialog.options.version;
-  if (dialog.versionTextEl) dialog.versionTextEl.textContent = curVer.startsWith('v') ? curVer : `v${curVer}`;
+
+  const curVer = String((data && data.currentVersion) || dialog.options.version || '');
+  const formattedVer = curVer.startsWith('v') ? curVer : `v${curVer}`;
+  if (dialog.versionTextEl) dialog.versionTextEl.textContent = formattedVer;
+  dialog.shell?.setSubtitle?.(formattedVer);
 
   if (data && data.isUpdateAvailable) {
     const latest = data.latestVersion || 'latest';
     dialog.statusEl.className = 'about-update-status abd-about-status success';
     dialog.statusEl.textContent = dict.newVersionAvailable.replace('{version}', latest);
     if (dialog.actionEl && dialog.downloadBtn) {
-      dialog.actionEl.hidden = false;
-      dialog.downloadBtn.hidden = false;
-      if (dialog.retryBtn) dialog.retryBtn.hidden = true;
+      setElVisible(dialog.actionEl, true);
+      setElVisible(dialog.downloadBtn, true);
+      setElVisible(dialog.retryBtn, false);
       dialog.downloadBtn.textContent = dict.downloadVersion.replace('{version}', latest);
-      dialog.downloadBtn.href = data.downloadUrl || `https://github.com/${dialog.options.repo}/releases/latest`;
+      dialog.downloadBtn.href = data.downloadUrl || (dialog.options.repo ? `https://github.com/${dialog.options.repo}/releases/latest` : '#');
       bindDownloadClick(dialog.downloadBtn, dialog.options.getJuceBackend);
     }
   } else {
@@ -109,18 +149,28 @@ export function paintAboutUpdateResult(dialog, data, dict) {
 export function paintAboutUpdateError(dialog, reason, dict) {
   clearAboutResultTimeout(dialog);
   dialog.isChecking = false;
+  if (dialog.checkBtn) dialog.checkBtn.disabled = false;
   if (!dialog.statusEl) return;
+
   const messages = {
     timeout: dialog.options.timeoutMessage || dict.updateCheckTimeout,
+    rateLimit: dialog.options.rateLimitMessage || dict.updateCheckRateLimited || dict.updateCheckFailed,
+    notFound: dialog.options.notFoundMessage || dict.updateCheckNotFound || dict.updateCheckFailed,
     network: dialog.options.errorMessage || dict.updateCheckFailed,
     unsupported: dialog.options.errorMessage || dict.updateCheckFailed,
   };
+  if (reason === 'notFound') {
+    dialog.statusEl.className = 'about-update-status abd-about-status info';
+    dialog.statusEl.textContent = messages.notFound;
+    hideAboutActions(dialog);
+    return;
+  }
   dialog.statusEl.className = 'about-update-status abd-about-status error';
   dialog.statusEl.textContent = messages[reason] || dict.updateCheckFailed;
-  if (dialog.actionEl) dialog.actionEl.hidden = false;
-  if (dialog.downloadBtn) dialog.downloadBtn.hidden = true;
+  setElVisible(dialog.actionEl, true);
+  setElVisible(dialog.downloadBtn, false);
   if (dialog.retryBtn) {
-    dialog.retryBtn.hidden = false;
+    setElVisible(dialog.retryBtn, true);
     dialog.retryBtn.textContent = dialog.options.retryLabel || dict.retryCheck;
   }
 }

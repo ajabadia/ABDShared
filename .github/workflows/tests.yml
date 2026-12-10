@@ -88,27 +88,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      # Los tres targets de test son JUCE-free; JUCE_PATH apunta a una ruta
-      # inexistente en el runner para que no se cuele un JUCE del sistema.
-      #
-      # Sin -G a propósito: la imagen de Windows ya no trae Visual Studio 2022,
-      # así que fijar el generador rompe el job cada vez que GitHub actualiza la
-      # versión de VS instalada. CMake elige el más reciente que encuentre.
+      # Todos los targets nativos de test son C++20 puro.
+      # Sin -G a propósito: CMake elige el generador Visual Studio más reciente.
       - name: Configurar
         run: >-
           cmake -S . -B build_ci
-          -DJUCE_PATH=ci-sin-juce
           -DABDSHARED_BUILD_DSPCORE_TESTS=ON
           -DABDSHARED_BUILD_SYNTHCORE_TESTS=ON
           -DABDSHARED_BUILD_DSPEFFECTS_TESTS=ON
-          -DABDSHARED_BUILD_AUTOUPDATER=OFF
-          -DABDSHARED_BUILD_HARDWAREDRIVERS=OFF
-          -DABDSHARED_BUILD_AUDIOCOMPARATOR=OFF
+          -DABDSHARED_BUILD_P4CORE_TESTS=ON
 
       - name: Compilar
         run: >-
           cmake --build build_ci --config Release
-          --target ABDShared_DspCore_Tests ABDShared_SynthCore_Tests ABDShared_DspEffects_Tests
+          --target ABDShared_DspCore_Tests ABDShared_SynthCore_Tests ABDShared_DspEffects_Tests ABDShared_P4Core_Tests
 
       - name: Ejecutar
         shell: pwsh
@@ -116,7 +109,8 @@ jobs:
           $binaries = @(
             'build_ci/Code/Release/ABDShared_DspCore_Tests.exe',
             'build_ci/Code/Release/ABDShared_SynthCore_Tests.exe',
-            'build_ci/Code/Release/ABDShared_DspEffects_Tests.exe'
+            'build_ci/Code/Release/ABDShared_DspEffects_Tests.exe',
+            'build_ci/Code/Release/ABDShared_P4Core_Tests.exe'
           )
           $failed = @()
           foreach ($binary in $binaries) {

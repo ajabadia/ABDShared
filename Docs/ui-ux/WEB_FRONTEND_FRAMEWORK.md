@@ -16,8 +16,8 @@ Históricamente, cada diálogo modal y barra de navegación reinventaba:
 3. **El apilamiento (`z-index`):** Conflictos entre la barra de menús desplegable, los drawers inferiores y las modales flotantes.
 
 El módulo **WebFrame** consolida una base única y reutilizable bajo la estricta política de diseño:
-* **100% tokens CSS `--color-*`** (0 valores `#hex` o `rgba` en componentes).
-* **Archivos JS/CSS estrictamente `< 200` líneas**.
+* **100 % tokens CSS `--color-*`** (`0 #hex`/`rgba` en componentes; véase [`STYLES_GUIDE.md`](STYLES_GUIDE.md)).
+* **Archivos JS/CSS estrictamente `< 200` líneas** (véase [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1).
 * **Semántica nativa HTML5/ARIA (2026):** Uso de `<dialog>` nativo con `aria-labelledby` apuntando a `<h2 class="abd-modal-title">`. Prohibido añadir `role="dialog"` o `aria-modal="true"` manualmente (y prohibido `aria-modal="true"` en ventanas *modeless* abiertas con `.show()`).
 * **Coordinador global `Escape` LIFO y `z-index` único (`__abdFloatingZCounter`):** En ventanas *modeless* (`registerFloatingDialog`), pulsar `Escape` cierra **exclusivamente la ventana superior activa** (respetando `[popover]:popover-open` o `dialog:modal`), sin cerrar múltiples ventanas a la vez.
 * **Arrastre fluido por puntero y re-centrado:** Manejo unificado con `PointerEvent` (`attachDialogDrag`), *clamp* al viewport (`minVisible = 80px`, `top >= 0`) y doble clic en cabecera para re-centrar.
@@ -143,7 +143,7 @@ El framework insertará automáticamente el botón de cierre estándar `[✕]` (
    * **Zona 2 `.abd-modal-subbar` (`34px`, opcional):** `.abd-kit-tablist` en una sola fila (sin *wrap*, indicador `[aria-selected="true"]::after` de `2px`, `focusgroup="tablist nomemory"`, y estilos de caja solo en `.abd-kit-pane-body`, nunca en `[role="tabpanel"][hidden="until-found"]`).
    * **Zona 3 `.abd-modal-body`:** tarjetas `.abd-kit-card`, cuadrículas CSS Grid uniformes (`2×2` / `4×4`, sin `flex-wrap` irregular) y botones `.abd-kit-btn` (`30px`).
    * **Zona 4 `.abd-modal-foot` (solo `mode: 'modal'`):** botones de confirmación/cancelación con `<form method="dialog">`.
-3. **Coherencia de idioma (`es` / `en`):** 100 % de las etiquetas y avisos de UI siguen el idioma activo del host (`t(...)`), reservando el inglés únicamente a tecnicismos universales de audio (`Pitch`, `Swing`, `Pan`, `Drive`, `SysEx`, `MIDI Learn`, `BPM`, `dB`, `Hz`).
+3. **Coherencia de idioma (`es` / `en`):** 100 % de las etiquetas y avisos de UI siguen el idioma activo del host (`t(...)`), manteniendo el inglés solo en tecnicismos universales de audio conforme a [`I18N_MULTI_LANGUAGE_STANDARD.md`](../architecture/I18N_MULTI_LANGUAGE_STANDARD.md).
 
 ---
 

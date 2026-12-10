@@ -2,7 +2,8 @@
 
 > **Ubicación Canónica:** `ABDShared/Components/globalLfoModal.js`  
 > **Consumidores:** `ABDMCX0X`, `ABDAxionikVS`, `ABDMS2000`, `ABDJUNiO601`, `ABDEep`  
-> **Motor DSP C++ Asociado:** `ABDShared/Code/SynthCore/LfoAnalog.h` / `DspMultiBusFxRack.h`
+> **Motor DSP C++ Asociado:** `ABDShared/Code/SynthCore/LfoAnalog.h` / `DspMultiBusFxRack.h`  
+> **Nota `WebFrame v2` (`2026-12-09`):** Las modales flotantes `modeless` nuevas o refactorizadas deben envolverse con [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, LIFO `Escape`, sin `data-theme` fijo); la clase `<dialog class="global-lfo-floating-dialog">` propia se considera marco pre-`WebFrame v2`.
 
 ---
 
@@ -12,10 +13,10 @@
 
 1. **Destinos Asépticos Inyectables:** Los destinos de modulación NO están hardcodeados para un instrumento. Cada sintetizador inyecta su propia lista de destinos en el constructor (`destinationsLfo1`, `destinationsLfo2`) o dinámicamente con `setDestinations(lfoIdx, dests)`. Si no se proporcionan, la modal utiliza destinos canónicos universales por defecto.
 2. **Canal de Sincronización Canónico:** Se suscribe automáticamente a cambios de tempo del bridge (`bridge.onBpmChange`) y expone métodos universales `setBpm(bpm)`, `setLocale(locale)` y `updatePhase(lfoIdx, phase)`.
-3. **SVGs Canónicos de la Suite:** Utiliza los 8 glyphs vectoriales canónicos inline (`fill="none" stroke="currentColor"`), idénticos a `ABDShared/Components/waveforms.js`, garantizando rendimiento instantáneo, cero peticiones de red y soporte offline completo en WebView2.
-4. **Cero Colores Hardcodeados:** Todo el diseño utiliza exclusivamente tokens de CSS (`var(--color-...)` y `var(--radius-...)`), adaptándose automáticamente a los temas claro/oscuro y familias visuales de la suite.
+3. **SVGs Canónicos de la Suite:** Utiliza los 8 glifos vectoriales canónicos de `ABDShared/Components/waveforms.js` siguiendo atributos monocromáticos de [`ICONS_GUIDE.md`](ICONS_GUIDE.md).
+4. **Cero Colores Hardcodeados:** Sigue la política 100 % tokens `--color-*` de [`STYLES_GUIDE.md`](STYLES_GUIDE.md).
 5. **Internacionalización Completa (i18n):** Soporta español e inglés en caliente vía `setLocale('es' | 'en')`.
-6. **Ventana Flotante Modeless Draggable:** Utiliza un elemento nativo `<dialog class="global-lfo-floating-dialog">` sin backdrop difuminado ni bloqueante, permitiendo al usuario continuar interactuando con los controles del sinte, sliders y teclado mientras ajusta los LFOs.
+6. **Ventana Flotante Modeless (`WebFrame v2`):** Usa [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, sin backdrop bloqueante ni captura de foco) para ajustar LFOs en paralelo al sinte.
 
 ---
 

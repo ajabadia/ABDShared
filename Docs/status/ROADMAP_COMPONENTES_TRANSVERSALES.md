@@ -41,7 +41,7 @@ Los sintetizadores de la suite (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`
 ### 2.1 Osciloscopio y Análisis DSP: `Scope`
 * **Ubicación:** 
   * C++: `ABDShared/Code/Scope/`
-  * WebUI: `ABDShared/Components/Scope/`
+  * WebUI completa (`@abdsynths/scope`): `ABDShared/Code/Scope/WebUI/src/` (`ABDShared/Components/Scope/` aloja únicamente el visor ligero `MiniWaveScope`)
 * **Estado:**
   - Módulo universal de análisis y visualización de alta fidelidad.
   - Modos operativos: Osciloscopio temporal con trigger analógico, Analizador de Espectro FFT, Lissajous/Goniómetro y medidores de fase.

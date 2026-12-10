@@ -87,3 +87,4 @@
 @import './components/control-sequencer-modal.css';  /* ControlSequencerModal: secuenciador 32 pasos bipolares */
 @import './components/chord-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
 @import './components/cover-popup.css';          /* CoverPopup: previsualización hover y visor ampliado de carátulas */
+@import './components/notice-service.css';       /* NoticeService: toasts accesibles y log de sesión */

@@ -30,28 +30,72 @@ export function createOverlayFocus(options: OverlayFocusOptions): OverlayFocusAp
 export function focusableWithin(root: HTMLElement): HTMLElement[];
 
 export interface AboutDialogConfig {
+  id?: string;
   appName?: string;
+  name?: string;
+  category?: string;
+  categoryEs?: string;
   subtitle?: string;
+  subtitleEs?: string;
+  description?: string;
+  descriptionEs?: string;
+  details?: string;
+  detailsEs?: string;
   version?: string;
+  buildNumber?: string | number;
+  build?: string | number;
+  buildDate?: string;
   buildInfo?: string;
+  buildInfoEs?: string;
   author?: string;
   copyright?: string;
-  container?: HTMLElement | null;
+  imageSrc?: string;
+  statusText?: string;
+  statusTextEs?: string;
+  repo?: string;
+  manifestUrl?: string;
+  allowPrerelease?: boolean;
+  manualUrl?: string;
+  locale?: 'en' | 'es' | (string & {});
+  theme?: string | null;
+  mode?: 'light' | 'dark' | 'auto' | null;
+  colorMode?: 'light' | 'dark' | 'auto' | null;
+  scheme?: 'light' | 'dark' | 'auto' | null;
+  themeManager?: { onChange?: (cb: (family: string, scheme: string) => void) => (() => void) | void } | null;
+  getJuceBackend?: () => unknown;
+  onClose?: () => void;
+  [option: string]: unknown;
 }
 
 export interface AboutDialogInstance {
-  open?: () => void;
-  close?: () => void;
-  destroy?: () => void;
+  open: (triggerEl?: HTMLElement | null) => void;
+  close: () => void;
+  setLocale: (locale?: 'en' | 'es' | (string & {})) => void;
+  setTheme: (theme?: string | null, mode?: 'light' | 'dark' | 'auto' | null) => void;
+  setMode: (mode?: 'light' | 'dark' | 'auto' | null) => void;
+  setAppearance: (opts?: { theme?: string | null; mode?: 'light' | 'dark' | 'auto' | null; locale?: string }) => void;
+  checkForUpdates: () => void;
+  queryUpdateStatus: () => void;
+  renderUpdateResult: (data: Record<string, unknown>) => void;
+  renderUpdateError: (reason?: string) => void;
+  destroy: () => void;
 }
 
-export declare class AboutDialog {
+export declare class AboutDialog implements AboutDialogInstance {
   constructor(config?: AboutDialogConfig);
-  open(): void;
+  open(triggerEl?: HTMLElement | null): void;
   close(): void;
+  setLocale(locale?: 'en' | 'es' | (string & {})): void;
+  setTheme(theme?: string | null, mode?: 'light' | 'dark' | 'auto' | null): void;
+  setMode(mode?: 'light' | 'dark' | 'auto' | null): void;
+  setAppearance(opts?: { theme?: string | null; mode?: 'light' | 'dark' | 'auto' | null; locale?: string }): void;
+  checkForUpdates(): void;
+  queryUpdateStatus(): void;
+  renderUpdateResult(data: Record<string, unknown>): void;
+  renderUpdateError(reason?: string): void;
   destroy(): void;
 }
-export function createAboutDialog(config?: AboutDialogConfig): AboutDialogInstance;
+export function createAboutDialog(config?: AboutDialogConfig): AboutDialog;
 
 export interface DrawerOptions {
   container?: HTMLElement | null;

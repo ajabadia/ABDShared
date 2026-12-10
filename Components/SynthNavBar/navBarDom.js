@@ -1,6 +1,13 @@
 import { escapeHtml } from '../../Utils/escape.js';
 import { renderMenuItemHtml, resolveMenuText } from './navBarMenus.js';
 
+const COMPACT_MENU_SVG = '<svg class="nav-menu-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>';
+
+export function renderMenuTriggerContent(menu, locale) {
+  const icon = menu?.compact ? COMPACT_MENU_SVG : '';
+  return `${icon}<span>${escapeHtml(resolveMenuText(menu, 'name', locale))}</span>`;
+}
+
 export function buildBrandHtml(brand = {}) {
   const title = brand.title ? `<span class="brand-title">${escapeHtml(brand.title)}</span>` : '';
   const subtitle = brand.subtitle ? `<span class="brand-subtitle">${escapeHtml(brand.subtitle)}</span>` : '';
@@ -9,11 +16,14 @@ export function buildBrandHtml(brand = {}) {
 }
 
 export function buildMenusHeaderHtml(menus = [], locale) {
-  return menus.map((menu) => `
-    <button type="button" class="menu-trigger nav-menu-trigger" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="${escapeHtml(menu.name)}">
-      ${escapeHtml(resolveMenuText(menu, 'name', locale))}
+  return menus.map((menu) => {
+    const compactCls = menu?.compact ? ' nav-menu-trigger--compact' : '';
+    return `
+    <button type="button" class="menu-trigger nav-menu-trigger${compactCls}" role="menuitem" aria-haspopup="true" aria-expanded="false" data-menu="${escapeHtml(menu.name)}">
+      ${renderMenuTriggerContent(menu, locale)}
     </button>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function mountRightSlot(rightContainer, rightSlot, brandPosition) {
@@ -63,7 +73,8 @@ export function mountNavBarDom(nav) {
 }
 
 export function openNavDropdown(nav, menuName, triggerEl = null) {
-  const menu = (nav.options.menus || []).find((m) => m.name === menuName);
+  const activeMenus = nav._renderedMenus || nav.options.menus || [];
+  const menu = activeMenus.find((m) => m.name === menuName);
   if (!menu || !nav.dropdownEl) return;
   nav.activeMenuName = menuName;
   nav.isMenuOpen = true;
@@ -78,13 +89,16 @@ export function openNavDropdown(nav, menuName, triggerEl = null) {
     .map((item) => renderMenuItemHtml(item, nav.options.activeValues, nav.options.locale))
     .join('');
 
+  nav.dropdownEl.hidden = false;
   const target = triggerEl || nav.menuBarEl.querySelector(`.nav-menu-trigger[data-menu="${menuName}"]`);
   if (target) {
     const trigRect = target.getBoundingClientRect();
     const parentRect = nav.element.getBoundingClientRect();
-    nav.dropdownEl.style.left = `${Math.max(0, trigRect.left - parentRect.left)}px`;
+    const rawLeft = Math.max(0, trigRect.left - parentRect.left);
+    const dropWidth = nav.dropdownEl.offsetWidth || 220;
+    const maxLeft = parentRect.width > dropWidth + 4 ? parentRect.width - dropWidth - 4 : rawLeft;
+    nav.dropdownEl.style.left = `${Math.max(0, Math.min(rawLeft, maxLeft))}px`;
   }
-  nav.dropdownEl.hidden = false;
 }
 
 export function closeNavDropdown(nav) {

@@ -23,47 +23,16 @@ Establece una identidad técnica común basada en sobriedad analítico-musical, 
      - **Rojo Carmesí Puro (`--color-danger`)**: Saturación digital/analógica ($\ge -0.5\text{ dBFS}$), desconexión de audio o fallos de buffer.
      - **Azul Técnico (`--color-info`)**: Enrutamiento de señal, curvas FFT/fase, telemetría y metadatos de patches.
      - **Fondos Neutrales Técnicos**: Tonos suaves de gris y antracita que previenen la fatiga ocular durante sesiones prolongadas.
-4. **Política Estricta de Cero Emojis (Anti-Slop)**:
-   - Queda **estrictamente prohibido el uso de caracteres emoji** (ej: 📊, ⚡, 🔍, 🎛️, 🔴) en cualquier elemento de interfaz, botones, menús o telemetría.
-   - Todos los glifos deben ser iconos vectoriales `<svg>` monocromáticos de trazo limpio (`currentColor`), según la especificación de [ICONS_GUIDE.md](ICONS_GUIDE.md).
-5. **Arquitectura UI Dual con Paridad Multiplataforma**:
-   - **Frontend WebUI (Vite + WebView2 / WebKit)**: Canvas y DOM acelerado por hardware para una representación gráfica fluida (60 FPS), con consumo *zero-copy* de tokens compartidos desde `ABDShared`.
-   - **Host C++ JUCE (VST3 / CLAP / Standalone)**: Puente libre de bloqueos (*zero-allocation* en el hilo de audio), comunicación asíncrona mediante JSON ligero y eventos atómicos.
+4. **Política Estricta de Cero Emojis (Anti-Slop):** véase [`ICONS_GUIDE.md`](ICONS_GUIDE.md) (`0` emojis en UI; iconos `<svg>` monocromáticos `currentColor`).
+5. **Arquitectura UI Dual con Paridad Multiplataforma:**
+   - **Frontend WebUI (Vite + WebView2 / WebKit):** Canvas y DOM acelerado por hardware para una representación gráfica fluida (60 FPS), con consumo *zero-copy* de tokens compartidos desde `ABDShared`.
+   - **Host Nativo `PluginWrapper` (`CLAP`/`VST3`/`AUv2`/`Standalone`, `ADR-010`) o legacy JUCE:** Puente libre de bloqueos (*zero-allocation* en el hilo de audio), comunicación asíncrona mediante JSON ligero y eventos atómicos.
 
 ---
 
 ## 2. Sistema de Tokens Globales (Doble Tema Claro/Oscuro)
 
-Toda aplicación de la suite debe soportar **conmutación en caliente entre tema oscuro y claro** a través del atributo `data-theme` o clases en `<body>`.
-
-### 2.1. Arquitectura de Tokens en Cascada
-
-```
-[ Capa 1: Host / Tema del Instrumento ] (Assets/styles/themes/*.css — ej: ms2000 / ms2000-light, juno, cz101, deepmind)
-             ↓
-[ Capa 2: ABDShared Global Tokens ]     (Assets/styles/tokens/*.css — única zona donde existen #hex y rgb/rgba)
-             ↓
-[ Capa 3: UnitKit & Component Shells ]  (Assets/styles/components/unit-kit.css con @layer abd.kit.*, WebFrame, Scope, Keyboard)
-```
-
-### 2.2. Mapa Canónico de Variables CSS
-
-| Token CSS | Propósito | Valor Oscuro Estándar | Valor Claro Estándar |
-|---|---|---|---|
-| `--color-bg-base` | Fondo general de la ventana / chasis | `#070A0E` o `#0A0E14` | `#F8F9FA` |
-| `--color-panel-bg` | Fondo de módulos, cards y sidebars | `#0B1118` o `#0F1620` | `#FFFFFF` |
-| `--color-panel-surface` | Fondo de ranuras internas, rejillas e inactivos | `#121A24` o `#151F2E` | `#F8FAFC` |
-| `--color-panel-surface-elevated`| Superficies elevadas, popovers y tooltips | `#1A2636` o `#1C2A3D` | `#FFFFFF` |
-| `--color-panel-border` | Borde sutil delimitador (1 px) | `rgba(255,255,255,0.09)` | `rgba(15,23,42,0.12)` |
-| `--color-panel-border-dim` | Grillas de gráficos y separadores | `rgba(255,255,255,0.05)` | `rgba(15,23,42,0.06)` |
-| `--color-text-main` | Texto principal y encabezados | `#E8FFF0` o `#F0F7FF` | `#1A1D20` |
-| `--color-text-muted` | Etiquetas de controles y parámetros | `#7EB5A0` o `#7E9BB5` | `#475569` |
-| `--color-text-dim` | Unidades, valores secundarios y badges | `#4A8A6A` o `#4A637A` | `#64748B` |
-| `--color-accent` | Color de acento primario interactivo | Configurado por skin (`#00E676`, `#00C3FF`, etc.) | Versión oscura contrastada (WCAG $\ge 4.5:1$) |
-| `--color-warning` | Avisos de tolerancia y atención | `#FFB142` | `#B45309` |
-| `--color-danger` | Clipping ($\ge -0.5\text{ dBFS}$) y fallos | `#FF5252` | `#C5221F` |
-
-*Para la lista exhaustiva de radios, sombras, z-index y espaciados, consultar [STYLES_GUIDE.md](STYLES_GUIDE.md).*
+> **SSOT:** la cascada completa de tokens (Capa 1 Host `themes/*.css`, Capa 2 `tokens/base-core.css` + `themes-light.css`, Capa 3 `unit-kit.css` `@layer abd.kit.*` / `WebFrame` / `Scope` / `Keyboard`), valores oscuros/claros exactos, familias tipográficas y contratos de contraste viven en [`STYLES_GUIDE.md`](STYLES_GUIDE.md) §1–§3.
 
 ---
 
@@ -138,7 +107,7 @@ const cleanupFit = mountFitStage(stage, {
 
 - Con los topes por defecto (`0.25 … 3`) ninguno de los cuatro se recorta. Con los del ejemplo anterior (`0.5 … 2.5`) el 4K se queda en 2.5: **no recorta**, sólo deja un 7 % de pantalla sin usar. El `minScale` sólo recorta si supera la escala natural del formato más pequeño: en 720p esa escala es 0.90, así que un tope inferior por encima de 0.9 sí corta el lienzo.
 - **Retina no necesita caso especial:** el cálculo se hace en px CSS, no en px físicos, así que un 1440×900 CSS a 2× da la misma escala (1.13) que un panel no Retina de igual tamaño CSS. Lo que sí exige Retina es que los activos sean vectoriales (iconos SVG, texto real) y que el LCD siga una webfont, no una rejilla de píxeles.
-- Un lienzo **fluido** (`onlyShrink: true`) no se amplía nunca: por encima del diseño queda a 1 y no centra, para que siga llenando el ancho; por debajo, encoge y centra.
+- **Páginas fluidas y caja natural (`onlyShrink`, `stageWidth`/`stageHeight`):** con `onlyShrink: true` no amplía por encima del diseño (retira `transform` para no atrapar `position: fixed` y permite reflow responsive por debajo). Pasar `stageWidth`/`stageHeight` declara la caja natural del stage cuando el CSS excede el diseño, centrando sobre la caja real escalada. *(En hosts sin bundler —CZ101/ABDEep— existe además test byte a byte de `sync_shared`; en proyectos workspace usar `@abdsynths/shared/components`).*
 
 ### 4.1. Barra Superior Universal (`SynthNavBar`)
 - Provee paridad directa con los menús nativos del host (`File`, `Edit`, `View`, `Help`).
@@ -146,19 +115,8 @@ const cleanupFit = mountFitStage(stage, {
 - Aloja el botón de estado de hardware Audio/MIDI (`AudioMidiStatusPill`), campana de avisos y el selector de tema claro/oscuro en el extremo derecho (`rightSlot`).
 - *Ver especificación completa en [SYNTH_NAVBAR.md](SYNTH_NAVBAR.md).*
 
-### 4.2. Controles Declarativos y Carcasas (`UnitKit` — `2026-11-28`)
-Todos los motores de sintetizador y faceplates de efectos construyen su superficie interna con **`UnitKit`** (`@abdsynths/shared/components/unit-kit` + `Assets/styles/components/unit-kit.css`):
-- **Potenciómetros Rotatorios (`mountKitKnob`):**
-  - Skin canónico por defecto `'ms2000'` con lectura numérica inferior siempre activa (`.abd-kit-val` con `tabular-nums`) y **4 únicas tallas semánticas**: `xs` (`28 px`), `sm` (`34 px`), `md` (`38 px`, defecto en sintes) y `lg` (`48 px`, mandos protagonistas y defecto en efectos).
-  - Soporte nativo unipolar, bipolar (`bipolar: true`) y logarítmico (`log: true`).
-- **Sliders, Faders y Selectores (`mountKitSlider`, `mountKitFader`, `mountKitSegmented`, `mountKitSelect`, `mountKitToggle`):**
-  - Elegidos declarativamente por `mountKitSpecCell` según el contrato del parámetro.
-- **Política de Identidad Visual (Homogeneidad vs Hardware Icónico):**
-  - En hosts multimotor (`ABDMCX0X`): **`0` overrides activos** (`skin: 'ms2000'` uniforme en todos los motores sobre `UnitEngineShell` y en todos los efectos sobre `UnitFxShell`).
-  - En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`): conservan su estética física distintiva mediante `registerUnitOverride(unitId, { skin, knobSizes, components })` + su tema en `Assets/styles/themes/` sobre `StandaloneSynthShell`, sin bifurcar el motor DRY de `UnitKit`.
-  - En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`): emplean la Capa 1 de tokens + **`WebFrame v2`** (`createModalDialog` con `mode: 'modal' | 'modeless'`, tallas `sm..xl`, slots `subbar`/`footer`, coordinador `Escape` LIFO, `@starting-style`, `popover="auto"` en selectores flotantes y cero CSS duplicado de `<dialog>`, `SynthNavBar`, `Drawer`) sin imponer `UnitEngineShell` ([`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)).
-- **Pantalla LCD / Display Retro (`.abd-kit-lcd` / `createKitLcdStrip`):**
-  - Prohibido usar `--color-text-main` sobre fondos de pantalla LCD (en temas `-light` el texto pasa a oscuro y pierde contraste). Siempre se emparejan `--color-lcd-bg`, `--color-lcd-text` y `--color-lcd-border` según [LCD_GUIDE.md](LCD_GUIDE.md) y [UNIT_UI_KIT_AND_SHELL_GUIDE.md](UNIT_UI_KIT_AND_SHELL_GUIDE.md).
+### 4.2. Controles Declarativos y Carcasas (`UnitKit` y `WebFrame v2`)
+> **SSOT:** las variantes `xs`/`sm`/`md`/`lg`, `mountKitSpecCell`, la política `0` overrides en multi-motor vs `registerUnitOverride` en standalone, y la regla de contraste `.abd-kit-lcd` viven en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md); el marco de diálogos `createModalDialog` (`mode: 'modal'|'modeless'`) en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md).
 
 ### 4.3. Monitorización de Salida (`VuMeter`)
 - Ubicado en la sección derecha o panel master.
@@ -230,11 +188,8 @@ Sigue esta lista de comprobación exhaustiva organizada por capas técnicas:
   - Conectar los callbacks `onNoteOn`, `onNoteOff` y `onPanic` directamente a las funciones nativas `callNative('noteOn', ...)`, `callNative('noteOff', ...)` y `callNative('allNotesOff')`.
 
 ### 5.6. Auditoría Anti-Slop de Iconografía y Modales
-- [ ] **Iconos Vectoriales Monocromáticos (`ICONS_GUIDE.md`):**
-  - Sustituir los SVGs inline artesanales o dispersos por iconos consistentes con `viewBox="0 0 24 24"`, `stroke="currentColor"`, `stroke-width="2"` y `fill="none"`.
-  - Cero emojis en etiquetas, botones, menús de navegación o tooltips.
-- [ ] **Diálogo About Universal (`ABOUT_DIALOG.md`):**
-  - Conectar el diálogo modal estándar que presenta metadatos del plugin, arquitectura MCS-48, versión de build y créditos oficiales.
+- [ ] **Iconos vectoriales monocromáticos (`0` emojis):** seguir atributos exactos (`viewBox="0 0 24 24"`, `stroke="currentColor"`, `fill="none"`) en [`ICONS_GUIDE.md`](ICONS_GUIDE.md).
+- [ ] **Diálogo About universal:** conectar `AboutDialog` según [`ABOUT_DIALOG.md`](ABOUT_DIALOG.md).
 
 ### 5.7. Build, Empaquetado y Verificación de Integridad
 - [ ] **Empaquetado WebUI con Vite:**

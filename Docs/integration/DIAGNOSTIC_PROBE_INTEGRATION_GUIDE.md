@@ -108,6 +108,25 @@ if (diagProbe_.isInjectingAt(1)) { diagProbe_.injectStereoBuffer(1, left, right,
 
 ---
 
+## 3.1 Toggles de Diagnóstico, Disparo Directo y Tabla de Aislamiento
+
+Todo instrumento complejo que implemente diagnóstico completo combina los 5 puntos de inyección anteriores con:
+- **Disparo directo de notas al motor DSP (`C3`–`C5` + modo *Latch*):** invoca `noteOn`/`noteOff` desde la modal de diagnóstico para aislar fallos del teclado virtual o entrada MIDI externa.
+- **Toggles de bypass por etapa DSP:** interruptores individuales para puentear `VCF`, `VCA/Envolvente`, `Mixer`, `Distorsión` y `FX` (`ModFX`/`DelayFX`/`EQ`), más acción `Desactivar todos los Bypass`.
+- **Visibilidad en producción:** controlada explícitamente mediante flag (`SHOW_DEV_TEST_MODE = false`) cuando el panel de ingeniería no deba mostrarse al usuario final.
+
+### Tabla de Decisión de Aislamiento de Fallos
+
+| Resultado de la Sonda | Causa Raíz Probable | Acción Correctiva |
+|---|---|---|
+| Silencio en `[1]` y `[2]` | Driver / dispositivo de audio o bus maestro cerrado | Revisar `sampleRate`, canales de salida y fallback `(0,2) -> (2,2)` |
+| Suena `[1]` y `[2]`, silencio en `[3]` | Cadena de FX bloqueando la señal | Revisar dry/wet, bypass y niveles en `ModFX`/`DelayFX`/`EQ` |
+| Suena `[3]`, silencio en `[4]` | Filtro, VCA o envolvente `EG2` inactivos | Revisar corte/resonancia del VCF y activación `eg2_.noteOn()`/`isIdle()` |
+| Suena `[4]`, silencio en `[5]` | Mezclador de voz silenciado | Verificar mapeo de `osc1Level`/`osc2Level` y normalización |
+| La sonda suena en `[1..5]`, las notas no | Asignación de voces o puerta MIDI | Revisar `VoiceManager::noteOn()`, envolventes y enrutado MIDI |
+
+---
+
 ## 4. Checklist de Integración
 - [ ] Importar `@abdsynths/shared/diagnostic-probe` y `@abdsynths/shared/diagnostic-probe/styles`.
 - [ ] Pasar el `sampleRate` real del `AudioContext` (WASM) o `prepareToPlay()` (JUCE).

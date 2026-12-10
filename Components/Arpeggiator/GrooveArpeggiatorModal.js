@@ -132,6 +132,8 @@ export class GrooveArpeggiatorModal {
     const curMotif = motifs.find((m) => m.id === this.state.motif) || motifs[0];
     const mEl = this.el.querySelector('#abd-arp-lcd-motif');
     if (mEl) mEl.textContent = `${curMotif.name.toUpperCase()} · ${this.state.rate}`;
+    const vEl = this.el.querySelector('.abd-arp-lcd-val');
+    if (vEl) vEl.textContent = `${this.state.octaves} OCT · ${this.state.gate}% GATE`;
     const hEl = this.el.querySelector('#abd-arp-lcd-hint');
     if (hEl) hEl.textContent = this.locale === 'es' ? curMotif.desc : (curMotif.descEn || curMotif.desc);
     const swEl = this.el.querySelector('.abd-arp-lcd-swing');

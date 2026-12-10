@@ -4,7 +4,8 @@
 
 Este repositorio centraliza toda la infraestructura transversal compartida entre los sintetizadores de la suite (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`, `ABDOmegaUnified`, `ABDPro008`):
 
-* ⚙️ **`Code/`** — DSP nativo C++20, SynthCore, DspEffects, LutDSP, HardwareDrivers, AutoUpdater, Scope C++.
+* ⚙️ **`Code/`** — DSP nativo C++20 sin JUCE (`DspCore`, `SynthCore`, `SynthEngines`, `DspEffects`, `LutDSP`), `PluginWrapper` (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi`), `HardwareDrivers`, `AutoUpdater`, `Scope`.
+* 📦 **`SDKs/`** — Dependencias vendoreadas offline (`clap`, `clap-wrapper`, `vst3sdk`, `vst2sdk`, `choc`, `miniaudio`, `libremidi`).
 * 📜 **`Contracts/`** — JSON Schemas, tipos TypeScript y perfiles de formato C++ <-> WebUI.
 * 🎛️ **`Components/`** — Componentes WebUI interactivos (`LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `Scope`, `FitStage`).
 * 🎨 **`Assets/`** — Sistema de diseño CSS (`tokens.css`), temas por sintetizador, iconos SVG y fuentes.
@@ -39,7 +40,8 @@ ABDShared incluye el motor de compatibilidad e interoperabilidad de samplers mas
 
 ```text
 ABDShared/
-├── Code/           # Motores C++20 / JUCE / CMake
+├── Code/           # Motores C++20 / PluginWrapper / CMake (JUCE-free)
+├── SDKs/           # Dependencias C++ vendoreadas offline (clap, clap-wrapper, choc...)
 ├── Contracts/      # Schemas JSON, perfiles y contratos
 ├── Components/     # Componentes WebUI (JS + CSS)
 ├── Assets/         # Tokens de diseño, temas, iconos
@@ -90,12 +92,10 @@ npm install --no-save --no-package-lock --prefix ../abdshared-deps vitest@4.1.11
 
 `eslint.config.js` activa reglas que delatan bugs (identificadores no definidos o
 duplicados, ramas inalcanzables, `catch` vacíos) y deja como aviso lo que suele
-ser deuda pendiente. Los tests C++ son targets CMake apagados por defecto y no
-necesitan JUCE:
+ser deuda pendiente. Los tests C++ son targets CMake apagados por defecto y **100 % libres de JUCE** (el parámetro `-DJUCE_PATH` ya no es necesario desde [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)):
 
 ```bash
 cmake -S . -B build_tests -G "Visual Studio 17 2022" -A x64 ^
-  -DJUCE_PATH=ci-sin-juce ^
   -DABDSHARED_BUILD_DSPCORE_TESTS=ON ^
   -DABDSHARED_BUILD_SYNTHCORE_TESTS=ON ^
   -DABDSHARED_BUILD_DSPEFFECTS_TESTS=ON

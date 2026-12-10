@@ -71,6 +71,7 @@ export {
   evaluateWhen,
   mountKitBlock,
 } from './unitKitBlocks.js';
+export { createBlockDrawer } from './unitBlockDrawer.js';
 export {
   resolveBlocksForLayout,
   mountKitBlockGroup,
@@ -85,3 +86,4 @@ export { StandaloneSynthShell, createStandaloneSynthShell } from './unitStandalo
 export { createDisplayStateBus, formatDisplayLines, midiNoteToName } from '../LcdDisplay/displayStateBus.js';
 export { mountUniversalLcd } from '../LcdDisplay/universalLcd.js';
 export { mountKitVoiceLeds, mountKitTrafficCounters, bindDisplayBusToLcd } from './unitKitMetrology.js';
+export { formatSignalProbeReadout, createSignalProbeTooltip } from './signalProbeTooltip.js';

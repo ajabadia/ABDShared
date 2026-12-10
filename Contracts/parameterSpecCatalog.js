@@ -1,6 +1,6 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 23 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 25 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
@@ -10,6 +10,7 @@ import akaiS3K from './akai_s3k_parameter_spec.json' with { type: 'json' };
 import akaiZ48 from './akai_z48_parameter_spec.json' with { type: 'json' };
 import abdmcs48 from './abdmcs48_parameter_spec.json' with { type: 'json' };
 import abdmcx0x from './abdmcx0x_parameter_spec.json' with { type: 'json' };
+import neuronik from './neuronik_parameter_spec.json' with { type: 'json' };
 import deepmind12 from './behringer_deepmind12_parameter_spec.json' with { type: 'json' };
 import deepmind6 from './behringer_deepmind6_parameter_spec.json' with { type: 'json' };
 import cz101 from './casio_cz101_parameter_spec.json' with { type: 'json' };
@@ -27,11 +28,12 @@ import rolandTr808 from './roland_tr808_parameter_spec.json' with { type: 'json'
 import rolandTr909 from './roland_tr909_parameter_spec.json' with { type: 'json' };
 import rolandTrDigital from './roland_tr_digital_parameter_spec.json' with { type: 'json' };
 import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'json' };
+import accessVirusBc from './access_virus_bc_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
-  akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, deepmind12, deepmind6,
+  akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6,
   cz101, emax2, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
-  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc,
 ];
 
 /** @type {Record<string, any>} */
@@ -57,6 +59,11 @@ const ENGINE_ALIASES = {
   akai_z4: 'akai_z48',
   akai_z8: 'akai_z48',
   akai_mpc4000: 'akai_z48',
+  neuronik_synth: 'neuronik',
+  neuronik: 'neuronik',
+  abdneural: 'neuronik',
+  abd_neural: 'neuronik',
+  neural_synth: 'neuronik',
   structured_rompler: 'abdmcx0x',
   rompler: 'abdmcx0x',
   mcx0x: 'abdmcx0x',
@@ -64,37 +71,22 @@ const ENGINE_ALIASES = {
   mcs48_synth: 'abdmcs48',
   mcs48: 'abdmcs48',
   abd_mcs48: 'abdmcs48',
-  la50_synth: 'roland_d50',
-  la50: 'roland_d50',
-  d50: 'roland_d50',
-  cm32_synth: 'roland_cm32l',
-  cm32l: 'roland_cm32l',
-  jv880_synth: 'roland_jv880',
-  jv880: 'roland_jv880',
-  tb303_synth: 'roland_tb303',
-  tb303: 'roland_tb303',
-  emax_synth: 'emu_emax2',
-  emax2: 'emu_emax2',
-  eos_synth: 'emu_eos',
-  eos: 'emu_eos',
-  emu_e4: 'emu_eos',
-  emu_e5: 'emu_eos',
-  eos_e4: 'emu_eos',
-  eos_e5: 'emu_eos',
-  abyssmind_synth: 'behringer_deepmind12',
-  deepmind12: 'behringer_deepmind12',
-  deepmind6: 'behringer_deepmind6',
-  axionik: 'hartmann_neuron',
-  axionik_vs: 'hartmann_neuron',
-  neuron: 'hartmann_neuron',
-  ms2000: 'korg_ms2000',
-  cz101: 'casio_cz101',
-  juno106: 'roland_juno106',
-  sampler: 'sampler_voice',
+  la50_synth: 'roland_d50', la50: 'roland_d50', d50: 'roland_d50',
+  cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l',
+  jv880_synth: 'roland_jv880', jv880: 'roland_jv880',
+  tb303_synth: 'roland_tb303', tb303: 'roland_tb303',
+  emax_synth: 'emu_emax2', emax2: 'emu_emax2',
+  eos_synth: 'emu_eos', eos: 'emu_eos', emu_e4: 'emu_eos', emu_e5: 'emu_eos', eos_e4: 'emu_eos', eos_e5: 'emu_eos',
+  abyssmind_synth: 'behringer_deepmind12', deepmind12: 'behringer_deepmind12', deepmind6: 'behringer_deepmind6',
+  axionik: 'hartmann_neuron', axionik_vs: 'hartmann_neuron', neuron: 'hartmann_neuron',
+  ms2000: 'korg_ms2000', cz101: 'casio_cz101', juno106: 'roland_juno106', sampler: 'sampler_voice',
   minimoog_synth: 'moog_minimoog', minimoog: 'moog_minimoog',
   tr808_synth: 'roland_tr808', tr808: 'roland_tr808',
   tr909_synth: 'roland_tr909', tr909: 'roland_tr909',
   tr_digital_synth: 'roland_tr_digital', tr_digital: 'roland_tr_digital',
+  mikrovius_synth: 'access_virus_bc', mikrovius: 'access_virus_bc',
+  virus_b: 'access_virus_bc', virus_c: 'access_virus_bc',
+  access_virus_b: 'access_virus_bc', access_virus_c: 'access_virus_bc',
 };
 
 export function resolveCanonicalSpecId(engineIdOrAlias) {

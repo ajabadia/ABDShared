@@ -16,6 +16,21 @@
 3. **Separación estricta de superficies temáticas vs LCD:** Dentro de `.abd-kit-lcd` jamás se usa `--color-text-main` (que en temas claros pasa a tinta oscura); siempre se emparejan `--color-lcd-bg`, `--color-lcd-text` y `--color-lcd-border`.
 4. **Capas de cascada explícitas (`@layer`):** Permite que en el futuro un motor concreto especialice tokens o subcomponentes en `@layer abd.kit.overrides` o vía `registerUnitOverride()` sin usar `!important` ni duplicar hojas CSS.
 5. **Preparado para unidades modulares / terceros (Plugin-Ready):** Soporta manifiestos 100% declarativos (`createManifestEnginePanel`, `createKitFxFaceplate`), bloqueo de valores no finitos (`safeSetBridgeParam` impide `NaN`/`Infinity` hacia C++/WASM) y fronteras de captura de errores UI (`runUnitBoundary`).
+6. **Límites de tamaño, unicidad, selección y disciplina embebida:**
+   - Todo fichero `.js`, `.ts`, `.d.ts`, `.css` y JSON de contrato nuevo es estrictamente **`< 200` líneas** (`main.ts`/`main.js` **`< 150` líneas**). El tope histórico `< 300` líneas de controles base antiguos y la lista cerrada `EXCEPCIONES_DE_TAMANO` (`tests/ciContract.test.js`) son excepción legada, no un techo para código nuevo.
+   - Todo basename `.js` bajo `Components/` debe ser **único en toda la carpeta** (vigilado por `Components/q2-guard-test.test.js`).
+   - **Cero hojas `<motor>-panel.css` redundantes** para tarjetas o rejillas estándar: CSS auxiliar solo si existe un lienzo vectorial genuinamente único.
+   - **Prohibiciones en paneles embebidos (`UnitEngineShell`):** prohibido usar `<input type="range">` crudo como superficie principal, prohibido incrustar teclados virtuales (`midi-keyb`) o captura de audio dentro del panel embebido.
+   - **Selección de texto:** aplicar `user-select: none; -webkit-user-select: none;` en toda la superficie del instrumento (chasis, controles, cables) y restaurar `user-select: text` solo en `<input>`, `<textarea>` y `[contenteditable="true"]`.
+
+### 1.1 Los 4 Arquetipos de Carcasa en la Suite
+
+| Arquetipo | Ejemplos | Carcasa / Layout Obligatorio | Política de Skin y Overrides |
+|---|---|---|---|
+| **1. Motor Embebido** | Motores de `ABDMCX0X` | `UnitEngineShell` / `createManifestEnginePanel` | **`0` overrides activos** (`skin: 'ms2000'`, 4 tallas `xs..lg`, `.abd-kit-val`, `0` CSS duplicado). |
+| **2. Sinte Standalone** | `ABDMikroVius`, `ABDEep`, `ABDMS2000`, `ABDJUNiO601`, `ABDCZ101` | `StandaloneSynthShell`: layout **`100vh` responsive** por defecto (`SynthNavBar` + LCD + centro scrollable + `@abdsynths/midi-keyb` abajo + `Drawer`); `mountFitStage` solo en réplicas 1:1 rígidas. Si reutiliza `*EnginePanel`, pasa `showHeaderBar: false`. | `registerUnitOverride(...)` + `@abdsynths/shared/themes/<modelo>.css` conservando estética hardware. |
+| **3. Efecto de Rack** | `MultiBusFxRack` / `FxFaceplateModal` | `UnitFxShell` / `createKitFxFaceplate` | `skin: 'ms2000'`, knobs `lg` (`48 px`), `Segmented` de modo. |
+| **4. Estación / Utilidad** | `ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager` | Tokens globales + `WebFrame v2` + `Scope` + controles `UnitKit` | Sin `UnitEngineShell`; tablas/flujos propios sobre tokens y modales `WebFrame v2`. |
 
 ---
 
@@ -81,7 +96,7 @@ En `UnitKit v2`, los specs de un sintetizador declaran **intención semántica (
 
 1. **Bloques con sub-instancias (`instances`):** Un bloque lógico (p. ej. `osc` con `osc1`/`osc2`, `lfo` con `lfo1`/`lfo2`, o `env` con `env1`/`env2`/`env3`) declara sus instancias, controles comunes (`sharedBasic`, `sharedExpanded`) y reglas dinámicas (`when`, `whenMode`).
 2. **Modos de disposición (`instanceLayout`):** `'switcher'` monta un selector interno compacto dentro de la tarjeta (por defecto en `AbyssMind` / `ABDEep`); `'split'` expande cada instancia en tarjeta separada (`resolveBlocksForLayout`). Para futuros sintes multipágina, `mountKitBlockSubTabs` agrupa bloques bajo sub-pestañas WAI-ARIA.
-3. **Expansión inline vs cajón lateral (`expandMode`):** El botón de detalle del bloque usa el icono SVG de dos estados `Sliders / Ajuste fino` (`data-icon-state="closed"|"open"`). Con `expandMode: 'inline'`, despliega `.abd-kit-block-expanded` dentro de la tarjeta; con `expandMode: 'drawer'`, invoca `onBlockExpand(blockSpec, instance)` para abrir el cajón lateral del host (`mountAbdeepBlockDrawer`).
+3. **Expansión inline vs cajón lateral (`expandMode`):** El botón de detalle del bloque usa el icono SVG de dos estados `Sliders / Ajuste fino` (`data-icon-state="closed"|"open"`). Con `expandMode: 'inline'`, despliega `.abd-kit-block-expanded` dentro de la tarjeta; con `expandMode: 'drawer'`, invoca `onBlockExpand` / `onOpenDrawer(blockSpec, api, instance)` para abrir el cajón deslizante lateral derecho del host (`createDrawer`), que en versión standalone **debe renderizar tanto los controles normales (`basic` + `sharedBasic`) como los expandidos (`expanded` + `sharedExpanded`)** sincronizados bidireccionalmente con la tarjeta principal y el DSP.
 4. **Proyección por host (`registerUnitOverride`):** Cada producto declara su proyección mediante `controlMap`, `expandedControlMap`, `skin`, `expandMode`, `instanceLayout`, `knobSizes` y `faderSizes`.
 
 ```js
@@ -205,7 +220,7 @@ export const createChorusFxFaceplate = createKitFxFaceplate({
 > - **En hosts multimotor (`ABDMCX0X`):** **`0` overrides activos** (`skin: 'ms2000'` uniforme en los 16+ motores de síntesis y los 28+ faceplates de efectos) para mantener cohesión absoluta de estudio. Cuando un panel de `Components/SynthEngines/` se reutiliza dentro de un standalone bajo `SynthNavBar` (p. ej. `ABDMCS48SE`), se pasa `showHeaderBar: false` a `UnitEngineShell`.
 > - **En plugins Standalone de hardware icónico (`ABDJUNiO601`, `ABDCZ101`, `ABDEep`, `ABDMS2000`):** Se conserva (o recrea/mejora) su estética icónica de hardware (maderas, faders verticales `mountKitFader`, `EffectLEDButton`, `SevenSegmentDisplay`, paletas dedicadas) activando `registerUnitOverride(unitId, ...)` + `@abdsynths/shared/themes/<modelo>.css` sobre `StandaloneSynthShell` y el **mismo motor DRY de `UnitKit`**.
 > - **En estaciones científicas y utilidades (`ABDAudioLab`, `ABDNeuModMakr`, `ABDBankManager`):** Consumen la Capa 1 de tokens + `WebFrame v2` (`createModalDialog`, `SynthNavBar`, `Drawer`) + controles puntuales de `UnitKit`, sin forzar `UnitEngineShell`.
-> - **Reparto `UnitKit` vs. `WebFrame v2`:** las shells `UnitEngineShell`, `UnitFxShell` y `StandaloneSynthShell` gobiernan la **superficie interna** de síntesis y efectos; cualquier ventana flotante o modal de la suite se envuelve con **`WebFrame v2`** (`createModalDialog`, `dialogDragCore.js`, `modal-dialog.css`, `mode: 'modal' | 'modeless'`, tallas `sm|md|lg|xl`, slots `subbar`/`footer`, coordinador `Escape` LIFO y `.abd-kit-btn`), evitando CSS de `<dialog>` duplicado por componente ([`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)).
+> - **Reparto `UnitKit` vs. `WebFrame v2`:** las shells de `UnitKit` gobiernan el interior de síntesis/efectos; toda ventana o modal exterior de la suite se envuelve con `WebFrame v2` según [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md) §1 y §3.1 (sin CSS de `<dialog>` por componente).
 
 Existen 3 niveles limpios de personalización sin duplicar controles ni usar `!important`:
 

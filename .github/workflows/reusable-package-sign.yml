@@ -1,0 +1,100 @@
+name: Reusable Package & Sign Gate
+
+on:
+  workflow_call:
+    inputs:
+      platform:
+        description: Target platform (windows or macos).
+        required: true
+        type: string
+      artifact-glob:
+        description: Glob pattern for compiled binaries/bundles under build/.
+        required: false
+        type: string
+        default: 'build/**/*.vst3'
+      wix-source:
+        description: Optional WiX v4/v5 .wxs source path on Windows.
+        required: false
+        type: string
+        default: ''
+      bundle-id:
+        description: macOS bundle path to sign/notarize when platform is macos.
+        required: false
+        type: string
+        default: ''
+      require-sign:
+        description: Blocking failure when code signing/notarization credentials or checks fail.
+        required: false
+        type: boolean
+        default: true
+
+jobs:
+  windows-package-sign:
+    name: Windows CRT Check, WiX & Authenticode
+    if: inputs.platform == 'windows'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Check Debug CRT Dependencies via dumpbin
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vcVars = $null
+          if (Test-Path $vswhere) {
+            $inst = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+            if ($inst) { $vcVars = Join-Path $inst "VC\Auxiliary\Build\vcvars64.bat" }
+          }
+          $bins = @(Get-ChildItem -Path . -Include *.dll,*.exe,*.vst3,*.clap -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match '\\build\\' })
+          if ($bins.Count -eq 0) { Write-Host "No built binaries matched under build/"; exit 0 }
+          foreach ($b in $bins) {
+            if ($vcVars -and (Test-Path $vcVars)) {
+              $out = cmd /c "`"$vcVars`" >nul && dumpbin /dependents `"$($b.FullName)`""
+              if ($out -match 'ucrtbased\.dll|vcruntime140d\.dll|msvcp140d\.dll') {
+                throw "Debug CRT dependency detected in $($b.Name)"
+              }
+            }
+          }
+
+      - name: Build Windows Installer (WiX v4/v5)
+        if: inputs.wix-source != ''
+        shell: pwsh
+        run: |
+          wix build "${{ inputs.wix-source }}" -o release-installer.msi
+          if ($LASTEXITCODE -ne 0) { throw "wix build failed" }
+
+      - name: Verify Windows Code Signing Requirement
+        if: inputs.require-sign
+        shell: pwsh
+        run: |
+          if (-not $env:WIN_CERT_PFX_BASE64) {
+            throw "WIN_CERT_PFX_BASE64 is required when require-sign=true"
+          }
+
+  macos-package-sign:
+    name: macOS Codesign, Notarize & Staple Gate
+    if: inputs.platform == 'macos'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Codesign, Notarize & Verify Strict Gate
+        shell: bash
+        run: |
+          TARGET="${{ inputs.bundle-id }}"
+          if [ -z "$TARGET" ]; then
+            echo "No bundle-id specified"
+            exit 1
+          fi
+          if [ "${{ inputs.require-sign }}" = "true" ]; then
+            codesign --verify --deep --strict "$TARGET"
+            if [ -n "${APPLE_NOTARY_PROFILE:-}" ]; then
+              xcrun notarytool submit "$TARGET" --keychain-profile "$APPLE_NOTARY_PROFILE" --wait
+              xcrun stapler staple "$TARGET"
+            else
+              echo "APPLE_NOTARY_PROFILE missing while require-sign=true"
+              exit 1
+            fi
+          fi

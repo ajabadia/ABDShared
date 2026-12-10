@@ -170,6 +170,12 @@ export function isAkaiPartitionHeaderAt(bytes: Uint8Array, offset = 0): boolean 
   return readAkaiPartitionHeader(bytes, offset) !== null;
 }
 
+/** Firma AKAI_SIG en +4, sin validar tamaño ni el echo de 0xC6. */
+function hasAkaiPartitionSignature(bytes: Uint8Array, offset = 0): boolean {
+  if (bytes.length < offset + 4 + AKAI_PARTITION_SIGNATURE.length) return false;
+  return AKAI_PARTITION_SIGNATURE.every((byte, i) => bytes[offset + 4 + i] === byte);
+}
+
 export type AkaiDiskType = 's1000' | 's3000' | 's900' | 'none';
 
 /**
@@ -197,6 +203,11 @@ export function identifyAkaiDisk(buffer: ArrayBuffer | Uint8Array): AkaiDiskType
   if (partition) {
     return partition.isS3000 || hasAkaiS3000Tag(bytes) ? 's3000' : 's1000';
   }
+
+  // Una firma AKAI_SIG con el tamaño o el echo de 0xC6 inválidos es un intento
+  // de cabecera de partición, no un disquete S900: no debe caer al heurístico
+  // de directorio de 24 bytes y clasificarse como 's900'.
+  if (hasAkaiPartitionSignature(bytes)) return 'none';
 
   // Akai S900 / S950 3.5" floppy (720KB or 1.44MB or Gotek disk image)
   // Directory starts at 0x00 with 64 entries of 24 bytes each.

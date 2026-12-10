@@ -1,0 +1,66 @@
+name: Reusable WebUI Visual QA
+
+on:
+  workflow_call:
+    inputs:
+      webui-dir:
+        description: Relative path to the WebUI directory.
+        required: false
+        type: string
+        default: 'WebUI'
+      test-command:
+        description: QA/test command executed inside webui-dir or workspace root.
+        required: false
+        type: string
+        default: 'npm test'
+      node-version:
+        description: Node.js version.
+        required: false
+        type: string
+        default: '20'
+
+jobs:
+  webui-visual-qa:
+    name: WebUI Bundle & Visual QA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ABDShared sibling
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: _deps/ABDShared
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Install & Build WebUI
+        shell: bash
+        run: |
+          cd "${{ inputs.webui-dir }}"
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm run build
+
+      - name: Verify Self-Contained Dist Bundle
+        shell: bash
+        run: |
+          node _deps/ABDShared/Scripts/webui/build_webui.mjs --dist "${{ inputs.webui-dir }}/dist"
+
+      - name: Run Visual / UI QA Suite
+        shell: bash
+        run: |
+          ${{ inputs.test-command }}
+
+      - name: Upload QA Screenshots / Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webui-visual-qa-reports
+          path: |
+            ${{ inputs.webui-dir }}/dist
+            reports/
+          if-no-files-found: ignore

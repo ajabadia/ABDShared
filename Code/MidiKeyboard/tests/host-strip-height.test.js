@@ -89,6 +89,18 @@ const HOSTS = [
     cssFiles: ['ABDMCX0X/WebUI/src/styles/mcx-keyboard-dock.css'],
     stripHeightPx: 96,
   },
+  {
+    project: 'ABDMikroVius',
+    stripSelector: '.keyboard-container.mviu-keyboard-footer',
+    cssFiles: ['ABDMikroVius/WebUI/src/styles/mikrovius-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDModular',
+    stripSelector: '.abdm-kbd-host',
+    cssFiles: ['ABDModular/WebUI/src/preview/preview.css'],
+    stripHeightPx: 96,
+  },
 ];
 
 /** Specimen de montaje real: import del specifier + llamada al factory. */

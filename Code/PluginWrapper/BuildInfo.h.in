@@ -1,0 +1,12 @@
+#pragma once
+
+namespace abd::plugin::buildinfo
+{
+
+inline constexpr const char* kProjectName    = "@ABD_BUILD_PROJECT_NAME@";
+inline constexpr const char* kVersion        = "@ABD_BUILD_VERSION@";
+inline constexpr const char* kGitHash        = "@ABD_BUILD_GIT_HASH@";
+inline constexpr const char* kBuildTimestamp = "@ABD_BUILD_TIMESTAMP@";
+inline constexpr const char* kBuildFlavor    = "@ABD_BUILD_FLAVOR@";
+
+} // namespace abd::plugin::buildinfo

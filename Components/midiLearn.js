@@ -10,5 +10,12 @@ export {
   isDiscreteTriggerSourceType,
   attachMidiLearnUI,
   createMidiLearnDrawerContent,
+  parseMidiLearnCatalogJson,
+  matchProfileByDeviceId,
+  matchProfileByPortName,
+  matchProfileByIdentityReply,
+  createMidiLearnAutoDetector,
+  mergeMidiLearnMappings,
+  createMidiLearnPersistence,
 } from './MidiLearn/index.js';
 

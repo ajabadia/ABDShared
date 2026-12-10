@@ -9,7 +9,6 @@ import {
   getDefaultNavbarMenus,
   isItemChecked,
   renderMenuItemHtml,
-  resolveMenuText,
   SysExIcon,
 } from './navBarMenus.js';
 import {
@@ -19,10 +18,14 @@ import {
   isInputTarget,
   mountNavBarDom,
   openNavDropdown,
+  renderMenuTriggerContent,
   wireMenuTriggers,
 } from './navBarDom.js';
+import { attachNavResponsive, attachNavRightOverflow } from './navBarResponsive.js';
 
-export { DEFAULT_NAVBAR_MENUS, getDefaultNavbarMenus, isItemChecked, renderMenuItemHtml, SysExIcon };
+export {
+  attachNavRightOverflow, DEFAULT_NAVBAR_MENUS, getDefaultNavbarMenus, isItemChecked, renderMenuItemHtml, SysExIcon,
+};
 
 export class SynthNavBar {
   constructor(options = {}) {
@@ -45,6 +48,9 @@ export class SynthNavBar {
     this.activeMenuName = null;
     this.isMenuOpen = false;
     this.aboutDialog = null;
+    this._sourceMenus = this.options.menus;
+    this._renderedMenus = this.options.menus;
+    this._responsive = null;
 
     this._boundOnClickOutside = (e) => {
       if (this.element && !this.element.contains(e.target)) this.closeDropdown();
@@ -54,21 +60,21 @@ export class SynthNavBar {
     this._initAboutDialog();
     mountNavBarDom(this);
     this._wireEvents();
+    this._responsive = attachNavResponsive(this);
   }
 
   _initAboutDialog() {
     if (this.options.aboutDialog instanceof AboutDialog) {
       this.aboutDialog = this.options.aboutDialog;
-    } else if (this.options.aboutDialog && typeof this.options.aboutDialog === 'object') {
-      this.aboutDialog = createAboutDialog({
-        appName: this.options.brand?.title || 'ABD Synth',
-        subtitle: this.options.brand?.subtitle || '',
-        ...this.options.aboutDialog,
-      });
     } else if (this.options.aboutDialog !== false) {
+      const cfg = typeof this.options.aboutDialog === 'object' ? this.options.aboutDialog : {};
       this.aboutDialog = createAboutDialog({
         appName: this.options.brand?.title || 'ABD Synth',
         subtitle: this.options.brand?.subtitle || '',
+        locale: this.options.locale,
+        theme: this.options.theme,
+        mode: this.options.mode,
+        ...cfg,
       });
     }
   }
@@ -77,27 +83,36 @@ export class SynthNavBar {
     if (locale === 'es' || locale === 'en') this.options.locale = locale;
     else delete this.options.locale;
 
+    const activeMenus = this._renderedMenus || this.options.menus || [];
     this.menuBarEl?.querySelectorAll('.nav-menu-trigger').forEach((trig) => {
-      const menu = (this.options.menus || []).find((m) => m.name === trig.dataset.menu);
-      if (menu) trig.textContent = resolveMenuText(menu, 'name', this.options.locale);
+      const menu = activeMenus.find((m) => m.name === trig.dataset.menu);
+      if (menu) trig.innerHTML = renderMenuTriggerContent(menu, this.options.locale);
     });
     if (this.isMenuOpen && this.activeMenuName) this.openDropdown(this.activeMenuName);
     if (typeof this.aboutDialog?.setLocale === 'function') {
       this.aboutDialog.setLocale(this.options.locale);
     }
+    this._responsive?.update(false);
   }
 
   _wireEvents() {
     this._wireMenuTriggers();
+    const parseVal = (raw) => (raw !== undefined && raw !== '' ? (/^-?\d+(\.\d+)?$/.test(raw) ? Number(raw) : raw) : undefined);
     this.dropdownEl?.addEventListener('click', (e) => {
       const itemBtn = e.target.closest('button.nav-item');
-      if (!itemBtn || itemBtn.disabled) return;
-      const rawVal = itemBtn.dataset.value;
-      const value = rawVal !== undefined && rawVal !== ''
-        ? (/^-?\d+(\.\d+)?$/.test(rawVal) ? Number(rawVal) : rawVal)
-        : undefined;
-      this.triggerAction(itemBtn.dataset.action, value, e, itemBtn);
-      this.closeDropdown();
+      if (itemBtn) {
+        if (itemBtn.disabled) return;
+        this.triggerAction(itemBtn.dataset.action, parseVal(itemBtn.dataset.value), e, itemBtn);
+        this.closeDropdown();
+        return;
+      }
+      const sub = e.target.closest('.nav-has-sub');
+      if (sub) {
+        e.stopPropagation();
+        const open = !sub.classList.contains('is-sub-open');
+        this.dropdownEl.querySelectorAll('.nav-has-sub.is-sub-open').forEach((el) => el.classList.remove('is-sub-open'));
+        sub.classList.toggle('is-sub-open', open);
+      }
     });
     document.addEventListener('click', this._boundOnClickOutside);
     document.addEventListener('keydown', this._boundOnKeyDown);
@@ -132,6 +147,8 @@ export class SynthNavBar {
     } else if (action === 'checkForUpdates' && this.aboutDialog) {
       this.aboutDialog.open(triggerEl);
       this.aboutDialog.checkForUpdates();
+    } else if (action === 'audioMidiSettings') {
+      globalThis.__ABD_BRIDGE__?.openAudioMidiSettings?.();
     }
     if (typeof this.options.actions[action] === 'function') this.options.actions[action](value, event);
     if (typeof this.options.onAction === 'function') this.options.onAction(action, value, event);
@@ -142,13 +159,20 @@ export class SynthNavBar {
     if (this.isMenuOpen && this.activeMenuName) this.openDropdown(this.activeMenuName);
   }
 
+  _renderMenus(menus) {
+    this._renderedMenus = Array.isArray(menus) ? menus : [];
+    if (this.menuBarEl) {
+      this.menuBarEl.innerHTML = buildMenusHeaderHtml(this._renderedMenus, this.options.locale);
+      this._wireMenuTriggers();
+    }
+  }
+
   setMenus(newMenus) {
     if (!Array.isArray(newMenus)) return;
     this.options.menus = newMenus;
-    if (this.menuBarEl) {
-      this.menuBarEl.innerHTML = buildMenusHeaderHtml(this.options.menus, this.options.locale);
-      this._wireMenuTriggers();
-    }
+    this._sourceMenus = newMenus;
+    if (this._responsive && this.options.responsive !== false) this._responsive.update(true);
+    else this._renderMenus(newMenus);
     if (this.isMenuOpen && this.activeMenuName) this.openDropdown(this.activeMenuName);
   }
 
@@ -157,6 +181,7 @@ export class SynthNavBar {
   }
 
   destroy() {
+    this._responsive?.destroy();
     document.removeEventListener('click', this._boundOnClickOutside);
     document.removeEventListener('keydown', this._boundOnKeyDown);
     this.aboutDialog?.destroy();

@@ -31,6 +31,17 @@ const ROLE_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   ReverbSend: 'PartReverbSend', ChorusSend: 'PartChorusSend', ChorusMix: 'PartChorusSend', DelaySend: 'PartDelaySend',
   SaturationDrive: 'DistortionDrive', VectorX: 'VectorJoystickX', VectorY: 'VectorJoystickY',
   MasterPan: 'PartPan', PortamentoTime: 'PortamentoGlideTime',
+  // NEURONiK: each model name maps to the canonical role whose prefix already
+  // means the same in UNIVERSAL_SEMANTIC_TAXONOMY.md (VoiceUnison*, OscMorph*,
+  // Resonator/Filter freeze, Tempo as global transport).
+  EngineModel: 'OscEngineModel',
+  MorphX: 'OscMorphX', MorphY: 'OscMorphY', MorphZ: 'OscMorphZ',
+  MorphZ2: 'OscMorphZ2', MorphZ3: 'OscMorphZ3',
+  UnisonDetune: 'VoiceUnisonDetune', UnisonSpread: 'VoiceUnisonSpread',
+  UnisonSwitch: 'VoiceUnisonEnabled',
+  PartTempo: 'Tempo',
+  FreezeResonator: 'ResonatorFreeze', FreezeFilter: 'FilterFreeze',
+  FreezeEnvelopes: 'EnvelopeFreeze',
 });
 
 export function normalizeSemanticRole(role: string): string { return ROLE_ALIASES[role] ?? role; }
@@ -57,16 +68,22 @@ export const BIPOLAR_SEMANTIC_ROLES: ReadonlySet<string> = new Set([
 /** Returns canonical category for a given semantic role string. */
 export function getSemanticRoleCategory(rawRole: string): SemanticRoleCategory {
   const role = normalizeSemanticRole(rawRole);
+  // Envelopes go FIRST: `FilterEnv*` is an envelope stage, not a filter control.
+  if (role.startsWith('AmpEnv') || role.startsWith('FilterEnv') || role.startsWith('PitchEnv') ||
+      role.startsWith('ModEnv') || role.startsWith('EnvStage')) return 'envelope';
   if (role.startsWith('Voice') || role.startsWith('Portamento') || role.startsWith('PitchBendRange')) return 'voice';
   if (role.startsWith('Osc') || role.startsWith('Noise') || role.startsWith('Sample')) return 'oscillator';
-  if (role.startsWith('Filter')) return 'filter';
+  // A resonator bank is a filter topology (see the filter section of the taxonomy).
+  if (role.startsWith('Filter') || role.startsWith('Resonator')) return 'filter';
   if (role.includes('Env')) return 'envelope';
   if (role.startsWith('Lfo')) return 'lfo';
   if (role.startsWith('ModSlot')) return 'mod_matrix';
-  if (role.startsWith('Reverb') || role.startsWith('Delay') || role.startsWith('Chorus') ||
-      role.startsWith('Flanger') || role.startsWith('Phaser') || role.startsWith('Distortion') ||
-      role.startsWith('Eq') || role.startsWith('Tremolo')) return 'effects';
+  if (role.startsWith('FxSlot') || role.startsWith('Reverb') || role.startsWith('Delay') ||
+      role.startsWith('Chorus') || role.startsWith('Flanger') || role.startsWith('Phaser') ||
+      role.startsWith('Distortion') || role.startsWith('Eq') || role.startsWith('Tremolo')) return 'effects';
   if (role.startsWith('DrumKey')) return 'drum';
+  // Tempo is global transport, not a part mixer level.
+  if (role.startsWith('Tempo') || role.startsWith('Midi')) return 'performance';
   if (role.startsWith('Part')) return 'part_mixer';
   return 'performance';
 }

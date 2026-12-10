@@ -49,7 +49,7 @@ else()
 endif()
 
 # ==============================================================================
-# 1. DspCore Module (JUCE-free Substrate, C++17/20, Header-Only)
+# 1. DspCore Module (Pure C++17/20 Substrate, Header-Only)
 # ==============================================================================
 add_library(ABDShared_DspCore INTERFACE)
 add_library(ABDShared::DspCore ALIAS ABDShared_DspCore)
@@ -57,6 +57,10 @@ add_library(abd_dsp_core ALIAS ABDShared_DspCore)
 
 target_include_directories(ABDShared_DspCore INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_sources(ABDShared_DspCore INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/LatencyCompensator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/MinimalWavCodec.h
 )
 target_compile_features(ABDShared_DspCore INTERFACE cxx_std_17)
 
@@ -81,7 +85,7 @@ if(ABDSHARED_BUILD_MOOG_AUDITION)
 endif()
 
 # ==============================================================================
-# 2. SynthCore Module (JUCE-free Synthesis Primitives, C++20, Static Library)
+# 2. SynthCore Module (Pure C++20 Synthesis Primitives, Static Library)
 # ==============================================================================
 add_library(ABDShared_SynthCore STATIC
     SynthCore/PolyBLEP.cpp
@@ -105,6 +109,8 @@ add_library(ABDShared_SynthCore STATIC
     SynthCore/EnvelopeAnalog.cpp
     SynthCore/DriftEngine.cpp
     SynthCore/HardwareProfileHydrator.cpp
+    SynthCore/VirusArpPatterns.cpp
+    SynthCore/VirusSpectralWavetables.cpp
 )
 add_library(ABDShared::SynthCore ALIAS ABDShared_SynthCore)
 add_library(abd_synth_core ALIAS ABDShared_SynthCore)
@@ -120,6 +126,7 @@ target_compile_features(ABDShared_SynthCore PUBLIC cxx_std_20)
 # de los consumidores.
 target_sources(ABDShared_SynthCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/EngineTypes.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/FlatParamStore.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/LinearSmoother.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/GrooveArpeggiator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ChordEngine.h
@@ -134,9 +141,19 @@ target_sources(ABDShared_SynthCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/HardwareProfileContract.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/HardwareProfileHydrator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/DiagnosticSignalProbe.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/VirusArpPatterns.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/VirusSpectralWavetables.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/CalibrationParam.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiChannelFilter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiClockEmitter.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiModDecimator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/NrpnCodec.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ParameterRandomizer.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/PatchController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/TuningManager.h
 )
 
-# 2b. DiagnosticProbe Module (Aseptic 440 Hz Signal Probe, JUCE-free, Header-Only)
+# 2b. DiagnosticProbe Module (Aseptic 440 Hz Signal Probe, Pure C++20, Header-Only)
 add_library(ABDShared_DiagnosticProbe INTERFACE)
 add_library(ABDShared::DiagnosticProbe ALIAS ABDShared_DiagnosticProbe)
 target_include_directories(ABDShared_DiagnosticProbe INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -155,7 +172,7 @@ if(ABDSHARED_BUILD_SYNTHCORE_TESTS)
 endif()
 
 # ==============================================================================
-# 3. DspEffects Module (JUCE-free 56 Analogue/FX Algorithms, C++20, Header-Only)
+# 3. DspEffects Module (Pure C++20 Analogue/FX Algorithms, Header-Only)
 # ==============================================================================
 add_library(ABDShared_DspEffects INTERFACE)
 add_library(ABDShared::DspEffects ALIAS ABDShared_DspEffects)
@@ -163,6 +180,9 @@ add_library(abd_dsp_effects ALIAS ABDShared_DspEffects)
 
 target_include_directories(ABDShared_DspEffects INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_sources(ABDShared_DspEffects INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspEffects/DspVocoder16Band.h
 )
 target_compile_features(ABDShared_DspEffects INTERFACE cxx_std_20)
 target_link_libraries(ABDShared_DspEffects INTERFACE ABDShared::DspCore)
@@ -221,9 +241,9 @@ if(ABDSHARED_BUILD_LUTDSP_TESTS)
 endif()
 
 # ==============================================================================
-# 5. AutoUpdater Module (JUCE-dependent, Background Releases Checker)
+# 5. AutoUpdater Module (Pure C++20, JUCE-free, WinHTTP/POSIX + CHOC JSON)
 # ==============================================================================
-option(ABDSHARED_BUILD_AUTOUPDATER "Build AutoUpdater module" ON)
+option(ABDSHARED_BUILD_AUTOUPDATER "Build AutoUpdater module (JUCE-free)" ON)
 if(ABDSHARED_BUILD_AUTOUPDATER AND NOT EMSCRIPTEN)
     add_library(ABDShared_AutoUpdater STATIC
         AutoUpdater/AutoUpdater.cpp
@@ -233,49 +253,33 @@ if(ABDSHARED_BUILD_AUTOUPDATER AND NOT EMSCRIPTEN)
 
     target_include_directories(ABDShared_AutoUpdater PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/../SDKs/choc
     )
     target_compile_features(ABDShared_AutoUpdater PUBLIC cxx_std_20)
-
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_AutoUpdater PUBLIC
-            juce::juce_core
-            juce::juce_events
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_AutoUpdater PUBLIC
-            juce_core
-            juce_events
-        )
+    if(WIN32)
+        target_link_libraries(ABDShared_AutoUpdater PUBLIC winhttp shell32)
+    elseif(UNIX AND NOT APPLE)
+        target_link_libraries(ABDShared_AutoUpdater PUBLIC pthread)
     endif()
 endif()
 
 # ==============================================================================
-# 6. HardwareDrivers Module (SysEx / NRPN / Hardware Codecs)
+# 6. HardwareDrivers Module (Pure C++20 SysEx / MIDI Learn / Transport)
 # ==============================================================================
 option(ABDSHARED_BUILD_HARDWAREDRIVERS "Build HardwareDrivers module" ON)
 if(ABDSHARED_BUILD_HARDWAREDRIVERS)
     add_library(ABDShared_HardwareDrivers STATIC
         HardwareDrivers/SysExCodec.cpp
-        HardwareDrivers/NRPNParser.cpp
         HardwareDrivers/CasioNibbleCodec.cpp
-        HardwareDrivers/FskAudioModem.cpp
-        HardwareDrivers/JunoTapeModem.cpp
     )
     add_library(ABDShared::HardwareDrivers ALIAS ABDShared_HardwareDrivers)
     add_library(abd_hardware_drivers ALIAS ABDShared_HardwareDrivers)
 
     target_sources(ABDShared_HardwareDrivers PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/AiraSysExController.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/CasioCzVirtualController.h
         ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/CasioNibbleCodec.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/FskAudioModem.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/HardwareController.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/JunoTapeModem.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/MidiCcController.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/MidiLearnManager.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/NRPNParser.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/HardwareMidiTransport.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/MidiLearnCore.h
         ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/RoutingValidator.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/SysexPresetGenerator.h
         ${CMAKE_CURRENT_SOURCE_DIR}/HardwareDrivers/SysExCodec.h
     )
 
@@ -284,29 +288,15 @@ if(ABDSHARED_BUILD_HARDWAREDRIVERS)
     )
     target_compile_features(ABDShared_HardwareDrivers PUBLIC cxx_std_20)
 
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_HardwareDrivers PUBLIC
-            juce::juce_core
-            juce::juce_audio_basics
-            juce::juce_audio_devices
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_HardwareDrivers PUBLIC
-            juce_core
-            juce_audio_basics
-            juce_audio_devices
-        )
-    endif()
-
     if(ABDSHARED_NLOHMANN_TARGET)
         target_link_libraries(ABDShared_HardwareDrivers PUBLIC ${ABDSHARED_NLOHMANN_TARGET})
     endif()
 endif()
 
 # ==============================================================================
-# 7. BankManager Module (ValueTree v1, Persistence & Pro800 SysEx Adapter)
+# 7. BankManager Module (Pure C++20 Preset Migration & Randomizer)
 # ==============================================================================
-option(ABDSHARED_BUILD_BANKMANAGER "Build BankManager embeddable module" OFF)
+option(ABDSHARED_BUILD_BANKMANAGER "Build BankManager core module" ON)
 if(ABDSHARED_BUILD_BANKMANAGER OR ABDSHAREDCODE_BUILD_BANKMANAGER)
     add_library(ABDShared_BankManagerCore INTERFACE)
     add_library(ABDShared::BankManagerCore ALIAS ABDShared_BankManagerCore)
@@ -315,44 +305,15 @@ if(ABDSHARED_BUILD_BANKMANAGER OR ABDSHAREDCODE_BUILD_BANKMANAGER)
     target_include_directories(ABDShared_BankManagerCore INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}
     )
-
     target_sources(ABDShared_BankManagerCore INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/ABDBankManagerCore.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/ABDBankManagerCore.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/BankManagerWebViewAdapter.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/BankManagerWebViewAdapter.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/FactoryContentLoader.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/FactoryContentLoader.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/Pro800Midi.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/Pro800Midi.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/HardwareMidiPipe.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/PresetMigration.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/BankManager/PresetRandomizer.h
     )
-
     target_compile_features(ABDShared_BankManagerCore INTERFACE cxx_std_20)
-
-    target_link_libraries(ABDShared_BankManagerCore INTERFACE
-        ABDShared::HardwareDrivers
-    )
-
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_BankManagerCore INTERFACE
-            juce::juce_core
-            juce::juce_data_structures
-            juce::juce_cryptography
-            juce::juce_audio_devices
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_BankManagerCore INTERFACE
-            juce_core
-            juce_data_structures
-            juce_cryptography
-            juce_audio_devices
-        )
-    endif()
 endif()
 
 # ==============================================================================
-# 8. WebView2Bridge Module (JuceWebView2Component & ResourceProvider)
+# 8. WebView2Bridge Module (Pure C++20 ColdStartWatch & Bridge Dispatch)
 # ==============================================================================
 if(NOT EMSCRIPTEN)
     add_library(ABDShared_WebView2Bridge INTERFACE)
@@ -362,25 +323,11 @@ if(NOT EMSCRIPTEN)
     target_include_directories(ABDShared_WebView2Bridge INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}
     )
-
     target_sources(ABDShared_WebView2Bridge INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/JuceWebView2Component.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2UserDataFolder.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/WebView2ResourceProvider.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/CalibrationBridgeDispatch.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/WebView2Bridge/ColdStartWatch.h
     )
-
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_WebView2Bridge INTERFACE
-            juce::juce_core
-            juce::juce_gui_extra
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_WebView2Bridge INTERFACE
-            juce_core
-            juce_gui_extra
-        )
-    endif()
+    target_compile_features(ABDShared_WebView2Bridge INTERFACE cxx_std_20)
 endif()
 
 # ==============================================================================
@@ -389,128 +336,13 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Scope/CMakeLists.txt")
     add_subdirectory(Scope)
 
-    # Los targets reales conservan su nombre ABDScope* (Scope/Source/CMakeLists.txt).
-    # Estos alias son la superficie publica del modulo: ABDMS2000 y ABDAudioLab
-    # enlazan ABDShared::Scope*, nunca los ABDScope*. Sin guardas if(TARGET):
-    # Source/CMakeLists.txt crea ambos targets siempre, y un alias sobre un target
-    # ausente debe fallar aqui, no degradar a un consumidor sin scope.
     add_library(ABDShared::ScopeCoreHeaders ALIAS ABDScopeCoreHeaders)
     add_library(ABDShared::ScopeCore ALIAS ABDScopeCore)
     add_library(abd_scope_core ALIAS ABDScopeCore)
-
-    # La WebUI embebida solo existe cuando hay JUCE (juce_add_binary_data).
-    if(TARGET ABDScopeWebAssets)
-        add_library(ABDShared::ScopeWebAssets ALIAS ABDScopeWebAssets)
-    endif()
 endif()
 
 # ==============================================================================
-# 10. AudioComparator Module (Time Alignment & Spectral Cross-Correlation)
-# ==============================================================================
-option(ABDSHARED_BUILD_AUDIOCOMPARATOR "Build AudioComparator module" ON)
-if(ABDSHARED_BUILD_AUDIOCOMPARATOR AND NOT EMSCRIPTEN)
-    add_library(ABDShared_AudioComparator STATIC
-        AudioComparator/AudioABComparator.cpp
-        AudioComparator/AudioABComparator_Alignment.cpp
-        AudioComparator/AudioABComparator_Spectral.cpp
-        AudioComparator/AudioABVerdictEngine.cpp
-    )
-    add_library(ABDShared::AudioComparator ALIAS ABDShared_AudioComparator)
-    add_library(abd_audio_comparator ALIAS ABDShared_AudioComparator)
-
-    target_sources(ABDShared_AudioComparator PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/AudioComparator/AudioABComparator.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/AudioComparator/AudioABVerdictEngine.h
-    )
-
-    target_include_directories(ABDShared_AudioComparator PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-    target_compile_features(ABDShared_AudioComparator PUBLIC cxx_std_20)
-
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_AudioComparator PUBLIC
-            juce::juce_core
-            juce::juce_audio_basics
-            juce::juce_dsp
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_AudioComparator PUBLIC
-            juce_core
-            juce_audio_basics
-            juce_dsp
-        )
-    endif()
-endif()
-
-# ==============================================================================
-# 11. MidiKeyboard Module (Virtual WebUI Keyboard Bridge)
-# ==============================================================================
-if(NOT EMSCRIPTEN)
-    add_library(ABDShared_MidiKeyboardCpp INTERFACE)
-    add_library(ABDShared::MidiKeyboardCpp ALIAS ABDShared_MidiKeyboardCpp)
-    add_library(abd_midikeyboard_cpp ALIAS ABDShared_MidiKeyboardCpp)
-
-    target_sources(ABDShared_MidiKeyboardCpp INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/MidiKeyboard/JuceMidiKeyboardComponent.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/MidiKeyboard/MidiKeyboardFloatingWindow.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/MidiKeyboard/MidiKeyboardResourceProvider.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/MidiKeyboard/MidiKeyboardResourceProvider.cpp
-    )
-
-    target_include_directories(ABDShared_MidiKeyboardCpp INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-
-    target_link_libraries(ABDShared_MidiKeyboardCpp INTERFACE
-        ABDShared::WebView2Bridge
-    )
-
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_MidiKeyboardCpp INTERFACE
-            juce::juce_core
-            juce::juce_audio_basics
-            juce::juce_gui_extra
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_MidiKeyboardCpp INTERFACE
-            juce_core
-            juce_audio_basics
-            juce_gui_extra
-        )
-    endif()
-endif()
-
-# ==============================================================================
-# 11b. LcdDisplay Module (Universal Character LCD & Menu State Machine)
-# ==============================================================================
-if(NOT EMSCRIPTEN)
-    add_library(ABDShared_LcdDisplay INTERFACE)
-    add_library(ABDShared::LcdDisplay ALIAS ABDShared_LcdDisplay)
-    add_library(abd_lcd_display ALIAS ABDShared_LcdDisplay)
-
-    target_include_directories(ABDShared_LcdDisplay INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}
-    )
-
-    target_sources(ABDShared_LcdDisplay INTERFACE
-        ${CMAKE_CURRENT_SOURCE_DIR}/LcdDisplay/LcdDisplay.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/LcdDisplay/LcdMenuManager.h
-    )
-
-    if(TARGET juce::juce_gui_basics)
-        target_link_libraries(ABDShared_LcdDisplay INTERFACE
-            juce::juce_gui_basics
-        )
-    elseif(TARGET juce_gui_basics)
-        target_link_libraries(ABDShared_LcdDisplay INTERFACE
-            juce_gui_basics
-        )
-    endif()
-endif()
-
-# ==============================================================================
-# 12. HardwareMidiDetect & StudioTopology Modules
+# 12. HardwareMidiDetect Module (Pure C++20 Hardware Contracts & LibreMIDI Backend)
 # ==============================================================================
 if(NOT EMSCRIPTEN)
     add_library(ABDShared_HardwareMidiDetect INTERFACE)
@@ -524,123 +356,14 @@ if(NOT EMSCRIPTEN)
 
     target_sources(ABDShared_HardwareMidiDetect INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareContract.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareContractRegistry.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareContractRegistry.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareMidiDetector.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareMidiDetector.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/MidiHardwareBackend.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/JuceHardwareMidiPicker.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareMidiPickerResourceProvider.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/HardwareMidiPickerResourceProvider.cpp
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/MidiEndpointSafetyPolicy.h
-        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/MidiEndpointSafetyPolicy.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/LibreMidiHardwareBackend.h
     )
 
-    if(TARGET juce::juce_core)
-        target_link_libraries(ABDShared_HardwareMidiDetect INTERFACE
-            juce::juce_audio_devices
-            juce::juce_gui_extra
-            juce::juce_core
-        )
-    elseif(TARGET juce_core)
-        target_link_libraries(ABDShared_HardwareMidiDetect INTERFACE
-            juce_audio_devices
-            juce_gui_extra
-            juce_core
-        )
-    endif()
+    target_compile_features(ABDShared_HardwareMidiDetect INTERFACE cxx_std_20)
 
     if(ABDSHARED_NLOHMANN_TARGET)
         target_link_libraries(ABDShared_HardwareMidiDetect INTERFACE ${ABDSHARED_NLOHMANN_TARGET})
-    endif()
-
-    if(COMMAND juce_add_binary_data)
-        file(GLOB HWD_WEB_ASSETS
-            "${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/WebUI/index.html"
-            "${CMAKE_CURRENT_SOURCE_DIR}/HardwareMidiDetect/WebUI/*.js"
-        )
-        list(FILTER HWD_WEB_ASSETS EXCLUDE REGEX "/node_modules/")
-        if(HWD_WEB_ASSETS)
-            juce_add_binary_data(HardwareMidiPickerAssets
-                HEADER_NAME "HardwareMidiPickerAssets.h"
-                NAMESPACE "HardwareMidiPickerAssets"
-                SOURCES ${HWD_WEB_ASSETS}
-            )
-
-            target_include_directories(HardwareMidiPickerAssets INTERFACE
-                "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/juce_binarydata_HardwareMidiPickerAssets/JuceLibraryCode>"
-            )
-            target_link_libraries(ABDShared_HardwareMidiDetect INTERFACE HardwareMidiPickerAssets)
-            add_library(ABDShared::HardwareMidiPickerAssets ALIAS HardwareMidiPickerAssets)
-        endif()
-
-        # StudioTopology WebUI Binary Assets
-        file(GLOB TOPOLOGY_WEB_ASSETS
-            "${CMAKE_CURRENT_SOURCE_DIR}/StudioTopology/resources/index.html"
-            "${CMAKE_CURRENT_SOURCE_DIR}/StudioTopology/resources/*.js"
-            "${CMAKE_CURRENT_SOURCE_DIR}/StudioTopology/resources/*.css"
-        )
-        if(TOPOLOGY_WEB_ASSETS)
-            juce_add_binary_data(StudioTopologyAssets
-                HEADER_NAME "StudioTopologyAssets.h"
-                NAMESPACE "StudioTopologyAssets"
-                SOURCES ${TOPOLOGY_WEB_ASSETS}
-            )
-
-            target_include_directories(StudioTopologyAssets INTERFACE
-                "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/juce_binarydata_StudioTopologyAssets/JuceLibraryCode>"
-            )
-            add_library(ABDShared::StudioTopologyAssets ALIAS StudioTopologyAssets)
-        endif()
-    endif()
-endif()
-
-
-# ==============================================================================
-# 13. AudioSecurity Module (SafeSampleLoader, DoS Bomb Defense, C++20)
-# ==============================================================================
-add_library(ABDShared_AudioSecurity INTERFACE)
-add_library(ABDShared::AudioSecurity ALIAS ABDShared_AudioSecurity)
-add_library(abd_audio_security ALIAS ABDShared_AudioSecurity)
-
-target_include_directories(ABDShared_AudioSecurity INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}
-)
-target_compile_features(ABDShared_AudioSecurity INTERFACE cxx_std_20)
-
-if(TARGET juce::juce_audio_formats)
-    target_link_libraries(ABDShared_AudioSecurity INTERFACE
-        juce::juce_audio_formats
-        juce::juce_audio_basics
-        juce::juce_core
-    )
-elseif(TARGET juce_audio_formats)
-    target_link_libraries(ABDShared_AudioSecurity INTERFACE
-        juce_audio_formats
-        juce_audio_basics
-        juce_core
-    )
-endif()
-
-option(ABDSHARED_BUILD_AUDIOSECURITY_TESTS "Build AudioSecurity standalone tests" OFF)
-if(ABDSHARED_BUILD_AUDIOSECURITY_TESTS)
-    add_executable(ABDShared_AudioSecurity_Tests
-        AudioSecurity/SafeSampleLoaderTests.cpp
-    )
-    target_link_libraries(ABDShared_AudioSecurity_Tests PRIVATE ABDShared::AudioSecurity)
-    target_compile_features(ABDShared_AudioSecurity_Tests PRIVATE cxx_std_20)
-    if(TARGET juce::juce_audio_formats)
-        target_link_libraries(ABDShared_AudioSecurity_Tests PRIVATE
-            juce::juce_audio_formats
-            juce::juce_audio_basics
-            juce::juce_core
-        )
-    elseif(TARGET juce_audio_formats)
-        target_link_libraries(ABDShared_AudioSecurity_Tests PRIVATE
-            juce_audio_formats
-            juce_audio_basics
-            juce_core
-        )
     endif()
 endif()
 
@@ -649,4 +372,61 @@ endif()
 # ==============================================================================
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/SynthEngines/CMakeLists.txt")
     add_subdirectory(SynthEngines)
+endif()
+
+# ==============================================================================
+# 15. PluginWrapper Module (CLAP + clap-wrapper + CHOC + miniaudio)
+# ==============================================================================
+option(ABDSHARED_BUILD_PLUGINWRAPPER "Build PluginWrapper (CLAP + clap-wrapper + CHOC + miniaudio)" OFF)
+if(ABDSHARED_BUILD_PLUGINWRAPPER AND NOT EMSCRIPTEN)
+    include("${CMAKE_CURRENT_LIST_DIR}/PluginWrapper/PluginWrapper.cmake")
+endif()
+
+# ==============================================================================
+# 16. Testing Module (RT Allocation Guard, Benchmark & VST3 Contract)
+# ==============================================================================
+add_library(ABDShared_Testing INTERFACE)
+add_library(ABDShared::Testing ALIAS ABDShared_Testing)
+add_library(abd_testing ALIAS ABDShared_Testing)
+
+target_include_directories(ABDShared_Testing INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+target_sources(ABDShared_Testing INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Testing/RtAllocationGuard.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Testing/ProcessBlockBenchmarkRunner.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Testing/Vst3DiskContractTest.h
+)
+target_compile_features(ABDShared_Testing INTERFACE cxx_std_20)
+
+option(ABDSHARED_BUILD_P4CORE_TESTS "Build Phase 4 core promotion unit tests" OFF)
+if(ABDSHARED_BUILD_P4CORE_TESTS)
+    add_executable(ABDShared_P4Core_Tests
+        tests/P4CoreTests.cpp
+        PluginWrapper/WasmPluginBridge.cpp
+    )
+    target_link_libraries(ABDShared_P4Core_Tests PRIVATE
+        ABDShared::DspCore
+        ABDShared::DspEffects
+        ABDShared::SynthCore
+        ABDShared::Testing
+    )
+    target_compile_features(ABDShared_P4Core_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_P4Core_Tests COMMAND ABDShared_P4Core_Tests)
+endif()
+
+option(ABDSHARED_BUILD_BANKS_WORKSPACE_TESTS "Build BanksWorkspaceService unit tests" OFF)
+if(ABDSHARED_BUILD_BANKS_WORKSPACE_TESTS OR ABDSHARED_BUILD_P4CORE_TESTS)
+    add_executable(ABDShared_BanksWorkspace_Tests
+        tests/BanksWorkspaceServiceTests.cpp
+        PluginWrapper/BanksWorkspaceService.cpp
+    )
+    target_include_directories(ABDShared_BanksWorkspace_Tests PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+    )
+    target_compile_features(ABDShared_BanksWorkspace_Tests PRIVATE cxx_std_20)
+    if(WIN32)
+        target_link_libraries(ABDShared_BanksWorkspace_Tests PRIVATE ole32 shell32)
+    endif()
+    add_test(NAME ABDShared_BanksWorkspace_Tests COMMAND ABDShared_BanksWorkspace_Tests)
 endif()

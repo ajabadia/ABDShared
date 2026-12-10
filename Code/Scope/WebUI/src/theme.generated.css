@@ -265,7 +265,7 @@
 /* ── theme: cz101 ── */
 /* canonical: ABDSharedAssets/styles/themes/cz101.css */
 /* Casio CZ-101 -- Vintage Red & Slate Theme */
-[data-theme="cz101"], [data-theme="cz101-dark"], body.skin-cz101, body.skin-cz101-dark, body.theme-cz101-dark {
+[data-theme="cz101"], [data-theme="cz101-dark"], [data-skin="cz101"], body.skin-cz101, body.skin-cz101-dark, body.theme-cz101-dark {
   --color-bg-base:             #141416;
   --color-bg-base-rgb:         20, 20, 22;
   --abd-bg-tint:               #382c22;
@@ -348,7 +348,7 @@
 /* ── theme: deepmind ── */
 /* canonical: ABDSharedAssets/styles/themes/deepmind.css */
 /* Behringer DeepMind 12 -- Amber & Charcoal Theme (Dark) */
-[data-theme="deepmind"], [data-theme="deepmind-dark"], body.skin-deepmind, body.skin-deepmind-dark, body.theme-deepmind {
+[data-theme="deepmind"], [data-theme="deepmind-dark"], [data-skin="deepmind"], body.skin-deepmind, body.skin-deepmind-dark, body.theme-deepmind {
   --color-bg-base:                #101012;
   --color-bg-base-rgb:            16, 16, 18;
   --abd-bg-tint:                  #1b1814;
@@ -594,7 +594,7 @@
 /* ── theme: juno ── */
 /* canonical: ABDSharedAssets/styles/themes/juno.css */
 /* Roland Juno-106 -- Multi-Color Heritage Theme (Dark) */
-[data-theme="juno"], [data-theme="juno-dark"], body.skin-juno, body.skin-juno-dark, body.theme-juno {
+[data-theme="juno"], [data-theme="juno-dark"], [data-skin="juno"], body.skin-juno, body.skin-juno-dark, body.theme-juno {
   --color-bg-base:                #121418;
   --color-bg-base-rgb:            18, 20, 24;
   --abd-bg-tint:                  #171b22;
@@ -948,7 +948,7 @@
 /* ── theme: ms2000 ── */
 /* canonical: ABDSharedAssets/styles/themes/ms2000.css */
 /* Korg MS2000 & microKORG -- Teal Heritage Theme */
-[data-theme="ms2000"], [data-theme="ms2000-dark"], body.skin-ms2000, body.skin-ms2000-dark, body.theme-ms2000-dark {
+[data-theme="ms2000"], [data-theme="ms2000-dark"], [data-skin="ms2000"], body.skin-ms2000, body.skin-ms2000-dark, body.theme-ms2000-dark {
   --color-bg-base:             #0a1118;
   --color-bg-base-rgb:         10, 17, 24;
   --abd-bg-tint:               #1b5286;
@@ -1105,128 +1105,255 @@
 
 /* ── theme: virus-snow-dark ── */
 /* canonical: ABDSharedAssets/styles/themes/virus-snow-dark.css */
-/* Access Virus Snow -- Polar Navy & Fluorescent Cyan (Dark Theme) */
-/* Dark studio variant with glowing ice-cyan fluorescent displays */
+/* Access Virus TI Desktop -- Gunmetal Faceplate, Jet-Black Modules & Crimson Red (Dark Theme) */
+/* Inspired by the Access Virus TI Desktop hardware synthesizer */
 [data-theme="virus-snow-dark"], body.skin-virus-snow-dark, body.theme-virus-snow-dark {
-  --color-bg-base:                #070d16;
-  --color-bg-base-rgb:            7, 13, 22;
-  --abd-bg-tint:                  #0e1726;
-  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(0, 229, 255, 0.12) 0%, rgba(7, 13, 22, 0.6) 100%);
-  --color-panel-bg:               #0e1726;
-  --color-panel-surface:          #142136;
-  --color-panel-surface-elevated: #1b2c48;
-  --navbar-bg:                    #0e1726;
-  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.50);
-  --color-panel-border:           rgba(56, 189, 248, 0.18);
-  --color-panel-border-strong:    rgba(56, 189, 248, 0.42);
-  --color-panel-border-dim:       rgba(56, 189, 248, 0.08);
-  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.35);
-  --shadow-card-hover:            0 6px 20px rgba(0, 0, 0, 0.50);
+  --color-bg-base:                #343b43;
+  --color-bg-base-rgb:            52, 59, 67;
+  --abd-bg-tint:                  #3c434d;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(16, 20, 25, 0.44) 82%);
+  --color-panel-bg:               #1c2026;
+  --color-panel-surface:          #0d0f13;
+  --color-panel-surface-elevated: #272c34;
+  --navbar-bg:                    #171b20;
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.55);
+  --color-panel-border:           rgba(218, 226, 236, 0.18);
+  --color-panel-border-strong:    rgba(218, 226, 236, 0.36);
+  --color-panel-border-dim:       rgba(218, 226, 236, 0.10);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover:            0 6px 20px rgba(0, 0, 0, 0.62);
 
-  /* Signature Fluorescent Ice Cyan Accents */
-  --color-accent:                 #00e5ff;
-  --color-accent-rgb:             0, 229, 255;
-  --color-accent-hover:           #38d3ff;
-  --color-accent-active:          #00b8d4;
-  --color-accent-dim:             rgba(0, 229, 255, 0.16);
+  /* Signature Virus Crimson Red Accents & LEDs */
+  --color-accent:                 #e62429;
+  --color-accent-rgb:             230, 36, 41;
+  --color-accent-hover:           #ff4248;
+  --color-accent-active:          #bf1a1f;
+  --color-accent-dim:             rgba(230, 36, 41, 0.22);
+  --color-on-accent:              #ffffff;
+  --color-mod-ring:               #ff4248;
+  --color-border-subtle:          rgba(218, 226, 236, 0.12);
 
-  --color-success:                #00e676;
-  --color-success-rgb:            0, 230, 118;
-  --color-warning:                #ffb142;
-  --color-warning-rgb:            255, 177, 66;
-  --color-danger:                 #ff5252;
-  --color-danger-rgb:             255, 82, 82;
-  --color-info:                   #00e5ff;
-  --color-info-rgb:               0, 229, 255;
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ff3b3f;
+  --color-danger-rgb:             255, 59, 63;
+  --color-info:                   #94a3b8;
+  --color-info-rgb:               148, 163, 184;
 
-  /* Typography */
-  --color-text-main:              #f0f9ff;
-  --color-text-main-rgb:          240, 249, 255;
-  --color-text-muted:             #7dd3fc;
-  --color-text-dim:               #38bdf8;
+  /* Crisp Hardware Silkscreen Typography */
+  --color-text-main:              #f4f6f9;
+  --color-text-main-rgb:          244, 246, 249;
+  --color-text-muted:             #c2cad4;
+  --color-text-dim:               #8892a0;
 
-  /* LCD / Telemetry */
-  --color-lcd-bg:                 #040a12;
-  --color-lcd-text:               #00e5ff;
-  --color-lcd-border:             rgba(0, 229, 255, 0.40);
+  /* Virus TI Steel-Silver Backlit Monochrome LCD */
+  --color-lcd-bg:                 #9aa4b0;
+  --color-lcd-text:               #10151b;
+  --color-lcd-border:             #232830;
 
   /* Scrollbars */
-  --color-scrollbar-thumb:        #1e324f;
-  --color-scrollbar-thumb-hover:  #29446b;
-  --color-scrollbar-thumb-active: #00e5ff;
-  --color-scrollbar-track:        #070d16;
+  --color-scrollbar-thumb:        #3a414c;
+  --color-scrollbar-thumb-hover:  #4f5764;
+  --color-scrollbar-thumb-active: #e62429;
+  --color-scrollbar-track:        #1c2026;
 
   /* Trajectory Stick 2D */
-  --color-stick-pad-bg:           #0a121e;
-  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #152336 0%, #070d16 100%);
-  --color-stick-pad-border:       rgba(0, 229, 255, 0.22);
-  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.70);
-  --color-stick-crosshair:        rgba(0, 229, 255, 0.25);
-  --color-stick-ring:             rgba(0, 229, 255, 0.22);
-  --color-stick-pole-text:        #7dd3fc;
+  --color-stick-pad-bg:           #0d0f13;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #232830 0%, #0d0f13 100%);
+  --color-stick-pad-border:       rgba(218, 226, 236, 0.22);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.78);
+  --color-stick-crosshair:        rgba(230, 36, 41, 0.30);
+  --color-stick-ring:             rgba(230, 36, 41, 0.25);
+  --color-stick-pole-text:        #c2cad4;
+
+  /* Shared MidiKeyboard (@abdsynths/midi-keyb) */
+  --kbd-bg:                       #14171c;
+  --kbd-border:                   rgba(218, 226, 236, 0.20);
+  --kbd-active-bg:                #e62429;
+  --kbd-led-color:                #e62429;
+  --kbd-sweep-color:              #ff4248;
+  --kbd-panic-color:              #ff3b3f;
+  --kbd-wheel-label-color:        #c2cad4;
+  --kbd-wheel-value-color:        #f4f6f9;
+}
+
+/* Virus TI Desktop hardware surface details (darker slate SVG knob cap, white pointer, crimson tabs, LCD, mahogany cheeks) */
+html[data-theme="virus-snow-dark"] .abd-standalone-stage {
+  box-shadow: inset 6px 0 0 #5b1815, inset -6px 0 0 #5b1815;
+}
+html[data-theme="virus-snow-dark"] .abd-ms2000-knob__rim {
+  fill: #232830;
+  stroke: #14171c;
+}
+html[data-theme="virus-snow-dark"] .abd-ms2000-knob__cap,
+html[data-theme="virus-snow-dark"] .abd-knob__track {
+  fill: #4a515b;
+  stroke: #666f7b;
+}
+html[data-theme="virus-snow-dark"] .abd-ms2000-knob__tick { fill: #ffffff; }
+html[data-theme="virus-snow-dark"] .abd-ms2000-knob__dot { fill: #7c8591; }
+html[data-theme="virus-snow-dark"] .abd-knob__pointer {
+  stroke: #ffffff;
+  stroke-width: 4.5;
+}
+html[data-theme="virus-snow-dark"] .abd-kit-card-title { color: #f4f6f9; }
+html[data-theme="virus-snow-dark"] .abd-kit-inst-btn,
+html[data-theme="virus-snow-dark"] .abd-kit-subtab,
+html[data-theme="virus-snow-dark"] .abd-segmented__segment {
+  background: #20252c;
+  color: #c8d0da;
+  border-color: rgba(218, 226, 236, 0.18);
+}
+html[data-theme="virus-snow-dark"] .abd-kit-inst-btn[aria-selected="true"],
+html[data-theme="virus-snow-dark"] .abd-kit-inst-btn.is-active,
+html[data-theme="virus-snow-dark"] .abd-kit-subtab[aria-selected="true"],
+html[data-theme="virus-snow-dark"] .abd-segmented__segment[aria-checked="true"],
+html[data-theme="virus-snow-dark"] .abd-segmented__segment.is-active {
+  color: #ffffff;
+  background: #2c323b;
+  border-color: #e62429;
+  box-shadow: inset 0 -2px 0 #e62429;
+}
+html[data-theme="virus-snow-dark"] .abd-lcd-panel__screen .abd-lcd {
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+  border-width: 2px;
 }
 
 /* ── theme: virus-snow ── */
 /* canonical: ABDSharedAssets/styles/themes/virus-snow.css */
-/* Access Virus Snow -- Polar White Anodized & Cyan (Light Theme) */
-/* Inspired by the Access Virus TI Snow hardware synthesizer */
+/* Access Virus TI Polar -- Polar White Faceplate, Cool Silver Modules & Charcoal Graphite (Light Theme) */
+/* Inspired by the Access Virus TI Polar hardware synthesizer */
 [data-theme="virus-snow"], [data-theme="virus-snow-light"], body.skin-virus-snow, body.theme-virus-snow {
-  --color-bg-base:                #e7ecf1;
-  --color-bg-base-rgb:            231, 236, 241;
-  --abd-bg-tint:                  #e7ecf1;
-  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(0, 136, 168, 0.08) 0%, rgba(231, 236, 241, 0.5) 100%);
-  --color-panel-bg:               #f5f8fa;
-  --color-panel-surface:          #ffffff;
-  --color-panel-surface-elevated: #ffffff;
-  --navbar-bg:                    #f5f8fa;
-  --navbar-shadow:                0 1px 3px rgba(15, 23, 42, 0.08);
-  --color-panel-border:           rgba(15, 23, 42, 0.12);
-  --color-panel-border-strong:    rgba(0, 145, 181, 0.35);
-  --color-panel-border-dim:       rgba(15, 23, 42, 0.06);
-  --shadow-card:                  0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-card-hover:            0 6px 20px rgba(15, 23, 42, 0.10);
+  --color-bg-base:                #f2f4f7;
+  --color-bg-base-rgb:            242, 244, 247;
+  --abd-bg-tint:                  #f4f6f9;
+  --bg-tint-overlay:              radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.88) 0%, rgba(206, 213, 222, 0.30) 82%);
+  --color-panel-bg:               #ffffff;
+  --color-panel-surface:          #e3e7ed;
+  --color-panel-surface-elevated: #c4cbd5;
+  --navbar-bg:                    #f8fafc;
+  --navbar-shadow:                0 1px 4px rgba(15, 23, 42, 0.08);
+  --color-panel-border:           rgba(28, 36, 46, 0.15);
+  --color-panel-border-strong:    rgba(28, 36, 46, 0.30);
+  --color-panel-border-dim:       rgba(28, 36, 46, 0.08);
+  --shadow-card:                  0 3px 12px rgba(15, 23, 42, 0.06);
+  --shadow-card-hover:            0 6px 18px rgba(15, 23, 42, 0.11);
 
-  /* Signature Access Virus TI Polar Cyan Accents (WCAG AA compliant >= 4.5:1 on white) */
-  --color-accent:                 #0088a8;
-  --color-accent-rgb:             0, 136, 168;
-  --color-accent-hover:           #00a0c6;
-  --color-accent-active:          #006e88;
-  --color-accent-dim:             rgba(0, 136, 168, 0.12);
+  /* Achromatic Polar Charcoal / Slate Graphite Accents (zero blue) */
+  --color-accent:                 #3d444e;
+  --color-accent-rgb:             61, 68, 78;
+  --color-accent-hover:           #262b33;
+  --color-accent-active:          #16191e;
+  --color-accent-dim:             rgba(61, 68, 78, 0.14);
+  --color-on-accent:              #ffffff;
+  --color-mod-ring:               #525b66;
+  --color-border-subtle:          rgba(28, 36, 46, 0.09);
 
   --color-success:                #059669;
   --color-success-rgb:            5, 150, 105;
   --color-warning:                #d97706;
   --color-warning-rgb:            217, 119, 6;
-  --color-danger:                 #e11d48;
-  --color-danger-rgb:             225, 29, 72;
-  --color-info:                   #0284c7;
-  --color-info-rgb:               2, 132, 199;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #4b5563;
+  --color-info-rgb:               75, 85, 99;
 
-  /* Typography */
-  --color-text-main:              #0f172a;
-  --color-text-main-rgb:          15, 23, 42;
-  --color-text-muted:             #475569;
-  --color-text-dim:               #64748b;
+  /* Charcoal Silkscreen Typography */
+  --color-text-main:              #1c2229;
+  --color-text-main-rgb:          28, 34, 41;
+  --color-text-muted:             #525d6b;
+  --color-text-dim:               #74808f;
 
-  /* LCD / Telemetry (Signature Virus Snow Ice-Cyan Display) */
-  --color-lcd-bg:                 #071924;
-  --color-lcd-text:               #38bdf8;
-  --color-lcd-border:             rgba(56, 189, 248, 0.35);
+  /* Virus TI Polar White-Backlit Monochrome LCD */
+  --color-lcd-bg:                 #eef2f6;
+  --color-lcd-text:               #12171d;
+  --color-lcd-border:             #181c22;
 
   /* Scrollbars */
-  --color-scrollbar-thumb:        #cbd5e1;
-  --color-scrollbar-thumb-hover:  #94a3b8;
-  --color-scrollbar-thumb-active: #64748b;
-  --color-scrollbar-track:        #f5f8fa;
+  --color-scrollbar-thumb:        #c4cdd8;
+  --color-scrollbar-thumb-hover:  #9ca8b8;
+  --color-scrollbar-thumb-active: #525d6b;
+  --color-scrollbar-track:        #f4f6f9;
 
   /* Trajectory Stick 2D */
-  --color-stick-pad-bg:           #e8eff5;
-  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #cbdbe8 100%);
-  --color-stick-pad-border:       rgba(15, 23, 42, 0.20);
+  --color-stick-pad-bg:           #e9edf2;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #ffffff 0%, #d2d9e2 100%);
+  --color-stick-pad-border:       rgba(28, 36, 46, 0.20);
   --color-stick-pad-shadow:       inset 0 2px 6px rgba(15, 23, 42, 0.12);
-  --color-stick-crosshair:        rgba(0, 136, 168, 0.28);
-  --color-stick-ring:             rgba(0, 136, 168, 0.24);
-  --color-stick-pole-text:        #334155;
+  --color-stick-crosshair:        rgba(61, 68, 78, 0.28);
+  --color-stick-ring:             rgba(61, 68, 78, 0.24);
+  --color-stick-pole-text:        #525d6b;
+
+  /* Shared MidiKeyboard (@abdsynths/midi-keyb) */
+  --kbd-bg:                       #dbe0e7;
+  --kbd-border:                   rgba(28, 36, 46, 0.18);
+  --kbd-active-bg:                #3d444e;
+  --kbd-led-color:                #3d444e;
+  --kbd-sweep-color:              #5a6370;
+  --kbd-panic-color:              #dc2626;
+  --kbd-wheel-label-color:        #525d6b;
+  --kbd-wheel-value-color:        #1c2229;
+}
+
+/* Virus TI Polar hardware surface details (identical darker grey SVG knob cap + white pointer, charcoal tabs, white LCD, silver cheeks) */
+html[data-theme="virus-snow"] .abd-standalone-stage,
+html[data-theme="virus-snow-light"] .abd-standalone-stage {
+  box-shadow: inset 6px 0 0 #cfd5dd, inset -6px 0 0 #cfd5dd;
+}
+html[data-theme="virus-snow"] .abd-ms2000-knob__rim,
+html[data-theme="virus-snow-light"] .abd-ms2000-knob__rim {
+  fill: #2b313a;
+  stroke: #9ca5b2;
+}
+html[data-theme="virus-snow"] .abd-ms2000-knob__cap,
+html[data-theme="virus-snow-light"] .abd-ms2000-knob__cap,
+html[data-theme="virus-snow"] .abd-knob__track,
+html[data-theme="virus-snow-light"] .abd-knob__track {
+  fill: #4a515b;
+  stroke: #666f7b;
+}
+html[data-theme="virus-snow"] .abd-ms2000-knob__tick,
+html[data-theme="virus-snow-light"] .abd-ms2000-knob__tick { fill: #ffffff; }
+html[data-theme="virus-snow"] .abd-ms2000-knob__dot,
+html[data-theme="virus-snow-light"] .abd-ms2000-knob__dot { fill: #7c8591; }
+html[data-theme="virus-snow"] .abd-knob__pointer,
+html[data-theme="virus-snow-light"] .abd-knob__pointer {
+  stroke: #ffffff;
+  stroke-width: 4.5;
+}
+html[data-theme="virus-snow"] .abd-kit-card-title,
+html[data-theme="virus-snow-light"] .abd-kit-card-title { color: #1c2229; }
+html[data-theme="virus-snow"] .abd-kit-inst-btn,
+html[data-theme="virus-snow-light"] .abd-kit-inst-btn,
+html[data-theme="virus-snow"] .abd-kit-subtab,
+html[data-theme="virus-snow-light"] .abd-kit-subtab,
+html[data-theme="virus-snow"] .abd-segmented__segment,
+html[data-theme="virus-snow-light"] .abd-segmented__segment {
+  background: #f4f6f9;
+  color: #475361;
+  border-color: rgba(28, 36, 46, 0.16);
+}
+html[data-theme="virus-snow"] .abd-kit-inst-btn[aria-selected="true"],
+html[data-theme="virus-snow"] .abd-kit-inst-btn.is-active,
+html[data-theme="virus-snow-light"] .abd-kit-inst-btn[aria-selected="true"],
+html[data-theme="virus-snow-light"] .abd-kit-inst-btn.is-active,
+html[data-theme="virus-snow"] .abd-kit-subtab[aria-selected="true"],
+html[data-theme="virus-snow-light"] .abd-kit-subtab[aria-selected="true"],
+html[data-theme="virus-snow"] .abd-segmented__segment[aria-checked="true"],
+html[data-theme="virus-snow"] .abd-segmented__segment.is-active,
+html[data-theme="virus-snow-light"] .abd-segmented__segment[aria-checked="true"],
+html[data-theme="virus-snow-light"] .abd-segmented__segment.is-active {
+  color: #ffffff;
+  background: #3d444e;
+  border-color: #262b33;
+  box-shadow: none;
+}
+html[data-theme="virus-snow"] .abd-lcd-panel__screen .abd-lcd,
+html[data-theme="virus-snow-light"] .abd-lcd-panel__screen .abd-lcd {
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.35);
+  border-width: 2px;
 }
 /* ── adapter: module tokens → host tokens ── */
 /* canonical: ABDSharedAssets/styles/components/scope.css */

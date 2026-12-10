@@ -23,7 +23,8 @@ public:
     using NoteEvent = Arpeggiator::NoteEvent;
     using FastRng = Arpeggiator::FastRng;
 
-    static constexpr int kMaxPatternSteps = 32;
+    static constexpr int kMaxPatternSteps = 64;
+    static constexpr int kVirusPatternCount = 64;
     static constexpr int kMaxHeld = 64;
     static constexpr int kMaxPool = kMaxHeld * 6;
     static constexpr int kMaxNotesPerStep = 16;
@@ -80,6 +81,7 @@ public:
     [[nodiscard]] std::uint32_t getTotalStepsExecuted() const noexcept { return totalStepsExecuted_; }
     void resetPatternSteps() noexcept;
     void loadFactoryBeatPattern(int presetIdx0to7) noexcept;
+    void loadVirusPattern(int patternIdx0to63) noexcept;
     [[nodiscard]] int getHeldCount() const noexcept { return heldCount_; }
 
     void noteOn(int midiNote, float velocity) noexcept;

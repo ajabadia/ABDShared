@@ -53,24 +53,27 @@
 
   /* Modo de mezcla textura↔tinte; `soft-light` es el neutro de la suite. */
   --abd-bg-blend: soft-light;
+
+  /* Iluminacion superior de estudio superpuesta al grano sin perdida. */
+  --abd-bg-lighting: var(--bg-tint-overlay, radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 68%));
 }
 
 .abd-theme-bg {
   background-color: var(--abd-bg-tint);
-  background-image: var(--abd-bg-image);
-  background-blend-mode: var(--abd-bg-blend);
-  background-size: 512px 512px;   /* tamano natural del tile: 1 px = 1 px */
-  background-position: top left;
-  background-repeat: repeat;
+  background-image: var(--abd-bg-lighting), var(--abd-bg-image);
+  background-blend-mode: normal, var(--abd-bg-blend);
+  background-size: 100% 100%, 512px 512px;   /* tamano natural del tile: 1 px = 1 px */
+  background-position: center top, top left;
+  background-repeat: no-repeat, repeat;
 }
 
 /* Variante FULL-BLEED opt-in: el master entero con `cover`, sin repetir. Para
    lienzos que quieren la composicion original completa a cambio de ~1.9 MB
    embebidos. Misma mezcla y tinte que el tile. */
 .abd-theme-bg--full {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-size: 100% 100%, cover;
+  background-position: center top, center;
+  background-repeat: no-repeat, no-repeat;
 }
 
 /* Re-resolucion del tinte en el elemento tematizado: si la pagina pone el
@@ -80,5 +83,6 @@
    el fondo tintable sigue al tema en las dos convenciones. */
 :where([data-theme]) {
   --abd-bg-tint: var(--color-bg-base, #11161d);
+  --abd-bg-lighting: var(--bg-tint-overlay, radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 68%));
 }
 

@@ -1,0 +1,44 @@
+@echo off
+setlocal enabledelayedexpansion
+
+REM ==============================================================================
+REM ABDSynths Standard Windows Build Template (PluginWrapper: CLAP + VST3 + Standalone + WASM)
+REM Replace placeholders {{SYNTH_NAME}}, {{VST3_TARGET}}, {{CLAP_TARGET}}, {{STANDALONE_TARGET}}
+REM ==============================================================================
+
+set "ROOT_DIR=%~dp0"
+set "BUILD_DIR=%ROOT_DIR%build"
+set "ABDSHARED_DIR=%ROOT_DIR%..\ABDShared"
+set "WEBUI_DIR=%ROOT_DIR%WebUI"
+
+echo [1/4] Building and verifying embedded WebUI bundle for {{SYNTH_NAME}}...
+if exist "%WEBUI_DIR%\package.json" (
+  pushd "%WEBUI_DIR%"
+  call npm run build
+  if errorlevel 1 (
+    popd
+    exit /b 1
+  )
+  popd
+)
+if exist "%ABDSHARED_DIR%\Scripts\webui\build_webui.mjs" (
+  node "%ABDSHARED_DIR%\Scripts\webui\build_webui.mjs" --dist "%WEBUI_DIR%\dist"
+  if errorlevel 1 exit /b 1
+)
+
+echo [2/4] Configuring CMake Release (PluginWrapper / clap-wrapper / CHOC)...
+cmake -S "%ROOT_DIR%" -B "%BUILD_DIR%" -DCMAKE_BUILD_TYPE=Release -DABDSHARED_DIR="%ABDSHARED_DIR%"
+if errorlevel 1 exit /b 1
+
+echo [3/4] Building {{VST3_TARGET}}, {{CLAP_TARGET}}, {{STANDALONE_TARGET}}...
+cmake --build "%BUILD_DIR%" --config Release --target {{VST3_TARGET}} {{CLAP_TARGET}} {{STANDALONE_TARGET}} --parallel
+if errorlevel 1 exit /b 1
+
+echo [4/4] Building WASM AudioWorklet target (optional)...
+if exist "%ROOT_DIR%build_wasm.bat" (
+  call "%ROOT_DIR%build_wasm.bat"
+  if errorlevel 1 exit /b 1
+)
+
+echo [OK] Build complete for {{SYNTH_NAME}}.
+endlocal

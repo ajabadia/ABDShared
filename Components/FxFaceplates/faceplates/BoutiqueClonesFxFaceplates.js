@@ -12,6 +12,7 @@ const ITERUM_MODES = [
   'REVERSE', 'SHIMMER', 'GRANULR', 'SPECTRL', 'FREEZE',
 ];
 const KR106_MODES = ['CHORUS I', 'CHORUS II', 'I + II'];
+const VIRUS_SAT_MODES = ['OFF', 'LIGHT', 'SOFT', 'MIDDLE', 'HARD', 'DIGITAL', 'SHAPER', 'RECTIFY', 'BITRED', 'RATERED', 'LOWPASS', 'HIGHPASS'];
 const fmtPct = (v) => `${Math.round(v * 100)}%`;
 
 export const BOUTIQUE_CLONES_FX_SPECS = {
@@ -74,9 +75,24 @@ export const BOUTIQUE_CLONES_FX_SPECS = {
       ['mix', 'DRY / WET', 1.0, fmtPct],
     ],
   },
+  virus_saturation: {
+    cls: 'abd-virus-saturation-faceplate',
+    banner: 'ACCESS VIRUS C — 12-MODE ASYMMETRIC SATURATION',
+    sub: '4× 513-PT ROM TRANSFER CURVES · SHAPER · RECTIFIER · LO-FI BIT/RATE REDUCE',
+    image: 'assets/fx/models/saturation.webp',
+    modeKey: 'satMode',
+    modes: [['SOFT', 2 / 11], ['HARD', 4 / 11], ['SHAPER', 6 / 11], ['RECTIFY', 7 / 11], ['RATERED', 9 / 11]],
+    knobs: [
+      ['satMode', 'SAT MODE', 2 / 11, (v) => VIRUS_SAT_MODES[Math.min(11, Math.round(v * 11))]],
+      ['drive', 'DRIVE', 0.55, fmtPct],
+      ['level', 'OUT LEVEL', 0.65, fmtPct],
+      ['mix', 'DRY / WET', 1.0, fmtPct],
+    ],
+  },
 };
 
 export const createGolanaReverbFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'golana_reverb', spec: BOUTIQUE_CLONES_FX_SPECS.golana_reverb });
 export const createIterumDelayFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'iterum_delay', spec: BOUTIQUE_CLONES_FX_SPECS.iterum_delay });
 export const createRe201WdfFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 're201_wdf', spec: BOUTIQUE_CLONES_FX_SPECS.re201_wdf });
 export const createKr106ChorusFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'kr106_chorus', spec: BOUTIQUE_CLONES_FX_SPECS.kr106_chorus });
+export const createVirusSaturationFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'virus_saturation', spec: BOUTIQUE_CLONES_FX_SPECS.virus_saturation });

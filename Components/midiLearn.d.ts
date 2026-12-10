@@ -124,3 +124,50 @@ export function createMidiLearnDrawerContent(options: {
   onClose?: () => void;
   locale?: 'en' | 'es';
 }): HTMLElement & { _destroyMidiLearnDrawer?: () => void };
+
+export interface MidiLearnDiskProfile {
+  device: string;
+  displayName: string;
+  portMatchHints: string[];
+  mappingCount: number;
+  source: 'workingDir' | 'factory';
+  rawJson: string;
+}
+
+export function parseMidiLearnCatalogJson(catalogJson: string | unknown): MidiLearnDiskProfile[];
+export function matchProfileByDeviceId(profiles: MidiLearnDiskProfile[], deviceId: string): MidiLearnDiskProfile | null;
+export function matchProfileByPortName(profiles: MidiLearnDiskProfile[], portName: string): MidiLearnDiskProfile | null;
+export function matchProfileByIdentityReply(profiles: MidiLearnDiskProfile[], bytes: Uint8Array | number[]): MidiLearnDiskProfile | null;
+export function createMidiLearnAutoDetector(options?: {
+  store?: { importJson: (raw: string) => boolean | { ok: boolean; count?: number } };
+  bridge?: { isNative?: boolean; sendCommand?: (...args: unknown[]) => void };
+  catalogUrl?: string;
+  storageKey?: string;
+  storage?: Storage | null;
+  fetchImpl?: typeof fetch | null;
+  onApplied?: (prof: MidiLearnDiskProfile, reason: string, portName?: string) => void;
+  onCatalogChanged?: (profiles: MidiLearnDiskProfile[]) => void;
+}): {
+  setCatalogJson(json: string | unknown): MidiLearnDiskProfile[];
+  refreshProfiles(): Promise<MidiLearnDiskProfile[]>;
+  handleMidiDevices(dto: { inputs?: Array<{ name?: string; enabled?: boolean }> }): MidiLearnDiskProfile | null;
+  handleSysEx(bytes: Uint8Array | number[]): MidiLearnDiskProfile | null;
+  applyProfile(prof: MidiLearnDiskProfile, reason?: string, portName?: string): boolean;
+  setAutoDetectEnabled(enabled: boolean): void;
+  isAutoDetectEnabled(): boolean;
+  getProfiles(): MidiLearnDiskProfile[];
+  getLastAppliedDevice(): string;
+};
+
+export function mergeMidiLearnMappings<T = unknown>(localValue: T, hostValue: T): T;
+export function createMidiLearnPersistence(options?: {
+  storageKey?: string;
+  storage?: Storage | null;
+  hostGetState?: (() => string | Promise<string>) | null;
+  hostSetState?: ((jsonStr: string) => void | Promise<void>) | null;
+}): {
+  save(mappings: unknown): boolean;
+  loadLocal<T = unknown>(): T | null;
+  loadAndMerge<T = unknown>(): Promise<T | null>;
+  clear(): void;
+};

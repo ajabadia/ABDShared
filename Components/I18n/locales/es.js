@@ -159,6 +159,7 @@ export const SHARED_ES = {
   },
 
   aboutDialog: {
+    badge: 'ACERCA DE',
     versionLabel: 'Versión:',
     buildPrefix: 'Compilación #',
     checkForUpdates: 'BUSCAR ACTUALIZACIONES',
@@ -169,6 +170,8 @@ export const SHARED_ES = {
     upToDate: 'Estás ejecutando la última versión.',
     updateCheckFailed: 'No se pudo comprobar si hay actualizaciones. Revisa la conexión y reinténtalo.',
     updateCheckTimeout: 'La comprobación tardó demasiado. Revisa la conexión y reinténtalo.',
+    updateCheckRateLimited: 'Límite de peticiones de GitHub alcanzado. Inténtalo más tarde.',
+    updateCheckNotFound: 'No se encontraron versiones publicadas para este repositorio.',
     retryCheck: 'REINTENTAR',
     close: 'CERRAR',
   },

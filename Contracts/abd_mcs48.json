@@ -1,0 +1,214 @@
+{
+  "schemaVersion": "2.0",
+  "id": "abd_mcs48",
+  "aliases": [
+    "abdmcs48se",
+    "bdmcs48se",
+    "mcs48_synth",
+    "abdmcs48"
+  ],
+  "displayName": "ABD MCS-48 Micro-Synth (Intel 8048/8049)",
+  "description": "Software emulation of Intel MCS-48 microcontrollers used as sound engines. The firmware runs on an emulated CPU and drives an R-2R DAC model. Parameters are exposed over MIDI CC and the WebUI bridge.",
+  "deviceType": "AUTOMATED_MIDI_CC",
+  "brand": "ABD Synths",
+  "isSoftsynth": true,
+  "midiIdentification": {
+    "manufacturer": "ABD Synths",
+    "model": "ABD MCS-48",
+    "portNameMatches": [
+      "ABDMCS48SE",
+      "BDMCS48SE",
+      "ABD MCS-48",
+      "MCS-48"
+    ]
+  },
+  "lifecycle": {
+    "preSessionSetup": [
+      {
+        "description": "Cargar un paquete de firmware MCS-48 desde el gestor de Firmware y ROMs antes de medir."
+      },
+      {
+        "description": "Poner el parametro Diagnostic Tone en Off para no contaminar la captura.",
+        "method": "MANUAL_PROMPT"
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "cpu_clock_oscillator",
+      "name": "Microcontroller Clock Oscillator",
+      "blockType": "CyclicModulator",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "Salida Audio 1 (L) -> Entrada Audio 1 (L) del interfaz",
+        "responseInput": "Line Out del instrumento -> Entrada Audio 1 (L)",
+        "notes": "El reloj del firmware define la frecuencia base. El glide se mide con dos notas legato."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "Master Tuning A4",
+          "type": "Slider",
+          "controlMethod": "MANUAL",
+          "minVal": 432,
+          "maxVal": 448,
+          "defaultVal": 440,
+          "unit": "Hz",
+          "semanticRole": "Tune"
+        },
+        {
+          "index": 2,
+          "name": "Glide Time",
+          "type": "Slider",
+          "controlMethod": "MIDI_CC",
+          "ccNumber": 5,
+          "minVal": 0,
+          "maxVal": 2000,
+          "defaultVal": 0,
+          "unit": "ms",
+          "semanticRole": "Portamento"
+        }
+      ]
+    },
+    {
+      "id": "firmware_amp_envelope",
+      "name": "Firmware Amplitude Envelope",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "GATE_PULSE",
+      "captureMode": "ADAPTIVE_ENVELOPE",
+      "defaultBurstDurationSec": 1,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On (velocidad 100) -> Entrada MIDI",
+        "responseInput": "Line Out -> Entrada Audio 1 (L)",
+        "notes": "La envolvente la genera el firmware; el motor solo escala ataque, release y velocidad."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "Envelope Attack",
+          "type": "Slider",
+          "controlMethod": "MIDI_CC",
+          "ccNumber": 73,
+          "minVal": 0.2,
+          "maxVal": 100,
+          "defaultVal": 4,
+          "unit": "ms",
+          "semanticRole": "AmpEnvAttack"
+        },
+        {
+          "index": 2,
+          "name": "Envelope Release",
+          "type": "Slider",
+          "controlMethod": "MIDI_CC",
+          "ccNumber": 72,
+          "minVal": 5,
+          "maxVal": 500,
+          "defaultVal": 80,
+          "unit": "ms",
+          "semanticRole": "AmpEnvRelease"
+        },
+        {
+          "index": 3,
+          "name": "Velocity Sensitivity",
+          "type": "Slider",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 1,
+          "unit": "normalized",
+          "semanticRole": "Sensitivity"
+        }
+      ]
+    },
+    {
+      "id": "r2r_dac_output",
+      "name": "R-2R DAC Nonlinearity",
+      "blockType": "WaveShaper",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "Salida Audio 1 (L) -> Entrada Audio 1 (L)",
+        "responseInput": "Line Out -> Entrada Audio 1 (L)",
+        "notes": "La tolerancia y la cuantizacion modelan el DAC R-2R del hardware original."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "DAC Tolerance / Age",
+          "type": "Slider",
+          "controlMethod": "MANUAL",
+          "minVal": 0,
+          "maxVal": 1,
+          "defaultVal": 0,
+          "unit": "normalized",
+          "semanticRole": "LoFi"
+        },
+        {
+          "index": 2,
+          "name": "DAC Quantize Bits",
+          "type": "RotarySwitch",
+          "controlMethod": "MANUAL",
+          "minVal": 1,
+          "maxVal": 8,
+          "defaultVal": 8,
+          "unit": "bits",
+          "options": [
+            "1-bit",
+            "2-bit",
+            "3-bit",
+            "4-bit",
+            "5-bit",
+            "6-bit",
+            "7-bit",
+            "8-bit"
+          ],
+          "semanticRole": "LoFi"
+        }
+      ]
+    },
+    {
+      "id": "master_output",
+      "name": "Master Output Stage",
+      "blockType": "AmplitudeGain",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 1,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "Salida Audio 1 (L) -> Entrada Audio 1 (L)",
+        "responseInput": "Line Out -> Entrada Audio 1 (L)",
+        "notes": "Ganancia maestra en dB. El filtro DC de un polo va antes de la salida."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "Master Gain",
+          "type": "Slider",
+          "controlMethod": "MIDI_CC",
+          "ccNumber": 7,
+          "minVal": -24,
+          "maxVal": 6,
+          "defaultVal": -6,
+          "unit": "dB",
+          "semanticRole": "MasterVolume"
+        }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 1,
+    "banksCount": 1,
+    "programsPerBank": 1,
+    "patchNameMaxLength": 64,
+    "addressingFormat": "PRESET_ONLY",
+    "compatibleModels": [
+      "abd_mcs48"
+    ]
+  }
+}

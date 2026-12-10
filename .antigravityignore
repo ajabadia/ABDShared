@@ -1,0 +1,9 @@
+node_modules/
+build*/
+dist/
+*.obj
+*.lib
+*.pdb
+*.tlog
+*.ilk
+*.exp

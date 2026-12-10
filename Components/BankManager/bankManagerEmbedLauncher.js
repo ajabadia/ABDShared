@@ -5,6 +5,7 @@
  */
 
 import { createModalDialog } from '../WebFrame/ModalDialog.js';
+import { UnifiedBankModal } from './unifiedBankModal.js';
 
 export function resolveBankManagerUrl(hostModel = '', customSrc = '') {
   const base = customSrc || 'abdbank/root.html';
@@ -23,9 +24,28 @@ export function openUniversalBankManager({
   title = 'ABD Bank Manager',
   hostBridge = null,
   iframeSrc = '',
+  zeroIframe = false,
   locale = 'en',
   onClose = null,
+  ...rest
 } = {}) {
+  if (zeroIframe || !iframeSrc) {
+    const modal = new UnifiedBankModal({
+      modelId: hostModel,
+      title,
+      locale,
+      onClose,
+      ...rest,
+    });
+    modal.open();
+    return {
+      dialog: modal.dialog,
+      modal,
+      iframe: null,
+      url: '',
+      close: () => modal.close(),
+    };
+  }
   const es = locale === 'es';
   const prevBridge = typeof window !== 'undefined' ? window.__synthBridge : undefined;
   if (typeof window !== 'undefined' && hostBridge) window.__synthBridge = hostBridge;

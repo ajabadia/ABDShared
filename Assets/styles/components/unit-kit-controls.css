@@ -174,3 +174,13 @@
 .abd-kit-rocker--red[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-danger, var(--color-accent)); color: var(--color-bg-base); }
 .abd-kit-rocker--ivory[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-warning, var(--color-accent)); color: var(--color-bg-base); }
 .abd-kit-rocker--blue[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-accent); color: var(--color-bg-base); }
+
+.abd-kit-block-shared {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding-block-start: var(--space-2); margin-block-start: var(--space-1);
+  border-block-start: 1px solid var(--abd-kit-border-dim, var(--color-panel-border));
+}
+.abd-kit-shared-label {
+  font-family: var(--font-mono); font-size: var(--text-2xs, 9px); font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-dim);
+}

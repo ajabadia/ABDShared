@@ -98,3 +98,11 @@ El mandato del equipo de desarrollo es **revisar críticamente** cada afirmació
 | `DESIGN_SYSTEM_GUIDE.md` | Integración formal de `mountFitStage` como estándar de lienzo en §4 | ✅ **Completado a continuación** |
 | `SYNTH_NAVBAR.md` / `overlayFocus.js` | Especificación del relay de teclas QWERTY no editables al DAW | 📋 **Especificado en ADR-006** |
 | `LiveSysExInspector.js` | Coalescencia en `requestAnimationFrame` para ráfagas densas de SysEx | 📋 **Especificado en ADR-006** |
+
+---
+
+## Estado (`2026-12-09` — Revisión de Vigencia en Fase 2)
+
+- **§2.3 (`bg_texture_tile.webp` / rechazo de `background-blend-mode`):** Descartado en favor del estándar vigente `bg_tile512.webp` (`Assets/styles/components/backgrounds.css`, `.abd-theme-bg` con grano + `--abd-bg-lighting`), comprobado en `ABDModular` y `ABDMikroVius`.
+- **§2.5 (`mountFitStage`):** Aclarado alcance: **Viewport-Locked `100vh` responsive** es el estándar por defecto para sintes standalone (`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md` §5.5); `mountFitStage` queda reservado a réplicas hardware de chasis rígido 1:1.
+- **§3 (`vst2sdk` en `.gitignore`):** `ABDShared/SDKs/vst2sdk/vstsdk2.4` figura versionado en el repositorio privado para compilación directa con `Vst2Wrapper.cpp` (`COMPATIBILIDAD_LEGACY_VST2_VMACHINE.md` §3.1).

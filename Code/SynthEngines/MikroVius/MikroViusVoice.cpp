@@ -1,0 +1,139 @@
+#include "MikroViusVoiceInternal.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace abd::mikrovius
+{
+
+void MikroViusVoice::prepare(double sr) noexcept
+{
+    voiceSampleRate = (sr > 8000.0) ? sr : 44100.0;
+    f1.prepare(voiceSampleRate);
+    f2a.prepare(voiceSampleRate);
+    f2b.prepare(voiceSampleRate);
+    ladder.prepare(voiceSampleRate);
+
+    cut1Smoother.reset(voiceSampleRate, 0.003);
+    cut2Smoother.reset(voiceSampleRate, 0.003);
+    res1Smoother.reset(voiceSampleRate, 0.003);
+    res2Smoother.reset(voiceSampleRate, 0.003);
+    reset();
+}
+
+void MikroViusVoice::reset() noexcept
+{
+    active = false;
+    gate = false;
+    sustained = false;
+    midiNote = 60;
+    velocity01 = 0.8f;
+    age = 0;
+    unisonIndex = 0;
+    unisonCount = 1;
+    currentPitchNote = 60.0f;
+    targetPitchNote = 60.0f;
+    noteTimeSec = 0.0f;
+    ph1 = ph2 = ph3 = phSub = 0.0;
+    noiseLp = noiseHp = oscLp = oscLp2 = 0.0f;
+    f1.reset();
+    f2a.reset();
+    f2b.reset();
+    ladder.reset();
+    snapFilterSmoothers = true;
+    satState.reset();
+    ampEnv.reset();
+    filtEnv.reset();
+    for (auto& l : lfos)
+        l.reset(0.0f, 0x12345678u);
+    lastGainL = lastGainR = 0.0f;
+    firstBlock = true;
+}
+
+void MikroViusVoice::startNote(int note, float vel01, int uniIdx, int uniCount, float startNotePitch,
+                               bool legato, const MikroViusPatch& patch, std::uint32_t seed, std::uint32_t ageStamp) noexcept
+{
+    active = true;
+    gate = true;
+    sustained = false;
+    midiNote = note;
+    velocity01 = std::clamp(vel01, 0.0f, 1.0f);
+    age = ageStamp;
+    unisonIndex = uniIdx;
+    unisonCount = std::max(1, uniCount);
+    targetPitchNote = static_cast<float>(note);
+    if (!legato)
+        currentPitchNote = startNotePitch;
+    noteTimeSec = 0.0f;
+    firstBlock = true;
+    rng = seed ? seed : 0x6D2B79F5u;
+
+    const bool resetPhase = patch.bytes[param::kInitPhase] > 0 || !legato;
+    if (resetPhase && patch.bytes[param::kInitPhase] > 0)
+    {
+        const float initP = static_cast<float>(patch.bytes[param::kInitPhase]) / 128.0f;
+        ph1 = initP;
+        ph2 = std::fmod(initP + 0.461f + 0.13f * static_cast<float>(uniIdx), 1.0f);
+        ph3 = initP;
+        phSub = 0.25;
+    }
+    else if (!legato)
+    {
+        const float uniOffset = (unisonCount > 1)
+            ? static_cast<float>(uniIdx) / static_cast<float>(unisonCount)
+            : 0.0f;
+        ph1 = std::fmod(0.17f + uniOffset * 0.64f, 1.0f);
+        ph2 = std::fmod(ph1 + 0.461f, 1.0f);
+        ph3 = std::fmod(0.38f + uniOffset * 0.37f, 1.0f);
+        phSub = 0.75;
+    }
+
+    if (!legato)
+    {
+        f1.reset();
+        f2a.reset();
+        f2b.reset();
+        snapFilterSmoothers = true;
+        ampEnv.trigger(true);
+        filtEnv.trigger(true);
+    }
+
+    const float lfoPhaseSpread = (unisonCount > 1)
+        ? (static_cast<float>(patch.bytes[param::kUnisonLfoPhase]) - 64.0f) / 64.0f
+          * static_cast<float>(uniIdx) / static_cast<float>(unisonCount)
+        : 0.0f;
+    for (int i = 0; i < 3; ++i)
+    {
+        const int trigParam = (i == 0) ? patch.bytes[param::kLfo1Trig]
+                            : (i == 1) ? patch.bytes[param::kLfo2Trig] : 1;
+        if (!legato && (trigParam > 0 || i == 2))
+            lfos[static_cast<std::size_t>(i)].reset(
+                std::fmod(0.527f + std::fabs(lfoPhaseSpread) + 0.17f * static_cast<float>(i), 1.0f),
+                rng ^ static_cast<std::uint32_t>(i * 7919 + 17));
+    }
+}
+
+bool MikroViusVoice::processBlock(float* outL, float* outR, int numSamples, float sampleRate,
+                                  const MikroViusPatch& patch, const ControlOffsets& ctrl,
+                                  const MikroViusSharedTables& tables) noexcept
+{
+    if (!active || numSamples <= 0)
+        return false;
+
+    const float fs = std::max(8000.0f, sampleRate);
+    const float invFs = 1.0f / fs;
+    const float blockSec = static_cast<float>(numSamples) * invFs;
+    noteTimeSec += blockSec;
+
+    const auto mod = detail::evaluateVoiceModulation(*this, blockSec, patch, ctrl, tables);
+    if (mod.ampIdle)
+    {
+        active = false;
+        return false;
+    }
+
+    detail::renderVoiceBlock(*this, outL, outR, numSamples, fs, invFs, blockSec, patch, ctrl, tables, mod);
+    return true;
+}
+
+} // namespace abd::mikrovius

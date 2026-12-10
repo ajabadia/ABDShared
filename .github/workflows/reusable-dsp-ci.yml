@@ -1,0 +1,68 @@
+name: Reusable C++20 DSP CI
+
+on:
+  workflow_call:
+    inputs:
+      cmake-source-dir:
+        description: Path to CMakeLists.txt source directory.
+        required: false
+        type: string
+        default: '.'
+      cmake-args:
+        description: Extra CMake configure arguments.
+        required: false
+        type: string
+        default: ''
+      test-targets:
+        description: Space-separated CMake test targets to build before ctest.
+        required: false
+        type: string
+        default: ''
+      os:
+        description: GitHub Actions runner OS label.
+        required: false
+        type: string
+        default: 'windows-latest'
+
+jobs:
+  dsp-ci:
+    name: C++20 DSP Build and CTest (${{ inputs.os }})
+    runs-on: ${{ inputs.os }}
+    steps:
+      - name: Checkout consumer repository
+        uses: actions/checkout@v4
+
+      - name: Checkout ABDShared sibling
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: _deps/ABDShared
+
+      - name: Configure CMake (Release)
+        shell: pwsh
+        env:
+          ABDSHARED_CODE_DIR: ${{ github.workspace }}/_deps/ABDShared/Code
+        run: |
+          $argsList = @('-B', 'build', '-S', '${{ inputs.cmake-source-dir }}', '-DCMAKE_BUILD_TYPE=Release')
+          if ('${{ inputs.cmake-args }}'.Trim()) {
+            $argsList += ('${{ inputs.cmake-args }}'.Trim() -split '\s+')
+          }
+          cmake @argsList
+          if ($LASTEXITCODE -ne 0) { throw "CMake configure failed" }
+
+      - name: Build test targets
+        shell: pwsh
+        run: |
+          if ('${{ inputs.test-targets }}'.Trim()) {
+            $targets = '${{ inputs.test-targets }}'.Trim() -split '\s+'
+            cmake --build build --config Release --target @targets --parallel
+          } else {
+            cmake --build build --config Release --parallel
+          }
+          if ($LASTEXITCODE -ne 0) { throw "CMake build failed" }
+
+      - name: Run CTest
+        shell: pwsh
+        run: |
+          ctest --test-dir build -C Release --output-on-failure
+          if ($LASTEXITCODE -ne 0) { throw "CTest failed" }

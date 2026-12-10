@@ -29,6 +29,7 @@ const AKAI_EXTENDED_FX = [
   ['akai_z48_tone', 88, [{ key: 'type', label: 'TONE TYPE', defaultValue: 0 }, { key: 'lowGain', label: 'LOW GAIN', defaultValue: 0.50 }, { key: 'midGain', label: 'MID GAIN', defaultValue: 0.50 }, { key: 'midFreq', label: 'MID FREQ', defaultValue: 0.50 }, { key: 'highGain', label: 'HIGH GAIN', defaultValue: 0.50 }, { key: 'mix', label: 'DRY / WET', defaultValue: 1.0 }]],
   ['akai_z48_pitch', 89, [{ key: 'type', label: 'PITCH TYPE', defaultValue: 0 }, { key: 'pitch', label: 'PITCH RATIO', defaultValue: 0.50 }, { key: 'fine', label: 'FINE TUNE', defaultValue: 0.50 }, { key: 'fb', label: 'FEEDBACK', defaultValue: 0.30 }, { key: 'delay', label: 'PRE-DELAY', defaultValue: 0.15 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
   ['akai_eb16_delay', 90, [{ key: 'mode', label: 'DELAY MODE', defaultValue: 0 }, { key: 'time', label: 'TIME', defaultValue: 0.38 }, { key: 'feedback', label: 'FEEDBACK', defaultValue: 0.42 }, { key: 'damp', label: 'HF DAMP', defaultValue: 0.35 }, { key: 'level', label: 'WET LEVEL', defaultValue: 0.80 }, { key: 'mix', label: 'DRY / WET', defaultValue: 0.50 }]],
+  ['virus_saturation', 94, [{ key: 'satMode', label: 'SAT MODE', defaultValue: 2 / 11 }, { key: 'drive', label: 'DRIVE', defaultValue: 0.55 }, { key: 'level', label: 'LEVEL', defaultValue: 0.65 }, { key: 'mix', label: 'DRY / WET', defaultValue: 1.0 }]],
 ];
 for (const [id, fxId, params] of AKAI_EXTENDED_FX) {
   CANONICAL_FX_PARAMS[id] = params;

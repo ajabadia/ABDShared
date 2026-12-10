@@ -7,6 +7,7 @@
 import { unpackAbyssMindHexToFlatParams } from '../AbyssMind/abyssMindSysexCodec.js';
 import { unpackCm32HexToFlatParams } from '../LinearArithmetic/cm32SysexCodec.js';
 import { unpackLa50SyxHexToFlatParams } from '../LinearArithmetic/la50SysexCodec.js';
+import { unpackMikroViusBytesToFlatParams, unpackMikroViusHexToFlatParams } from '../MikroVius/mikroViusSysexCodec.js';
 
 const asNum = (v, fb = 0) =>
   typeof v === 'boolean' ? (v ? 1 : 0) : typeof v === 'number' && Number.isFinite(v) ? v : fb;
@@ -117,6 +118,10 @@ export function flattenRomplerStateJson(stateJson, engineTypeId = 'structured_ro
     if (engineTypeId === 'abyssmind_synth' || parsed.typeId === 'abyssmind_synth') {
       const hex = parsed.dm12SyxHex || parsed.syxHex;
       if (typeof hex === 'string') unpackAbyssMindHexToFlatParams(hex, out);
+    } else if (engineTypeId === 'mikrovius_synth' || parsed.typeId === 'mikrovius_synth') {
+      if (typeof parsed.virusSyxHex === 'string') unpackMikroViusHexToFlatParams(parsed.virusSyxHex, out);
+      else if (Array.isArray(parsed.bytes)) unpackMikroViusBytesToFlatParams(parsed.bytes, out, parsed.shim);
+      if (Array.isArray(parsed.shim)) unpackMikroViusBytesToFlatParams([], out, parsed.shim);
     } else if ((engineTypeId === 'la50_synth' || engineTypeId === 'cm32_synth' || parsed.typeId === 'la50_synth' || parsed.typeId === 'cm32_synth')) {
       if (typeof parsed.syxHex === 'string') unpackLa50SyxHexToFlatParams(parsed.syxHex, out);
       if (typeof parsed.mt32Hex === 'string') unpackCm32HexToFlatParams(parsed.mt32Hex, out);

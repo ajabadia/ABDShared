@@ -28,3 +28,8 @@ export { MpcPadMatrix, DEFAULT_DRUM_KIT, SCALE_DEGREES } from './MpcPadMatrix.js
 export { sameControlValue, transitioned, announceTransition } from './TransitionNotices.js';
 export { announceMovement, announceSettled, createContinuousNotices } from './ContinuousNotices.js';
 export { registerSkin, getSkin, applySkin, skinNames } from './skins/index.js';
+export { renderModulationArcSvg, createModulationRingsController } from './ModulationRings.js';
+export { attachHoldRepeat } from './HoldRepeat.js';
+export { createMidiActivityLed } from './MidiActivityLed.js';
+export { normalizeMsegNodes, evaluateMseg, sampleMsegPolyline, validateMsegLoop } from './msegCurve.js';
+export { createMsegEditor } from './msegEditor.js';

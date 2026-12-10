@@ -1,7 +1,8 @@
 # 🧭 SynthNavBar — Guía de Componente
 
 > **Ubicación:** `ABDShared/Components/SynthNavBar/`  
-> **Exportación:** `@abdsynths/shared/components` (`SynthNavBar`, `createSynthNavBar`)
+> **Exportación:** `@abdsynths/shared/components` (`SynthNavBar`, `createSynthNavBar`, `attachNavRightOverflow`)  
+> **Nota de vigencia (`2026-12-09`):** Firma canónica `brand: { title, subtitle }`, soporte nativo de `responsive: true` por defecto (`Menú` compacto `< 860px` + `.nav-overflow-menu` `...` vía `ResizeObserver` respetando `data-nav-priority`/`data-nav-pin`) y coordinación `Escape` con [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`overlayFocus` queda solo como referencia histórica).
 
 ---
 
@@ -39,7 +40,7 @@
    * La referencia es siempre **440,0 Hz** en toda la suite y en la misma calibración de nivel que use el medidor de entrada del instrumento; si cada synth usa su propio 440, el A/B entre instrumentos no mide nada.
 9. **Foco y `Escape` (contrato `OverlayFocus`):**
    * El desplegable se cierra con `Escape` y con clic exterior; es responsabilidad del navbar, que ya lo cumple (`closeDropdown()`).
-   * Los overlays que abre (p. ej. `AboutDialog`) gestionan su propio `Escape` con `createOverlayFocus({ onEscape })`. **Una sola capa consume cada `Escape`**: primero el desplegable, después el overlay abierto; cuando el desplegable está cerrado el navbar **no** debe consumir la tecla ni hacer `preventDefault`.
+   * Los overlays que abre (p. ej. `AboutDialog`) gestionan su propio cierre en el `top-layer` nativo de `<dialog>` (`WebFrame v2`, `closedby="any"`). **Una sola capa consume cada `Escape`**: primero el desplegable, después el modal abierto; cuando el desplegable está cerrado el navbar **no** debe consumir la tecla ni hacer `preventDefault`.
    * Los atajos globales (`enableGlobalShortcuts`) no disparan con el foco en `input`, `textarea`, `select` ni `contenteditable`, para no robarle las letras al DAW ni a un campo de texto.
 
 ### 10. Internacionalización y cambio dinámico de idioma (`setLocale` y `setMenus`):
@@ -47,6 +48,10 @@
 * Cada ítem de menú o cabecera puede declarar etiquetas bilingües (`nameEs`, `labelEs`) o claves del estándar compartido (`i18nKey: 'navbar.menuFile'`).
 * Cuando una aplicación gestiona menús con esquemas propios o dinámicos, `navBar.setMenus(newMenus)` reconstruye inmediatamente la barra y sus desplegables sin recrear el DOM ni perder el estado activo.
 * El tick `✓` en submenús de selección de idioma se gestiona de forma reactiva con `navBar.setActiveValues({ setLangEs: lang === 'es' ? 'es' : null, setLangEn: lang === 'en' ? 'en' : null })`.
+
+### 11. Regla de 2 niveles para operaciones multi-formato (Abrir / Importar / Guardar / Exportar)
+* **Submenús en cascada para múltiples formatos:** Siempre que un sintetizador ofrezca más de una posibilidad de **Abrir**, **Importar**, **Guardar** o **Exportar** (por ejemplo, distintos formatos como `.syx`, `.abdpreset`, `.abdbank`, `.mid`, `.wav`, o distinguir preset individual frente a banco completo), esas variantes **no** deben apilarse planas en el primer nivel del menú `Archivo` / `File`: deben agruparse en **2 niveles** mediante `submenu` en cascada (`Importar ▸ ...`, `Exportar ▸ ...`, como en `ABDNeuModMakr`).
+* **Preferencia por importador inteligente unificado:** Para flujos de entrada (`Abrir...` / `Importar...`), siempre que sea técnicamente viable se prefiere un **único comando inteligente** que auto-detecte formato y destino por extensión y cabecera mágica (en coordinación con `Utils/FileDropRouter.js`), reservando el submenú de 2 niveles para casos con destinos/semánticas ambiguas o múltiples formatos de salida.
 
 ```javascript
 // Las cuatro ranuras, en un solo bloque

@@ -11,4 +11,15 @@ export {
 } from './midiLearnStore.js';
 export { attachMidiLearnUI } from './midiLearnContextMenu.js';
 export { createMidiLearnDrawerContent } from './midiLearnDrawer.js';
+export {
+  parseMidiLearnCatalogJson,
+  matchProfileByDeviceId,
+  matchProfileByPortName,
+  matchProfileByIdentityReply,
+  createMidiLearnAutoDetector,
+} from './midiLearnAutoDetect.js';
+export {
+  mergeMidiLearnMappings,
+  createMidiLearnPersistence,
+} from './midiLearnPersistence.js';
 

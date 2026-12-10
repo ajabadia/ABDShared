@@ -51,6 +51,7 @@ export class AbyssMindFxView {
     const topCard = createKitCard(this.el, {
       title: isEs ? 'MOTOR FX INTERNO (4 SLOTS · POR INSTANCIA)' : 'INTERNAL FX ENGINE (4 SLOTS · PER PART)',
     });
+    topCard.cardEl.style.flex = '0 0 auto';
     const topRow = document.createElement('div');
     topRow.className = 'abyssmind-fx-topbar';
 
@@ -140,7 +141,7 @@ export class AbyssMindFxView {
       ref.sel.value = ref.sel.querySelector(`option[value="${fxId}"]`) ? String(fxId) : '0';
       this._refreshSlotMeta(i, fxId, byp);
     }
-    this.scope.syncAll(state);
+    this.scope.sync(state, this.bridge);
   }
 
   setParamVisual(key, value) {

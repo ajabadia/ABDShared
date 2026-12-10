@@ -2,7 +2,9 @@
 
 > **Tipo:** Referencia  
 > **Alcance:** Inventario de módulos C++20 y WebUI en `ABDShared` (`Code/`, `Components/`, `Assets/`, `Contracts/`)  
-> **Estado:** 🟡 Vigente (`2026-11-28` — incorpora `Components/UnitKit` y el motor `MinMgSynth`; las secciones §1–§9 conservan el corte analítico original con marcas de entrega en línea)
+> **Estado:** 🟡 Vigente (`2026-12-08` — incorpora `Code/PluginWrapper/` y deprecación de JUCE / `Code/WebView2Bridge/` según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md); las secciones §1–§9 conservan el corte analítico original con marcas de entrega en línea)
+
+> **⚠️ Nota de actualización (`2026-12-08`):** Para nuevos desarrollos y builds `dry/` sin JUCE, el módulo de entrada oficial es [`Code/PluginWrapper/`](../../Code/PluginWrapper/PluginWrapper.cmake) (`CLAP` + `clap-wrapper` VST3/AUv2 + `CHOC` WebView/JSON + `miniaudio` + `libremidi` + `Vst2Wrapper`). `Code/WebView2Bridge/` queda deprecado para mantenimiento legacy.
 
 Objetivo: tener un mapa de lo que ya hay, qué interfaz usa cada cosa, y qué sigue duplicado o fuera de shared, para poder añadir piezas nuevas (filtros, osciladores, sumadores, carcasas UI, etc.) sin duplicar y con una forma compatible entre familias.
 

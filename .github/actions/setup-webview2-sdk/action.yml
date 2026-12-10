@@ -1,0 +1,32 @@
+name: Setup WebView2 SDK (Windows)
+description: >-
+  Installs the pinned Microsoft.Web.WebView2 NuGet package on Windows runners
+  and exports WEBVIEW2_PACKAGE_LOCATION to GITHUB_ENV for PluginWrapper/CHOC builds.
+
+inputs:
+  webview2-version:
+    description: Microsoft.Web.WebView2 NuGet package version on Windows.
+    required: false
+    default: '1.0.3485.44'
+  install-webview2:
+    description: Whether to install Microsoft.Web.WebView2 via NuGet on Windows.
+    required: false
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Install Microsoft.Web.WebView2 (Windows)
+      if: runner.os == 'Windows' && inputs.install-webview2 == 'true'
+      shell: powershell
+      run: |
+        Register-PackageSource -Provider NuGet -Name nugetRepository -Location https://www.nuget.org/api/v2 -Force -ErrorAction SilentlyContinue | Out-Null
+        $pkg = Install-Package Microsoft.Web.WebView2 -Scope CurrentUser -RequiredVersion "${{ inputs.webview2-version }}" -Source nugetRepository -Force -Confirm:$false -ErrorAction Stop
+        $pkgRoot = Split-Path -Parent $pkg.Source
+        if (-not $pkgRoot -or -not (Test-Path $pkgRoot)) {
+          $pkgRoot = Join-Path $env:USERPROFILE ".nuget\packages\microsoft.web.webview2\${{ inputs.webview2-version }}"
+        }
+        if (Test-Path $pkgRoot) {
+          "WEBVIEW2_PACKAGE_LOCATION=$pkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "WebView2 SDK resolved at: $pkgRoot"
+        }

@@ -41,6 +41,16 @@ void ADSREnvelope::setRelease(float release0to1) noexcept
     updateRates();
 }
 
+void ADSREnvelope::setTimes(float attack0to1, float decay0to1,
+                            float sustain0to1, float release0to1) noexcept
+{
+    attackParam_ = attack0to1;
+    decayParam_ = decay0to1;
+    sustainParam_ = std::max(0.0f, std::min(1.0f, sustain0to1));
+    releaseParam_ = release0to1;
+    updateRates();
+}
+
 void ADSREnvelope::updateRates() noexcept
 {
     if (hardwareMS2000Mode_)

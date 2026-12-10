@@ -10,7 +10,7 @@ import { DEFAULT_ENGINE_METADATA } from './engineMetadata.js';
 export { DEFAULT_ENGINE_METADATA };
 
 const panelFactories = new Map();
-
+const engineDefinitions = new Map();
 const engineMetadataMap = new Map(Object.entries(DEFAULT_ENGINE_METADATA));
 
 export function registerEngineMetadata(typeId, meta) {
@@ -46,6 +46,29 @@ export function registerEnginePanel(engineTypeId, factory) {
   if (typeof engineTypeId === 'string' && engineTypeId.length > 0 && typeof factory === 'function') {
     panelFactories.set(engineTypeId, factory);
   }
+}
+
+/**
+ * Unified single-entry registration for an embeddable synth engine across ABDShared & hosts.
+ * @param {{ typeId: string, createPanel?: Function, metadata?: object, factoryPresets?: string[], isAlgorithmic?: boolean }} def
+ */
+export function registerEngineDefinition(def) {
+  if (!def || typeof def.typeId !== 'string' || !def.typeId) return;
+  if (typeof def.createPanel === 'function') registerEnginePanel(def.typeId, def.createPanel);
+  if (def.metadata && typeof def.metadata === 'object') registerEngineMetadata(def.typeId, def.metadata);
+  engineDefinitions.set(def.typeId, {
+    typeId: def.typeId,
+    factoryPresets: Array.isArray(def.factoryPresets) ? [...def.factoryPresets] : [],
+    isAlgorithmic: Boolean(def.isAlgorithmic),
+  });
+}
+
+export function getEngineFactoryPresets(typeId) {
+  return engineDefinitions.get(typeId)?.factoryPresets || [];
+}
+
+export function isRegisteredAlgorithmicEngine(typeId) {
+  return Boolean(engineDefinitions.get(typeId)?.isAlgorithmic);
 }
 
 /**

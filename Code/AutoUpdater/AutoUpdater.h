@@ -2,73 +2,89 @@
 
 #include "AutoUpdaterConfig.h"
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <filesystem>
 #include <functional>
 #include <memory>
-#include <juce_core/juce_core.h>
-#include <juce_events/juce_events.h>
+#include <mutex>
+#include <string>
+#include <thread>
 
 namespace ABDShared
 {
 
-class AutoUpdater final : private juce::Thread
+class AutoUpdater final
 {
 public:
     struct UpdateInfo
     {
-        juce::String version;
-        juce::String releaseNotes;
-        juce::String downloadUrl;
-        juce::String fileName;
-        juce::String sha256;
-        juce::String releaseDate;
+        std::string version;
+        std::string releaseNotes;
+        std::string downloadUrl;
+        std::string fileName;
+        std::string sha256;
+        std::string releaseDate;
         bool isPrerelease = false;
 
         /// true si la consulta no llego a completarse (red, timeout o JSON roto).
         /// Un chequeo fallido NO es "al dia": el consumidor debe mirar esto
         /// antes que isUpdateAvailable, que en ese caso vale false.
         bool checkFailed = false;
-        juce::String errorMessage;
+        std::string errorMessage;
     };
 
     explicit AutoUpdater(const AutoUpdaterConfig& config);
-    ~AutoUpdater() override;
+    ~AutoUpdater();
+
+    AutoUpdater(const AutoUpdater&)            = delete;
+    AutoUpdater& operator=(const AutoUpdater&) = delete;
+    AutoUpdater(AutoUpdater&&)                 = delete;
+    AutoUpdater& operator=(AutoUpdater&&)      = delete;
 
     void checkForUpdates(bool silent = false);
     void setCheckInterval(int hours);
     void setEnabled(bool enabled);
-    bool isEnabled() const noexcept { return enabled.load(std::memory_order_acquire); }
-    juce::String getCurrentVersion() const { return config.currentVersion; }
-    UpdateInfo getLastUpdateInfo() const;
-    bool isUpdateAvailable() const noexcept { return updateAvailable.load(std::memory_order_acquire); }
+    [[nodiscard]] bool isEnabled() const noexcept { return enabled.load(std::memory_order_acquire); }
+    [[nodiscard]] const std::string& getCurrentVersion() const noexcept { return config.currentVersion; }
+    [[nodiscard]] UpdateInfo getLastUpdateInfo() const;
+    [[nodiscard]] bool isUpdateAvailable() const noexcept { return updateAvailable.load(std::memory_order_acquire); }
+    [[nodiscard]] std::string getStatusJson() const;
+
+    [[nodiscard]] static std::string toJson(const UpdateInfo& info,
+                                            const std::string& currentVersion,
+                                            bool updateAvailable,
+                                            bool isManualCheck);
+    static bool openUrlInBrowser(const std::string& url);
 
     using UpdateCallback = std::function<void(const UpdateInfo&, bool isManualCheck)>;
     void setUpdateCallback(UpdateCallback callback);
 
 private:
-    void run() override;
-
+    void workerLoop();
     void performCheck(bool isManualCheck);
-    bool fetchLatestRelease(UpdateInfo& outInfo, juce::String& errorMessage);
+    bool fetchLatestRelease(UpdateInfo& outInfo, std::string& errorMessage);
     void dispatchNotification(const UpdateInfo& info, bool isManualCheck);
     void notifyUpdateAvailable(const UpdateInfo& info, bool isManualCheck);
-    void log(const juce::String& message);
-    juce::File getStateFile() const;
-    void saveLastCheckTime(const juce::Time& timestamp);
+    void log(const std::string& message);
+    [[nodiscard]] std::filesystem::path getStateFile() const;
+    void saveLastCheckTime(std::chrono::system_clock::time_point timestamp);
     void loadLastCheckTime();
 
     AutoUpdaterConfig config;
-    mutable juce::CriticalSection stateLock;
+    mutable std::mutex stateMutex;
+    std::condition_variable wakeCv;
     UpdateCallback updateCallback;
     UpdateInfo lastUpdateInfo;
     int checkIntervalHours    = 24;
     bool checkRequested       = false;
     bool manualCheckRequested = false;
+    bool stopRequested        = false;
     std::atomic<bool> updateAvailable { false };
     std::atomic<bool> enabled { true };
-    juce::Time lastCheckTime;
+    std::chrono::system_clock::time_point lastCheckTime {};
     std::shared_ptr<std::atomic<bool>> alive = std::make_shared<std::atomic<bool>>(true);
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AutoUpdater)
+    std::thread workerThread;
 };
 
 } // namespace ABDShared

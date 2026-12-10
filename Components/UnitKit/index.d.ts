@@ -164,6 +164,12 @@ export declare class StandaloneSynthShell {
   openDrawer(): void; closeDrawer(): void; destroy(): void;
 }
 export declare function createStandaloneSynthShell(container: HTMLElement | string, config?: Record<string, any>): StandaloneSynthShell;
+export declare function createBlockDrawer(options?: Record<string, any>): {
+  openBlock(blockSpec?: Record<string, any>, blockApiOrOpts?: any, activeInstance?: Record<string, any> | null): void;
+  sync(): void; refresh(): void; setLocale(locale: 'en' | 'es'): void;
+  close(): void; isOpen(): boolean; getCurrentBlock(): Record<string, any> | null;
+  getDrawer(): any; destroy(): void;
+};
 export declare function mountKitControlSequencer(container: HTMLElement | null, bridge: any, options?: Record<string, any>): {
   modal: any; sync(state?: Record<string, any>): void; destroy(): void;
 };

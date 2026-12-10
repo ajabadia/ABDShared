@@ -1,10 +1,9 @@
-import { createRequire } from 'node:module';
-// Node-only: in the browser `node:module` is shimmed to {} and calling
-// createRequire there aborts the whole module graph at import time.
-// Every `require` below sits in a Node-only branch, so `undefined` is enough.
+// Node-only: avoid static `import 'node:module'` so browser bundlers (Vite 5 / Rollup)
+// do not fail resolving `createRequire` from `__vite-browser-external`.
+// Every `require` below sits in a Node-only branch, so `undefined` is enough in browsers.
 const require =
-  typeof globalThis.process?.versions?.node === 'string'
-    ? createRequire(import.meta.url)
+  typeof globalThis.process?.getBuiltinModule === 'function'
+    ? globalThis.process.getBuiltinModule('module')?.createRequire?.(import.meta.url)
     : undefined;
 export function createSfArkModule(Module = {}) {
 

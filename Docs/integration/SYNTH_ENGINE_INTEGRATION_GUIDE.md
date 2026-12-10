@@ -31,23 +31,12 @@ Núcleo C++20 RT-Safe (ISoundEngine + filtros compartidos en DspCore)
 2. **Auto-sleep exacto (`0% CPU`):** `renderBlock()` debe devolver `false` en cuanto todas las voces/colas hayan alcanzado el silencio.
 3. **Límite estricto de tamaño:** todo fichero `.h` o `.cpp` debe mantenerse **estrictamente < 300 líneas** (dividir en unidades limpias `*Params.cpp`, `*Render.cpp`, helpers `.h` si crece).
 4. **Promoción de filtros hardware a `ABDShared::DspCore`:** cualquier topología de filtro modelada específicamente para el motor (p. ej. `Tb303DiodeLadderFilter` en `Code/DspCore/DspTb303DiodeLadder.h` o `EmaxHChipFilter` en `Code/DspCore/DspEmaxHChipFilter.h`) debe extraerse a `Code/DspCore/`, incluirse en `DspCore.h` y satisfacer el concepto `abd::dsp::IsFilterStage<T>`. Véase [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md).
-5. **Regla de Oro Clean-Room DSP (Fórmulas Propias, Oráculo Offline y LUTs Generadas):**
-   - **Fórmula matemática propia primero:** cada parámetro se calcula con una función matemática propia, documentada y derivable analíticamente. El código en tiempo real ejecuta nuestra formulación matemática.
-   - **ROM / Hardware original como oráculo offline exclusivamente:** la ROM, volcados o mediciones del hardware físico se usan únicamente en fase offline para medir pares empíricos de calibración; queda terminantemente prohibido copiar bytes, transcribir tablas de coeficientes o volcar desensamblados al repositorio.
-   - **Tolerancias declaradas a priori:** se fijan márgenes admisibles antes de codificar (frecuencia de corte $\le 1/24$ octava o $\sim 3\,\%$, resonancia $\le 5\,\%$, tiempos de envolvente $\le 10\,\%$, velocidad de LFO $\le 3\,\%$, delay/modulación $\le 5\,\%$).
-   - **LUTs solo si son generadas por código propio:** si la CPU en tiempo real lo exige o la curva no alcanza la tolerancia analíticamente, se autoriza una LUT, pero debe ser generada deterministamente mediante código propio (`constexpr`, función en `prepare()` o script generador documentado) a partir de nuestra curva analítica. Jamás se copian tablas estáticas de la ROM.
-   - **Aislamiento en módulo único de curvas:** concentrar todas las transformaciones en un único fichero (`*Curves.h/.cpp` o `*ParamCodec.cpp`); documentar lo no medido con certeza como `// sin medir`, sin inventar valores mágicos ni poner ceros ciegos.
-6. **Portabilidad Multi-Plataforma (`float32`, memoria estática y perfiles embebidos):**
-   - **Cero `double` fijo en el camino de audio:** parametrizar precisión de fase/cálculo con `PhaseReal` (`double` por defecto en PC/Mac/Raspberry Pi ARM64 para no perder resolución en VST; `float` bajo `ABD_EMBEDDED_FLOAT32`) o usar acumuladores de fase enteros `uint32_t`.
-   - **Freestanding y sin heap opcional:** compilable con `-fno-exceptions -fno-rtti` y con `std::array` estáticos bajo `ABD_EMBEDDED_STATIC`, evitando `std::vector`/heap en runtime para caber en MCUs (p. ej. M-VAVE FM-1 / `AC7911B` con ~512 KB SRAM).
-   - **Perfiles de FX y voces configurables:** soportar recorte en compilación (`ABD_NUM_VOICES`, `ABD_FX_PROFILE = FULL | CLASSIC_LITE | NONE`) y compuerta CMake `<synth>_core_pure` sin rutas JUCE. Detalle normativo completo en [`GUIA_CREACION_SINTETIZADORES.md`](../architecture/GUIA_CREACION_SINTETIZADORES.md) §4.9.
+5. **Reglas Clean-Room DSP y portabilidad embebida:** fórmulas propias primero, ROM solo como oráculo offline, LUTs generadas por código propio, `PhaseReal` (`double` en desktop/Pi, `float` con `ABD_EMBEDDED_FLOAT32`), `-fno-exceptions -fno-rtti` / `ABD_EMBEDDED_STATIC` y perfiles `ABD_FX_PROFILE` según [`GUIA_CREACION_SINTETIZADORES.md`](../architecture/GUIA_CREACION_SINTETIZADORES.md) §4.8 y §4.9.
 
 ### Capa 2 — Contratos Declarativos en `ABDShared/Contracts/`
 Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts/`:
 1. **`Contracts/<modelo>_parameter_spec.json`** (`parameter_dictionary.schema.json`, `schemaVersion: "2.0.0"`):
-   - Declara `topology` (`"fixed" | "multi_part" | "hierarchical_sampler"`), `engineId`, `wireTopology` (`cc`, `nrpn`, `sysex`, `domainTargets`) y los `parameters[]` completos.
-   - Cada entrada fija rango wire (`min`/`max`/`wireZeroCenter`), `wire`, `wireCodec`, `cc`/`nrpnMsb`/`nrpnLsb`, rango físico DSP (`domainMin`, `domainMax`, `unit` dentro del enum canónico), ley matemática (`curve: "Linear" | "Exp" | "Pow" | "SymBipolar" | "Lut"`, con `curveP0`/`curveP1` o `lutId`), `semanticRole`, y opcionalmente `shortName` (máx. 10 caracteres), `automatable` (`false` en parámetros globales no automatizables) y `automationInterp` (`"linear" | "step"`).
-   - **Configuración obligatoria para `PerformanceDeck` (Nuke Aséptico):** declarar el bloque raíz `"performanceDeck"` con `macros` (`0..10` asignaciones `{ paramId, label?, minNorm?, maxNorm?, invert?, bipolar? }`), `xyPad` (`{ x, y, labels?: [N, E, S, W] } | null`) y `stickLayers` si aplica, y registrar el contrato + alias (`<typeId> -> <modelo>`) en `Contracts/parameterSpecCatalog.js`. Los slots no declarados quedan deshabilitados (`—`) sin duplicar el slot 0. Guía detallada: [`INTEGRACION_PERFORMANCE_DECK.md`](INTEGRACION_PERFORMANCE_DECK.md).
+   - Conforme a [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) (`topology`, `wireTopology`, rango wire/físico, `curve`, `semanticRole`, `shortName`, `automatable`, `automationInterp`), declarando además `"performanceDeck"` (`macros[0..10]`, `xyPad | null`, `stickLayers`) y registrando el contrato + alias en `Contracts/parameterSpecCatalog.js` ([`INTEGRACION_PERFORMANCE_DECK.md`](INTEGRACION_PERFORMANCE_DECK.md) §2.2).
 2. **`Contracts/<modelo>.json`** (`hardware_profile.schema.json`, `schemaVersion: "2.0"`, `"isSoftsynth": true`):
    - Hidratado automáticamente por `abd::synth::HardwareProfileHydrator` en runtime y por `McxHardwareBridge` sin tablas CC/NRPN hardcodeadas en C++.
    - **Prohibido tocar `Contracts/fx-effects.json`**.
@@ -59,24 +48,26 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
    - Envolvente (ms / nivel): `p1.amp.t1Ms`, `p1.amp.t2Ms`, `p1.amp.l2` / `p1.amp.l3`, `p1.amp.t4Ms`
    - Afinación y slide: `coarse` / `p1.coarse`, `fine` / `p1.fine`, `tuningA4`, `porta.enabled` / `portaSwitch`, `porta.timeMs` / `slide` / `glide`
    - Modulación y salida: `lfo1.rate`, `lfo1.depth`, `p1.level`, `p1.pan`
-3. **Registro en host (`ABDMCX0X`):**
+3. **Registro, compilación y despliegue completo en host (`ABDMCX0X`):**
    - Slot pre-asignado en `McxEngineRegistry`, soporte de macros en `McxParamRouter.h` / `McxParamRouterExt.h` y enrutado aséptico de roles entrantes en `McxHardwareInbound.cpp` (evitando aplicar doble modulación sobre roles que ya consumen `TrackModRouter`).
+   - Enlazar `ABDShared::<Motor>` **tanto** en `ABDMCX0X/CMakeLists.txt` **como** en `ABDMCX0X/wasm/CMakeLists.txt` (`target_link_libraries(mcx0x_dsp PRIVATE ...)`).
+   - Añadir `<motor>.webp` en `ABDShared/Assets/models/` **y** declararlo en `MODEL_COVERS` dentro de `ABDMCX0X/vite.config.ts` para que se incluya en `WebUI/dist/assets/models/`.
+   - Recompilar **obligatoriamente** el módulo WASM (`wasm\build_wasm.bat`) **y** los binarios nativos/WebUI (`build.bat full` o `npx vite build` + target `ABDMCX0X_All`) tras añadir un nuevo índice en `McxEngineRegistry`.
+
+> [!WARNING]
+> **Síntoma recurrente — "La tarjeta aparece en `ABDMCX0X`, pero al hacer clic no se selecciona y vuelve a `Structured Rompler`":**
+> `McxInstrumentRouteModal` fusiona el catálogo backend con `DEFAULT_ENGINE_CATALOG` en TypeScript, por lo que la tarjeta se renderiza aunque el backend DSP no conozca ese índice. Si `ABDMCX0X/wasm/CMakeLists.txt` no enlaza `ABDShared::<Motor>` o no se recompilaron `WebUI/src/wasm/mcx0x_dsp.wasm` (`wasm\build_wasm.bat`) y `ABDMCX0X.exe` / `.vst3` (`build.bat full`), `selectPartEngineType()` rechaza el índice nuevo y `requestPartPresets()` devuelve `engineTypeIndex: 0`, revirtiendo la selección al instante.
 
 ### Capa 4 — WebUI Canónica sobre `UnitKit` (`UnitEngineShell`), Paridad `N/N` y Presets
 1. **`Components/SynthEngines/<Motor>/<motor>ParamSpecs.js` (SSOT):**
    - Debe incluir la lista completa de `N` parámetros soportados por C++, metadatos `semanticRole`, `wire`, `cc`/`nrpnMsb`/`nrpnLsb`, `domainMin`/`domainMax`, `curve` y helpers puros de traducción `Wire ↔ Normalized ↔ Physical Domain` (`*WireToDomain`/`*DomainToWire` o `*WireToNorm`/`*NormToPhysicalDomain`) coherentes con `Contracts/MidiTranslationEngine.ts`.
    - Exportar specs y helpers en `Components/SynthEngines/index.js` y declararlos en `<motor>Types.d.ts`.
 2. **Construcción obligatoria sobre `UnitKit` (`@abdsynths/shared/components/unit-kit`) y Paridad `100 %` (`N/N`):**
-   - Todo `<Motor>EnginePanel.js` nuevo o migrado **debe** montarse mediante **`createManifestEnginePanel`** (cuando el motor es 100 % declarativo de pestañas + tarjetas) o **`UnitEngineShell`** + `createKitCard` / `createKitSubCard` / `createKitSubTabs` / `createKitStatusPill` / `createKitLcdStrip` / `mountKitSpecCell` (guía completa: [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md)).
-   - **Política de homogeneidad y reutilización Dual Host:** en hosts multimotor (`ABDMCX0X`) rigen **`0` overrides activos** (`skin: 'ms2000'`, 4 tallas de knob `xs: 28`, `sm: 34`, `md: 38`, `lg: 48` con lectura `.abd-kit-val` visible). El panel debe reenviar `options` a `UnitEngineShell` para soportar `showHeaderBar: false` cuando se incrusta dentro de un sintetizador standalone bajo `SynthNavBar` (p. ej. `ABDMCS48SE`).
-   - Toda mutación hacia el bridge pasa por `safeSetBridgeParam` (bloquea `NaN`/`Infinity`) y los hooks de render/sync quedan protegidos por `runUnitBoundary`.
-   - Prohibido exponer `<input type="range">` crudos como superficie principal de un panel canónico y prohibido incrustar teclados virtuales (`midi-keyb`) o captura de audio dentro del panel embebido.
+   - Todo `<Motor>EnginePanel.js` nuevo o migrado se monta con `createManifestEnginePanel` o `UnitEngineShell` + `mountKitSpecCell`, pasando `options` (soporte `showHeaderBar: false` en standalone bajo `SynthNavBar`), `safeSetBridgeParam` y `runUnitBoundary`. Política de overrides en hosts multimotor (`0` overrides, `skin: 'ms2000'`) y prohibiciones embebidas (`<input type="range">`, `midi-keyb`, captura de audio) en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1 y §5.
 3. **Presets diferenciados en síntesis pura:** cada preset de fábrica sin banco PCM cargado debe variar parámetros reales audibles más allá de un único ajuste cosmético y mover visualmente todos los controles asociados al cambiar de preset.
-4. **Reglas CSS, cero hojas duplicadas, líneas y activos:**
-   - **Cero hojas `<motor>-panel.css` para tarjetas/grids estándar:** `Assets/styles/components/unit-kit.css` provee todas las tarjetas, pestañas WAI-ARIA, rejillas, truncado seguro de etiquetas y tiras `.abd-kit-lcd` (nunca usar `--color-text-main` sobre `--color-lcd-bg`). Solo se admite un CSS auxiliar si el motor incorpora un lienzo vectorial genuinamente único.
-   - `< 200` líneas estrictas por cada `.js`, `.ts`, `.d.ts`, `.css` y fichero JSON de contrato nuevo; basenames `.js` únicos en todo `Components/` (`Components/q2-guard-test.test.js`).
-   - `0` colores `#hex` o `rgb/rgba` literales (100 % variables `--color-*` / `--abd-kit-*`).
-   - Añadir la carátula `.webp` oficial única del motor en `Assets/models/` (y `MODEL_COVERS` del host), declararla en `defaultImage` de `enginePanelRegistry.js` y registrarlo en `Common/unifiedEngineControlSpecs.js` (`ENGINE_BINDINGS` y `ENGINE_DRAWER_CAPABILITIES`).
+4. **Límites UI, estilos y alta visual:**
+   - Cumplir la política `0` hojas `<motor>-panel.css` redundantes, `.abd-kit-lcd`, `< 200` líneas por archivo JS/TS/CSS/JSON y basenames únicos (`q2-guard-test.test.js`) de [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1, más `0 #hex`/`rgb` de [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md).
+   - Añadir la carátula `.webp` oficial única del motor (**512 px de ancho** optimizada) en `Assets/models/<motor>.webp` (y declararla en `MODEL_COVERS` del host), completar su **ficha `CoverPopup` de instrumento** en `Components/SynthEngines/engineMetadata.js` (`DEFAULT_ENGINE_METADATA[typeId]`: `displayName`, `shortBadge`, `category`, `description`, `defaultImage`, `iconSvg`, `accentToken`; guía [`COVER_POPUP_INTEGRATION.md`](COVER_POPUP_INTEGRATION.md)) y registrarlo en `Common/unifiedEngineControlSpecs.js` (`ENGINE_BINDINGS` y `ENGINE_DRAWER_CAPABILITIES`). Si el motor introduce un efecto nuevo en `ABDShared::DspEffects`, añadirlo también al rack y su ficha en `multiBusFxRegistry.js` (`buildFxCoverPopupData`; ver [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md)).
 
 ---
 
@@ -88,10 +79,10 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`) y `<modelo>.json` creados en `Contracts/` y validados por esquema.
 5. [ ] `getControlInputDescriptors()` con `SemanticRoleHash` y alias físicos completos en `setParamByKey`/`getParamByKey`.
 6. [ ] `<motor>ParamSpecs.js` con capa `Wire ↔ Normalized ↔ Domain`, `<motor>Types.d.ts` y exports en `Components/SynthEngines/index.js`.
-7. [ ] `<Motor>EnginePanel.js` construido sobre `UnitEngineShell` o `createManifestEnginePanel` (`UnitKit`), con paridad `N/N`, `0` overrides en host multimotor, `0` `<motor>-panel.css` redundante, `.abd-kit-lcd` contrastado en modo claro/oscuro, `< 200` líneas por fichero y `0` `#hex`/`rgb`.
-8. [ ] Alta en `Common/unifiedEngineControlSpecs.js`, `McxEngineRegistry`, `McxParamRouter.h` y `McxHardwareInbound.cpp`.
-9. [ ] Carátula `.webp` única instalada en `Assets/models/`, `enginePanelRegistry.js` y `MODEL_COVERS` del host.
-10. [ ] Vitest en verde (`Contracts/Contracts.test.js`, `Components/q2-guard-test.test.js`, `tests/unitKitAndShell.test.js`, `tests/performanceMapStore.test.js` y `tests/<motor>EnginePanel.test.js`).
+7. [ ] `<Motor>EnginePanel.js` construido sobre `UnitEngineShell` / `createManifestEnginePanel` (`UnitKit`), paridad `N/N` y reglas UI/tokens ([`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md)).
+8. [ ] Alta en `Common/unifiedEngineControlSpecs.js`, `McxEngineRegistry`, `McxParamRouter.h`, `McxHardwareInbound.cpp`, `ABDMCX0X/CMakeLists.txt` y `ABDMCX0X/wasm/CMakeLists.txt`.
+9. [ ] Carátula `.webp` (512 px de ancho) instalada en `Assets/models/`, ficha `CoverPopup` en `Components/SynthEngines/engineMetadata.js` (`DEFAULT_ENGINE_METADATA`) + `MODEL_COVERS` de `ABDMCX0X/vite.config.ts` (y ficha FX en `multiBusFxRegistry.js` si aporta nuevos efectos al rack; ver [`COVER_POPUP_INTEGRATION.md`](COVER_POPUP_INTEGRATION.md) y [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md)).
+10. [ ] Recompilación completa de `wasm\build_wasm.bat`, `npx vite build` y `build.bat full` (`ABDMCX0X_All`), más Vitest en verde (`Contracts/Contracts.test.js`, `Components/q2-guard-test.test.js`, `tests/unitKitAndShell.test.js`, `tests/performanceMapStore.test.js` y `tests/<motor>EnginePanel.test.js`).
 
 ---
 
@@ -112,3 +103,4 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 | `roland_s7xx_synth` | `RolandS7xxSynth` | `roland_s7xx_parameter_spec.json` / `roland_s7xx.json` | `RolandS7xxEnginePanel` | Macros + TVF | Completa (S-7xx / S-5xx) |
 | `akai_s950_synth` / `akai_s3k_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950 / s3000 / s56 / z48_*` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
 | `abyssmind_synth` | *(DeepMind)* | `behringer_deepmind12_parameter_spec.json` | *(Panel DeepMind)* | 10 macros + XY | 232 params CDD v2.0 |
+| `mikrovius_synth` | `MikroViusSynth` | `abdmikrovius_parameter_spec.json` / `abdmikrovius.json` | `MikroViusEnginePanel` | 8 macros + XY | 106+ params UnitKit v2 + SysEx |

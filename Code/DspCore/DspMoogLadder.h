@@ -64,7 +64,8 @@ public:
 
     void setPoleMode(int mode) noexcept
     {
-        poleMode = std::clamp(mode, 0, 1);
+        // 0 = 4-pole (24 dB), 1 = 2-pole (12 dB), 2 = 1-pole (6 dB), 3 = 3-pole (18 dB)
+        poleMode = std::clamp(mode, 0, 3);
     }
 
     void setSubMode(int mode) noexcept
@@ -79,7 +80,7 @@ public:
 
     float process(float sample) noexcept
     {
-        const double k         = 3.88 * static_cast<double>(resonance);
+        const double k         = 4.20 * static_cast<double>(resonance);
         const double inputGain = 1.0 / (1.0 + k);
 
         // Analog transistor input soft-clipping
@@ -109,7 +110,7 @@ public:
         const double S = (1.0 - a) * (a * a * a * z1 + a * a * z2 + a * z3 + z4);
 
         const double y4  = (G * inputGain * x + S) / (1.0 + k * G);
-        const double in  = inputGain * x - k * y4;
+        const double in  = inputGain * x - k * std::tanh(y4);
 
         // Cascade through 4 one-pole LP stages
         const float lp1 = stages[0].process(static_cast<float>(in));
@@ -117,7 +118,14 @@ public:
         const float lp3 = stages[2].process(lp2);
         const float lp4 = stages[3].process(lp3);
 
-        const float lpOut = (poleMode == 1) ? lp2 : lp4;
+        float lpOut = lp4;
+        switch (poleMode)
+        {
+            case 1: lpOut = lp2; break;
+            case 2: lpOut = lp1; break;
+            case 3: lpOut = lp3; break;
+            default: lpOut = lp4; break;
+        }
 
         switch (subMode)
         {

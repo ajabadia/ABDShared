@@ -15,6 +15,7 @@ export declare function listSchemas(): string[];
 export declare function getContract<T = Record<string, any>>(name: string): T;
 
 export * from './semanticRoles';
+export * from './midiRouter';
 export * from './filterRegistry';
 export * from './abdPattern';
 export * from './enginePanelBridge';

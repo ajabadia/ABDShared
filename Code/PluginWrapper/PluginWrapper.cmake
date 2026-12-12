@@ -84,6 +84,14 @@ if(NOT TARGET ABDShared_PluginWrapper)
         ABDShared_Choc
     )
     set_target_properties(ABDShared_PluginWrapper PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # Win32 (VST2 32 bits / V-Machine): choc_DynamicLibrary.h usa
+    # /alternatename:choc_LoadLibraryA=LoadLibraryA, que MSVC x86 no resuelve
+    # por decoracion __stdcall (_choc_LoadLibraryA@4). Si <windows.h> ya esta
+    # incluido, CHOC llama directamente a ::LoadLibraryA sin tocar el SDK.
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+        target_compile_options(ABDShared_PluginWrapper PRIVATE /FIwindows.h /DNOMINMAX)
+    endif()
 endif()
 
 # ==============================================================================

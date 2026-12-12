@@ -14,7 +14,11 @@
 import {
   ModelContract, validateModelContract, type ContractFileParse
 } from '../ModelContract';
-import { bulkChecksum, splitSysexMessages } from '../SysEx/codec';
+import { bulkChecksum, splitSysexMessages } from '../SysEx/codec.ts';
+import juno106Profile from '../../../../Contracts/roland_juno106.json' with { type: 'json' };
+import juno60Profile from '../../../../Contracts/roland_juno60.json' with { type: 'json' };
+import juno6Profile from '../../../../Contracts/roland_juno6.json' with { type: 'json' };
+import hs60Profile from '../../../../Contracts/roland_hs60.json' with { type: 'json' };
 
 const BANK_CAPACITY = 128;
 const BANKS_COUNT = 2;
@@ -61,6 +65,7 @@ const rolandJuno106Contract: ModelContract = {
   manufacturer: 'Roland',
   icon: 'roland-logo.svg',
   thumbnail: 'roland-juno-106.webp',
+  hardwareSpecs: juno106Profile.hardwareSpecs,
 
   bankCapacity: BANK_CAPACITY,
   banksCount: BANKS_COUNT,
@@ -249,6 +254,7 @@ export const rolandJuno60Contract: ModelContract = {
   modelId: 'roland-juno60',
   displayName: 'Roland Juno-60',
   thumbnail: 'roland-juno-60.webp',
+  hardwareSpecs: juno60Profile.hardwareSpecs,
   compatibleModels: ['roland-juno106', 'roland-juno6', 'roland-hs60'],
   legacySysEx: {
     ...rolandJuno106Contract.legacySysEx!,
@@ -262,6 +268,7 @@ export const rolandJuno6Contract: ModelContract = {
   modelId: 'roland-juno6',
   displayName: 'Roland Juno-6',
   thumbnail: 'roland-juno-6.webp',
+  hardwareSpecs: juno6Profile.hardwareSpecs,
   compatibleModels: ['roland-juno106', 'roland-juno60', 'roland-hs60'],
   legacySysEx: {
     ...rolandJuno106Contract.legacySysEx!,
@@ -275,6 +282,7 @@ export const rolandHs60Contract: ModelContract = {
   modelId: 'roland-hs60',
   displayName: 'Roland HS-60',
   thumbnail: 'roland-hs60.webp',
+  hardwareSpecs: hs60Profile.hardwareSpecs,
   compatibleModels: ['roland-juno106', 'roland-juno60', 'roland-juno6'],
   legacySysEx: {
     ...rolandJuno106Contract.legacySysEx!,

@@ -133,5 +133,38 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "10"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Yamaha",
+    "model": "DX7 II / DX7 IIFD / DX7s",
+    "year": 1987,
+    "type": "FM Digital",
+    "synthesis": "6-operator FM with improved DAC & dual mode",
+    "polyphony": 16,
+    "voices": 64,
+    "oscillators": "6-operator FM × 32 algorithms",
+    "keyboard": "61 keys (aftertouch, velocity)",
+    "display": "LCD graphic backlit",
+    "midi": "In / Out / Thru",
+    "audio": "2× stereo out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Phones",
+      "Foot Control",
+      "Audio Out L/R",
+      "FD Drive (IIFD)"
+    ],
+    "effects": "None (external)",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "32 algorithms, velocity sensitivity",
+    "dimensions": "1007 × 295 × 110 mm",
+    "weight": "14.5 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {
+      "manual": "https://usa.yamaha.com/products/contents/archive_en/synthesizers/dx7ii/dx7ii_om.html"
+    },
+    "notes": "Improved DX7 with 16-bit DAC, dual/split layering, more patches and optional floppy drive."
   }
 }

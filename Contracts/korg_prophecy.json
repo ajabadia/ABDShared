@@ -124,5 +124,35 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "41"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Korg",
+    "model": "Prophecy",
+    "year": 1995,
+    "type": "Physical Modeling + VA",
+    "synthesis": "MOSS (Physical Modeling, VA, VPM)",
+    "polyphony": 1,
+    "voices": "128 (2 banks × 64)",
+    "oscillators": "Dual MOSS modeling engines + Sub + Noise",
+    "keyboard": "37 keys (velocity, aftertouch, ribbon controller)",
+    "display": "LCD backlit",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm mono out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "Expression pedal"
+    ],
+    "effects": "Distortion, Wah, EQ, Chorus, Flanger, Delay, Reverb",
+    "arpeggiator": "Yes",
+    "sequencer": "No",
+    "modMatrix": "Ribbon controller, Mod Wheel, Aftertouch",
+    "dimensions": "715 × 288 × 92 mm",
+    "weight": "6.1 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "Monophonic MOSS physical modeling synth with ribbon controller."
   }
 }

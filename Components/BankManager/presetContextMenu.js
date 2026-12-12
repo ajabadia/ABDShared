@@ -44,10 +44,10 @@ function promptTextDialog({ title, label, initialValue = '', suggestions = [], s
 
 export function openPresetMenu({
   anchorEl, preset, slotIdx, bank, existingCategories = [],
-  hasExportPreset = false, hasProConvert = false, hasEditPreset = false, hasClipboard = false,
-  hasInspectHex = false, hasInspectParams = false, hasExportMid = false,
+  hasExportPreset = false, hasProConvert = false, hasEditPreset = false, hasDeletePreset = false, hasClipboard = false,
+  hasInspectHex = false, hasInspectParams = false, hasExportMid = false, compareLabel = '',
   L, onExportPreset, onConvertExportSyx, onRename, onSetCategory, onToggleFavorite, onCopy, onPaste,
-  onInspectHex, onInspectParams, onExportMid,
+  onDetails, onDelete, onInspectHex, onInspectParams, onExportMid, onCompare,
 }) {
   const host = anchorEl?.closest?.('dialog') || document.body;
   host.querySelectorAll('.abd-ubm-menu').forEach((n) => n.remove());
@@ -63,16 +63,19 @@ export function openPresetMenu({
       items.push({ id: 'export-classic', label: L.exportSyxClassic });
     }
   }
+  if (onDetails) items.push({ id: 'details', label: L.presetDetailsMenu });
   if (!bank?.isBuiltIn && hasEditPreset) {
     items.push({ id: 'rename', label: L.renamePreset });
     items.push({ id: 'category', label: L.setCategory });
     items.push({ id: 'fav', label: preset?.isFavorite ? L.unfavSlot : L.favSlot });
     items.push({ id: 'copy', label: L.copySlot });
     if (hasClipboard) items.push({ id: 'paste', label: L.pasteSlot });
+    if (hasDeletePreset && onDelete) items.push({ id: 'delete', label: L.deletePresetSlot });
   }
   if (hasInspectParams) items.push({ id: 'inspect-params', label: L.inspectParams });
   if (hasInspectHex) items.push({ id: 'inspect-hex', label: L.inspectHex });
   if (hasExportMid) items.push({ id: 'export-mid', label: L.exportMid });
+  if (typeof onCompare === 'function') items.push({ id: 'compare', label: compareLabel || 'Compare...' });
   if (!items.length) return;
 
   const menu = document.createElement('div');
@@ -98,9 +101,12 @@ export function openPresetMenu({
     else if (act === 'fav') await onToggleFavorite?.();
     else if (act === 'copy') onCopy?.();
     else if (act === 'paste') await onPaste?.();
+    else if (act === 'details') onDetails?.();
+    else if (act === 'delete') await onDelete?.();
     else if (act === 'inspect-params') await onInspectParams?.();
     else if (act === 'inspect-hex') await onInspectHex?.();
     else if (act === 'export-mid') await onExportMid?.();
+    else if (act === 'compare') await onCompare?.();
     else if (act === 'rename') {
       promptTextDialog({
         title: L.renamePreset, label: L.fieldName, initialValue: preset?.name || '',

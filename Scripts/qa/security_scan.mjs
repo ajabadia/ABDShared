@@ -2,6 +2,22 @@
 /**
  * @file security_scan.mjs
  * @brief Auditor estático XSS sobre WebUI JS/TS: detecta interpolaciones dinámicas sin escapar en sinks DOM.
+ *
+ * QUE CUBRE POR DEFECTO: el FUENTE (`WebUI/**`, sin `node_modules` ni `dist`), que
+ * es donde se escribe el fallo y donde la regla puede señalar una linea.
+ *
+ * `--include-dist` mete ademas el bundle compilado (`WebUI/dist`). Ahi se aplica
+ * `auditBundledSource`, que parte por sentencias porque el bundle mete cientos de
+ * miles de caracteres en una linea y las guardas de `auditSource` (una por linea)
+ * darian falsos positivos y falsos negativos a la vez. Lo que el bundle aporta y
+ * el fuente no tiene: el codigo de las DEPENDENCIAS tal como sale empaquetado.
+ *
+ * QUE SE QUEDA FUERA, con o sin la bandera: CSS y HTML (`dist/index.html`, las
+ * hojas), que no son JS y tienen sus propios vectores; el worklet binario
+ * (`.wasm`), que no es texto; y el codigo de `node_modules` que NO llega al
+ * bundle. La regla es heuristica: reconoce los nombres de dato conocidos
+ * (name, title, label, author, bankName, fileName, rawHtml...) en un sumidero,
+ * asi que una interpolacion con un nombre nuevo no la ve nadie.
  */
 
 import fs from 'node:fs';
@@ -44,18 +60,66 @@ export function auditSource(src, extraPatterns = []) {
   return violations;
 }
 
-export function auditFile(filePath, extraPatterns = []) {
-  const src = fs.readFileSync(filePath, 'utf8');
-  return auditSource(src, extraPatterns).map((v) => ({ file: filePath, ...v }));
+/**
+ * El mismo auditor, sobre un fichero MINIFICADO (un bundle).
+ *
+ * POR QUE NO VALE `auditSource` TAL CUAL. Las reglas de arriba miran UNA LINEA y
+ * descartan la linea entera si ve `textContent` o un escapador: en un fuente
+ * formateado eso es una guarda razonable, pero un bundle mete cientos de miles
+ * de caracteres en una sola linea. Ahi "la linea" mezcla el sumidero de un
+ * componente con la guarda de otro, y salen dos errores opuestos: un fallo real
+ * tapado por un `textContent` que esta 90 KB mas alla, y hallazgos falsos porque
+ * el `${...}` que casa esta lejisimos del `innerHTML` que casa. Medido en
+ * `dist/assets/index-*.js`: 4 hallazgos por linea y 0 al partir por sentencias.
+ *
+ * Se parte por `;` y `}` (y no por `,`, para no trocear las listas de
+ * argumentos) y se aplica la MISMA lista de patrones a cada trozo. No se
+ * reporta linea, que en un bundle no significa nada: se reporta el desplazamiento
+ * en caracteres desde el principio del fichero.
+ */
+export function auditBundledSource(src, extraPatterns = []) {
+  const text = String(src ?? '');
+  const violations = [];
+  let offset = 0;
+
+  for (const chunk of text.split(/(?<=[;}])/)) {
+    // La sentencia cortada se queda a medias (`...${u.name` sin el `}` de
+    // cierre), asi que el texto del hallazgo lleva 40 caracteres de contexto:
+    // sin ellos el mensaje parece otra cosa y no se puede buscar en el fuente.
+    const contexto = text.slice(offset, offset + chunk.length + 40).trim();
+
+    for (const v of auditSource(chunk, extraPatterns)) {
+      violations.push({ offset: offset + (v.offset ?? 0), code: v.code, pattern: v.pattern, text: contexto });
+    }
+    offset += chunk.length;
+  }
+
+  return violations;
 }
 
-export function scanDir(dirPath, { extensions = ['.js', '.mjs', '.ts'], extraPatterns = [] } = {}) {
+/** Un fichero es un bundle si alguna linea pasa de 5000 caracteres. */
+export function pareceBundle(src) {
+  return String(src ?? '').split(String.fromCharCode(10)).some((line) => line.length > 5000);
+}
+
+
+export function auditFile(filePath, extraPatterns = []) {
+  const src = fs.readFileSync(filePath, 'utf8');
+  const audit = pareceBundle(src) ? auditBundledSource : auditSource;
+  return audit(src, extraPatterns).map((v) => ({ file: filePath, ...v }));
+}
+
+export function scanDir(dirPath, { extensions = ['.js', '.mjs', '.ts'], extraPatterns = [], includeDist = false } = {}) {
   const findings = [];
   if (!dirPath || !fs.existsSync(dirPath)) return findings;
 
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue;
+      if (entry.name === 'node_modules' || entry.name === '.git') continue;
+      // `dist` es el bundle COMPILADO y no se versiona: por defecto queda fuera
+      // (escanea el fuente, que es donde se escribe el fallo). `--include-dist`
+      // lo mete con `auditBundledSource`, que es lo unico que se puede leer ahi.
+      if (entry.name === 'dist' && !includeDist) continue;
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
       else if (entry.isFile() && extensions.some((ext) => entry.name.endsWith(ext))) {
@@ -72,17 +136,22 @@ if (isMain) {
   const args = process.argv.slice(2);
   let targetDir = process.cwd();
   let jsonMode = false;
+  let includeDist = false;
   for (let i = 0; i < args.length; ++i) {
     if (args[i] === '--dir' && args[i + 1]) targetDir = path.resolve(args[++i]);
     else if (args[i] === '--json') jsonMode = true;
+    else if (args[i] === '--include-dist') includeDist = true;
   }
-  const findings = scanDir(targetDir);
+  const findings = scanDir(targetDir, { includeDist });
   if (jsonMode) {
     console.log(JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2));
   } else if (findings.length > 0) {
-    for (const f of findings) console.error(`${f.file}:${f.line} [${f.code}] ${f.text}`);
+    for (const f of findings) {
+      const donde = f.line != null ? `:${f.line}` : `@${f.offset}`;
+      console.error(`${f.file}${donde} [${f.code}] ${f.text}`);
+    }
   } else {
-    console.log(`security_scan: 0 violations in ${targetDir}`);
+    console.log(`security_scan: 0 violations in ${targetDir}${includeDist ? ' (fuente + dist)' : ''}`);
   }
   process.exitCode = findings.length === 0 ? 0 : 1;
 }

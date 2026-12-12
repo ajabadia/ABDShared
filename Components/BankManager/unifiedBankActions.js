@@ -12,7 +12,7 @@ import {
   exportPresetMid, handleUndoRedoAction, hasPresetParams, openHardwareMidiForView, openHexForPreset,
   openParamsForPreset, openToolsForBank, resolvePresetBytes, runRecordedEdit, runRecordedSwap,
 } from './unifiedBankToolsAction.js';
-
+import { bindBankShortcuts, bindSidebarSplitter, handleComparePresetAction, handleTreeToggle, openCatalogEditorForView, openDetailForPreset, openExportMenuForBank, openSpecsForView, selectBankRow } from './unifiedBankExtraActions.js';
 const PRESET_MIME = 'application/x-abd-preset-slot';
 
 export function bindDragAndDrop(view) {
@@ -68,11 +68,15 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
       hasExportPreset: typeof options.onExportPreset === 'function',
       hasProConvert: typeof options.onConvertExportSyx === 'function',
       hasEditPreset: typeof options.onEditPreset === 'function',
+      hasDeletePreset: typeof options.onDeletePreset === 'function',
       hasClipboard: Boolean(state.copiedSlot), hasInspectHex: Boolean(presetBytes),
-      hasInspectParams: hasPresetParams(view, preset),
-      hasExportMid: Boolean(presetBytes), L,
+      hasInspectParams: hasPresetParams(view, preset, bank), hasExportMid: Boolean(presetBytes),
+      compareLabel: options.locale === 'es' ? (state.compareSlotA ? 'Comparar con A...' : 'Comparar (Marcar A)') : (state.compareSlotA ? 'Compare with A...' : 'Compare (Mark A)'),
+      L,
       onExportPreset: options.onExportPreset,
       onConvertExportSyx: options.onConvertExportSyx,
+      onDetails: () => openDetailForPreset(view, bank, preset, idx),
+      onDelete: () => options.onDeletePreset?.(bank, idx).then(() => view.loadSelectedBankPresets().then(() => view.render())),
       onRename: (name) => name && runRecordedEdit(view, bank, idx, { name: preset?.name || '' }, { name }, `Rename -> ${name}`),
       onSetCategory: (category) => runRecordedEdit(view, bank, idx, { category: preset?.category || '' }, { category }, `Category -> ${category || 'None'}`),
       onToggleFavorite: () => options.onEditPreset?.(bank, idx, { isFavorite: !preset?.isFavorite }),
@@ -81,16 +85,19 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
       onInspectParams: () => openParamsForPreset(view, bank, preset, idx),
       onInspectHex: () => openHexForPreset(view, bank, preset, idx),
       onExportMid: () => exportPresetMid(view, bank, preset, idx),
+      onCompare: () => handleComparePresetAction(view, bank, preset, idx),
     });
     return undefined;
   }
-  if (act === 'open-hw-midi') return openHardwareMidiForView(view);
+  if (act === 'clear-compare') { state.compareSlotA = null; view.render(); return undefined; }
+  if (act === 'open-specs') return openSpecsForView(view); else if (act === 'edit-brand' || act === 'edit-model' || act === 'new-model') return openCatalogEditorForView(view, act);
+  if (act === 'open-hw-midi') return openHardwareMidiForView(view); else if (act === 'toggle-brand' || act === 'toggle-model' || act === 'toggle-sidebar') return handleTreeToggle(view, act, anchorEl);
   if (act === 'undo' || act === 'redo') return handleUndoRedoAction(view, act);
   if (act === 'bank-tools') return openToolsForBank(view, findBank());
   if (act === 'send-bank') { const b = findBank(); if (b) return target ? options.onLoadBank?.(b, target) : options.onLoadBank?.(b); return undefined; }
   if (act === 'send-hw') { const b = findBank(); if (b) return target ? options.onSendToHardware?.(b, target) : options.onSendToHardware?.(b); return undefined; }
   if (act === 'fetch-hw') return target ? options.onFetchFromHardware?.(target) : options.onFetchFromHardware?.();
-  if (act === 'export-bank') { const b = findBank(); if (b) return options.onExportBank?.(b, state.presets); return undefined; }
+  if (act === 'export-bank') return openExportMenuForBank(view, findBank(), anchorEl);
   if (act === 'new-bank') return handleNewBankAction(view, target);
   if (act === 'delete-bank' && rel) {
     const b = findBank();
@@ -125,20 +132,20 @@ export async function dispatchUnifiedBankAction(view, act, rel, presetIdx, ancho
   if (act === 'props' && rel) {
     const bank = findBank();
     if (bank && !bank.isBuiltIn) openBankPropertiesModal({
-      bank, models: options.models || [], lockModel: Boolean(options.lockModel),
+      bank, models: options.models || [], lockModel: Boolean(options.lockModel), existingBanks: state.banks,
       libraries: Array.from(new Set(state.banks.map((x) => x.libraryName).filter(Boolean))),
       recentTags: Array.from(new Set(state.banks.flatMap((x) => x.tags || []))),
       locale: options.locale, encodeCover: options.encodeCover,
-      onSave: (payload, tgt) => options.onSaveProperties?.(payload, tgt),
+      onSave: (payload, tgt) => options.onSaveProperties?.(payload, tgt), onDownloadSource: options.onDownloadBankSource ? (fn, tgt) => options.onDownloadBankSource(tgt, fn) : null, onRestoreOriginal: options.onRestoreBankOriginal ? (tgt) => options.onRestoreBankOriginal(tgt) : null,
     });
     return undefined;
   }
   if (act === 'open-unclassified') return openUnclassifiedTrayModal({ items: state.unclassified, models: options.models || [], locale: options.locale, onClassify: (item, meta) => options.onClassifyUnclassified?.(item, meta) });
   if (act === 'toggle-all-models') { state.showAllModels = !state.showAllModels; view.render(); return undefined; }
   if (act === 'open-settings') return (options.onOpenSettings || options.onPickFolder)?.();
+  if (act === 'open-backup') return options.onOpenBackup?.();
   if (act === 'refresh') { await options.onRefresh?.(); return view.refreshHardwareStatus(); }
-  if (act === 'pick-folder') return options.onPickFolder?.();
-  if (act === 'import') return options.onImport?.();
+  if (act === 'pick-folder') return options.onPickFolder?.(); else if (act === 'import') return options.onImport?.();
   if (act === 'save') return target ? options.onSaveBank?.(target) : options.onSaveBank?.();
   if (act === 'organize') return options.onOrganize?.(state.banks.filter((b) => b.outOfPlace));
   return undefined;
@@ -153,9 +160,9 @@ export function bindUnifiedBankEvents(view) {
     options.onToolbarChange?.(e.target, el);
   });
   el.addEventListener('input', (e) => {
-    if (e.target.matches?.('[data-el="search"]')) { state.searchQuery = e.target.value; view.render(); }
+    if (e.target.matches?.('[data-el="search"]')) { state.searchQuery = e.target.value; view.render(); } else if (e.target.matches?.('[data-el="preset-search"]')) { state.presetSearchQuery = e.target.value; view.render(); }
   });
-  bindDragAndDrop(view);
+  bindDragAndDrop(view); bindSidebarSplitter(view); view._cleanupShortcuts = bindBankShortcuts(view);
   el.addEventListener('dblclick', (e) => {
     const presetRow = e.target.closest?.('.abd-ubm-preset-row');
     if (presetRow) { view.triggerLoadPreset(Number(presetRow.dataset.presetIdx)); return; }
@@ -171,7 +178,7 @@ export function bindUnifiedBankEvents(view) {
     const brandBtn = e.target.closest?.('[data-brand]');
     if (brandBtn) { state.activeBrand = brandBtn.dataset.brand; state.activeModel = 'all'; if (options.useTreeView) state.selectedBankRel = ''; view.render(); return; }
     const modelBtn = e.target.closest?.('[data-model-filter]');
-    if (modelBtn) { state.activeModel = state.activeModel === modelBtn.dataset.modelFilter ? 'all' : modelBtn.dataset.modelFilter; if (options.useTreeView) state.selectedBankRel = ''; view.render(); return; }
+    if (modelBtn) { state.activeModel = state.activeModel === modelBtn.dataset.modelFilter ? 'all' : modelBtn.dataset.modelFilter; if (state.activeModel !== 'all' && modelBtn.dataset.modelBrand) state.activeBrand = modelBtn.dataset.modelBrand; if (options.useTreeView) state.selectedBankRel = ''; view.render(); return; }
     const modelCard = e.target.closest?.('.abd-ubm-model-card');
     if (modelCard) { state.activeModel = modelCard.dataset.modelCard; state.selectedBankRel = ''; view.render(); return; }
     const originBtn = e.target.closest?.('[data-origin]');
@@ -187,9 +194,6 @@ export function bindUnifiedBankEvents(view) {
     const capBtn = e.target.closest?.('[data-cap]');
     if (capBtn) { options.onCapabilityAction?.(capBtn.dataset.cap); return; }
     const bankRow = e.target.closest?.('.abd-ubm-bank-row, .abd-ubm-bank-card');
-    if (bankRow && bankRow.dataset.rel !== state.selectedBankRel) {
-      state.selectedBankRel = bankRow.dataset.rel; state.activeCategory = 'all'; state.favPresetsOnly = false; state.confirmDeleteRel = '';
-      await view.loadSelectedBankPresets(); view.render();
-    }
+    if (bankRow && bankRow.dataset.rel !== state.selectedBankRel) await selectBankRow(view, bankRow.dataset.rel);
   });
 }

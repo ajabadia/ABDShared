@@ -15,7 +15,11 @@ import {
 } from '../ModelContract';
 import {
   casioChecksum, encodeNibble, decodeNibble, splitSysexMessages
-} from '../SysEx/codec';
+} from '../SysEx/codec.ts';
+import cz101Profile from '../../../../Contracts/casio_cz101.json' with { type: 'json' };
+import cz1000Profile from '../../../../Contracts/casio_cz1000.json' with { type: 'json' };
+import cz5000Profile from '../../../../Contracts/casio_cz5000.json' with { type: 'json' };
+import cz1Profile from '../../../../Contracts/casio_cz1.json' with { type: 'json' };
 
 const BANK_CAPACITY = 16;
 const BANKS_COUNT = 1;
@@ -78,6 +82,7 @@ const casioCzContract: ModelContract = {
   manufacturer: 'Casio',
   icon: 'casio-logo.svg',
   thumbnail: 'casio-cz101.webp',
+  hardwareSpecs: cz101Profile.hardwareSpecs,
 
   bankCapacity: BANK_CAPACITY,
   banksCount: BANKS_COUNT,
@@ -239,6 +244,7 @@ export const casioCz1000Contract: ModelContract = {
   compatibleModels: ['casio-cz101', 'casio-cz5000', 'casio-cz1'],
   displayName: 'Casio CZ-1000',
   thumbnail: 'casio-cz1000.webp',
+  hardwareSpecs: cz1000Profile.hardwareSpecs,
   legacySysEx: { ...casioCzContract.legacySysEx!, modelIdByte: 0x13 }
 };
 
@@ -248,6 +254,7 @@ export const casioCz5000Contract: ModelContract = {
   compatibleModels: ['casio-cz101', 'casio-cz1000', 'casio-cz1'],
   displayName: 'Casio CZ-5000',
   thumbnail: 'casio-cz5000.webp',
+  hardwareSpecs: cz5000Profile.hardwareSpecs,
   bankCapacity: 32,
   banksCount: 2,
   legacySysEx: { ...casioCzContract.legacySysEx!, modelIdByte: 0x14 }
@@ -259,6 +266,7 @@ export const casioCz1Contract: ModelContract = {
   compatibleModels: ['casio-cz101', 'casio-cz1000', 'casio-cz5000'],
   displayName: 'Casio CZ-1',
   thumbnail: 'casio-cz1.webp',
+  hardwareSpecs: cz1Profile.hardwareSpecs,
   bankCapacity: 64,
   banksCount: 4,
   patchDataSize: 288,

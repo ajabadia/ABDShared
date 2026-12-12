@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "2.0",
+  "id": "abd_modular",
+  "aliases": ["abd-modular", "abdaxmodular", "abdmodular"],
+  "displayName": "ABDModular",
+  "description": "ABDSynths Virtual Eurorack / Axoloti-Ksoloti Modular Synthesizer. Stores full rack topology, modules, cables and macro mappings in native .abdbank / .abdmodbank / .abdmod packages.",
+  "deviceType": "VIRTUAL_MODULAR",
+  "category": "Modular Synthesizer",
+  "brand": "ABDSynths",
+  "brandLogo": "",
+  "modelImage": "",
+  "isSoftsynth": true,
+  "hardwareSpecs": {
+    "manufacturer": "ABDSynths",
+    "model": "ABDModular (ABDAXModular)",
+    "year": 2026,
+    "type": "Virtual Eurorack Modular",
+    "synthesis": "Modular DSP Graph + Axoloti / Ksoloti Portable Firmware",
+    "polyphony": "Selectable (1-8 voices)",
+    "midi": "WebMIDI / AudioWorklet / Native Host",
+    "notes": "Native patch format (.abdmod / .abdmodbank / .abdbank) storing rack modules, DSP parameters, patch cables and macro assignments."
+  },
+  "bankManagement": {
+    "bankCapacity": 128,
+    "banksCount": 1,
+    "programsPerBank": 128,
+    "patchDataSize": 1024,
+    "patchNameMaxLength": 48,
+    "categories": ["Bass", "Lead", "Pad", "Keys", "Perc", "Modular", "FX", "Uncategorized"],
+    "defaultCategory": "Modular",
+    "addressingFormat": "NUMBER",
+    "compatibleModels": ["abd-modular"]
+  }
+}

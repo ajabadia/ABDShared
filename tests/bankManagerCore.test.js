@@ -6,17 +6,27 @@ import {
   byteCount,
   computeBankStats,
   createUndoHistory,
+  decodeContractParameters,
   encodeSysexToSmf,
+  executeHardwareBankFetch,
+  executeHardwareBankSend,
+  extractHardwareTargetsForModel,
+  extractSysexFromSmf,
   findBankDuplicates,
   findCrossBankDuplicates,
+  hasContractParameterSchema,
   hexDump,
   parseNamesCsv,
   patchesToCsv,
+  planBankFetch,
   planBankTransfer,
   spacedHex,
+  summarizeBankFetch,
 } from '../Code/BankManager/Core/index.js';
 import behringerDm12Contract from '../Code/BankManager/Contracts/Models/behringer-dm12.ts';
 import korgMs2000Contract from '../Code/BankManager/Contracts/Models/korg-ms2000.ts';
+import { allModelContracts } from '../Code/BankManager/Contracts/Models/index.ts';
+import { createContractSysexDetector } from '../Components/BankManager/contractBankHelper.js';
 
 describe('@abdsynths/shared/bank-manager-core', () => {
   it('createUndoHistory records, undoes, redoes and clears steps cleanly', async () => {
@@ -147,5 +157,97 @@ describe('@abdsynths/shared/bank-manager-core', () => {
     const mg = planBankTransfer({ sourcePresets: src, targetPresets: tgt, mode: 'merge', targetOffset: 0, capacity: 4 });
     expect(mg.skipped).toBe(1);
     expect(mg.targetUpdates.map((u) => [u.slotIdx, u.nextPreset.name])).toEqual([[1, 'Bass 1'], [2, 'Pad 1']]);
+  });
+
+  it('extractSysexFromSmf decodes .mid SysEx frames and detects Access Virus B/C dumps', () => {
+    const virusMsg = new Uint8Array([0xf0, 0x00, 0x20, 0x33, 0x01, 0x00, 0x10, 0x00, 0x00, 0x40, 0xf7]);
+    const smf = encodeSysexToSmf([virusMsg]);
+    const frames = extractSysexFromSmf(smf);
+    expect(frames).toHaveLength(1);
+    expect(frames[0]).toEqual(virusMsg);
+
+    const detector = createContractSysexDetector(allModelContracts);
+    expect(detector(smf)).toEqual({ modelId: 'access-virus-b', confidence: 'high' });
+  });
+
+  it('decodeContractParameters translates DeepMind 12, Access Virus B, Pro-800 and DX7 VMEM bytes', () => {
+    expect(hasContractParameterSchema('behringer-deepmind12')).toBe(true);
+    expect(hasContractParameterSchema('access-virus-b')).toBe(true);
+    expect(hasContractParameterSchema('behringer-pro800')).toBe(true);
+    expect(hasContractParameterSchema('yamaha-dx7')).toBe(true);
+    expect(hasContractParameterSchema('unknown-model')).toBe(false);
+
+    const dmBytes = new Uint8Array(242);
+    dmBytes[0] = 128;
+    const dmRows = decodeContractParameters('behringer-deepmind12', dmBytes);
+    const lfo1 = dmRows.find((r) => r.id === 'lfo1_rate');
+    expect(lfo1).toBeTruthy();
+    expect(lfo1.displayValue).toContain('Hz');
+    expect(lfo1.wireHint).toBe('CC 16');
+
+    const virusFrame = new Uint8Array(267);
+    virusFrame.set([0xf0, 0x00, 0x20, 0x33, 0x01, 0x10, 0x10, 0x00, 0x00]);
+    virusFrame[9 + 40] = 110;
+    virusFrame[266] = 0xf7;
+    const virusRows = decodeContractParameters('access-virus-b', virusFrame);
+    const cutoff = virusRows.find((r) => r.id === 'cutoff1');
+    expect(cutoff).toMatchObject({ value: 110, displayValue: '110', wireHint: 'CC 40' });
+
+    const proBytes = new Uint8Array(175);
+    proBytes[4] = 111;
+    proBytes[64] = 3; // LFO Shape = Sin
+    proBytes.set(Array.from('PRO LEAD', (c) => c.charCodeAt(0)), 150);
+    const proRows = decodeContractParameters('behringer-pro800', proBytes);
+    expect(proRows.find((r) => r.id === 'lfo-shape')?.displayValue).toBe('Sin');
+    expect(proRows.find((r) => r.id === 'patch-name')?.value).toBe('PRO LEAD');
+
+    const dxVmem = new Uint8Array(128);
+    dxVmem[(6 - 1) * 17 + 14] = 99; // OP1 Output Level
+    dxVmem[110] = 15; // Algorithm 16
+    dxVmem.set(Array.from('E.PIANO 1 ', (c) => c.charCodeAt(0)), 118);
+    const dxRows = decodeContractParameters('yamaha-dx7', dxVmem);
+    expect(dxRows.find((r) => r.id === 'algorithm')?.displayValue).toBe('16 / 32');
+    expect(dxRows.find((r) => r.id === 'op1_level')?.value).toBe(99);
+    expect(dxRows.find((r) => r.id === 'voice_name')?.value).toBe('E.PIANO 1');
+  });
+
+  it('executeHardwareBankSend & executeHardwareBankFetch stream SysEx dumps with contract targeting', async () => {
+    expect(planBankFetch({ contract: behringerDm12Contract })).toEqual({ mode: 'bulk', count: 1024 });
+    expect(extractHardwareTargetsForModel(behringerDm12Contract, allModelContracts).map((c) => c.modelId)).toContain('behringer-deepmind12d');
+
+    const sent = [];
+    let inputCb = null;
+    const raw1 = new Uint8Array(242); raw1[0] = 12;
+    const raw2 = new Uint8Array(242); raw2[0] = 34;
+    const mockService = {
+      onMidiInput: (cb) => { inputCb = cb; return () => { inputCb = null; }; },
+      sendRaw: (_portIdx, bytes) => {
+        sent.push(bytes);
+        // Reply automatically when a dump request arrives
+        if (bytes[6] === 0x01 || bytes[5] === 0x01 || bytes[6] === 0x02) {
+          queueMicrotask(() => {
+            inputCb?.(1, behringerDm12Contract.buildPatchSysEx(raw1, 0, 1));
+            inputCb?.(1, behringerDm12Contract.buildPatchSysEx(raw2, 1, 1));
+          });
+        }
+        return true;
+      },
+    };
+
+    const sendRes = await executeHardwareBankSend({
+      service: mockService, outPortIdx: 1, contract: behringerDm12Contract, slotOffset: 128, delayMs: 0,
+      presets: [{ index: 0, name: 'S1', rawData: raw1 }, { index: 1, name: 'S2', rawData: raw2 }],
+    });
+    expect(sendRes).toEqual({ sent: 2, total: 2, cancelled: false });
+    expect(behringerDm12Contract.parsePatchSysEx(sent[0])?.slot).toBe(128);
+    expect(behringerDm12Contract.parsePatchSysEx(sent[1])?.slot).toBe(129);
+
+    const fetchRes = await executeHardwareBankFetch({
+      service: mockService, outPortIdx: 1, inPortIdx: 1, contract: behringerDm12Contract,
+      count: 2, timeoutMs: 200,
+    });
+    expect(fetchRes.patches).toHaveLength(2);
+    expect(fetchRes.sysexBytes.length).toBeGreaterThan(500);
+    expect(fetchRes.summary.level).toBe('success');
   });
 });

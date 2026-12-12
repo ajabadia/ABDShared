@@ -69,7 +69,7 @@ const HOSTS = [
   {
     project: 'ABDMCS48SE',
     stripSelector: '.keyboard-container',
-    cssFiles: ['ABDMCS48SE/WebUI/src/main.css'],
+    cssFiles: ['ABDMCS48SE/WebUI/src/styles/keyboard.css'],
     stripHeightPx: 155,
   },
   {

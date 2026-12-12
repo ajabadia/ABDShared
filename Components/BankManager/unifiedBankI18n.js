@@ -4,6 +4,7 @@
  */
 
 import { UNIFIED_BANK_TOOLS_LABELS } from './unifiedBankToolsI18n.js';
+import { UNIFIED_BANK_EXTRA_LABELS } from './unifiedBankExtraI18n.js';
 
 export const UNIFIED_BANK_LABELS = {
   en: {
@@ -182,5 +183,5 @@ export const UNIFIED_BANK_LABELS = {
 
 export function getUnifiedBankLabels(locale = 'en') {
   const loc = locale === 'es' ? 'es' : 'en';
-  return { ...UNIFIED_BANK_LABELS[loc], ...UNIFIED_BANK_TOOLS_LABELS[loc] };
+  return { ...UNIFIED_BANK_LABELS[loc], ...UNIFIED_BANK_TOOLS_LABELS[loc], ...UNIFIED_BANK_EXTRA_LABELS[loc] };
 }

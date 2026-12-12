@@ -21,7 +21,8 @@
 import {
   ModelContract, validateModelContract, type ContractFileParse
 } from '../ModelContract';
-import { yamahaChecksum, splitSysexMessages } from '../SysEx/codec';
+import { yamahaChecksum, splitSysexMessages } from '../SysEx/codec.ts';
+import dx7iiProfile from '../../../../Contracts/yamaha_dx7ii.json' with { type: 'json' };
 
 const DX7_PATCH_DATA_SIZE = 128;
 const DX7_PATCH_NAME_MAX_LENGTH = 10;
@@ -404,6 +405,16 @@ const yamahaDx7Contract: ModelContract = {
   manufacturer: 'Yamaha',
   icon: 'yamaha-logo.svg',
   thumbnail: 'yamaha-dx7.webp',
+  hardwareSpecs: {
+    manufacturer: 'Yamaha', model: 'DX7', year: 1983, type: 'FM Digital',
+    synthesis: '6-operator FM (Frequency Modulation)', polyphony: 16, voices: 32,
+    oscillators: '6-operator FM × 32 algorithms', keyboard: '61 keys (aftertouch)', display: 'LCD 16×2 characters',
+    midi: 'In / Out / Thru', audio: '2× mono out (L/R)', connections: ['MIDI In/Out/Thru', 'Phones', 'Foot Control', 'Audio Out L/R'],
+    effects: 'None (external)', arpeggiator: 'No', sequencer: 'No', modMatrix: '32 algorithms, feedback routing',
+    dimensions: '1007 × 295 × 110 mm', weight: '14.5 kg', power: 'Internal PSU',
+    links: { manual: 'https://usa.yamaha.com/products/contents/archive_en/synthesizers/dx7/dx7_om.html' },
+    notes: 'First commercially successful digital synthesizer. Defined the sound of the 80s.',
+  },
 
   bankCapacity: 32,
   banksCount: 1,
@@ -621,6 +632,7 @@ export const yamahaDx7iiContract: ModelContract = {
   modelId: 'yamaha-dx7ii',
   displayName: 'Yamaha DX7II',
   thumbnail: 'yamaha-dx7.webp',
+  hardwareSpecs: dx7iiProfile.hardwareSpecs,
   sysexModelId: { offset: 3, values: [0x01] },
   midiDetection: { portPattern: /dx.?7ii|dx7.?ii/i, displayName: 'DX7II' },
   parameterSchemaKey: 'yamaha-dx7ii',

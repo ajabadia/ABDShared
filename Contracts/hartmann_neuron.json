@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hartmann_neuron",
+  "aliases": [
+    "neuron",
+    "neuron_vs",
+    "abd_neuron",
+    "abdneural"
+  ],
+  "displayName": "Hartmann Neuron / NeuronVS",
+  "description": "German virtual analog / resynthesis synthesizer with 2 Resynators per voice and Silver rack effects. 445 parameters via NRPN.",
+  "deviceType": "AUTOMATED_NRPN",
+  "isSoftsynth": true,
+  "brand": "Hartmann",
+  "brandLogo": "brands/hartmann-logo.svg",
+  "modelImage": "models/hartmann_neuron.webp",
+  "midiIdentification": {
+    "manufacturer": "Hartmann",
+    "manufacturerIdHex": "00 20 7F",
+    "model": "Neuron / NeuronVS",
+    "modelIdHex": "00",
+    "familyIdHex": "00",
+    "portNameMatches": [
+      "Hartmann",
+      "Neuron",
+      "NeuronVS",
+      "ABDAxionikVS"
+    ]
+  },
+  "lifecycle": {
+    "preSessionSetup": [
+      {
+        "description": "Initialize Neuron to default patch",
+        "method": "MANUAL_PROMPT",
+        "settlingDelayMs": 500
+      }
+    ],
+    "postSessionTeardown": [
+      {
+        "description": "Silence active voices",
+        "method": "MIDI_CC",
+        "channel": 1,
+        "cc": 123,
+        "normalizedValue": 0,
+        "settlingDelayMs": 50
+      }
+    ]
+  },
+  "functions": [
+    {
+      "id": "r1_resynator",
+      "name": "Resynator 1",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On + NRPN R1 -> Resynator 1",
+        "responseInput": "Main Stereo Out (L/R) -> Audio In 1/2",
+        "notes": "Measure Resynator 1 model selection, volume, and envelope."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "R1ModellIndex",
+          "type": "Knob",
+          "controlMethod": "NRPN",
+          "nrpn": 22,
+          "minVal": 0,
+          "maxVal": 511,
+          "defaultVal": 511,
+          "unit": "model index",
+          "semanticRole": "Osc1Waveform"
+        },
+        {
+          "index": 2,
+          "name": "R1Volume",
+          "type": "Knob",
+          "controlMethod": "NRPN",
+          "nrpn": 27,
+          "minVal": 0,
+          "maxVal": 127,
+          "defaultVal": 100,
+          "unit": "0-127",
+          "semanticRole": "ZoneGainDb"
+        },
+        {
+          "index": 3,
+          "name": "R1Octave",
+          "type": "RotarySwitch",
+          "controlMethod": "NRPN",
+          "nrpn": 33,
+          "minVal": 0,
+          "maxVal": 3,
+          "defaultVal": 2,
+          "unit": "octave",
+          "options": [
+            "-1",
+            "0",
+            "+1",
+            "+2"
+          ],
+          "semanticRole": "Osc1Octave"
+        }
+      ]
+    },
+    {
+      "id": "r2_resynator",
+      "name": "Resynator 2",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On + NRPN R2 -> Resynator 2",
+        "responseInput": "Main Stereo Out (L/R) -> Audio In 1/2",
+        "notes": "Measure Resynator 2 model selection and volume."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "R2ModellIndex",
+          "type": "Knob",
+          "controlMethod": "NRPN",
+          "nrpn": 102,
+          "minVal": 0,
+          "maxVal": 511,
+          "defaultVal": 511,
+          "unit": "model index",
+          "semanticRole": "Osc2Waveform"
+        },
+        {
+          "index": 2,
+          "name": "R2Volume",
+          "type": "Knob",
+          "controlMethod": "NRPN",
+          "nrpn": 127,
+          "minVal": 0,
+          "maxVal": 127,
+          "defaultVal": 100,
+          "unit": "0-127",
+          "semanticRole": "ZoneGainDb"
+        }
+      ]
+    },
+    {
+      "id": "silver_rack",
+      "name": "Silver Rack",
+      "blockType": "AmplitudeGain",
+      "suggestedStimulus": "IMPULSE",
+      "captureMode": "ADAPTIVE_ENVELOPE",
+      "defaultBurstDurationSec": 1,
+      "maxTimeoutSec": 5,
+      "routingGuide": {
+        "stimulusOutput": "Impulse / note short -> Silver Rack FX chain",
+        "responseInput": "Main Stereo Out (L/R) -> Audio In 1/2",
+        "notes": "Measure Silver rack reverb, delay, chorus tails."
+      },
+      "controls": [
+        {
+          "index": 1,
+          "name": "SilverVolume",
+          "type": "Knob",
+          "controlMethod": "NRPN",
+          "nrpn": 200,
+          "minVal": 0,
+          "maxVal": 127,
+          "defaultVal": 100,
+          "unit": "0-127",
+          "semanticRole": "PartReverbSend"
+        }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 128,
+    "banksCount": 1,
+    "programsPerBank": 128,
+    "patchDataSize": 512,
+    "patchNameMaxLength": 16,
+    "categories": [
+      "Lead",
+      "Bass",
+      "Pad",
+      "Pluck",
+      "Acid",
+      "SFX",
+      "Vocoder",
+      "Init"
+    ],
+    "defaultCategory": "Init",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": [],
+    "sysexProtocol": {
+      "manufacturerIdHex": "00 20 7F",
+      "modelIdByteHex": "00",
+      "dumpCommandHex": "10",
+      "requestCommandHex": "30",
+      "checksumAlgorithm": "SUM_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 20,
+      "dumpTimeoutMs": 3000,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10"
+    }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Hartmann",
+    "model": "Neuron / NeuronVS",
+    "year": 2001,
+    "type": "Virtual Analog / Resynthesis",
+    "synthesis": "Resynthesis (ANA - Analyse and Resynthesis)",
+    "polyphony": 32,
+    "voices": "32 (NeuronVS) / 16 (Neuron)",
+    "oscillators": "2 Resynators per voice (Resynator 1, Resynator 2)",
+    "keyboard": "61 keys (Neuron) / 76 keys (NeuronVS)",
+    "display": "LCD",
+    "midi": "In / Out / Thru",
+    "audio": "Stereo Out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "2 Audio Outs",
+      "Headphones",
+      "Sustain Pedal"
+    ],
+    "effects": "Reverb, Delay, Chorus, EQ, Distortion",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "Free controllers",
+    "dimensions": "960 × 360 × 160 mm",
+    "weight": "14 kg",
+    "power": "Internal PSU",
+    "firmware": "OS 2.x (NeuronVS)",
+    "links": {
+      "manual": "https://www.hartmannmusic.com"
+    },
+    "notes": "German virtual analog / resynthesis synth with 2 Resynators per voice and Silver rack effects. 445 parameters via NRPN."
+  }
+}

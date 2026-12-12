@@ -75,6 +75,9 @@ public:
     void setPhaseNorm(float norm) noexcept { phase_ = std::clamp(norm, 0.0f, 1.0f); }
     void setWaveNorm(float norm) noexcept { wave_ = std::clamp(norm, 0.0f, 1.0f); }
     void setSpreadNorm(float norm) noexcept { spread_ = std::clamp(norm, 0.0f, 1.0f); }
+    // Coeficiente de realimentacion directo (el 0.2 por defecto es del slot
+    // generico). Un slot con su propia ley de byte lo fija aqui.
+    void setFeedback(float coeff) noexcept { feedback_ = std::clamp(coeff, -0.95f, 0.95f); }
 
     void process(const float* inL, const float* inR,
                  float* outL, float* outR,

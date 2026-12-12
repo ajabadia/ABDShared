@@ -25,7 +25,7 @@
  */
 
 import { ModelContract, validateModelContract, type ContractFileParse } from '../ModelContract';
-import { pack7to8NoPad, unpack7to8NoPad, splitSysexMessages } from '../SysEx/codec';
+import { pack7to8NoPad, unpack7to8NoPad, splitSysexMessages } from '../SysEx/codec.ts';
 
 const PRO800_BANK_CAPACITY = 400;
 const PRO800_BANKS_COUNT = 4;
@@ -94,6 +94,16 @@ const behringerPro800Contract: ModelContract = {
   manufacturer: 'Behringer',
   icon: 'behringer-logo.svg',
   thumbnail: 'behringer-pro800.webp',
+  hardwareSpecs: {
+    manufacturer: 'Behringer', model: 'Pro-800', year: 2022, type: 'Analog Polyphonic',
+    synthesis: 'Dual VCO per voice, analog', polyphony: 8, voices: '400 (100 per bank × 4 banks)',
+    oscillators: '2 VCO per voice (saw, square, triangle, noise)', keyboard: 'None (Eurorack / desktop module)', display: 'LED / OLED',
+    midi: 'In / Out + USB MIDI', audio: '6.3mm mono out + Headphones', connections: ['MIDI In/Out', 'USB', 'Audio Out', 'Headphones', 'Filter CV / Sync'],
+    effects: 'None', arpeggiator: 'Yes', sequencer: 'Yes (polyphonic 2-track)', modMatrix: 'Poly-Mod routing per voice',
+    dimensions: '424 × 136 × 97 mm', weight: '1.6 kg', power: 'External PSU (12V DC)', firmware: 'v1.4.4+',
+    links: { manual: 'https://www.behringer.com/product.html?modelCode=0722-ABQ', website: 'https://www.behringer.com/product.html?modelCode=0722-ABQ' },
+    notes: '8-voice analog polysynth inspired by the Sequential Prophet-600 with GliGli enhancements.',
+  },
 
   bankCapacity: PRO800_BANK_CAPACITY,
   banksCount: PRO800_BANKS_COUNT,

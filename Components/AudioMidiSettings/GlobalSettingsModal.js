@@ -52,7 +52,7 @@ export function createGlobalSettingsModal(options = {}) {
     const extraHtml = typeof options.renderExtraSections === 'function' ? String(options.renderExtraSections(state) || '') : '';
 
     shell.body.innerHTML = renderGlobalSettingsBody({
-      state, labels, engineSummary, audioConfig, midi, interactiveInputs, extraHtml,
+      state, labels, engineSummary, audioConfig, midi, interactiveInputs, sections: options.sections || {}, extraHtml,
     });
 
     const dirInput = shell.body.querySelector('#abd-set-workdir');

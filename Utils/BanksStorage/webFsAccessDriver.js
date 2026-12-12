@@ -31,13 +31,13 @@ function base64ToBytes(b64) {
 async function walkDir(dirHandle, prefix, scopeModels, items) {
   for await (const [name, entry] of dirHandle.entries()) {
     const relPath = prefix ? `${prefix}/${name}` : name;
-    if (relPath.startsWith('_meta')) continue;
+    if (relPath.startsWith('_meta') || relPath.startsWith('_originals') || relPath.startsWith('_covers')) continue;
     if (entry.kind === 'directory') {
       if (scopeModels?.length && !prefix && name !== '_inbox' && !scopeModels.includes(name)) continue;
       await walkDir(entry, relPath, scopeModels, items);
       continue;
     }
-    if (name === 'library.json' || name.endsWith('.webp') || name.endsWith('.meta.json') || name.endsWith('.tmp')) continue;
+    if (name === 'library.json' || name === 'brand.json' || name === 'model.json' || name.endsWith('.webp') || name.endsWith('.meta.json') || name.endsWith('.tmp')) continue;
     const file = await entry.getFile();
     const dot = name.lastIndexOf('.');
     items.push({
@@ -108,7 +108,11 @@ export function createWebFsAccessDriver(initialHandle = null) {
       return { ok: true, relPath };
     },
     async moveItem(fromRelPath, toRelPath) {
+      if (String(fromRelPath).toLowerCase() === String(toRelPath).toLowerCase()) {
+        return { ok: true, fromRelPath, toRelPath: fromRelPath };
+      }
       const readRes = await this.readFile(fromRelPath, 'base64');
+      if (!readRes?.ok || readRes.content == null) return { ok: false, error: readRes?.error || 'Source not found' };
       await this.writeFileAtomic(toRelPath, readRes.content, 'base64');
       await this.deleteItem(fromRelPath);
       return { ok: true, fromRelPath, toRelPath };

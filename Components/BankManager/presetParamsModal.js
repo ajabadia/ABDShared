@@ -22,6 +22,7 @@ function collectParamRows(preset, bytes, parameterSchema, canEdit) {
         section: String(r.section || 'SysEx'),
         value: r.value,
         displayValue: String(r.displayValue ?? r.value ?? ''),
+        wireHint: r.wireHint ? String(r.wireHint) : '',
         options: Array.isArray(r.options) ? r.options : null,
         editable: Boolean(canEdit && r.editable),
       });
@@ -80,7 +81,9 @@ export function openPresetParamsModal({
         const valHtml = r.editable
           ? `<input type="text" class="abd-ubm-input" data-psrc="${r.source}" data-pid="${escAttr(r.id)}" value="${escAttr(String(cur ?? ''))}" />`
           : `<span class="abd-ubm-tag">${escHtml(String(cur ?? ''))}</span>`;
-        return `<div class="abd-ubm-preset-row"><span class="abd-ds-name" title="${escAttr(r.name)}">${escHtml(r.name)}</span>${valHtml}</div>`;
+        const wireHtml = r.wireHint ? ` <small class="abd-ubm-card-sub">(${escHtml(r.wireHint)})</small>` : '';
+        const titleTxt = r.wireHint ? `${r.name} (${r.wireHint})` : r.name;
+        return `<div class="abd-ubm-preset-row"><span class="abd-ds-name" title="${escAttr(titleTxt)}">${escHtml(r.name)}${wireHtml}</span>${valHtml}</div>`;
       }).join('');
       return `<div class="abd-ubm-field" style="margin-bottom:8px"><strong>${escHtml(sec)} (${items.length})</strong><div class="abd-ubm-stats-grid">${cells}</div></div>`;
     }).join('');

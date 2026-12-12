@@ -106,20 +106,26 @@ export function renderGlobalSettingsBody({
   audioConfig,
   midi,
   interactiveInputs,
+  sections = {},
   extraHtml = '',
 }) {
+  const showWorkingDir = sections.workingDir !== false;
+  const showBanksRoot = sections.banksRoot !== false;
+  const showAppearance = sections.appearance !== false;
+  const showDspEngine = sections.dspEngine !== false;
+  const showMidi = sections.midi !== false;
   const themeOpts = THEME_FAMILIES.map(
     (f) => `<option value="${escAttr(f.family)}"${state.themeFamily === f.family ? ' selected' : ''}>${escHtml(f.label)}</option>`
   ).join('');
-  return `
-    <div class="abd-settings-grid">
+  const workDirHtml = showWorkingDir ? `
       <div class="abd-settings-field abd-settings-field--full">
         <label class="abd-settings-label" for="abd-set-workdir">${escHtml(labels.workDirLabel)}</label>
         <div class="abd-settings-row">
           <input type="text" class="abd-settings-input" id="abd-set-workdir" value="${escAttr(state.workingDirectory)}" placeholder="${escAttr(labels.workDirPlaceholder)}" />
           <button type="button" class="abd-kit-btn" id="abd-btn-browse">${escHtml(labels.browseBtn)}</button>
         </div>
-      </div>
+      </div>` : '';
+  const banksRootHtml = showBanksRoot ? `
       <div class="abd-settings-field abd-settings-field--full">
         <label class="abd-settings-label" for="abd-set-banks-root">${escHtml(labels.banksRootLabel)}</label>
         <div class="abd-settings-row">
@@ -127,7 +133,8 @@ export function renderGlobalSettingsBody({
           <button type="button" class="abd-kit-btn" id="abd-btn-pick-banks-root">${escHtml(labels.banksRootPickBtn)}</button>
         </div>
         <p class="abd-midi-empty" id="abd-banks-root-notice" ${state.banksRootChanged ? '' : 'hidden'}>${escHtml(labels.banksRootChangedNote)}</p>
-      </div>
+      </div>` : '';
+  const appearanceHtml = showAppearance ? `
       <label class="abd-settings-field">
         <span class="abd-settings-label">${escHtml(labels.localeLabel)}</span>
         <select class="abd-settings-select" id="abd-set-locale">
@@ -145,12 +152,14 @@ export function renderGlobalSettingsBody({
       <label class="abd-settings-field abd-settings-field--full">
         <span class="abd-settings-label">${escHtml(labels.themeLabel)}</span>
         <select class="abd-settings-select" id="abd-set-theme">${themeOpts}</select>
-      </label>
+      </label>` : '';
+  const engineHtml = showDspEngine ? `
       <div class="abd-settings-field abd-settings-field--full">
         <span class="abd-settings-label">${escHtml(labels.engineLabel)}</span>
         <div class="abd-settings-pill">${escHtml(engineSummary)}</div>
       </div>
-      ${renderAudioSelectorsHtml(audioConfig, labels)}
+      ${renderAudioSelectorsHtml(audioConfig, labels)}` : '';
+  const midiHtml = showMidi ? `
       <div class="abd-settings-field abd-settings-field--full">
         <div class="abd-settings-row">
           <span class="abd-settings-label">${escHtml(labels.midiSection)}</span>
@@ -160,8 +169,6 @@ export function renderGlobalSettingsBody({
           ${renderMidiCol(midi.inputs, labels.midiInputs, labels, interactiveInputs)}
           ${renderMidiCol(midi.outputs, labels.midiOutputs, labels, false)}
         </div>
-      </div>
-      ${extraHtml}
-    </div>
-  `;
+      </div>` : '';
+  return `<div class="abd-settings-grid">${workDirHtml}${banksRootHtml}${appearanceHtml}${engineHtml}${midiHtml}${extraHtml}</div>`;
 }

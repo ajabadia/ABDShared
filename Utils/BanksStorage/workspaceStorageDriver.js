@@ -39,6 +39,7 @@ export function createWorkspaceStorageDriver(options = {}) {
   return {
     get kind() { return active.kind; },
     get supportsNativeFs() { return active.supportsNativeFs; },
+    getHandle() { return active.getHandle?.() || null; },
     async getConfig() { await ensureActive(false); return active.getConfig(); },
     async reconnectPersistedDir() {
       await ensureActive(true);

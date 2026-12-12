@@ -109,4 +109,19 @@ describe('GlobalSettingsModal — Audio Output Device, Sample Rate & Buffer Size
     expect(onBanksRootChange).toHaveBeenCalledWith('D:/Studio/ABDBanks');
     modal.destroy();
   });
+
+  it('hides duplicated sections when options.sections disables them', () => {
+    const modal = createGlobalSettingsModal({
+      sections: { workingDir: false, banksRoot: true, appearance: false, dspEngine: false, midi: false },
+      initialState: { banksRootDir: 'D:/Studio/WORKING FOLDER' },
+    });
+    modal.open();
+    const dlg = modal.getDialogShell().dialog;
+    expect(dlg.querySelector('#abd-set-banks-root')).toBeTruthy();
+    expect(dlg.querySelector('#abd-set-workdir')).toBeNull();
+    expect(dlg.querySelector('#abd-set-locale')).toBeNull();
+    expect(dlg.querySelector('#abd-set-theme')).toBeNull();
+    expect(dlg.querySelector('#abd-btn-refresh-midi')).toBeNull();
+    modal.destroy();
+  });
 });

@@ -1,11 +1,13 @@
 /**
  * @file bankPropertiesModal.js
- * @brief Modal visual "Propiedades del Banco / Librería" sobre WebFrame v2 (tags[] + cover.webp, cero JSON manual).
+ * @brief Modal visual "Ficha / Propiedades del Banco" (datos completos + tags[] + cover.webp).
  */
 
 import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import { escAttr, escHtml } from '../../Utils/escape.js';
 import { getUnifiedBankLabels } from './unifiedBankI18n.js';
+import { renderBankPropertiesFormHtml } from './bankPropertiesTemplate.js';
+import { collectExistingCovers, renderExistingCoversGalleryHtml } from './existingCoversGallery.js';
 
 function readImageAsDataUrl(file, encodeCover) {
   if (typeof encodeCover === 'function') return encodeCover(file);
@@ -22,20 +24,24 @@ export function openBankPropertiesModal({
   models = [],
   libraries = [],
   recentTags = [],
+  existingBanks = [],
   lockModel = false,
   locale = 'en',
   encodeCover = null,
   onSave = null,
+  onDownloadSource = null,
+  onRestoreOriginal = null,
 } = {}) {
   const L = getUnifiedBankLabels(locale);
   let tags = Array.isArray(bank.tags) ? [...bank.tags] : [];
   let coverDataUrl = bank.coverDataUrl || '';
+  const existingCovers = collectExistingCovers(existingBanks, bank);
 
   const dlg = createModalDialog({
     id: 'abd-bank-properties-modal',
     badge: L.badge,
     title: L.propsTitle,
-    size: 'md',
+    size: 'lg',
     mode: 'modal',
     closedby: 'any',
     closeLabel: L.close,
@@ -62,63 +68,23 @@ export function openBankPropertiesModal({
     }
   };
 
-  const modelOpts = (models.length ? models : [{ id: bank.modelId || 'generic', name: bank.modelId || 'Generic' }])
-    .map((m) => `<option value="${escAttr(m.id)}"${m.id === bank.modelId ? ' selected' : ''}>${escHtml(m.name || m.id)}</option>`)
-    .join('');
-  const originList = ['official', 'commercial', 'community', 'user', 'tapes'];
-  const originOpts = originList.map((o) =>
-    `<option value="${escAttr(o)}"${o === (bank.origin || 'user') ? ' selected' : ''}>${escHtml(L[o] || o)}</option>`
-  ).join('');
-  const libOpts = libraries.map((lib) => `<option value="${escAttr(lib)}"></option>`).join('');
-  const tagSug = recentTags.map((t) => `<option value="${escAttr(t)}"></option>`).join('');
-
-  dlg.body.innerHTML = `
-    <form class="abd-ubm-form" data-el="form">
-      <label class="abd-ubm-field abd-ubm-field--full"><span>${escHtml(L.fieldName)}</span>
-        <input class="abd-ubm-input" name="displayName" value="${escAttr(bank.name || bank.bankName || '')}" required />
-      </label>
-      <label class="abd-ubm-field"><span>${escHtml(L.fieldModel)}</span>
-        <select class="abd-ubm-input" name="modelId"${lockModel ? ' disabled' : ''}>${modelOpts}</select>
-      </label>
-      <label class="abd-ubm-field"><span>${escHtml(L.fieldOrigin)}</span>
-        <select class="abd-ubm-input" name="origin">${originOpts}</select>
-      </label>
-      <label class="abd-ubm-field"><span>${escHtml(L.fieldLibrary)}</span>
-        <input class="abd-ubm-input" name="libraryName" list="abd-lib-list" value="${escAttr(bank.libraryName || '')}" />
-        <datalist id="abd-lib-list">${libOpts}</datalist>
-      </label>
-      <label class="abd-ubm-field"><span>${escHtml(L.fieldAuthor)}</span>
-        <input class="abd-ubm-input" name="author" value="${escAttr(bank.author || '')}" />
-      </label>
-      <label class="abd-ubm-field abd-ubm-field--full"><span>${escHtml(L.fieldDesc)}</span>
-        <textarea class="abd-ubm-input" name="description" rows="2">${escHtml(bank.description || '')}</textarea>
-      </label>
-      <div class="abd-ubm-field abd-ubm-field--full"><span>${escHtml(L.fieldTags)}</span>
-        <div class="abd-ubm-chips" data-el="tags-list"></div>
-        <input class="abd-ubm-input" data-el="tag-input" list="abd-tag-list" placeholder="${escAttr(L.tagPlaceholder)}" />
-        <datalist id="abd-tag-list">${tagSug}</datalist>
-      </div>
-      <div class="abd-ubm-field abd-ubm-field--full"><span>${escHtml(L.coverTitle)}</span>
-        <div class="abd-ubm-cover-drop" data-el="cover-drop">
-          <img class="abd-ubm-cover-prev" data-el="cover-prev" alt="Cover preview" hidden />
-          <div class="abd-ubm-cover-actions">
-            <span>${escHtml(L.coverDrop)}</span>
-            <input type="file" accept="image/*" data-el="cover-file" hidden />
-            <button type="button" class="abd-ubm-btn" data-act="pick-cover">${escHtml(L.coverPick)}</button>
-            <button type="button" class="abd-ubm-btn" data-act="clear-cover">${escHtml(L.coverRemove)}</button>
-          </div>
-        </div>
-      </div>
-      <label class="abd-ubm-field abd-ubm-field--full">
-        <span><input type="checkbox" name="moveFile" checked /> ${escHtml(L.autoMove)}</span>
-      </label>
-      <div class="abd-ubm-field abd-ubm-field--full">
-        <button type="submit" class="abd-ubm-btn is-primary">${escHtml(L.saveProps)}</button>
-      </div>
-    </form>`;
-
+  dlg.body.innerHTML = renderBankPropertiesFormHtml({
+    bank, models, libraries, recentTags, lockModel, L,
+    existingCoversCount: existingCovers.total,
+    hasDownloadSource: typeof onDownloadSource === 'function',
+    hasRestoreOriginal: typeof onRestoreOriginal === 'function',
+  });
+  const renderCoverGallery = () => {
+    const g = dlg.body.querySelector('[data-el="cover-gallery"]');
+    if (g) g.innerHTML = renderExistingCoversGalleryHtml({ groups: existingCovers.groups, selectedCoverDataUrl: coverDataUrl, L });
+  };
   renderTags();
   renderCover();
+
+  const addTag = (raw) => {
+    const val = String(raw || '').trim().toLowerCase();
+    if (val && !tags.includes(val)) { tags.push(val); renderTags(); }
+  };
 
   const applyFile = async (file) => {
     if (!file) return;
@@ -130,18 +96,31 @@ export function openBankPropertiesModal({
   tagInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const val = tagInput.value.trim().toLowerCase();
-      if (val && !tags.includes(val)) { tags.push(val); renderTags(); }
+      addTag(tagInput.value);
       tagInput.value = '';
     }
   });
 
-  dlg.body.addEventListener('click', (e) => {
+  dlg.body.addEventListener('click', async (e) => {
+    const dl = e.target.closest?.('[data-dl-source]');
+    if (dl) { await onDownloadSource?.(dl.dataset.dlSource, bank); return; }
+    const pick = e.target.closest?.('[data-pick-cover]');
+    if (pick) {
+      const hit = existingCovers.flatItems.find((x) => x.key === pick.dataset.pickCover);
+      if (hit) { coverDataUrl = hit.coverDataUrl; renderCover(); renderCoverGallery(); }
+      return;
+    }
     const rm = e.target.closest?.('[data-rm-tag]');
     if (rm) { tags = tags.filter((t) => t !== rm.dataset.rmTag); renderTags(); return; }
+    const add = e.target.closest?.('[data-add-tag]');
+    if (add) { addTag(add.dataset.addTag); return; }
     const act = e.target.closest?.('[data-act]')?.dataset.act;
     if (act === 'pick-cover') dlg.body.querySelector('[data-el="cover-file"]')?.click();
-    else if (act === 'clear-cover') { coverDataUrl = ''; renderCover(); }
+    else if (act === 'toggle-existing-covers') {
+      const g = dlg.body.querySelector('[data-el="cover-gallery"]');
+      if (g) { g.hidden = !g.hidden; if (!g.hidden) renderCoverGallery(); }
+    } else if (act === 'clear-cover') { coverDataUrl = ''; renderCover(); renderCoverGallery(); }
+    else if (act === 'restore-orig') { await onRestoreOriginal?.(bank); dlg.close(); }
   });
 
   dlg.body.querySelector('[data-el="cover-file"]')?.addEventListener('change', (e) => applyFile(e.target.files?.[0]));
@@ -162,7 +141,12 @@ export function openBankPropertiesModal({
       origin: String(fd.get('origin') || 'user'),
       libraryName: String(fd.get('libraryName') || '').trim(),
       author: String(fd.get('author') || '').trim(),
+      source: String(fd.get('source') || '').trim(),
+      license: String(fd.get('license') || '').trim(),
       description: String(fd.get('description') || '').trim(),
+      firmwareCompatible: String(fd.get('firmwareCompatible') || '').trim(),
+      knownIssues: String(fd.get('knownIssues') || '').trim(),
+      notes: String(fd.get('notes') || '').trim(),
       tags,
       coverDataUrl,
       moveFile: Boolean(fd.get('moveFile')),

@@ -59,5 +59,35 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "18"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Roland",
+    "model": "HS-60",
+    "year": 1984,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with BBD chorus",
+    "polyphony": 6,
+    "voices": 128,
+    "oscillators": "1 DCO + Sub + Noise per voice",
+    "keyboard": "61 keys",
+    "display": "LED 2-digit",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm out + built-in speakers",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Phones",
+      "Tape In/Out"
+    ],
+    "effects": "Built-in Analog Chorus (I/II)",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "LFO to VCF/VCO",
+    "dimensions": "990 × 320 × 100 mm",
+    "weight": "12 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "Home Synth edition of the Juno-106 with built-in stereo speakers."
   }
 }

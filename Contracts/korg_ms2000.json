@@ -149,5 +149,38 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "58"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Korg",
+    "model": "MS2000 / MS2000R",
+    "year": 2000,
+    "type": "Virtual Analog",
+    "synthesis": "DSP Analog Modeling + DWGS waveforms",
+    "polyphony": 4,
+    "voices": "128 (16 per bank × 8 banks: A–H)",
+    "oscillators": "2 oscillators + noise per voice (analog + 64 DWGS)",
+    "keyboard": "44 keys (MS2000) / Rack (MS2000R)",
+    "display": "LCD 16×2 backlit",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm out + 2× audio in",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "Audio In 1/2",
+      "Pedal"
+    ],
+    "effects": "Modulation (Chorus/Flanger/Phaser), Delay, 2-band EQ + Vocoder",
+    "arpeggiator": "Yes (6 types)",
+    "sequencer": "Yes (16-step × 3-track Mod Sequencer)",
+    "modMatrix": "4 Virtual Patch routes + Mod Sequencer",
+    "dimensions": "738 × 371 × 85 mm",
+    "weight": "7.1 kg",
+    "power": "External PSU (9V DC)",
+    "firmware": null,
+    "links": {
+      "manual": "https://www.korg.com/us/support/download/manual/0/131/1746/"
+    },
+    "notes": "Virtual analog synth with knob-per-function interface and 16-step Mod Sequencer. Shares core engine with microKORG."
   }
 }

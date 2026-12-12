@@ -58,5 +58,35 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "18"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Roland",
+    "model": "Juno-6",
+    "year": 1982,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with BBD chorus",
+    "polyphony": 6,
+    "voices": "No patch memory (panel only)",
+    "oscillators": "1 DCO + Sub + Noise per voice",
+    "keyboard": "61 keys",
+    "display": "None",
+    "midi": "None (Arp clock CV)",
+    "audio": "2× 6.3mm stereo out",
+    "connections": [
+      "Audio Out L/R",
+      "Phones",
+      "Arp Clock In",
+      "VCF/Hold Pedals"
+    ],
+    "effects": "Built-in Analog Chorus (I/II)",
+    "arpeggiator": "Yes",
+    "sequencer": "No",
+    "modMatrix": "LFO to VCF/VCO",
+    "dimensions": "1060 × 378 × 112 mm",
+    "weight": "14 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "First in the Juno series; pure analog WYSIWYG panel without original patch memory."
   }
 }

@@ -125,6 +125,8 @@ export interface ModelContract {
 
   // ─── Compatibility ───
   compatibleModels?: string[];  // Models with identical patch format
+  /** Hardware specification metadata declared in the equipment contract. */
+  hardwareSpecs?: Record<string, unknown>;
 
   // ─── Nature ───
   /** True for a software-synth that shares a hardware family's patch format.

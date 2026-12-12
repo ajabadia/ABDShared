@@ -8,8 +8,8 @@
  */
 
 import type { ContractFileParse, ModelContract } from '../ModelContract';
-import { splitSysexMessages, yamahaChecksum } from '../SysEx/codec';
-import { assemblePatches, toCanonicalSize } from '../SysEx/orchestration';
+import { splitSysexMessages, yamahaChecksum } from '../SysEx/codec.ts';
+import { assemblePatches, toCanonicalSize } from '../SysEx/orchestration.ts';
 
 export const CM32_BANK_CAPACITY = 64;
 export const CM32_TIMBRE_SIZE = 246;

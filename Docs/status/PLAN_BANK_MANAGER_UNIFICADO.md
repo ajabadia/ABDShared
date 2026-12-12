@@ -1,7 +1,7 @@
 # Plan Maestro Ejecutable: Bank Manager Unificado Zero-Iframe + Workspace Compartido
 
-> **Estado:** Listo para ejecutar (ver [ADR-011](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md))  
-> **Fecha de diseño:** `2026-12-09`  
+> **Estado:** Fases `B0–B3`, `B4` parcial (`ABDEep`, `ABDMS2000`; `ABDMCX0X` Capa 1 opt-in lista), `B5` parcial (`ABDCZ101`, `ABDModular`; `ABDJUNiO601` Capa 1 opt-in + FSK C++ mejorado), `ABDMikroVius` Capa 1 opt-in lista, `B6` cerrado definitivamente (`index.html` único, retirados `legacy.html`/`root.html`/`app.js`) y `Post-B6 + Pasos 1–5` (Codecs CZ/D-50/Juno-106/DX7, atajos `?`/`Ctrl+V`, comparador `A vs B`, MIDI Send/Fetch y Backup/Restore CAS) **completados** (`2026-12-11`). Pendientes: enlazar disparadores UI finales en `ABDMCX0X`, `ABDJUNiO601`, `ABDMikroVius` y puente C++/WASM FSK de `ABDJUNiO601`.  
+> **Fecha de diseño:** `2026-12-09` · **Última actualización:** `2026-12-11`  
 > **Objetivo:** Sustituir las 4 implementaciones paralelas actuales de gestión de bancos por **un único motor headless** + **una única UI componible Zero-Iframe en `ABDShared`** + **un directorio de trabajo compartido (`banksRootDir`)**, preservando los bancos existentes y capacidades especiales como el lector de cintas FSK de `ABDJUNiO601`.
 
 ---
@@ -22,16 +22,16 @@
 
 | Proyecto | Estado actual verificado | Acción objetivo |
 |---|---|---|
-| **`ABDBankManager`** | Host JUCE ya eliminado (`dry/` CHOC + `libremidi` y `cpp/` C++20 listos; `1.276` tests verdes). Quedan monolito `WebUI/src/app.js` (2.945 L), 22 propios + 5 `.gen.js` `>= 200` L, `0` adopción `SynthNavBar`/`I18n`/`THEME_FAMILIES`, y archivos temporales en raíz. | Conservar motor (`packages/core`, `packages/contracts`, `packages/adapters`); reducir UI standalone a shell mínimo multi-modelo (`B6`). |
-| **`ABDShared/Components/bank/`** | `createBankShell`, `bankCard`, `bankChips`, `bankCategories`, `bankCatalogState`, `bankIcons`, `bankPalette32`, `savePresetModal` (usado por `ABDMCX0X`, `ABDAxionikVS`, `ABDNeuModMakr`). | Evolucionar y fusionar con `Components/BankManager/` como UI única Zero-Iframe (`B3`). |
-| **`ABDShared/Components/BankManager/`** | `bankManagerView.js` (170 L), `bankManagerModal.js` (77 L), `bankDataSheetView.js`, `bankManagerEmbedLauncher.js` (79 L). | Fusionar en la UI única Zero-Iframe y retirar launcher por `iframe` cuando terminen `B4`. |
-| **`ABDShared/Components/CoverPopup/`** | `coverPopup.js` (`attachCoverPopup`, `openCoverModal`, `hideCoverHoverPopover`). | Reutilizar para previsualización y zoom de portadas de bancos/librerías. |
-| **`ABDMCX0X`** | Ya usa `Components/bank/` (`McxBankDrawer`, `McxSoundBankModal`, `McxTrackCoverPopup`, `McxRenameBankModal` con chips, `McxAbdbankParser.ts` con `manifest.json` + `cover.webp`), pero aún tiene copia `WebUI/abdbank/`. | Adoptar el motor workspace compartido y eliminar `ABDMCX0X/WebUI/abdbank/` (`B4`). |
-| **`ABDEep`** | Usa `openUniversalBankManager` con `iframeSrc: 'abdbank/root.html'` (`abdeep_bank_manager_bridge.js`, `abdeep_bank_manager_codec.js`) + copia `ABDEep/WebUI/abdbank/`. | **Piloto B4:** cambiar launcher a Zero-Iframe + `banksRootDir` y borrar `WebUI/abdbank/`. |
-| **`ABDMS2000`** | Usa `@abdsynths/bank-manager-ui`, `bridgeCore.js` (`window.__synthBridge`), `WebUI/src/components/bank/BankManagerModal.*`, `Scripts/sync_bankmanager*.js` y copia `ABDMS2000/WebUI/abdbank/`. | Migrar en `B4` reutilizando su puente `bridgeCore` en DOM directo y borrando `WebUI/abdbank/` + scripts de sync. |
-| **`ABDCZ101`** | Gestor local en `WebUI/src/ui/bankManager.js`, `contracts/bankManager.js`, `bankLibrary.js`, `styles/bankManager.css`, pese a existir `casio-cz101` en contratos compartidos. | Sustituir UI local por Bank Manager unificado con adaptador interno/cartucho (`B5`). |
-| **`ABDJUNiO601`** | Browser local `Source/UI/WebUI/browser.js` + subsistema C++ FSK (`JunoTapeDecoder.h`, `JunoTapeEncoder.h`, `TapeSignalRestorer.h/.cpp`, `JunoTapeImporter.h/.cpp`). | Conservar lector/grabador de cinta FSK como capacidad en `Format Importer Registry` y adoptar UI unificada (`B5`). |
-| **`ABDModular`** | Wrapper local `WebUI/src/ui/bankManagerModal.mjs` + manejo `.abdmodbank`. | Conectar al workspace compartiendo carpeta `abd-modular/` y UI unificada (`B5`). |
+| **`ABDBankManager`** | **B6 cerrado definitivamente (`2026-12-11`):** `index.html` ejecuta el shell multi-modelo Zero-Iframe (`unifiedStandalone.js`, `< 200` L) con codecs de parámetros, atajos `?`/`Ctrl+V`, comparador `A vs B`, MIDI Send/Fetch y Backup/Restore CAS; `legacy.html`, `root.html` y `WebUI/src/app.js` retirados. | Operativo (`@abdsynths/bank-manager-workspace` + `ABDShared`). |
+| **`ABDShared/Components/bank/` + `BankManager/`** | **B3 + Pasos 1–5 completados (`2026-12-11`):** `UnifiedBankModal`, `UnifiedBankView`, `bankPropertiesModal`, `bankExportMenu`, `bankToolsModal`, `hardwareSpecsModal`, `presetDetailModal`, `presetHexModal`, `presetCompareModal`, `bankShortcuts`, `hardwareTransferModal`, `workspaceBackupModal`, `workspaceMigrationModal`. | Estándar único vigente Zero-Iframe (`< 200` L por fichero, `0 #hex/rgb`, ES/EN). |
+| **`ABDShared/Components/CoverPopup/`** | Integrado en `UnifiedBankView` y `bankPropertiesModal`. | Mantenimiento y mejoras de portada. |
+| **`ABDMCX0X`** | **Capa 1 opt-in lista (`2026-12-11`):** `McxWorkspaceDriver.ts`, `McxUnifiedBankBridge.ts`, `McxBankModalMigrate.ts` (+ `onOpenBackup` acotado a `['abd-mcx0x']`) y tests; aún coexiste con `McxBankDrawer`/`McxSoundBankModal`. | Activar disparador en menú/UI de `MCX0X` y retirar `WebUI/abdbank/` al validar. |
+| **`ABDEep`** | **B4 completado (`2026-12-10`):** migrado a `UnifiedBankModal` Zero-Iframe + `banksRootDir`, transporte `WebMidiService`/`WebMidiDiscovery` y `WebUI/abdbank/` retirado. | Operativo sobre workspace compartido (`Behringer`/`ABDSynths`). |
+| **`ABDMS2000`** | **B4 completado (`2026-12-10`):** migrado a `UnifiedBankModal` Zero-Iframe + Fetch HW + puente `bridgeCore`; retirados `WebUI/abdbank/` y scripts `sync_bankmanager*.js`. | Operativo sobre workspace compartido (`Korg`/`ABDSynths`). |
+| **`ABDCZ101`** | **B5 completado (`2026-12-10`):** migrado al componente unificado con adaptador interno/cartucho sobre contrato `casio-cz101` (`16` slots). | Operativo sobre workspace compartido (`Casio`). |
+| **`ABDJUNiO601`** | **Capa 1 opt-in + FSK C++ mejorado (`2026-12-11`):** `junoWorkspaceDriver.js`, `junoUnifiedBankBridge.js`, `junoUnifiedBankModal.js` (+ `onOpenBackup` Juno) y mejoras de cuadratura/PLL/8-bit en `JunoTapeDecoder.h`. | Enlazar disparador UI y exponer puente C++/WASM FSK al importer unificado. |
+| **`ABDModular`** | **B5 completado (`2026-12-10`):** conectado a `UnifiedBankModal` Zero-Iframe + `<BanksRoot>/ABDSynths/ABDModular/` y formato `.abdmodbank`. | Operativo sobre workspace compartido. |
+| **`ABDMikroVius`** | **Capa 1 opt-in lista (`2026-12-11`):** `mikroViusWorkspaceDriver.js`, `mikroViusUnifiedBankBridge.js` (`virusSyxHex`), `mikroViusUnifiedBankModal.js` (+ `onOpenBackup`) y tests en verde. | Conectar en `main.js` / `navBarConfig.js` al validar. |
 
 ---
 
@@ -53,39 +53,46 @@ En Windows: `%APPDATA%\ABDSynths\suite_config.json` (macOS: `~/Library/Applicati
 ### 3.2. Árbol físico en `<BanksRoot>`
 ```text
 <BanksRoot>/
-  ├── <modelId>/                      # Ej: access-virus-b, korg-ms2000, roland-juno60, abd-mcx0x...
-  │   ├── official/                   # Bancos oficiales / ROM dumps de usuario
-  │   ├── commercial/
-  │   │   └── <slug-autor-o-pack>/    # Creado automáticamente desde UI al clasificar
-  │   │       ├── library.json
-  │   │       ├── cover.webp
-  │   │       └── banco.abdbank
-  │   ├── community/
-  │   ├── user/                       # Por defecto para bancos nuevos/guardados
-  │   └── tapes/                      # Cintas (.wav FSK) si aplica al modelo
-  ├── _inbox/                         # Opcional: soltar aquí archivos para sugerir auto-clasificación
+  ├── <Marca>/                          # Ej: Access Music, Behringer, Casio, Korg, Roland, Yamaha, ABDSynths
+  │   └── <Modelo>/                     # Ej: MS2000, ABDEep, ABDModular
+  │       ├── Banks/{Official,Commercial,Community,User}/
+  │       ├── Presets/User/singles.abdbank  # Presets sueltos (1 solo patch en ingesta)
+  │       └── Tapes|Exports|MidiLearn|Modules/
+  ├── _originals/                       # Almacén CAS: <sourceHash>.syx|.mid|.wav (copia única en disco)
+  ├── _covers/                          # Almacén CAS: <coverHash>.webp (portadas deduplicadas, no descargables)
+  ├── _inbox/                           # Bandeja de entrada procesada automáticamente al escanear
   └── _meta/
-      ├── index.cache.json            # Índice incremental (relPath, size, mtimeMs, detectedModel, sha1)
-      └── user_prefs.json             # Favoritos cross-instancia y últimas etiquetas usadas
+      ├── index.cache.json              # Índice incremental (relPath, sizeBytes, mtimeMs, decoded)
+      └── user_prefs.json               # Favoritos cross-instancia y últimas etiquetas usadas
 ```
-- Los nombres `official`, `commercial`, `community`, `user`, `tapes` son orígenes estándar sugeridos en el desplegable de la UI, pero también se permiten nombres de colección personalizados creados desde la propia UI.
+- Los nombres `Official`, `Commercial`, `Community`, `User`, `Tapes` son orígenes estándar sugeridos en el desplegable de la UI, pero también se permiten nombres de colección personalizados creados desde la propia UI.
 
 ### 3.3. Esquemas JSON sin edición manual
 
-#### A) Dentro de `.abdbank` (ZIP): `manifest.json` + `cover.webp`
-Compatible con `McxAbdbankParser.ts` (extiende `version: 2` ya usada en `ABDBankManager` sin romper v1/v2/v3):
+#### A) Dentro de `.abdbank` (ZIP): `manifest.json` + `patches/bank.json` + `cover.webp`
+Compatible con `McxAbdbankParser.ts` (extiende `version: 2`). En disco usa `"packaging": "workspace"` (ligero, originales en `_originals/`); al pulsar **Exportar `.abdbank`** se hidrata con los binarios de `_originals/` dentro de `source/*` y `"packaging": "portable"`:
 ```json
 {
   "schemaVersion": 2,
+  "packaging": "workspace",
   "bankId": "virus-b-custom-pads",
   "bankName": "Ambient Pads 01",
   "modelId": "access-virus-b",
-  "compatibleModels": ["access-virus-c"],
+  "brand": "Access Music",
+  "modelName": "Access Virus B / C",
+  "kind": "Banks",
   "origin": "user",
   "libraryName": "Mis Pads",
   "author": "Usuario",
   "description": "Colección de pads modulados para directo",
   "tags": ["pads", "ambient", "lush"],
+  "contentHash": "6e37ad4b...",
+  "baseContentHash": "6e37ad4b...",
+  "revision": 1,
+  "sources": [
+    { "fileName": "a-b init bank.syx", "ext": ".syx", "sizeBytes": 68352, "sourceHash": "cddd07a4..." },
+    { "fileName": "a-b init bank.mid", "ext": ".mid", "sizeBytes": 69146, "sourceHash": "c904bbb1..." }
+  ],
   "cover": "cover.webp",
   "createdAt": "2026-12-09T18:00:00Z",
   "updatedAt": "2026-12-09T18:30:00Z"
@@ -234,9 +241,17 @@ Acciones RPC `banksFs.*` en el puente (`choc::ui::WebView::bind` / `PluginWrappe
 
 ---
 
-## 5b. Pendientes a estudiar en detalle (Post-B6 / Backlog)
+## 5b. Cierre Post-B6 y Pendientes Restantes (`2026-12-10`)
 
-- **Migración asistida al cambiar `banksRootDir`:** si el usuario cambia el directorio de trabajo y existe contenido en el directorio anterior, preguntar si desea **migrar** al nuevo directorio o **partir en blanco**. Si elige migrar, mostrar un selector granular para **elegir qué se migra y qué no** (por marca/modelo/agrupación/banco), resolviendo colisiones, sidecars `.meta.json`/`.webp`, `library.json` y rollback seguro antes de mover o copiar.
+- [x] **Migración asistida al cambiar `banksRootDir`:** `workspaceMigrator.js` + `workspaceMigrationModal.js` permiten copiar/mover bancos selectivamente entre carpetas manteniendo metadatos y `library.json`.
+- [x] **Almacén CAS `_originals/` y `_covers/` + `.abdbank` portable:** originales deduplicados por `sourceHash` en `_originals/`, portadas deduplicadas en `_covers/` con galería *Portadas existentes* (`existingCoversGallery.js`) y espejo automático de logos SVG, imágenes WebP y portadas rompler (`catalogAssetMirror.js`), identidad por contenido parseado (`contentHash`/`baseContentHash`/`revision`), extracción de `.zip` PKZIP Implode (Method 6), descarga de originales desde Exportar y Propiedades, e hidratación portable al exportar `.abdbank`.
+- [x] **Presets sueltos y fusión con deduplicación:** archivos de 1 solo preset enrutados a `Presets/<Origen>/singles.abdbank` + fusión en `bankMerger.js` por `patchHash` y `bankCapacity`.
+- [x] **Especificaciones hardware asépticas y contratos base `brand.json`/`model.json`:** `hardwareSpecs` embebidas en cada contrato individual (`ABDShared/Contracts/*.json` / `ModelContract`), más plantilla base editable para marcas/equipos custom (`brandModelModal.js`, `brandModelTemplate.js`) con promoción automática (`promoteBrandModelMeta`) al existir contrato oficial.
+- [x] **Árbol adaptativo 3 niveles, splitter y búsqueda transversal de presets:** árbol colapsable `Marca > Equipo > Banco` con poda en embebido y nombres limpios en hojas (`unifiedBankTreeView.js`), divisor lateral colapsable/arrastrable con auto-ajuste (`sidebarSplitter.js`), indexación `presetNames[]` (`index.cache.json` v2) + `[data-el="preset-search"]` con preservación de foco/cursor y resaltado `<mark class="abd-ubm-hl">` / `.is-search-hit`.
+- [x] **Compatibilidad de formatos `ABDModular` y `ABDMCX0X`:** `.abdmodbank` / `.abdmod` (`abd_modular.json` / `abd-modular.ts`, `modularBankIoAdapter.mjs` con `packaging: "workspace"`, `revision` e `hydrateAbdbankPortable`) y lectura no destructiva `abd_structured_rompler` (`schemaVersion: "1.0.0"`, `romplerBankHelper.js`) + enrutado `.abdpart`/`.abdmulti` y deduplicación en catálogo (`unifiedStandaloneCatalog.js`).
+- [x] **Utilidad de Backup y Restauración (total o parcial, con versionado y alcance por instrumento):** `workspaceBackup.js` + `workspaceBackupModal.js` + `standaloneBackup.js` exportan `.abdbackup.zip` completo o filtrado automáticamente por `scopeModels` en embebido, preservan CAS `_originals/`/`_covers/` + `brand.json`/`model.json` y detectan conflictos por `revision`/`contentHash`/`baseContentHash` (`skip`/`keepBoth`/`overwrite`).
+- [x] **Cierre final de Fase B6 (retirada de `legacy.html` / UI clásica):** eliminados `WebUI/legacy.html`, `WebUI/root.html` y `WebUI/src/app.js` tras completar paridad + Pasos 1–5.
+- [ ] **Pendientes:** conectar en UI los modales ya implementados en `ABDMCX0X`, `ABDJUNiO601` y `ABDMikroVius`, e integrar el puente FSK C++/WASM de `ABDJUNiO601`.
 
 ---
 

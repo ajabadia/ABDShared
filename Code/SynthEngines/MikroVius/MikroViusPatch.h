@@ -152,6 +152,9 @@ inline constexpr int kFmMode = kPageB + 34;
 inline constexpr int kInitPhase = kPageB + 35;
 inline constexpr int kPunch = kPageB + 36;
 
+inline constexpr int kInputFollowerMode = kPageB + 38;
+inline constexpr int kVocoderMode = kPageB + 39;
+
 inline constexpr int kOsc3Mode = kPageB + 41;
 inline constexpr int kOsc3Vol = kPageB + 42;
 inline constexpr int kOsc3Semi = kPageB + 43;
@@ -191,6 +194,7 @@ inline constexpr int kLfo1AssignAmt = kPageB + 80;
 inline constexpr int kLfo2AssignDest = kPageB + 81;
 inline constexpr int kLfo2AssignAmt = kPageB + 82;
 
+inline constexpr int kPhaserMode = kPageB + 84;
 inline constexpr int kPhaserMix = kPageB + 85;
 inline constexpr int kPhaserRate = kPageB + 86;
 inline constexpr int kPhaserDepth = kPageB + 87;
@@ -198,16 +202,32 @@ inline constexpr int kPhaserFreq = kPageB + 88;
 inline constexpr int kPhaserFeedback = kPageB + 89;
 inline constexpr int kPhaserSpread = kPageB + 90;
 
-inline constexpr int kEqLowGain = kPageB + 91;
 inline constexpr int kEqMidGain = kPageB + 92;
 inline constexpr int kEqMidFreq = kPageB + 93;
 inline constexpr int kEqMidQ = kPageB + 94;
-inline constexpr int kEqHighGain = kPageB + 95;
+// Byte crudo 223. El 95 es el desplazamiento dentro de la pagina B: escribir 95
+// en el sysex no toca el EQ (Ostirus tampoco responde a ese byte).
+inline constexpr int kEqLowGain = kPageB + 95;
+inline constexpr int kEqHighGain = kPageB + 96;
+
+// Byte crudo del EQ en el SysEx. Las constantes se escriben como
+// kPageB + desplazamiento (kEqLowGain = kPageB + 95) y eso se confunde con el
+// byte: 95 es el desplazamiento DENTRO de la pagina B, el byte crudo es 223.
+// Escribir el 95 en el sysex no hace nada, ni aqui ni en Ostirus. Estos
+// static_assert fijan el byte al lado de la constante, que es donde se lee al
+// escribir un byte.
+static_assert(kPageB == 128, "pagina B: base en el byte 128");
+static_assert(kEqLowFreq == 173, "EQ graves: byte crudo 173 (45 + 128)");
+static_assert(kEqLowGain == 223, "EQ graves: byte crudo 223 (95 + 128)");
+static_assert(kEqMidGain == 220, "EQ medios: byte crudo 220 (92 + 128)");
+static_assert(kEqMidFreq == 221, "EQ medios: byte crudo 221 (93 + 128)");
+static_assert(kEqMidQ == 222, "EQ medios: byte crudo 222 (94 + 128)");
+static_assert(kEqHighGain == 224, "EQ agudos: byte crudo 224 (96 + 128)");
+static_assert(kEqHighFreq == 174, "EQ agudos: byte crudo 174 (46 + 128)");
 inline constexpr int kAnalogBoostInt = kPageB + 97;
 inline constexpr int kAnalogBoostTune = kPageB + 98;
 inline constexpr int kDistType = kPageB + 100;
 inline constexpr int kDistIntensity = kPageB + 101;
-inline constexpr int kVocoderMode = kPageB + 102;
 
 inline constexpr int kMod4Src = kPageB + 103;
 inline constexpr int kMod4Dst = kPageB + 104;

@@ -199,5 +199,38 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "18"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Roland",
+    "model": "Juno-106",
+    "year": 1984,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with BBD chorus",
+    "polyphony": 6,
+    "voices": "128 (64 per bank × 2 banks)",
+    "oscillators": "1 DCO + Sub + Noise per voice",
+    "keyboard": "61 keys",
+    "display": "LED 2-digit",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm stereo out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Phones",
+      "Tape In/Out",
+      "Pedal"
+    ],
+    "effects": "Built-in Analog Chorus (I/II)",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "LFO to VCF/VCO, bender",
+    "dimensions": "990 × 320 × 100 mm",
+    "weight": "9.8 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {
+      "manual": "https://archive.org/details/roland-juno-106-owners-manual"
+    },
+    "notes": "Classic MIDI-equipped analog polysynth famous for warm BBD chorus and immediate sliders."
   }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { listContracts, listSchemas, getContract, MidiTranslationEngine } from './index.js';
+import { getHardwareIdentity, hardwareAliasesFor } from './hardwareIdentityCatalog.js';
 import hardwareProfileSchema from './hardware_profile.schema.json' with { type: 'json' };
 import { DRUM_MAP_MODES, getDrumMapProfile, getDrumSlotName, resolveRemappedDrumNote } from './abdDrumMapProfiles.ts';
 import { SEMANTIC_ROLE_CATEGORIES, getSemanticRoleCategory, getDefaultMidiCC, isPerVoiceSemanticRole, isBipolarSemanticRole, normalizeSemanticRole } from './semanticRoles.ts';
@@ -535,5 +536,45 @@ describe('@abdsynths/contracts', () => {
       expect(allowedBlockTypes).toContain(fn.blockType);
       expect(fn.controls.length).toBeGreaterThan(0);
     }
+  });
+
+  it('registers Hartmann Neuron hardware profile (hartmann_neuron.json) valid against schema and in catalog', () => {
+    const hw = getContract('hartmann_neuron');
+    expect(hw).toBeDefined();
+    expect(hw.id).toBe('hartmann_neuron');
+    expect(hw.displayName).toBe('Hartmann Neuron / NeuronVS');
+    expect(hw.deviceType).toBe('AUTOMATED_NRPN');
+    expect(hw.isSoftsynth).toBe(true);
+    expect(hw.brand).toBe('Hartmann');
+    expect(Array.isArray(hw.aliases)).toBe(true);
+    expect(hw.aliases).toContain('neuron');
+    expect(hw.aliases).toContain('neuron_vs');
+
+    // bankManagement required fields
+    expect(hw.bankManagement.bankCapacity).toBeGreaterThan(0);
+    expect(hw.bankManagement.banksCount).toBeGreaterThan(0);
+    expect(hw.bankManagement.programsPerBank).toBeGreaterThan(0);
+    expect(Array.isArray(hw.bankManagement.categories)).toBe(true);
+    expect(hw.bankManagement.categories.length).toBeGreaterThan(0);
+
+    // hardwareSpecs present
+    expect(hw.hardwareSpecs.manufacturer).toBe('Hartmann');
+    expect(hw.hardwareSpecs.model).toContain('Neuron');
+
+    // functions have valid blockType
+    const allowedBlockTypes = hardwareProfileSchema.properties.functions.items.properties.blockType.enum;
+    for (const fn of hw.functions) {
+      expect(allowedBlockTypes).toContain(fn.blockType);
+      expect(fn.controls.length).toBeGreaterThan(0);
+    }
+
+    // Registered in hardwareIdentityCatalog
+    const catalogEntry = getHardwareIdentity('hartmann_neuron');
+    expect(catalogEntry).not.toBeNull();
+    expect(catalogEntry.hardwareId).toBe('hartmann_neuron');
+    expect(catalogEntry.displayName).toBe('Hartmann Neuron / NeuronVS');
+    const aliases = hardwareAliasesFor('hartmann_neuron');
+    expect(aliases).toContain('hartmann_neuron');
+    expect(aliases).toContain('neuron');
   });
 });

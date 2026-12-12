@@ -184,6 +184,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@abdsynths/bank-manager-workspace": "workspace:*",
     "@abdsynths/contracts": "workspace:*",
     "@abdsynths/i18n": "workspace:*",
     "@abdsynths/scope": "workspace:*"

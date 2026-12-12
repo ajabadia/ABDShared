@@ -1,13 +1,34 @@
 ﻿# Guía Técnica de Integración de ABDBankManager en Sintetizadores de la Suite
 
-**Versión:** 1.3.0  
-**Fecha:** 31 de Agosto de 2026
+**Versión:** 2.1.0  
+**Fecha:** 10 de Diciembre de 2026  
 **Autor:** Antigravity / DeepMind Pair Programming  
-**Repositorio Principal:** `D:\desarrollos\ABDSynths\ABDBankManager`
+**Repositorio Principal:** `D:\desarrollos\ABDSynths\ABDBankManager` · **UI Compartida:** `ABDShared/Components/BankManager/`
+
+> **Nota de vigencia (`ADR-011`, `2026-12-10`):** La sección **§0** recoge el **estándar vigente Zero-Iframe** (`UnifiedBankModal` + `createWorkspaceStorageDriver` + `@abdsynths/bank-manager-workspace` + CAS `_originals/` y `_covers/` + `brand.json` / `model.json` + `WebMidiDiscovery`). Las secciones §§3–5 basadas en `<iframe>`, `Scripts/sync_bankmanager.js`, `juce_add_binary_data` y `APVTS` son **Legacy** y solo aplican a mantenimiento de plugins heredados antes de su migración a `PluginWrapper` (`ADR-010`) y `UnifiedBankModal` (`ADR-011`).
 
 ---
- 
-## 1. Filosofía Arquitectónica y Patrón "Zero Forks"
+
+## 0. Estándar Vigente (Zero-Iframe + Workspace CAS Compartido — `ADR-011`)
+
+1. **UI única en DOM directo (sin `iframe` ni copias `WebUI/abdbank/`):**
+   - Cada sintetizador abre `UnifiedBankModal` (`@abdsynths/shared/components/BankManager/unifiedBankModal.js`) sobre `WebFrame v2` o a través de `openUniversalBankManager({ ... })` sin `iframeSrc`.
+   - Consumo Zero-Copy mediante `@abdsynths/shared` (`workspace:*`) y `@abdsynths/bank-manager-workspace` — prohibido usar `Scripts/sync_bankmanager.js`.
+   - **Árbol adaptativo de 3 niveles + Splitter + Búsqueda dual:** el panel lateral ofrece árbol colapsable `Marca > Equipo > Banco` (podando automáticamente `Marca`/`Equipo` redundantes en modo embebido según los contratos inyectados), con hojas por nombre, botón de favorito en ficha y divisor colapsable/arrastrable con auto-ajuste (`sidebarSplitter.js`). `workspaceScanner.js` (`index.cache.json` v2) indexa `presetNames[]` de todo el workspace sin cargar cada banco; la búsqueda conserva foco/cursor y resalta coincidencias con `<mark class="abd-ubm-hl">` y `.is-search-hit` en árbol y lista de patches (`[data-el="preset-search"]`).
+2. **Contratos inyectados y plantilla base (`brand.json` / `model.json`):**
+   - Cada plugin/sinte importa únicamente sus contratos (`hardwareContracts: [...]`), donde cada `ModelContract` declara `bankCapacity`, `categories`, `transport` (`hardware`/`software`) y `hardwareSpecs` (incluido `abd-modular.ts` / `abd_modular.json` y `abd_mcx0x.json`).
+   - Solo utilidades multi-modelo (`ABDBankManager` standalone y `ABDAudioLab`) cargan el catálogo completo (`allModelContracts`).
+   - `brandModelTemplate.js` + `catalogMetaStore.js` permiten crear/editar marcas y equipos personalizados (`brand.json`, `model.json` con `banksCount`, `bankCapacity`, `sysexHeader` opcional y `hardwareSpecs`). Si existe o se registra después un contrato oficial (`promoteBrandModelMeta`), los parámetros estructurales del contrato prevalecen automáticamente respetando la regla de portadas personalizadas vs catálogo.
+3. **Almacenamiento compartido (`banksRootDir`) + CAS `_originals/` y `_covers/`:**
+   - Driver unificado `createWorkspaceStorageDriver()` (`NativeFsDriver` via `banksFs.*` / `BanksWorkspaceService` en host C++, `WebFsAccessDriver` en navegador con bloqueo explícito si no hay carpeta en disco).
+   - Estructura: `<SuiteWorkspaceRoot>/<Marca>/<Modelo>/{Banks,Presets,Tapes}/<Origen>/`, bandeja `_inbox/` (ingesta recursiva incl. `.zip` Implode), almacén CAS de binarios `_originals/<sourceHash><ext>`, almacén CAS de portadas deduplicadas `_covers/<coverHash>.<ext>`, índice `_meta/index.cache.json` v2 y `.abdbank` v2 con `packaging: "workspace" | "portable"`, `contentHash`, `baseContentHash`, `revision`, `sources[]`, `cover` y `patchHash` por slot.
+   - **Espejo automático de portadas:** `catalogAssetMirror.js` (`mirrorCatalogAssetsToCovers`) espeja logos SVG de marcas e imágenes WebP de equipos en `_covers/`, y `romplerBankHelper.js` extrae/espeja las portadas de bancos `abd_structured_rompler` (`schemaVersion: "1.0.0"`) en `_covers/` sin reescribir ni alterar sus ZIPs PCM originales. Las portadas deduplicadas son reutilizables desde *Portadas existentes* (`existingCoversGallery.js`).
+   - **Portabilidad, singles y compatibilidad cross-synth:** al exportar `.abdbank`, `hydrateAbdbankPortable()` empaqueta los binarios de `_originals/` dentro de `source/*` y la portada (`packaging: "portable"`). Dumps/archivos de 1 solo preset (`.syx`, `.mid`, `.abdmod`, `.abdpart`, `.abdmulti`) se enrutan a `Presets/<Origen>/singles.abdbank`; `mergePresetsIntoBank()` deduplica por `patchHash` respetando `contract.bankCapacity`. Incluye soporte para `.abdmodbank`/`.abdmod` (`ABDModular`) y `.abdbank` `abd_structured_rompler` / `.abdpart` / `.abdmulti` (`ABDMCX0X`).
+4. **Detección MIDI DRY:** Usar `WebMidiService` + `WebMidiDiscovery` (`createHardwareMidiButton`) con contratos inyectados; nunca crear bridges Web MIDI locales por sinte.
+
+---
+
+## 1. Filosofía Arquitectónica (Referencia y Evolución)
  
 **ABDBankManager** es la **fuente de la verdad única (SSOT)** para la gestión de bancos, librerías, inspección Hex y volcados SysEx de toda la suite de sintetizadores ABD (`ABDMS2000`, `ABDCZ101`, `ABDJUNiO601`, `ABDEep`, `ABDPro008`, etc.).
  

@@ -166,5 +166,37 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "10"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Casio",
+    "model": "CZ-101",
+    "year": 1984,
+    "type": "Phase Distortion Digital",
+    "synthesis": "Phase Distortion (PD synthesis)",
+    "polyphony": 8,
+    "voices": "16 (per bank)",
+    "oscillators": "2 oscillators per voice (8 waveforms)",
+    "keyboard": "49 mini-keys",
+    "display": "LCD 16×2",
+    "midi": "In / Out",
+    "audio": "1× 6.3mm mono out",
+    "connections": [
+      "MIDI In/Out",
+      "Audio Out",
+      "Phones",
+      "DC input"
+    ],
+    "effects": "None (external)",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "Vibrato, 8-stage envelopes",
+    "dimensions": "583 × 212 × 62 mm",
+    "weight": "2.3 kg",
+    "power": "6× D batteries or 9V DC",
+    "firmware": null,
+    "links": {
+      "manual": "https://www.casio.com/intl/archive/support/owner-manuals/"
+    },
+    "notes": "Compact digital synth using Phase Distortion synthesis. Battery powered."
   }
 }

@@ -57,7 +57,7 @@ constexpr Point kSlopeDn[] = { {0, 2000}, {8, 169.9f}, {16, 46.4f}, {24, 19.23f}
 constexpr Point kSlopeUp[] = { {72, 0.0314f}, {80, 0.0948f}, {88, 0.2324f}, {96, 0.5051f}, {104, 1.109f}, {112, 2.664f}, {120, 40}, {127, 100} };
 constexpr Point kAtkT90[] = {
     {0, 0.f}, {8, 0.45f}, {16, 0.85f}, {32, 5.0f}, {40, 9.8f}, {48, 19.6f}, {56, 39.3f}, {64, 78.6f},
-    {72, 157}, {80, 314}, {88, 629}, {96, 1258}, {104, 2515}, {112, 5031}, {120, 10061}, {127, 31800}
+    {72, 157}, {80, 314}, {88, 629}, {96, 1258}, {104, 2515}, {112, 3200}, {120, 11000}, {127, 14000}
 };
 constexpr Point kT60[] = {
     {0, 0.00884f}, {8, 0.037f}, {16, 0.150f}, {24, 0.301f}, {32, 0.524f}, {40, 0.795f},
@@ -151,6 +151,21 @@ MikroViusSharedTables::MikroViusSharedTables() noexcept
         {
             tables[static_cast<int>(TableId::Attack)][v] = interpPoints(kAtkT90, x, true) * (0.001f / 0.9f);
         }
+        // Con nota larga el ataque queda largo en el ultimo tramo del mando.
+        // Recorte medido contra Osirus/Ostirus: 1.4% en 80, 3.8% en 96, 5.4% en 127.
+        if (v >= 72)
+        {
+            static constexpr float kCx[4] = { 72.0f, 80.0f, 96.0f, 127.0f };
+            static constexpr float kCv[4] = { 0.0f, 0.014f, 0.038f, 0.054f };
+            float c = kCv[3];
+            for (int i = 0; i < 3; ++i)
+                if (x <= kCx[i + 1])
+                {
+                    c = kCv[i] + (kCv[i + 1] - kCv[i]) * (x - kCx[i]) / (kCx[i + 1] - kCx[i]);
+                    break;
+                }
+            tables[static_cast<int>(TableId::Attack)][v] *= 1.0f - c;
+        }
 
         tables[static_cast<int>(TableId::T60)][v] = interpPoints(kT60, x, true);
         tables[static_cast<int>(TableId::Sustain)][v] =
@@ -177,11 +192,28 @@ MikroViusSharedTables::MikroViusSharedTables() noexcept
         const float c = (1.0f - b) / std::max(1e-6f, 1.0f + b);
         tables[static_cast<int>(TableId::ShapeA)][v] = a;
         tables[static_cast<int>(TableId::ShapeC)][v] = (v <= 64) ? 0.0f : c;
-        const float rn = (v <= 64)
-            ? 0.5f * (1.0f + a * a * 0.644934067f)
-            : 0.5f * ((1.0f + c) * (1.0f + c) * 1.23370055f + (1.0f - c) * (1.0f - c) * 0.411233517f);
+        // Normalize by the true RMS of the morph waveform so the kShapeRms loudness law
+        // holds over the whole Shape range (sine -> saw -> pulse).
+        float acc = 0.0f;
+        for (int s = 0; s < 128; ++s)
+        {
+            const float p = (static_cast<float>(s) + 0.5f) * (1.0f / 128.0f);
+            const float sawP = 2.0f * p - 1.0f;
+            float y = 0.0f;
+            if (v <= 64)
+            {
+                y = (1.0f - a) * abd::dsp::sin(6.283185307179586f * p) + a * sawP;
+            }
+            else
+            {
+                const float p2 = (p >= 0.5f) ? (p - 0.5f) : (p + 0.5f);
+                y = (sawP - c * (2.0f * p2 - 1.0f)) * 0.55f;
+            }
+            acc += y * y;
+        }
+        const float morphRms = std::sqrt(std::max(acc * (1.0f / 128.0f), 1e-9f));
         tables[static_cast<int>(TableId::ShapeGain)][v] =
-            dbToLin(interpPoints(kShapeRms, x, false)) / std::sqrt(std::max(rn, 1e-6f)) / 0.631f;
+            dbToLin(interpPoints(kShapeRms, x, false)) / morphRms;
 
         tables[static_cast<int>(TableId::ResoK)][v] = 1.0f / interpPoints(kResoQ, x, true);
         tables[static_cast<int>(TableId::ResoPassGain)][v] = dbToLin(interpPoints(kResoPb, x, false));

@@ -59,5 +59,37 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "18"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Roland",
+    "model": "Juno-60",
+    "year": 1982,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with BBD chorus",
+    "polyphony": 6,
+    "voices": 56,
+    "oscillators": "1 DCO + Sub + Noise per voice",
+    "keyboard": "61 keys",
+    "display": "LED 2-digit",
+    "midi": "DCB + Tape FSK (no stock MIDI)",
+    "audio": "2× 6.3mm stereo out",
+    "connections": [
+      "Audio Out L/R",
+      "Phones",
+      "Tape FSK In/Out",
+      "Arp Clock In",
+      "DCB",
+      "Chord Hold"
+    ],
+    "effects": "Built-in Analog Chorus (I/II)",
+    "arpeggiator": "Yes (built-in)",
+    "sequencer": "No",
+    "modMatrix": "LFO to VCF/VCO, bender",
+    "dimensions": "1060 × 378 × 112 mm",
+    "weight": "16 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "Pre-MIDI Juno with FSK cassette patch storage and built-in arpeggiator."
   }
 }

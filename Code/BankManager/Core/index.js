@@ -23,4 +23,12 @@ export {
 } from './deduplication.js';
 export { computeBankStats } from './bankStats.js';
 export { analyzeSysexHeader } from './sysexAnalyzer.js';
-export { encodeVarLen, encodeSysexToSmf } from './midiSmfExport.js';
+export { encodeVarLen, encodeSysexToSmf, extractSysexFromSmf } from './midiSmfExport.js';
+export { hasContractParameterSchema, getContractParameterSchema, decodeContractParameters } from './contractParameterCodec.js';
+export {
+  planBankFetch,
+  summarizeBankFetch,
+  extractHardwareTargetsForModel,
+  executeHardwareBankSend,
+  executeHardwareBankFetch,
+} from './hardwareMidiTransfer.js';

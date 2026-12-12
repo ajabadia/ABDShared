@@ -60,5 +60,34 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "10"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Casio",
+    "model": "CZ-1000",
+    "year": 1985,
+    "type": "Phase Distortion Digital",
+    "synthesis": "Phase Distortion (PD synthesis)",
+    "polyphony": 8,
+    "voices": 16,
+    "oscillators": "2 oscillators per voice",
+    "keyboard": "49 full-size keys",
+    "display": "LCD 16×2",
+    "midi": "In / Out",
+    "audio": "1× 6.3mm mono out",
+    "connections": [
+      "MIDI In/Out",
+      "Audio Out",
+      "Phones"
+    ],
+    "effects": "None",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "Vibrato, 8-stage envelopes",
+    "dimensions": "815 × 260 × 85 mm",
+    "weight": "5.5 kg",
+    "power": "External PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "Full-size keyboard version of the CZ-101."
   }
 }

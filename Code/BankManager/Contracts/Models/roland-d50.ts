@@ -10,8 +10,9 @@
  */
 
 import type { ContractFileParse, ModelContract } from '../ModelContract';
-import { splitSysexMessages, yamahaChecksum } from '../SysEx/codec';
-import { assemblePatches, toCanonicalSize } from '../SysEx/orchestration';
+import { splitSysexMessages, yamahaChecksum } from '../SysEx/codec.ts';
+import { assemblePatches, toCanonicalSize } from '../SysEx/orchestration.ts';
+import rolandD50Profile from '../../../../Contracts/roland_d50.json' with { type: 'json' };
 
 export const D50_BANK_CAPACITY = 64;
 export const D50_BANKS_COUNT = 8;
@@ -128,6 +129,7 @@ export const rolandD50Contract: ModelContract = {
   manufacturer: 'Roland',
   icon: 'roland-logo.svg',
   thumbnail: 'roland-d50.webp',
+  hardwareSpecs: rolandD50Profile.hardwareSpecs,
   bankCapacity: D50_BANK_CAPACITY,
   banksCount: D50_BANKS_COUNT,
   programsPerBank: D50_PROGRAMS_PER_BANK,

@@ -14,7 +14,8 @@
  */
 
 import { ModelContract, validateModelContract, type ContractFileParse } from '../ModelContract';
-import { pack8to7Dm, unpack7to8Dm, splitSysexMessages } from '../SysEx/codec';
+import { pack8to7Dm, unpack7to8Dm, splitSysexMessages } from '../SysEx/codec.ts';
+import dm6Profile from '../../../../Contracts/behringer_deepmind6.json' with { type: 'json' };
 
 // Reuse DM12 constants — same SysEx format
 const PATCH_DATA_SIZE = 242;
@@ -42,6 +43,7 @@ const behringerDm6Contract: ModelContract = {
   manufacturer: 'Behringer',
   icon: 'behringer-logo.svg',
   thumbnail: 'behringer-deepmind6.webp',
+  hardwareSpecs: dm6Profile.hardwareSpecs,
   bankCapacity: 1024,
   banksCount: 8,
   programsPerBank: 128,

@@ -3,8 +3,9 @@
  */
 
 import { ModelContract, validateModelContract, type ContractFileParse } from '../ModelContract';
-import { pack8to7Dm, unpack7to8Dm, splitSysexMessages } from '../SysEx/codec';
+import { pack8to7Dm, unpack7to8Dm, splitSysexMessages } from '../SysEx/codec.ts';
 import { decodeAbyssMindProNativePayload, parseAbyssMindProJsonFile } from './behringerDm12ProCodec';
+import dm12Profile from '../../../../Contracts/behringer_deepmind12.json' with { type: 'json' };
 
 const DM12_PATCH_DATA_SIZE = 242;
 const DM12_PATCH_NAME_MAX_LENGTH = 16;
@@ -31,6 +32,7 @@ const behringerDm12Contract: ModelContract = {
   manufacturer: 'Behringer',
   icon: 'behringer-logo.svg',
   thumbnail: 'behringer-deepmind12.webp',
+  hardwareSpecs: dm12Profile.hardwareSpecs,
   bankCapacity: 1024,
   banksCount: 8,
   programsPerBank: 128,

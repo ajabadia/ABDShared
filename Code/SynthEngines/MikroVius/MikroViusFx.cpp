@@ -1,3 +1,4 @@
+#include "MikroViusDistCorr.h"
 #include "MikroViusFxInternal.h"
 
 #include <algorithm>
@@ -48,16 +49,14 @@ void MikroViusFx::prepare(double sampleRate) noexcept
 
     fx_->dist.prepare(sampleRate_);
     fx_->chorus.prepare(sampleRate_);
-    fx_->phaser.prepare(sampleRate_);
+    fx_->phaser.reset();
     fx_->space.delay.prepare(sampleRate_);
     fx_->space.reverb.prepare(sampleRate_);
     fx_->vocoder.prepare(sampleRate_);
     fx_->vocoder.setBandCount(32);
     fx_->vocoder.setUseInternalModulator(true);
     fx_->vocoder.setAttackRelease(0.008f, 0.06f);
-    fx_->eqLow.prepare(sampleRate_);
     fx_->eqHigh.prepare(sampleRate_);
-    fx_->eqLow.setMode(abd::dsp::ShelfMode::Low);
     fx_->eqHigh.setMode(abd::dsp::ShelfMode::High);
     reset();
 }
@@ -75,8 +74,9 @@ void MikroViusFx::reset() noexcept
     fx_->space.delay.reset();
     fx_->space.reverb.reset();
     fx_->vocoder.reset();
-    fx_->eqLow.reset();
     fx_->eqHigh.reset();
+    fx_->eqLowShelf[0].reset();
+    fx_->eqLowShelf[1].reset();
     for (auto& ch : fx_->eqMidZ) ch.fill(0.0f);
     for (auto& ch : fx_->boostZ) ch.fill(0.0f);
     fx_->space.delayModPhase = 0.0f;
@@ -109,6 +109,16 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     const bool distOn = (distType >= 1 && distInt > 0.0f);
     const float distWet = std::min(1.0f, 0.25f + distInt * 0.75f);
     const float distDrive = 1.0f + distInt * 4.0f;
+    // Tipo 5 (clipper fijo): la referencia empuja mas la entrada a baja intensidad.
+    const float distIn5 = (distType == 5)
+        ? 1.0f + 0.85f * std::max(0.0f, 1.0f - distInt * (1.0f / 0.504f)) : 1.0f;
+    // Nivel de salida por tipo, medido a intensidad 64 contra Osirus/Ostirus:
+    // las curvas de DspVirusSaturation suben entre 2 y 7 dB de mas sin esto.
+    static constexpr float kDistTrim[15] = { 1.0f, 0.785f, 0.410f, 1.27f, 0.370f, 0.430f,
+                                             1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+    // Correccion por intensidad: tabla e interpolacion en MikroViusDistCorr.h.
+    const float corrDb = detail::distCorrectionDb(distType, distInt);
+    const float distTrim = kDistTrim[std::clamp(distType, 0, 14)] * abd::dsp::exp2(corrDb * 0.1660964f);
     if (distOn && distType >= 12)
     {
         fx_->dist.setDriveNorm(distInt); fx_->dist.setToneNorm(0.60f);
@@ -125,53 +135,54 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     }
 
     const bool chorusOn = (b[param::kChorusMix] > 0);
-    const float chMix = static_cast<float>(b[param::kChorusMix]) / 127.0f * 0.65f;
+    const float chGain = MikroViusParamMapper::toChorusFeedbackGain(b[param::kChorusFeedback]);
+    const float chMixNorm = static_cast<float>(b[param::kChorusMix]) / 127.0f;
+    const float chDry = abd::dsp::cos(chMixNorm * (0.25f * kFxTwoPi));
+    const float chWet = abd::dsp::sin(chMixNorm * (0.25f * kFxTwoPi));
     if (chorusOn)
     {
+        const float chHz = tables.lookup(TableId::ChorusHz, static_cast<float>(b[param::kChorusRate]));
         const float depth = static_cast<float>(b[param::kChorusDepth]) / 127.0f;
         const float delay = static_cast<float>(b[param::kChorusDelay]) / 127.0f;
-        fx_->chorus.setSpeedNorm(static_cast<float>(b[param::kChorusRate]) / 127.0f);
-        fx_->chorus.setWidthLNorm(depth); fx_->chorus.setWidthRNorm(depth);
-        fx_->chorus.setDelayLNorm(delay); fx_->chorus.setDelayRNorm(delay);
-        fx_->chorus.setPhaseNorm(0.5f);
+        fx_->chorus.setSpeedNorm(std::clamp((chHz - 0.1f) / 9.9f, 0.0f, 1.0f));
+        fx_->chorus.setWidthLNorm(0.22f + depth * 0.78f);
+        fx_->chorus.setWidthRNorm(0.22f + depth * 0.78f);
+        fx_->chorus.setDelayLNorm(0.10f + delay * 0.25f);
+        fx_->chorus.setDelayRNorm(0.18f + delay * 0.38f);
+        fx_->chorus.setPhaseNorm(1.0f);
         fx_->chorus.setWaveNorm(static_cast<float>(b[param::kChorusShape]) / 127.0f);
-        fx_->chorus.setSpreadNorm(static_cast<float>(b[param::kChorusFeedback]) / 127.0f);
+        fx_->chorus.setSpreadNorm(0.0f);
+        // La realimentacion del byte 109 no va por el bucle del retardo (ver
+        // toChorusFeedbackGain): se aplica como ganancia sobre la mezcla.
+        fx_->chorus.setFeedback(0.0f);
     }
 
     const auto spaceParams = detail::prepareDelayOrReverb(fx_->space, patch, bpm, tables);
-
-    const bool phaserOn = (b[param::kPhaserMix] > 0);
-    const float phMix = static_cast<float>(b[param::kPhaserMix]) / 127.0f * 0.6f;
-    if (phaserOn)
-    {
-        fx_->phaser.setRateNorm(static_cast<float>(b[param::kPhaserRate]) / 127.0f);
-        fx_->phaser.setDepthNorm(static_cast<float>(b[param::kPhaserDepth]) / 127.0f);
-        fx_->phaser.setFeedbackNorm(static_cast<float>(b[param::kPhaserFeedback]) / 127.0f);
-        fx_->phaser.setBaseFreqNorm(static_cast<float>(b[param::kPhaserFreq]) / 127.0f);
-        fx_->phaser.setStageCount(6);
-        fx_->phaser.setWaveSymmetry(0.5f);
-        fx_->phaser.setStereoPhaseNorm(static_cast<float>(b[param::kPhaserSpread]) / 127.0f);
-    }
 
     const bool vocoderOn = (b[param::kVocoderMode] > 0);
     if (vocoderOn)
         fx_->vocoder.setFormantShiftNorm(static_cast<float>(b[param::kCutoff2]) / 127.0f);
 
-    const float eqLowDb = MikroViusParamMapper::toEqGainDb(b[param::kEqLowGain]);
+    // Bajos: misma ley que medios y agudos (centro 63.5, rango +-12 dB). Antes
+    // tenia su propia curva (+-14 dB, centro 64, potencia 1.15) y esa asimetria
+    // hacia que el byte 0 y el 127 no fueran iguales en valor absoluto.
+    const float eqLowDb = MikroViusParamMapper::toEqGainDb(b[param::kEqLowGain], 12.0f);
     const bool eqLowOn = (std::fabs(eqLowDb) > 0.2f);
+    float lowA = 1.0f, lowGainLin = 1.0f;
     if (eqLowOn)
     {
-        fx_->eqLow.setFrequencyHz(MikroViusParamMapper::toEqShelfFreqHz(b[param::kEqLowFreq], 40.0f, 500.0f));
-        fx_->eqLow.setGainDB(eqLowDb);
+        const float lowHz = MikroViusParamMapper::toEqShelfFreqHz(b[param::kEqLowFreq], 40.0f, 500.0f);
+        lowGainLin = abd::dsp::exp2(eqLowDb * 0.1660964f); // 10^(dB/20)
+        lowA = 1.0f - abd::dsp::exp2(-8.6858896f * ((lowGainLin < 1.0f) ? lowHz / lowGainLin : lowHz) / fs);
     }
 
-    const float eqMidDb = MikroViusParamMapper::toEqGainDb(b[param::kEqMidGain]);
+    const float eqMidDb = MikroViusParamMapper::toEqGainDb(b[param::kEqMidGain], 16.0f);
     const bool eqMidOn = (std::fabs(eqMidDb) > 0.2f);
     float midB0 = 1.0f, midB1 = 0.0f, midB2 = 0.0f, midA1 = 0.0f, midA2 = 0.0f;
     if (eqMidOn)
     {
-        const float midHz = 120.0f * abd::dsp::exp2((static_cast<float>(b[param::kEqMidFreq]) / 127.0f) * 6.0f);
-        const float midQ = 0.5f + (static_cast<float>(b[param::kEqMidQ]) / 127.0f) * 3.5f;
+        const float midHz = 80.0f * abd::dsp::exp2((static_cast<float>(b[param::kEqMidFreq]) / 127.0f) * 5.0f);
+        const float midQ = 0.5f + (static_cast<float>(b[param::kEqMidQ]) / 127.0f) * 1.0f;
         calcPeakingEq(fs, midHz, midQ, eqMidDb, midB0, midB1, midB2, midA1, midA2);
     }
 
@@ -192,6 +203,7 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     int offset = 0;
     while (offset < numSamples)
     {
+
         const int n = std::min(kFxScratchFrames, numSamples - offset);
         float* chL = l + offset;
         float* chR = r + offset;
@@ -203,10 +215,10 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
                 const auto mode = static_cast<abd::dsp::DspVirusSaturation::Mode>(distType);
                 for (int i = 0; i < n; ++i)
                 {
-                    const float dl = abd::dsp::DspVirusSaturation::processModeSample(chL[i], mode, distDrive, fx_->masterDistState, false);
-                    const float dr = abd::dsp::DspVirusSaturation::processModeSample(chR[i], mode, distDrive, fx_->masterDistState, true);
-                    chL[i] = chL[i] * (1.0f - distWet) + dl * distWet;
-                    chR[i] = chR[i] * (1.0f - distWet) + dr * distWet;
+                    const float dl = abd::dsp::DspVirusSaturation::processModeSample(chL[i] * distIn5, mode, distDrive, fx_->masterDistState, false);
+                    const float dr = abd::dsp::DspVirusSaturation::processModeSample(chR[i] * distIn5, mode, distDrive, fx_->masterDistState, true);
+                    chL[i] = chL[i] * (1.0f - distWet) + dl * distWet * distTrim;
+                    chR[i] = chR[i] * (1.0f - distWet) + dr * distWet * distTrim;
                 }
             }
             else
@@ -229,26 +241,15 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
         if (chorusOn)
         {
             fx_->chorus.process(chL, chR, wetL.data(), wetR.data(), n);
-            const float dryGain = 1.0f - 0.35f * chMix;
             for (int i = 0; i < n; ++i)
             {
-                chL[i] = chL[i] * dryGain + wetL[static_cast<std::size_t>(i)] * chMix;
-                chR[i] = chR[i] * dryGain + wetR[static_cast<std::size_t>(i)] * chMix;
+                chL[i] = (chL[i] * chDry + wetL[static_cast<std::size_t>(i)] * chWet) * chGain;
+                chR[i] = (chR[i] * chDry - wetR[static_cast<std::size_t>(i)] * chWet) * chGain;
             }
         }
 
         detail::processDelayOrReverbShimmer(fx_->space, chL, chR, n, invFs, spaceParams);
-
-        if (phaserOn)
-        {
-            fx_->phaser.process(chL, chR, wetL.data(), wetR.data(), n);
-            const float dryGain = 1.0f - phMix * 0.5f;
-            for (int i = 0; i < n; ++i)
-            {
-                chL[i] = chL[i] * dryGain + wetL[static_cast<std::size_t>(i)] * phMix;
-                chR[i] = chR[i] * dryGain + wetR[static_cast<std::size_t>(i)] * phMix;
-            }
-        }
+        detail::processVirusPhaser(fx_->phaser, chL, chR, n, b, fs, invFs, tables);
 
         if (vocoderOn)
         {
@@ -262,7 +263,11 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
 
         for (int i = 0; i < n; ++i)
         {
-            if (eqLowOn) fx_->eqLow.processFrame(chL[i], chR[i]);
+            if (eqLowOn)
+            {
+                chL[i] = fx_->eqLowShelf[0].process(chL[i], lowA, lowGainLin);
+                chR[i] = fx_->eqLowShelf[1].process(chR[i], lowA, lowGainLin);
+            }
             if (eqMidOn)
             {
                 chL[i] = stepBiquad(fx_->eqMidZ[0], chL[i], midB0, midB1, midB2, midA1, midA2);

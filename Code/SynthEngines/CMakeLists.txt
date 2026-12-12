@@ -84,18 +84,28 @@ if(EXISTS "${ABDMCS48SE_ROOT_DIR}/source")
         Mcs48/Mcs48SoundEngine.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/ProgramMemory.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48Cpu.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuState.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecShared.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecLow.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecHigh.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/CoreClock.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48Timer.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/MachineExchange.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/core/Diagnostics.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/OpcodeNames.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/core/MachineProfile.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/Json.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/firmware/JsonParser.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/firmware/JsonScanner.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/Sha256.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/FirmwarePackage.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/firmware/FirmwareValidation.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/PackageLoader.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/demo/MonoVoiceFirmware.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/firmware/demo/EnhancedMonoVoiceFirmware.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/machines/GenericMcs48Machine.cpp
         ${ABDMCS48SE_ROOT_DIR}/source/instrument/MonoVoice.cpp
+        ${ABDMCS48SE_ROOT_DIR}/source/instrument/MonoVoiceExpression.cpp
     )
     add_library(ABDShared::Mcs48Synth ALIAS ABDShared_Mcs48Synth)
     add_library(abd_mcs48_synth ALIAS ABDShared_Mcs48Synth)
@@ -571,8 +581,10 @@ add_library(ABDShared_MikroViusSynth STATIC
     MikroVius/MikroViusVoice.cpp
     MikroVius/MikroViusVoiceMod.cpp
     MikroVius/MikroViusVoiceRender.cpp
+    MikroVius/MikroViusVoiceRenderSetup.cpp
     MikroVius/MikroViusFx.cpp
     MikroVius/MikroViusFxSpace.cpp
+    MikroVius/MikroViusReverb.cpp
     MikroVius/MikroViusCore.cpp
     MikroVius/MikroViusCoreNotes.cpp
     MikroVius/MikroViusSoundEngine.cpp
@@ -586,7 +598,10 @@ target_sources(ABDShared_MikroViusSynth PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusSysEx.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusTables.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusVoice.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusVoiceRenderSetup.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusVoiceInternal.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusDistCorr.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusTuning.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusFx.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusFxInternal.h
     ${CMAKE_CURRENT_SOURCE_DIR}/MikroVius/MikroViusCore.h

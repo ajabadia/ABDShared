@@ -38,7 +38,9 @@ import {
 import {
   pack8to7NoPad, unpack7to8Tolerant, splitSysexMessages,
   pack7to8NoPad, unpack7to8NoPad
-} from '../SysEx/codec';
+} from '../SysEx/codec.ts';
+import ms2000Profile from '../../../../Contracts/korg_ms2000.json' with { type: 'json' };
+import microkorgProfile from '../../../../Contracts/korg_microkorg.json' with { type: 'json' };
 
 const BANK_CAPACITY = 128;
 const BANKS_COUNT = 8;
@@ -248,6 +250,7 @@ const korgMs2000Contract: ModelContract = {
   manufacturer: 'Korg',
   icon: 'korg-logo.svg',
   thumbnail: 'korg-ms2000.webp',
+  hardwareSpecs: ms2000Profile.hardwareSpecs,
 
   bankCapacity: BANK_CAPACITY,
   banksCount: BANKS_COUNT,
@@ -473,6 +476,7 @@ export const korgMicrokorgContract: ModelContract = {
   modelId: 'korg-microkorg',
   displayName: 'Korg microKORG',
   thumbnail: 'korg-microkorg.webp',
+  hardwareSpecs: microkorgProfile.hardwareSpecs,
   compatibleModels: ['korg-ms2000', 'abd-sm002'],
   sysexModelId: { offset: 3, values: [KORG_MICROKORG_ALIAS_MODEL_ID, KORG_FAMILY_MODEL_ID] },
   midiDetection: { portPattern: /microkorg/i, displayName: 'Korg microKORG' },
@@ -538,6 +542,7 @@ export const korgAbdSm002Contract: ModelContract = {
   manufacturer: 'ABDSynths',
   icon: 'korg-logo.svg',
   thumbnail: 'korg-ms2000.webp',
+  hardwareSpecs: ms2000Profile.hardwareSpecs,
   bankCapacity: BANK_CAPACITY,
   banksCount: BANKS_COUNT,
   programsPerBank: PROGRAMS_PER_BANK,

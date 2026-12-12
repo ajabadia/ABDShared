@@ -3,6 +3,8 @@
  * @brief Utilidades genéricas basadas en ModelContract para cualquier sintetizador de la suite.
  */
 
+import { extractSysexFromSmf } from '../../Code/BankManager/Core/midiSmfExport.js';
+
 function deriveBankLabels(contract, banksCount, programsPerBank) {
   const labels = [];
   for (let i = 0; i < banksCount; i += 1) {
@@ -150,14 +152,31 @@ function matchesContractSysex(bytes, contract) {
   return true;
 }
 
+function safeParsePatches(c, syxBytes, name) {
+  try {
+    const p = c?.parseFile?.(syxBytes, name || 'bank.syx');
+    return Array.isArray(p?.patches) && p.patches.length ? p.patches : undefined;
+  } catch { return undefined; }
+}
+
 export function createContractSysexDetector(contracts = []) {
   const list = Array.isArray(contracts) ? contracts.filter(Boolean) : [];
-  return (bytes) => {
-    if (!bytes || bytes.length < 4 || bytes[0] !== 0xf0) return null;
-    for (const c of list) {
-      if (matchesContractSysex(bytes, c)) {
-        return { modelId: c.modelId, confidence: 'high' };
+  return (bytes, ctx = {}) => {
+    if (!bytes || bytes.length < 4) return null;
+    if (bytes[0] === 0x4d && bytes[1] === 0x54 && bytes[2] === 0x68 && bytes[3] === 0x64) {
+      const frames = extractSysexFromSmf(bytes);
+      for (const frame of frames) {
+        for (const c of list) if (matchesContractSysex(frame, c)) {
+          const joined = new Uint8Array(frames.reduce((s, f) => s + f.length, 0));
+          let o = 0; for (const f of frames) { joined.set(f, o); o += f.length; }
+          return { modelId: c.modelId, confidence: 'high', patches: safeParsePatches(c, joined, ctx?.name) };
+        }
       }
+      return null;
+    }
+    if (bytes[0] !== 0xf0) return null;
+    for (const c of list) {
+      if (matchesContractSysex(bytes, c)) return { modelId: c.modelId, confidence: 'high', patches: safeParsePatches(c, bytes, ctx?.name) };
     }
     return null;
   };
@@ -168,7 +187,8 @@ export function buildModelCatalogFromContracts(contracts = [], { brandLogos = {}
   return list.map((c) => {
     const brand = String(c.manufacturer || 'ABDSynths');
     const brandLogoUrl = brandLogos[brand] || brandLogos[brand.toLowerCase()] || '';
-    const modelCoverUrl = modelCovers[c.modelId] || c.thumbnail || '';
+    const thumb = typeof c.thumbnail === 'string' && /^(data:|blob:|https?:|\/)/i.test(c.thumbnail) ? c.thumbnail : '';
+    const modelCoverUrl = modelCovers[c.modelId] || thumb;
     return {
       modelId: c.modelId,
       brand,

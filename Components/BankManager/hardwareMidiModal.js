@@ -105,8 +105,17 @@ export async function openHardwareMidiModal({
   });
 
   dlg.body.addEventListener('change', (ev) => {
-    if (ev.target.matches?.('[data-el="midi-in"]')) selIn = Number(ev.target.value) || 0;
-    if (ev.target.matches?.('[data-el="midi-out"]')) selOut = Number(ev.target.value) || 0;
+    if (ev.target.matches?.('[data-el="midi-in"]')) {
+      selIn = Number(ev.target.value) || 0;
+      const name = (service.getInputs?.() || []).find((p) => p.portIndex === selIn)?.name || '';
+      try { if (name) localStorage.setItem('abdsynths.midiInPort', name); } catch { /* ignore */ }
+    }
+    if (ev.target.matches?.('[data-el="midi-out"]')) {
+      selOut = Number(ev.target.value) || 0;
+      const name = (service.getOutputs?.() || []).find((p) => p.portIndex === selOut)?.name || '';
+      try { if (name) localStorage.setItem('abdsynths.midiOutPort', name); } catch { /* ignore */ }
+      if (selOut > 0 && name) onStatusChange?.({ connected: true, deviceName: name });
+    }
   });
 
   dlg.body.addEventListener('click', async (ev) => {
@@ -128,7 +137,7 @@ export async function openHardwareMidiModal({
   return dlg;
 }
 
-export function createHardwareMidiButton({ contracts = [], onReceiveSysex = null, locale = 'en', discoveryFactory = null } = {}) {
+export function createHardwareMidiButton({ contracts = [], onReceiveSysex = null, onStatusChange = null, locale = 'en', discoveryFactory = null } = {}) {
   const L = getUnifiedBankLabels(locale);
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -139,6 +148,7 @@ export function createHardwareMidiButton({ contracts = [], onReceiveSysex = null
     const online = Boolean(st?.connected);
     btn.classList.toggle('is-online', online);
     btn.title = online ? (st.deviceName || L.hwConnected) : L.hwDisconnected;
+    onStatusChange?.({ connected: online, deviceName: String(st?.deviceName || '') });
   };
   const refreshStatus = async () => {
     const st = await detectHardwareStatus({ contracts, useWebMidiFallback: true, discoveryFactory });

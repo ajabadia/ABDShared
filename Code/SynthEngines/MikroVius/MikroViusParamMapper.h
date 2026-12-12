@@ -54,6 +54,12 @@ struct MikroViusParamMapper
         return std::clamp(static_cast<double>(reso0to127) / 127.0, 0.0, 0.99);
     }
 
+    [[nodiscard]] static double toTptResonance01(float reso0to127, const MikroViusSharedTables& tables) noexcept
+    {
+        const double k = std::max(1e-4, static_cast<double>(tables.lookup(TableId::ResoK, reso0to127)));
+        return std::clamp(abd::dsp::filterQToResonance(1.0 / k), 0.0, 0.995);
+    }
+
     [[nodiscard]] static float toLadderResonance01(float reso0to127) noexcept
     {
         return std::clamp(reso0to127 / 127.0f, 0.0f, 1.0f);
@@ -86,6 +92,18 @@ struct MikroViusParamMapper
         }
     }
 
+    // Feedback del chorus (byte 109). En Osirus/Ostirus el byte es una ganancia
+    // de realimentacion sin neutro en 64: sube el nivel del chorus entero (seco y
+    // wet) 13 dB entre 0 y 120 (Da Funk BC) y 19.7 dB en 127, y **no** cambia con
+    // el byte de profundidad, asi que no resuena en la linea de retardo modulada.
+    // Ley medida: ganancia = 1/(1 - 0.9 * t^2), t = byte/127.
+    [[nodiscard]] static float toChorusFeedbackGain(std::uint8_t byteVal) noexcept
+    {
+        const float t = std::clamp(static_cast<float>(byteVal) / 127.0f, 0.0f, 1.0f);
+        const float fb = 0.9f * t * t;
+        return 1.0f / (1.0f - fb);
+    }
+
     [[nodiscard]] static float toEqShelfFreqHz(std::uint8_t byteVal, float minHz, float maxHz) noexcept
     {
         const float t = std::clamp(static_cast<float>(byteVal) / 127.0f, 0.0f, 1.0f);
@@ -94,7 +112,17 @@ struct MikroViusParamMapper
 
     [[nodiscard]] static float toEqGainDb(std::uint8_t byteVal) noexcept
     {
-        return std::clamp((static_cast<float>(byteVal) - 64.0f) * (12.0f / 64.0f), -12.0f, 12.0f);
+        return toEqGainDb(byteVal, 12.0f);
+    }
+
+    // El rango no es el mismo en las tres bandas: Medios llega a +-16 dB en la
+    // referencia (Ostirus da 8 dB con el byte a 96), Bajos y Agudos a +-12.
+    [[nodiscard]] static float toEqGainDb(std::uint8_t byteVal, float rangeDb) noexcept
+    {
+        // El neutro esta entre 63 y 64: con el centro en 64 el byte 0 daba -range
+        // y el 127 solo +11.8 en vez de +12. Centrado en 63.5 los dos extremos
+        // valen lo mismo, y el byte 96 de medios sigue dando +8.2 dB.
+        return std::clamp((static_cast<float>(byteVal) - 63.5f) * (rangeDb / 63.5f), -rangeDb, rangeDb);
     }
 };
 

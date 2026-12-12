@@ -66,5 +66,37 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "71"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Korg",
+    "model": "microKORG",
+    "year": 2002,
+    "type": "Virtual Analog + Vocoder",
+    "synthesis": "DSP Analog Modeling + DWGS + 8-band Vocoder",
+    "polyphony": 4,
+    "voices": "128 (16 per bank × 8 banks)",
+    "oscillators": "2 oscillators + noise per voice",
+    "keyboard": "37 mini-keys (velocity)",
+    "display": "LED 3-digit + matrix",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm out + 2× audio in",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "Mic In (vocoder)"
+    ],
+    "effects": "Modulation, Delay, EQ, Vocoder",
+    "arpeggiator": "Yes",
+    "sequencer": "No",
+    "modMatrix": "4 Virtual Patch routes",
+    "dimensions": "524 × 232 × 70 mm",
+    "weight": "2.2 kg",
+    "power": "External PSU or 6× AA",
+    "firmware": null,
+    "links": {
+      "manual": "https://www.korg.com/us/support/download/manual/0/131/1745/"
+    },
+    "notes": "Iconic compact VA + Vocoder derived from MS2000 DSP architecture."
   }
 }

@@ -515,6 +515,36 @@
     "isSoftsynth": {
       "type": "boolean",
       "description": "true si esto emula hardware en software en lugar de describir una maquina fisica. Existe porque `deviceType` no tiene ningun valor de software: sin este campo, un perfil emulado y uno real son indistinguibles para quien lo lee."
+    },
+    "hardwareSpecs": {
+      "type": "object",
+      "description": "Ficha técnica descriptiva del equipo (año, síntesis, polifonía, teclados, conectividad, dimensiones, notas, enlaces).",
+      "additionalProperties": false,
+      "properties": {
+        "manufacturer": { "type": "string" },
+        "model": { "type": "string" },
+        "year": { "type": ["integer", "string", "null"] },
+        "type": { "type": "string" },
+        "synthesis": { "type": "string" },
+        "polyphony": { "type": ["integer", "string", "null"] },
+        "voices": { "type": ["integer", "string", "null"] },
+        "oscillators": { "type": "string" },
+        "keyboard": { "type": "string" },
+        "display": { "type": "string" },
+        "midi": { "type": "string" },
+        "audio": { "type": "string" },
+        "connections": { "type": "array", "items": { "type": "string" } },
+        "effects": { "type": "string" },
+        "arpeggiator": { "type": "string" },
+        "sequencer": { "type": "string" },
+        "modMatrix": { "type": "string" },
+        "dimensions": { "type": "string" },
+        "weight": { "type": "string" },
+        "power": { "type": "string" },
+        "firmware": { "type": ["string", "null"] },
+        "links": { "type": "object", "additionalProperties": { "type": "string" } },
+        "notes": { "type": "string" }
+      }
     }
   },
   "additionalProperties": false,

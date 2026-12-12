@@ -60,5 +60,35 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "10"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Casio",
+    "model": "CZ-1",
+    "year": 1986,
+    "type": "Phase Distortion Digital",
+    "synthesis": "Phase Distortion (PD synthesis)",
+    "polyphony": 8,
+    "voices": "64 (4 banks of 16)",
+    "oscillators": "2 oscillators per voice",
+    "keyboard": "61 keys (velocity + aftertouch)",
+    "display": "LCD backlit",
+    "midi": "In / Out / Thru",
+    "audio": "2× 6.3mm stereo out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Phones",
+      "Foot pedal"
+    ],
+    "effects": "Stereo Chorus",
+    "arpeggiator": "No",
+    "sequencer": "No",
+    "modMatrix": "Velocity & aftertouch PD synthesis",
+    "dimensions": "1050 × 320 × 110 mm",
+    "weight": "10 kg",
+    "power": "Internal PSU",
+    "firmware": null,
+    "links": {},
+    "notes": "Flagship CZ with velocity, aftertouch and 64 patches."
   }
 }

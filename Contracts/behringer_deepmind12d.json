@@ -57,5 +57,36 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "00"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Behringer",
+    "model": "DeepMind 12D",
+    "year": 2017,
+    "type": "Analog Polyphonic Desktop",
+    "synthesis": "DCO analog with 4-slot digital effects",
+    "polyphony": 12,
+    "voices": "1024 (128 per bank × 8 banks)",
+    "oscillators": "2 DCO per voice",
+    "keyboard": "None (Desktop / 19\" Rack)",
+    "display": "LCD monochrome",
+    "midi": "In / Out / Thru + USB + Wi-Fi",
+    "audio": "2× 6.3mm balanced out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "USB",
+      "Pedal / CV"
+    ],
+    "effects": "4 FX slots",
+    "arpeggiator": "Yes",
+    "sequencer": "Yes (32-step Control Sequencer)",
+    "modMatrix": "8-bus Modulation Matrix",
+    "dimensions": "442 × 258 × 89 mm",
+    "weight": "4.9 kg",
+    "power": "Internal PSU",
+    "firmware": "v1.1.2+",
+    "links": {},
+    "notes": "Desktop/rack version of the DeepMind 12. 100% patch compatible with DeepMind 12."
   }
 }

@@ -17,10 +17,11 @@ import {
 } from '../ModelContract';
 import {
   packProphecy7to8, unpackProphecy8to7, splitSysexMessages
-} from '../SysEx/codec';
+} from '../SysEx/codec.ts';
 // El byte de canal (`3n`) es el mismo que en el MS2000/microKORG: la cabecera de Korg
 // (`F0 42 3n`) es común a los tres, así que el punto único del byte está en un solo sitio.
 import { korgChannelByte } from './korg-ms2000.ts';
+import korgProphecyProfile from '../../../../Contracts/korg_prophecy.json' with { type: 'json' };
 
 const PROPHECY_BANK_CAPACITY = 128;
 const PROPHECY_BANKS_COUNT = 2;
@@ -71,6 +72,7 @@ export const korgProphecyContract: ModelContract = {
   manufacturer: 'Korg',
   icon: 'korg-logo.svg',
   thumbnail: 'korg-prophecy.webp',
+  hardwareSpecs: korgProphecyProfile.hardwareSpecs,
 
   bankCapacity: PROPHECY_BANK_CAPACITY,
   banksCount: PROPHECY_BANKS_COUNT,

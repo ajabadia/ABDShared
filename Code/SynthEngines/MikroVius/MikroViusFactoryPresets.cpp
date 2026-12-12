@@ -76,7 +76,7 @@ MikroViusPatch makeInitPatch() noexcept
                      param::kMod4Amt, param::kMod5Amt, param::kMod6Amt })
         b[static_cast<std::size_t>(idx)] = kNeutral;
 
-    b[param::kPhaserMix] = 0; b[param::kPhaserRate] = 36; b[param::kPhaserDepth] = 112;
+    b[param::kPhaserMode] = 6; b[param::kPhaserMix] = 0; b[param::kPhaserRate] = 36; b[param::kPhaserDepth] = 112;
     b[param::kPhaserFreq] = 48; b[param::kPhaserFeedback] = kNeutral; b[param::kPhaserSpread] = 127;
 
     p.shim = { 0, 0, 100, 64, 0, 0, 0, 57 };

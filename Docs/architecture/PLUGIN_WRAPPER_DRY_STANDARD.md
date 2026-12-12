@@ -2,7 +2,7 @@
 
 > **Tipo:** Estándar arquitectónico  
 > **Alcance:** Toda la suite `ABDSynths` (plugins CLAP, VST3, VST2, AUv2 y Standalone)  
-> **Estado:** ✅ Vigente (`2026-12-08` — formalizado en [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))
+> **Estado:** ✅ Vigente (`2026-12-10` — formalizado en [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))
 
 ---
 
@@ -44,6 +44,7 @@ Todas las dependencias están vendoreadas en [`ABDShared/SDKs/`](../../SDKs/VERS
 7. **Contrato `IPluginEngine` y factorías obligatorias:** todo adaptador implementa `abd::plugin::IPluginEngine` (`prepare`, `reset`, `renderBlock`, `noteOn`, `noteOff`, `allNotesOff`, `setSustainPedal`, `getParamCount`/`getParamDescriptors`/`getParamByIndex`/`setParamByIndex` con acceso O(1) *zero-alloc*, `serializeStateJson`/`deserializeStateJson`, más los opcionales `handleRawMidi`, `getTelemetryJson` y `handleCustomBridgeCall`) y exporta en `namespace abd::plugin` las factorías `getPluginDescriptor()` y `createPluginEngine()` (y `getEmbeddedWebResources()` autogenerado vía `embed_resources.py`).
 8. **Fallback de audio en 3 pasos y bus de entrada en Standalone:** `StandaloneHost.cpp` deshabilita el bus de entrada por defecto cuando no es vocoder (evitando fallos de salida en WASAPI/CoreAudio) y aplica la matriz de fallback en 3 pasos: configuración guardada `(0,2)` -> dispositivos por defecto `(0,2)` -> par simétrico `(2,2)` para drivers WASAPI/DirectSound que exigen I/O pareado.
 9. **Empaquetado multi-arquitectura:** macOS compila universal binary con `-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"` y categoría VST3 `"Instrument" "Synth"`; Windows compila x64 (y Win32 legacy para VST2 si aplica).
+10. **Compatibilidad MSVC Win32 (32 bits / V-Machine) con CHOC:** en arquitectura x86, `choc_DynamicLibrary.h` declara `/alternatename:choc_LoadLibraryA=LoadLibraryA`, que el enlazador MSVC Win32 no resuelve por la decoración `__stdcall` (`_choc_LoadLibraryA@4`). [`PluginWrapper.cmake`](../../Code/PluginWrapper/PluginWrapper.cmake) inyecta automáticamente `/FIwindows.h /DNOMINMAX` en `ABDShared_PluginWrapper` cuando `MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4`, haciendo que CHOC use `::LoadLibraryA` directamente sin modificar el SDK vendoreado ni requerir parches por sintetizador.
 
 ---
 

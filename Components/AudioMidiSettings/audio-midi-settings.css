@@ -1,4 +1,5 @@
 /* Audio/MIDI Settings Modal — 100% tokenized, zero #hex literals */
+@import './global-settings.css';
 .abd-am-backdrop {
     position: fixed;
     inset: 0;

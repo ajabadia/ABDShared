@@ -213,5 +213,36 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "00"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Behringer",
+    "model": "DeepMind 6",
+    "year": 2017,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with 4-slot digital effects",
+    "polyphony": 6,
+    "voices": "1024 (128 per bank × 8 banks)",
+    "oscillators": "2 DCO per voice",
+    "keyboard": "37 keys (velocity, aftertouch)",
+    "display": "LCD monochrome",
+    "midi": "In / Out / Thru + USB",
+    "audio": "2× 6.3mm balanced out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "USB",
+      "Pedal / CV"
+    ],
+    "effects": "4 FX slots",
+    "arpeggiator": "Yes",
+    "sequencer": "Yes (32-step Control Sequencer)",
+    "modMatrix": "8-bus Modulation Matrix",
+    "dimensions": "650 × 257 × 103 mm",
+    "weight": "6.9 kg",
+    "power": "Internal PSU",
+    "firmware": "v1.1.2+",
+    "links": {},
+    "notes": "Compact 6-voice version of DeepMind 12. Shares the same SysEx patch format."
   }
 }

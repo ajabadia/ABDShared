@@ -79,13 +79,18 @@ void MikroViusVoice::startNote(int note, float vel01, int uniIdx, int uniCount, 
     }
     else if (!legato)
     {
-        const float uniOffset = (unisonCount > 1)
-            ? static_cast<float>(uniIdx) / static_cast<float>(unisonCount)
+        // Unison stack: cada voz arranca en una fase distinta, sacada del RNG de
+        // la voz. La referencia no suma en fase: medido en Osirus, unison 8 da
+        // +10 dB y unison 2 +3 dB sobre una voz, no los +18 / +6 de una suma
+        // coherente. Con fases iguales el stack detuneado se anulaba al batir
+        // (Devlish SV quedaba 9 dB por debajo de Osirus).
+        const float spread = (uniIdx > 0)
+            ? 0.5f * (detail::nextRandBipolar(rng) + 1.0f)
             : 0.0f;
-        ph1 = std::fmod(0.17f + uniOffset * 0.64f, 1.0f);
+        ph1 = std::fmod(0.17f + spread, 1.0f);
         ph2 = std::fmod(ph1 + 0.461f, 1.0f);
-        ph3 = std::fmod(0.38f + uniOffset * 0.37f, 1.0f);
-        phSub = 0.75;
+        ph3 = std::fmod(0.38f + spread, 1.0f);
+        phSub = std::fmod(0.75 + spread, 1.0);
     }
 
     if (!legato)

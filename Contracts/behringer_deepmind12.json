@@ -317,5 +317,39 @@
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "00"
     }
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Behringer",
+    "model": "DeepMind 12",
+    "year": 2016,
+    "type": "Analog Polyphonic",
+    "synthesis": "DCO analog with 4-slot TC Electronic digital effects",
+    "polyphony": 12,
+    "voices": "1024 (128 per bank × 8 banks)",
+    "oscillators": "2 DCO per voice",
+    "keyboard": "49 keys (aftertouch, velocity)",
+    "display": "LCD monochrome",
+    "midi": "In / Out / Thru + USB + Wi-Fi",
+    "audio": "2× 6.3mm balanced out",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "USB",
+      "Pedal / CV"
+    ],
+    "effects": "4 FX slots (TC Electronic & Klark Teknik algorithms)",
+    "arpeggiator": "Yes",
+    "sequencer": "Yes (32-step Control Sequencer)",
+    "modMatrix": "8-bus Modulation Matrix",
+    "dimensions": "822 × 257 × 103 mm",
+    "weight": "8.4 kg",
+    "power": "Internal PSU",
+    "firmware": "v1.1.2+",
+    "links": {
+      "manual": "https://www.behringer.com/product.html?modelCode=0602-AAF",
+      "website": "https://www.behringer.com/product.html?modelCode=0602-AAF"
+    },
+    "notes": "12-voice analog polysynth with extensive 8-bus modulation matrix and 4 DSP FX slots."
   }
 }

@@ -4,6 +4,7 @@
  */
 
 import { openBankToolsModal } from './bankToolsModal.js';
+import { getContractParameterSchema, hasContractParameterSchema } from '../../Code/BankManager/Core/contractParameterCodec.js';
 import { openPresetHexModal } from './presetHexModal.js';
 import { openPresetParamsModal } from './presetParamsModal.js';
 import { openHardwareMidiModal } from './hardwareMidiModal.js';
@@ -147,16 +148,22 @@ export function openHexForPreset(view, bank, preset, slotIdx) {
   });
 }
 
-export function hasPresetParams(view, preset) {
-  return Boolean(view.options.parameterSchema || (preset?.patchData?.params && Object.keys(preset.patchData.params).length > 0));
+export function hasPresetParams(view, preset, bank = null) {
+  const modelId = bank?.modelId || view.getSelectedBank?.()?.modelId || view.options.modelId;
+  return Boolean(
+    view.options.parameterSchema
+    || hasContractParameterSchema(modelId)
+    || (preset?.patchData?.params && Object.keys(preset.patchData.params).length > 0),
+  );
 }
 
 export function openParamsForPreset(view, bank, preset, slotIdx) {
   const bytes = resolvePresetBytes(view, preset, slotIdx, bank);
   const canEdit = Boolean(bank && !bank.isBuiltIn && typeof view.options.onEditPreset === 'function');
   const prevParams = preset?.patchData?.params ? { ...preset.patchData.params } : {};
+  const schema = view.options.parameterSchema || getContractParameterSchema(bank?.modelId || view.options.modelId);
   return openPresetParamsModal({
-    preset, slotIdx, bank, bytes, parameterSchema: view.options.parameterSchema || null, canEdit, L: view.L,
+    preset, slotIdx, bank, bytes, parameterSchema: schema || null, canEdit, L: view.L,
     onSaveParams: async ({ params }) => {
       if (!params || !Object.keys(params).length) return;
       const nextParams = { ...prevParams, ...params };

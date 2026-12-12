@@ -36,7 +36,7 @@ import { BaseExportAdapter, ExportOptions } from '../ExportAdapter';
 import { BaseHardwareLink, HardwareDevice, ImportResult as HLImportResult } from '../HardwareLinkContract';
 import type { MidiOutputPortInfo } from '../Midi';
 import { getModelContract } from '../Models';
-import { splitSysexMessages } from '../SysEx/codec';
+import { splitSysexMessages } from '../SysEx/codec.ts';
 
 // ─── Constants ───
 

@@ -5,10 +5,9 @@
 
 import { escAttr, escHtml } from '../../Utils/escape.js';
 import { createModalDialog } from '../WebFrame/ModalDialog.js';
-import { computeBankStats } from '../../Code/BankManager/Core/bankStats.js';
 import { findBankDuplicates } from '../../Code/BankManager/Core/deduplication.js';
 import { encodeSysexToSmf } from '../../Code/BankManager/Core/midiSmfExport.js';
-import { executeTransferFromDom, renderDuplicatesTab, renderTransferTab } from './bankTransferPanel.js';
+import { buildStatsJsonPayload, executeTransferFromDom, renderDuplicatesTab, renderStatsTab, renderTransferTab } from './bankTransferPanel.js';
 import {
   applyRenameTemplate,
   parseNamesCsv,
@@ -25,19 +24,6 @@ function triggerBlobDownload(filename, blob) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function renderStatsTab(presets, contract, L) {
-  const s = computeBankStats(presets, contract);
-  const catRows = Object.entries(s.categories).map(([k, v]) => `<span class="abd-ubm-tag">${escHtml(k)}: ${v}</span>`).join('');
-  return `
-    <div class="abd-ubm-stats-grid">
-      <div class="abd-ubm-un-row"><strong>${escHtml(L.statsTotal)}</strong><span>${s.total} / ${s.capacity} (${s.fillPct}%)</span></div>
-      <div class="abd-ubm-un-row"><strong>${escHtml(L.statsFavorites)}</strong><span>${s.favorites} (${s.favPct}%)</span></div>
-      <div class="abd-ubm-un-row"><strong>${escHtml(L.statsBytes)}</strong><span>${s.totalDataBytes} B (~${s.avgDataBytes} B/slot)</span></div>
-      <div class="abd-ubm-un-row"><strong>${escHtml(L.statsNoName)} / ${escHtml(L.statsGeneric)}</strong><span>${s.noName} / ${s.genericNames.length}</span></div>
-    </div>
-    ${catRows ? `<div class="abd-ubm-field" style="margin-top:8px"><span>${escHtml(L.statsCategories)}</span><div class="abd-ubm-chips">${catRows}</div></div>` : ''}`;
 }
 
 function renderBulkTab(bank, presets, contract, template, canEdit, L) {
@@ -83,7 +69,9 @@ export function openBankToolsModal({
   let template = '{name}';
   let dupGroups = null;
   let crossGroups = null;
-  const editableTargets = (allBanks || []).filter((b) => b && !b.isBuiltIn && b.relPath !== bank?.relPath);
+  const editableTargets = (allBanks || []).filter(
+    (b) => b && !b.isBuiltIn && b.relPath !== bank?.relPath && (!bank?.modelId || !b.modelId || b.modelId === bank.modelId),
+  );
   const dlg = createModalDialog({
     id: `abd-bank-tools-${Date.now()}`,
     badge: (bank?.modelId || 'TOOLS').toUpperCase(),
@@ -133,6 +121,11 @@ export function openBankToolsModal({
     }
     if (act === 'run-transfer') {
       await executeTransferFromDom(dlg.body, { bank, presets, editableTargets, onTransferPresets, L, setToolsStatus });
+      return;
+    }
+    if (act === 'export-stats-json') {
+      const slug = (bank?.name || 'bank').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      triggerBlobDownload(`${slug}_stats.json`, new Blob([buildStatsJsonPayload(bank, presets, contract)], { type: 'application/json' }));
       return;
     }
     if (act === 'export-csv') {

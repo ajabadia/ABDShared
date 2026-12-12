@@ -43,7 +43,7 @@ function renderHexRows(working, modified, badSet, canEdit) {
     for (let i = 0; i < 16 && start + i < working.length; i += 1) {
       const idx = start + i;
       const b = working[idx];
-      const cls = `abd-ubm-hex-cell${modified.has(idx) ? ' is-mod' : ''}${badSet.has(idx) ? ' is-bad' : ''}`;
+      const cls = `abd-ubm-hex-cell${i === 7 ? ' is-mid-gap' : ''}${modified.has(idx) ? ' is-mod' : ''}${badSet.has(idx) ? ' is-bad' : ''}`;
       const editAttr = canEdit ? ' contenteditable="true" spellcheck="false"' : '';
       cells += `<span class="${cls}" data-offset="${idx}"${editAttr}>${toHex(b)}</span>`;
       ascii += b >= 0x20 && b <= 0x7e ? String.fromCharCode(b) : '.';
@@ -87,6 +87,7 @@ export function openPresetHexModal({ preset, slotIdx = 0, bank, bytes, contracts
             <div class="abd-ubm-ficha-tags">${renderHeaderChips(info, modified.size, L)}</div>
           </div>
           <div class="abd-ubm-pane-acts">
+            <button type="button" class="abd-ubm-btn" data-act="select-all-hex">Select all</button>
             <button type="button" class="abd-ubm-btn" data-act="copy-hex">${escHtml(L.copyHex)}</button>
             <button type="button" class="abd-ubm-btn" data-act="export-mid">${escHtml(L.exportMid)}</button>
             ${editBtns}
@@ -100,7 +101,10 @@ export function openPresetHexModal({ preset, slotIdx = 0, bank, bytes, contracts
   dlg.body.addEventListener('click', async (ev) => {
     const act = ev.target.closest?.('[data-act]')?.dataset.act;
     if (!act) return;
-    if (act === 'copy-hex') {
+    if (act === 'select-all-hex') {
+      const grid = dlg.body.querySelector('.abd-ubm-hex-grid');
+      if (grid && typeof window !== 'undefined' && window.getSelection) window.getSelection().selectAllChildren(grid);
+    } else if (act === 'copy-hex') {
       const sp = spacedHex(working);
       try { await navigator.clipboard?.writeText(sp); render(L.copiedHex); } catch { render(sp.slice(0, 80)); }
     } else if (act === 'export-mid') {

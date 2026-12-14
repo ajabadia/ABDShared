@@ -88,6 +88,11 @@ public:
     [[nodiscard]] virtual float getParamByIndex(std::uint32_t index) const noexcept = 0;
     virtual void setParamByIndex(std::uint32_t index, float plainValue) noexcept = 0;
 
+    // Optional: note with its MIDI channel (1..16), so an instrument can keep
+    // per-channel expression (MPE). The default keeps the old behaviour.
+    virtual void noteOnChannel(int midiNote, float velocity01, int channel) noexcept { (void)channel; noteOn(midiNote, velocity01); }
+    virtual void noteOffChannel(int midiNote, int channel) noexcept { (void)channel; noteOff(midiNote); }
+
     // Optional raw MIDI / SysEx hook (called on audio thread, RT-safe)
     virtual void handleRawMidi(const std::uint8_t* /*data*/, std::size_t /*size*/) noexcept {}
 

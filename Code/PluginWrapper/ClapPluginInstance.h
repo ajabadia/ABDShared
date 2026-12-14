@@ -67,6 +67,10 @@ private:
     {
         std::uint32_t index { 0 };
         float value { 0.0f };
+        // Set by a controller message (CC, channel pressure, pitch bend) so the
+        // page can learn it. midiLen == 0 means a parameter change.
+        std::uint8_t midi[3] {};
+        std::uint8_t midiLen { 0 };
     };
 
     // CLAP lifecycle
@@ -85,6 +89,8 @@ private:
     void handleClapEvent(const clap_event_header_t* hdr) noexcept;
     void drainGuiToAudioQueue(const clap_output_events_t* outEvents) noexcept;
     void flushAudioToGuiQueue();
+    // Copies the engine values into the host cache after a patch load.
+    void syncParamCacheFromEngine();
 
     // Lookup helpers
     [[nodiscard]] std::int32_t findParamIndexById(clap_id id) const noexcept;
@@ -109,6 +115,10 @@ private:
     std::vector<float> scratchL_;
     std::vector<float> scratchR_;
     std::atomic<bool> isActive_ { false };
+    // True while the audio thread is inside process(). The GUI thread reads it
+    // before it touches the engine, because some engines keep their parameters
+    // in plain members (ABDEep, ABDMCX0X, ABDModular, MikroVius DSP).
+    std::atomic<bool> isProcessing_ { false };
 
     SpscQueue<GuiToAudioEvent, 1024> guiToAudio_;
     SpscQueue<AudioToGuiEvent, 1024> audioToGui_;

@@ -1,4 +1,5 @@
 #include "ClapPluginInstance.h"
+#include "GuiParamWrite.h"
 
 #include <algorithm>
 #include <cstdio>
@@ -15,6 +16,24 @@ ClapPluginInstance* fromPlugin(const clap_plugin_t* p) noexcept
 {
     return p ? static_cast<ClapPluginInstance*>(p->plugin_data) : nullptr;
 }
+
+// Marks the audio thread as busy for as long as one process() call runs.
+struct ProcessingGuard
+{
+    explicit ProcessingGuard(std::atomic<bool>& flag) noexcept : flag_(flag)
+    {
+        flag_.store(true, std::memory_order_release);
+    }
+    ~ProcessingGuard()
+    {
+        flag_.store(false, std::memory_order_release);
+    }
+    ProcessingGuard(const ProcessingGuard&) = delete;
+    ProcessingGuard& operator=(const ProcessingGuard&) = delete;
+
+private:
+    std::atomic<bool>& flag_;
+};
 
 uint32_t toClapParamFlags(std::uint32_t f) noexcept
 {
@@ -234,7 +253,7 @@ void ClapPluginInstance::handleClapEvent(const clap_event_header_t* hdr) noexcep
         case CLAP_EVENT_NOTE_ON:
         {
             const auto* ev = reinterpret_cast<const clap_event_note_t*>(hdr);
-            engine_->noteOn(ev->key, static_cast<float>(ev->velocity));
+            engine_->noteOnChannel(ev->key, static_cast<float>(ev->velocity), static_cast<int>(ev->channel) + 1);
             break;
         }
         case CLAP_EVENT_NOTE_OFF:
@@ -264,11 +283,11 @@ void ClapPluginInstance::handleClapEvent(const clap_event_header_t* hdr) noexcep
             const std::uint8_t status = ev->data[0] & 0xF0u;
             if (status == 0x90u && ev->data[2] > 0)
             {
-                engine_->noteOn(ev->data[1], static_cast<float>(ev->data[2]) / 127.0f);
+                engine_->noteOnChannel(ev->data[1], static_cast<float>(ev->data[2]) / 127.0f, (ev->data[0] & 0x0Fu) + 1);
             }
             else if (status == 0x80u || (status == 0x90u && ev->data[2] == 0))
             {
-                engine_->noteOff(ev->data[1]);
+                engine_->noteOffChannel(ev->data[1], (ev->data[0] & 0x0Fu) + 1);
             }
             else if (status == 0xB0u && ev->data[1] == 64)
             {
@@ -278,6 +297,9 @@ void ClapPluginInstance::handleClapEvent(const clap_event_header_t* hdr) noexcep
             {
                 engine_->allNotesOff();
             }
+            // Controller messages go to the page so MIDI Learn can see them.
+            if (status == 0xB0u || status == 0xD0u || status == 0xE0u)
+                audioToGui_.push({ 0xFFFFFFFFu, 0.0f, { ev->data[0], ev->data[1], ev->data[2] }, 3 });
             engine_->handleRawMidi(ev->data, 3);
             break;
         }
@@ -359,6 +381,10 @@ clap_process_status ClapPluginInstance::process(const clap_process_t* proc) noex
 {
     if (!proc || !engine_)
         return CLAP_PROCESS_ERROR;
+
+    // From here on the audio thread owns the engine: the GUI bridge stops
+    // writing parameters directly and hands them to the queue instead.
+    const ProcessingGuard processingGuard(isProcessing_);
 
     // Transport context
     if (proc->transport)
@@ -447,9 +473,29 @@ void ClapPluginInstance::flushAudioToGuiQueue()
     AudioToGuiEvent ev;
     while (audioToGui_.pop(ev))
     {
-        if (ev.index < paramCount_ && paramDescs_[ev.index].key != nullptr)
+        if (ev.midiLen > 0)
+        {
+            const std::string payload = "{\"data\":[" + std::to_string(ev.midi[0]) + "," + std::to_string(ev.midi[1])
+                                      + "," + std::to_string(ev.midi[2]) + "]}";
+            guiHost_->emitEvent("onMidiIn", payload);
+        }
+        else if (ev.index < paramCount_ && paramDescs_[ev.index].key != nullptr)
             guiHost_->emitParamChanged(paramDescs_[ev.index].key, ev.value);
     }
+}
+
+// A patch load from the GUI thread changes many parameters at once. The host
+// keeps its own copy of the values (audioParamCache_), so it must follow, or a
+// later automation pass writes the old values back over the loaded patch.
+void ClapPluginInstance::syncParamCacheFromEngine()
+{
+    if (!engine_)
+        return;
+    // No flush: the host clamps the value to its own range on a flush and sends
+    // the clamped value back, which would rewrite an out-of-range patch byte
+    // (key_mode 6 -> 4). The cache alone keeps the host copy equal to the engine.
+    for (std::size_t i = 0; i < paramCount_; ++i)
+        audioParamCache_[i] = engine_->getParamByIndex(static_cast<std::uint32_t>(i));
 }
 
 void ClapPluginInstance::onMainThread() noexcept
@@ -627,12 +673,16 @@ const clap_plugin_gui_t ClapPluginInstance::kGuiExt = {
             if (idx < 0)
                 return;
             const auto uIdx = static_cast<std::uint32_t>(idx);
-            self->guiToAudio_.push({ GuiToAudioEvent::Type::ParamValue, uIdx, value, 0 });
-            if (!self->isActive_.load(std::memory_order_acquire))
-            {
-                self->engine_->setParamByIndex(uIdx, value);
-                self->audioParamCache_[uIdx] = value;
-            }
+            self->audioParamCache_[uIdx] = value;
+            // ABDEep, ABDMCX0X, ABDModular and the MikroVius DSP keep their
+            // parameters in plain members, so a GUI write while the audio thread
+            // renders is a data race. The helper writes the engine only when it
+            // is idle and queues the value for the audio thread otherwise.
+            (void)routeGuiParamWrite(self->engine_.get(), self->isProcessing_, uIdx, value,
+                                     [self](std::uint32_t index, float queuedValue) noexcept {
+                                         self->guiToAudio_.push({ GuiToAudioEvent::Type::ParamValue,
+                                                                  index, queuedValue, 0 });
+                                     });
             if (self->hostParams_ && self->hostParams_->request_flush)
                 self->hostParams_->request_flush(self->host_);
         };
@@ -667,10 +717,18 @@ const clap_plugin_gui_t ClapPluginInstance::kGuiExt = {
             return self->engine_ ? self->engine_->serializeStateJson() : "{}";
         };
         cb.setStateJson = [self](std::string_view json) -> bool {
-            return self->engine_ ? self->engine_->deserializeStateJson(json) : false;
+            const bool ok = self->engine_ ? self->engine_->deserializeStateJson(json) : false;
+            if (ok)
+                self->syncParamCacheFromEngine();
+            return ok;
         };
         cb.customCall = [self](std::string_view method, std::string_view argsJson) -> std::string {
-            return self->engine_ ? self->engine_->handleCustomBridgeCall(method, argsJson) : "{}";
+            if (!self->engine_)
+                return "{}";
+            const std::string out = self->engine_->handleCustomBridgeCall(method, argsJson);
+            // loadFactoryPreset, setStateJson and applyPresetSnapshot land here.
+            self->syncParamCacheFromEngine();
+            return out;
         };
         cb.getTelemetryJson = [self]() -> std::string {
             return self->engine_ ? self->engine_->getTelemetryJson() : "{}";

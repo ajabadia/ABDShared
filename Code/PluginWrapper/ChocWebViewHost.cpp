@@ -1,5 +1,6 @@
 #include "ChocWebViewHost.h"
 #include "BanksWorkspaceService.h"
+#include "BridgeEmitScript.h"
 #include "PluginBridgeJson.h"
 #include "StandaloneAudioMidiBridge.h"
 
@@ -55,6 +56,15 @@ constexpr const char* kBridgeInitScript = R"JS(
 
   window.__ABD_BRIDGE_DISPATCH__ = dispatch;
 
+  // The host (ChocWebViewHost::emitParamChanged / emitStateRestored / emitEvent)
+  // calls these entry points to push an event into the page. The payload shape
+  // lives here, so a test can call the same code the host calls.
+  window.__ABD_BRIDGE_HOST__ = {
+    paramChanged: (key, value) => dispatch('onParamChanged', { key: String(key), value: Number(value) }),
+    stateRestored: (state) => dispatch('onStateRestored', state),
+    event: (name, payload) => dispatch(String(name), payload),
+  };
+
   window.__ABD_BRIDGE__ = {
     isNative: true,
     isStandalone: () => window.__abdIsStandalone?.(),
@@ -78,6 +88,29 @@ constexpr const char* kBridgeInitScript = R"JS(
     endGesture: (key) => window.__abdEndGesture?.(String(key)),
     pianoNoteOn: (note, vel) => window.__abdNoteOn?.(Number(note), Number(vel ?? 1.0)),
     pianoNoteOff: (note) => window.__abdNoteOff?.(Number(note)),
+    // Engine calls. The WebUI client reaches the engine through these two: without
+    // them a patch load (setStateJson) and a state read (getStateJson) were lost.
+    call: async (method, args) => {
+      if (!method || typeof window.__abdCallEngine !== 'function') return null;
+      const raw = await window.__abdCallEngine(String(method), JSON.stringify(args ?? {}));
+      if (typeof raw !== 'string' || raw.length === 0) return null;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' && 'result' in parsed ? parsed.result : parsed;
+      } catch { return raw; }
+    },
+    post: (msg) => {
+      if (!msg || typeof msg.type !== 'string') return;
+      const t = msg.type;
+      if (t === 'PARAM_SET') { window.__abdSetParameter?.(String(msg.key ?? msg.index), Number(msg.value)); return; }
+      if (t === 'PARAM_GESTURE_BEGIN') { window.__abdBeginGesture?.(String(msg.key ?? msg.index)); return; }
+      if (t === 'PARAM_GESTURE_END') { window.__abdEndGesture?.(String(msg.key ?? msg.index)); return; }
+      if (t === 'NOTE_ON') { window.__abdNoteOn?.(Number(msg.note), Number(msg.velocity ?? 1)); return; }
+      if (t === 'NOTE_OFF') { window.__abdNoteOff?.(Number(msg.note)); return; }
+      // Everything else is an engine method with the same name (setStateJson,
+      // loadFactoryPreset, allNotesOff...).
+      void window.__ABD_BRIDGE__.call(t, msg);
+    },
     panic: () => window.__abdPanic?.(),
     getSynthState: () => window.__abdGetState?.(),
     setSynthState: (json) => window.__abdSetState?.(typeof json === 'string' ? json : JSON.stringify(json)),
@@ -637,8 +670,7 @@ void ChocWebViewHost::emitParamChanged(std::string_view key, float value)
 {
     if (!impl_ || !impl_->webView || !impl_->pageReady)
         return;
-    const std::string js = "window.__ABD_BRIDGE_DISPATCH__?.('onParamChanged',{key:\""
-                         + jsonEscape(key) + "\",value:" + std::to_string(value) + "});";
+    const std::string js = bridgeEmitParamChangedJs(key, value);
     impl_->webView->evaluateJavascript(js);
 }
 
@@ -646,8 +678,7 @@ void ChocWebViewHost::emitStateRestored(std::string_view stateJson)
 {
     if (!impl_ || !impl_->webView || !impl_->pageReady)
         return;
-    const std::string js = "window.__ABD_BRIDGE_DISPATCH__?.('onStateRestored',JSON.parse(\""
-                         + jsonEscape(stateJson) + "\"));";
+    const std::string js = bridgeEmitStateRestoredJs(stateJson);
     impl_->webView->evaluateJavascript(js);
 }
 
@@ -655,8 +686,7 @@ void ChocWebViewHost::emitEvent(std::string_view eventName, std::string_view jso
 {
     if (!impl_ || !impl_->webView || !impl_->pageReady)
         return;
-    const std::string js = "window.__ABD_BRIDGE_DISPATCH__?.('" + jsonEscape(eventName)
-                         + "',JSON.parse(\"" + jsonEscape(jsonPayload) + "\"));";
+    const std::string js = bridgeEmitEventJs(eventName, jsonPayload);
     impl_->webView->evaluateJavascript(js);
 }
 

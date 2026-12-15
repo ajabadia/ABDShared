@@ -2,7 +2,7 @@
 
 > **Tipo:** Procedimiento de integración  
 > **Alcance:** Sintetizadores de la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-12-08` — [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))
+> **Estado:** ✅ Vigente (`2026-12-14` — actualizado con `PluginEngineBase`, `FlatParamStore`, `WebViewBridgeClient` y `GlobalSettingsModal`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))
 
 ---
 
@@ -10,7 +10,9 @@
 
 > **SSOT:** el contrato completo de métodos `abd::plugin::IPluginEngine`, factorías (`getPluginDescriptor`, `createPluginEngine`), estilos `@abdsynths/shared/styles/core` y reglas de arquitectura viven en [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) §3 y [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md) §5.
 
-Crea un único fichero C++ (por ejemplo `Source/Plugin/<MiSinte>PluginAdapter.cpp`) compilable en C++20 puro sin JUCE con tu `WebUI/dist/` compilada (`npm run build`), implementando `IPluginEngine` y exportando las dos factorías de registro en `namespace abd::plugin` (los recursos embebidos los genera CMake automáticamente con `embed_resources.py`).
+Crea un único fichero C++ (por ejemplo `Source/Plugin/<MiSinte>PluginAdapter.cpp`) compilable en C++20 puro sin JUCE con tu `WebUI/dist/` compilada (`npm run build`), heredando de `abd::plugin::PluginEngineBase` (`Code/PluginWrapper/PluginEngineBase.h`) combinado con `abd::synth::FlatParamStore<N>` (`Code/SynthCore/FlatParamStore.h`) y `PluginBridgeJson.h` (acceso O(1) *zero-alloc*, cola MIDI SPSC y serialización JSON `<choc/text/choc_JSON.h>` sin boilerplate), y exportando las dos factorías de registro en `namespace abd::plugin` (los recursos embebidos los genera CMake automáticamente con `embed_resources.py`).
+
+En WebUI, `main.js` (`< 150` líneas) debe conectar `createWebViewBridgeClient` (`Utils/WebViewBridgeClient.js`) para enrutar parámetros normalizados `[0..1]`, notas, estado y gestos de 4 saltos tanto en `window.__ABD_BRIDGE__` nativo como en modo WASM.
 
 ## 2. Pasos de Integración en el Proyecto
 
@@ -22,10 +24,20 @@ Véanse los pasos prácticos de `CMakeLists.txt` y compilación en §3–§5:
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)
+
+if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
+    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build Universal Binary for macOS" FORCE)
+endif()
+
 project(MiSinte VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
 
 set(ABDSHARED_BUILD_AUTOUPDATER OFF CACHE BOOL "" FORCE)
 set(ABDSHARED_BUILD_HARDWAREDRIVERS OFF CACHE BOOL "" FORCE)
@@ -34,11 +46,20 @@ set(ABDSHARED_BUILD_AUDIOCOMPARATOR OFF CACHE BOOL "" FORCE)
 set(ABDSHARED_BUILD_PLUGINWRAPPER ON CACHE BOOL "" FORCE)
 
 add_subdirectory("../../ABDShared/Code" "${CMAKE_BINARY_DIR}/ABDShared_build")
+# Nota: no incluir PluginWrapper.cmake antes de project(...); si usas abd_init_dry_project(), invócalo solo tras cargar PluginWrapper.cmake.
+
+include("../DspSources.cmake")
 
 add_library(misinte_engine STATIC
-    # ... fuentes DSP puras + MiSintePluginAdapter.cpp ...
+    ${MISINTE_PURE_DSP_SOURCES}
+    "../Source/Plugin/MiSintePluginAdapter.cpp"
 )
-target_link_libraries(misinte_engine PUBLIC ABDShared::SynthCore ABDShared::PluginWrapper)
+if(MSVC)
+    target_compile_options(misinte_engine PRIVATE /W4 /wd4324 /permissive- /Zc:__cplusplus /Zc:inline)
+else()
+    target_compile_options(misinte_engine PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+target_link_libraries(misinte_engine PUBLIC ABDShared::SynthEngines ABDShared::SynthCore ABDShared::PluginWrapper)
 
 abd_add_synth_plugin(
     TARGET MiSinte
@@ -48,6 +69,7 @@ abd_add_synth_plugin(
     WEBUI_SOURCE_DIR "${CMAKE_CURRENT_LIST_DIR}/../WebUI"
     BUNDLE_IDENTIFIER "com.abdsynths.misinte"
     BUNDLE_VERSION "1.0.0"
+    VST3_TUID "414244534D534E5453594E5448303031"
     AU_MANUFACTURER_NAME "ABD Synths"
     AU_MANUFACTURER_CODE "ABDS"
     AU_SUBTYPE_CODE "MSNT"
@@ -67,7 +89,14 @@ Salidas generadas en `build-dry/Release/`:
 * `MiSinte.clap`
 * `MiSinte.vst3` (autocontenido vía `clap-wrapper`)
 * `MiSinte.dll` (VST 2.4 vía `vst2sdk`, compatible x64 y `-A Win32`)
-* `MiSinte.exe` (Standalone con `miniaudio` + `libremidi` + `CHOC WebView`, con selector Audio/MIDI en `Ctrl+,`)
+* `MiSinte.exe` (Standalone con `miniaudio` + `libremidi` + `CHOC WebView`, con `GlobalSettingsModal.js` + `ThemeManager.js` en `Ctrl+,`)
+
+Verificación post-build obligatoria:
+```powershell
+node ..\ABDShared\Scripts\webui\verify_embedded_bundle.mjs --binary build-dry\Release\MiSinte.exe --dist WebUI\dist
+dumpbin /DEPENDENTS build-dry\Release\MiSinte.vst3
+pluginval.exe --strictness-level 10 --skip-gui-tests --timeout-ms 120000 --validate build-dry\Release\MiSinte.vst3
+```
 
 ---
 

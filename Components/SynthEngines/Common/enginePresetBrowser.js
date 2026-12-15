@@ -80,6 +80,7 @@ export class EnginePresetBrowser {
     const facets = computeBrowserFacets(this.rawItems, this.state);
     this.filteredItems = facets.filteredItems; this.state.renderLimit = 200;
     this.renderFacetSlots(facets); this.renderSources(); this.renderItems();
+    this.options.onItemsChange?.(this.filteredItems, this.state);
   }
 
   renderFacetSlots(facets) {

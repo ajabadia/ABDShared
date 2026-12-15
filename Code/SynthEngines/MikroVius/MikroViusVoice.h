@@ -30,6 +30,10 @@ struct ControlOffsets
     float pitchBend { 0.0f };    // [-1..1]
     float modWheel { 0.0f };     // [0..1]
     float aftertouch { 0.0f };   // [0..1]
+    // MPE: per-note expression of this voice. Zero in normal mode, so the
+    // master-channel path renders exactly as before.
+    float mpePitchBend { 0.0f }; // [-1..1] share of the bend range
+    float mpePressure { 0.0f };  // [0..1] pressure of this note
     double bpm { 120.0 };
 };
 
@@ -97,6 +101,7 @@ struct MikroViusVoice
     bool gate { false };
     bool sustained { false };
     int midiNote { 60 };
+    int channel { 0 };           // 0 = master/global, 1..15 = MPE member
     float velocity01 { 0.8f };
     std::uint32_t age { 0 };
 

@@ -18,7 +18,9 @@ void renderVoiceBlock(
     const double inc1 = p.inc1, inc2 = p.inc2, inc3 = p.inc3, incSub = p.incSub;
     const float g1 = p.g1, g2 = p.g2, subG = p.subG, subTri = p.subTri;
     const float o3G = p.o3G, noiseG = p.noiseG, ringG = p.ringG, nAlpha = p.nAlpha;
-    const float fmIdx = p.fmIdx, fbal = p.fbal, f1TapGain = p.f1TapGain, f2TapGain = p.f2TapGain;
+    const float fmIdx = p.fmIdx, f1TapGain = p.f1TapGain, f2TapGain = p.f2TapGain;
+    const float balA = p.balA, balB = p.balB, balC = p.balC, fbal = p.fbal;
+    const float satDrive01 = p.satDrive01;
     const float pg1 = p.pg1, pg2 = p.pg2, oscDrive = p.oscDrive;
     const float ncol = p.ncol, stepGainL = p.stepGainL, stepGainR = p.stepGainR;
     const int w1 = p.w1, w2 = p.w2, mip1 = p.mip1, mip2 = p.mip2, mip3 = p.mip3;
@@ -68,7 +70,7 @@ void renderVoiceBlock(
         }
 
         const float ring = (ringG > 1e-5f) ? (o1 * o2 * ringG) : 0.0f;
-        const float mix = (o1 * g1 + o2 * g2) * oscDrive + sub * subG + o3 * o3G + nz * noiseG + ring;
+        const float mix = (o1 * g1 + o2 * g2 + o3 * o3G) * oscDrive + sub * subG + nz * noiseG + ring;
         const float curCut1 = v.cut1Smoother.getNextValue(), curCut2 = v.cut2Smoother.getNextValue();
         const float curRes1 = v.res1Smoother.getNextValue(), curRes2 = v.res2Smoother.getNextValue();
         // Corte pedido por encima del techo del TPT: el filtro se vuelve transparente.
@@ -82,8 +84,8 @@ void renderVoiceBlock(
             if (m1 >= 4)
                 return v.ladder.process(x) * pg1 * 1.4f;
             const float y = runTptFilter(v.f1, x, m1); // band-stop keeps its own gain (notch narrows)
-            const float yg = (f1Tap == 3) ? y : y * pg1 * f1TapGain;
-            return yg + (x - yg) * dry1;
+            const float yMix = y + (x - y) * dry1;
+            return (f1Tap == 3) ? yMix : yMix * pg1 * f1TapGain;
         };
 
         float sigL = 0.0f, sigR = 0.0f;
@@ -91,30 +93,33 @@ void renderVoiceBlock(
         if (route <= 1)
         {
             v.f2a.setCutoff(curCut2); v.f2a.setResonance(MikroViusParamMapper::toTptResonance01(curRes2, tables));
-            const float y1 = applySaturation(runF1(mix), satType, 1.5f, v);
-            const float y2raw = runTptFilter(v.f2a, y1, m2);
-            const float y2f = m2Bs ? y2raw : (y2raw * pg2 * f2TapGain);
-            const float y2 = y2f + (y1 - y2f) * dry2;
-            sigL = sigR = y1 * (1.0f - fbal) + y2 * fbal;
+            const float y1 = applySaturation(runF1(mix), satType, 1.5f, satDrive01, v);
+            // Por encima del centro (balC > 0) el filtro 2 recibe parte del mix
+            // sin pasar por el filtro 1; en el centro y por debajo es serie pura.
+            const float f2in = balC * mix + (1.0f - balC) * y1;
+            const float y2raw = runTptFilter(v.f2a, f2in, m2);
+            const float y2Mix = y2raw + (f2in - y2raw) * dry2;
+            const float y2 = m2Bs ? y2Mix : (y2Mix * pg2 * f2TapGain);
+            sigL = sigR = balA * y1 + balB * y2;
         }
         else if (route == 2)
         {
             v.f2a.setCutoff(curCut2); v.f2a.setResonance(MikroViusParamMapper::toTptResonance01(curRes2, tables));
-            const float satIn = applySaturation(mix, satType, 1.5f, v);
+            const float satIn = applySaturation(mix, satType, 1.5f, satDrive01, v);
             const float y2raw = runTptFilter(v.f2a, satIn, m2);
-            const float y2f = m2Bs ? y2raw : (y2raw * pg2 * f2TapGain);
-            const float y2 = y2f + (satIn - y2f) * dry2;
-            sigL = sigR = runF1(satIn) * (1.0f - fbal) + y2 * fbal;
+            const float y2Mix = y2raw + (satIn - y2raw) * dry2;
+            const float y2 = m2Bs ? y2Mix : (y2Mix * pg2 * f2TapGain);
+            sigL = sigR = balA * runF1(satIn) + balB * y2;
         }
         else
         {
             v.f2b.setCutoff(curCut2); v.f2b.setResonance(MikroViusParamMapper::toTptResonance01(curRes2, tables));
             const float f1in = (o1 * g1) * oscDrive + sub * subG + nz * noiseG;
-            const float y1 = applySaturation(runF1(f1in), satType, 1.5f, v);
-            const float f2in = (o2 * g2) * oscDrive + o3 * o3G + ring;
+            const float y1 = applySaturation(runF1(f1in), satType, 1.5f, satDrive01, v);
+            const float f2in = (o2 * g2 + o3 * o3G) * oscDrive + ring;
             const float y2raw = runTptFilter(v.f2b, f2in, m2);
-            const float y2f = m2Bs ? y2raw : (y2raw * pg2 * f2TapGain);
-            const float y2 = y2f + (f2in - y2f) * dry2;
+            const float y2Mix = y2raw + (f2in - y2raw) * dry2;
+            const float y2 = m2Bs ? y2Mix : (y2Mix * pg2 * f2TapGain);
             const float angle = fbal * 1.5707963f;
             sigL = sigR = (y1 * abd::dsp::cos(angle) + y2 * abd::dsp::sin(angle)) * 1.12f;
         }

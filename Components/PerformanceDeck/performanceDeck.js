@@ -5,6 +5,7 @@
  */
 
 import { attachDialogDrag, bringToFront, registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
+import { attachDialogResize } from '../WebFrame/dialogResizeCore.js';
 import { applyTargetCurve, assignMacroSlot, assignXyAxis, buildDefaultPerformanceMap } from './performanceMapStore.js';
 import { bindDeckInlineEdit, buildDeckSlots, buildDeckXyState, formatSlotValue, mountDeckKnobs, mountDeckStick, openDeckSlotPicker, openDeckXyPicker } from './performanceDeckControls.js';
 import { buildDeckShellHtml } from './performanceDeckViews.js';
@@ -86,7 +87,11 @@ export class PerformanceDeck {
     if (tbMount) { tbMount.appendChild(this.stickToolbarSlot); tbMount.hidden = !this.options.hasStickToolbar && !this.stickToolbarSlot.childNodes.length; }
     const fMount = this.el.querySelector('[data-slot="footer"]');
     if (fMount) { fMount.appendChild(this.footerSlot); fMount.hidden = !this.options.hasFooterSlot && !this.footerSlot.childNodes.length; }
-    if (this.options.layout === 'modeless') { const h = this.el.querySelector('[data-drag-handle]'); if (h) attachDialogDrag(this.el, h); }
+    if (this.options.layout === 'modeless') {
+      const h = this.el.querySelector('[data-drag-handle]');
+      if (h) attachDialogDrag(this.el, h);
+      if (this.options.resizable !== false) attachDialogResize(this.el);
+    }
 
     this.macroKnobs = mountDeckKnobs(this.el, slots, {
       onSlotDragStart: (idx, slot) => this.options.onSlotDragStart?.(idx, slot.target?.paramId),

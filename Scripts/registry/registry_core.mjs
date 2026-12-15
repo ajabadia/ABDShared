@@ -4,11 +4,11 @@
  */
 
 export const TYPE_ALIASES = Object.freeze({ bool: 'boolean' });
-export const VALID_TYPES = Object.freeze(['continuous', 'integer', 'choice', 'boolean']);
+export const VALID_TYPES = Object.freeze(['continuous', 'bipolar', 'integer', 'choice', 'boolean']);
 export const VALID_CURVES = Object.freeze(['Linear', 'Exp', 'Pow', 'SymBipolar', 'PiecewiseLinear', 'Lut', 0, 1, 2, 3]);
 export const VALID_WIRES = Object.freeze(['None', 'CC', 'SysEx', 'Nrpn', -1, 0, 1, 2]);
-export const VALID_CODECS = Object.freeze(['Value', 'Bipolar', 'Enum', 0, 1, 2]);
-export const VALID_SMOOTHING = Object.freeze(['Linear', 'Log', 'Logarithmic', 0, 1]);
+export const VALID_CODECS = Object.freeze(['Value', 'Bipolar', 'Enum', 'SignedByte', 'Bitfield', 0, 1, 2]);
+export const VALID_SMOOTHING = Object.freeze(['None', 'Linear', 'Log', 'Logarithmic', 0, 1]);
 
 export function normalizeType(type) {
   return TYPE_ALIASES[type] || type;
@@ -102,7 +102,7 @@ export function generateCppHeader(schema, processed, { namespaceName = 'ABD::Reg
   const closeNs = nsParts.map((n) => `}`).join(' ') + ` // namespace ${nsParts.join('::')}`;
 
   const rows = processed.map((p, idx) => {
-    const typeEnum = p.type === 'continuous' ? 0 : (p.type === 'integer' ? 1 : (p.type === 'choice' ? 2 : 3));
+    const typeEnum = p.type === 'continuous' ? 0 : (p.type === 'integer' ? 1 : (p.type === 'choice' ? 2 : (p.type === 'boolean' ? 3 : 4)));
     return `    { ${idx}u, "${escapeCppString(p.id)}", "${escapeCppString(p.name)}", "${escapeCppString(p.group || '')}", ${formatFloat(p.min)}, ${formatFloat(p.max)}, ${formatFloat(p.default)}, ${p.cc}, ${p.sysexOffset}, ${typeEnum}u, ${p.isDiscrete ? 'true' : 'false'} }`;
   });
 

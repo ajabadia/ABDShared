@@ -39,8 +39,13 @@ public:
     [[nodiscard]] const ControlOffsets& controlOffsets() const noexcept { return ctrl_; }
 
     void setSustainPedal(bool down) noexcept;
-    void noteOn(int midiNote, float velocity01) noexcept;
-    void noteOff(int midiNote) noexcept;
+    // channel: 1..16 as it comes from MIDI. 1 is the master channel, 2..16 are
+    // MPE members. Omitted (0) keeps the normal, channel-less behaviour.
+    void noteOn(int midiNote, float velocity01, int channel = 0) noexcept;
+    void noteOff(int midiNote, int channel = 0) noexcept;
+    void setChannelPitchBend(int channel, float normalized) noexcept;
+    void setChannelPressure(int channel, float pressure01) noexcept;
+    [[nodiscard]] bool mpeActive() const noexcept { return mpeActive_; }
     void allNotesOff() noexcept;
 
     // Renders `numSamples` stereo frames into outL/outR.
@@ -55,8 +60,9 @@ private:
     void pushMonoNote(int note) noexcept;
     void removeMonoNote(int note) noexcept;
     void syncArpFromPatch() noexcept;
-    void triggerVoiceNoteOn(int midiNote, float velocity01) noexcept;
-    void triggerVoiceNoteOff(int midiNote) noexcept;
+    void triggerVoiceNoteOn(int midiNote, float velocity01, int channel) noexcept;
+    void triggerVoiceNoteOff(int midiNote, int channel) noexcept;
+    static int memberSlot(int channel) noexcept;
     void renderSubBlock(float* outL, float* outR, int n) noexcept;
 
     double sampleRate_ { 44100.0 };
@@ -76,6 +82,9 @@ private:
     std::uint32_t rngSeed_ { 0x6D2B79F5u };
     float lastMonoPitch_ { 60.0f };
     bool sustainDown_ { false };
+    bool mpeActive_ { false };
+    std::array<float, 16> chanBend_ {};
+    std::array<float, 16> chanPress_ {};
 
     static constexpr int kMonoStackCap = 16;
     std::array<int, kMonoStackCap> monoStack_ {};

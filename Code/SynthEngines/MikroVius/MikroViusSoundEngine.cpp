@@ -128,7 +128,17 @@ void MikroViusSoundEngine::clearControlInputs() noexcept
 
 void MikroViusSoundEngine::setTransportContext(const EngineTransportContext& ctx) noexcept
 {
+    // El contexto del host solo trae tempo y posicion. El bend, la rueda de
+    // modulacion y el aftertouch llegan por MIDI, y el envoltorio llama aqui en
+    // cada bloque con un contexto nuevo: si se copia tal cual, el bend se borra
+    // en el bloque siguiente y el plugin nunca lo ve.
+    const float bend = transport_.pitchBendSemitones;
+    const float modWheel = transport_.modWheel01;
+    const float aftertouch = transport_.aftertouch01;
     transport_ = ctx;
+    transport_.pitchBendSemitones = bend;
+    transport_.modWheel01 = modWheel;
+    transport_.aftertouch01 = aftertouch;
     syncControls();
 }
 
@@ -146,6 +156,12 @@ void MikroViusSoundEngine::noteOff(int midiNote) noexcept
 void MikroViusSoundEngine::allNotesOff() noexcept
 {
     core_.allNotesOff();
+}
+
+void MikroViusSoundEngine::setPitchBendSemitones(float semitones) noexcept
+{
+    transport_.pitchBendSemitones = semitones;
+    syncControls();
 }
 
 void MikroViusSoundEngine::setSustainPedal(bool down) noexcept

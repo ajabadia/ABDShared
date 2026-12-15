@@ -35,7 +35,7 @@ export class PianoRollModal {
     const meta = buildPianoRollHeaderMeta(this, this.locale);
     this.shell = createModalDialog({
       className: 'abd-pianoroll-dialog', badge: meta.badge, title: meta.title, subtitle: meta.subtitle,
-      size: 'xl', mode: 'modeless', closeLabel: meta.closeLabel, onClose: () => this.onClose?.(),
+      size: 'xl', mode: 'modeless', resizable: false, closeLabel: meta.closeLabel, onClose: () => this.onClose?.(),
     });
     this.el = this.shell.dialog; this.shell.titleEl.classList.add('abd-pianoroll-title'); this.render();
     this._unregResize = attachPianoRollResize(this.el, () => { this.gridRenderer?.render(); this.velRenderer?.render(); });

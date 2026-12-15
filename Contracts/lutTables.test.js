@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import lutContract from './lut_tables.json';
+import lutContract from './lut_tables.json' with { type: 'json' };
 import {
   LutNotFoundError,
   getLut,

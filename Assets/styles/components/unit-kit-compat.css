@@ -1,0 +1,68 @@
+﻿/* ABDShared â€” Assets/styles/components/unit-kit-compat.css
+ * Rules that were dropped when unit-kit-controls.css was split into the kit controls layer:
+ * canonical bicolor rocker, inline cell, compact segmented, 5+ segment grid, select option,
+ * plus the hardware bevel of segmented / instance buttons. Tokens only, 0 #hex / 0 rgb.
+ */
+
+.abd-segmented__group:has(> :nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.abd-segmented__segment,
+.abd-kit-inst-btn {
+  box-shadow: var(--shadow-inset-bevel), 0 1px 1px color-mix(in srgb, var(--color-text-main) 10%, transparent);
+}
+.abd-segmented__segment[aria-checked="true"],
+.abd-segmented__segment.is-active,
+.abd-kit-inst-btn[aria-selected="true"],
+.abd-kit-inst-btn.is-active {
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--color-text-main) 20%, transparent), inset 0 0 0 1px var(--brand-accent, var(--color-accent));
+}
+
+.abd-select__field option {
+  background: var(--bg-elevated, var(--color-panel-bg));
+  color: var(--text-primary, var(--color-text-main));
+}
+
+/* Compact inline variant for dense stepped selectors (e.g. 6-pos octave LO..2', SVG waveforms) */
+.abd-segmented--compact { min-inline-size: 0; }
+.abd-segmented--compact .abd-segmented__group:has(> :nth-child(5)) { display: flex; flex-wrap: nowrap; gap: 1px; }
+.abd-segmented--compact .abd-segmented__group {
+  gap: 1px; padding: 2px; background: var(--color-bg-base);
+  border: 1px solid var(--color-panel-border); border-radius: var(--radius-xs, 3px);
+}
+.abd-segmented--compact .abd-segmented__segment {
+  flex: 0 0 auto; min-width: 17px; height: 20px; padding: 2px 3px; font-size: 8px;
+  display: inline-flex; align-items: center; justify-content: center; border-color: transparent; background: transparent;
+}
+.abd-segmented--compact .abd-segmented__label { font-size: 8px; text-align: center; }
+
+/* Canonical Bicolor Hardware Rocker Switch */
+.abd-kit-cell--inline { inline-size: auto; min-inline-size: 0; }
+.abd-kit-rocker {
+  appearance: none; display: inline-flex; width: 46px; height: 20px; padding: 1.5px;
+  border-radius: var(--radius-xs, 3px); border: 1px solid var(--color-panel-border-strong);
+  background: var(--color-bg-base); cursor: pointer; font-family: var(--font-mono);
+  font-size: 7.5px; font-weight: 900; box-sizing: border-box;
+}
+.abd-kit-rocker.is-compact { width: 40px; height: 18px; font-size: 7px; }
+.abd-kit-rocker-off, .abd-kit-rocker-on {
+  flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 2px;
+  color: var(--color-text-dim); transition: all 0.12s ease;
+}
+.abd-kit-rocker[aria-checked="false"] .abd-kit-rocker-off {
+  background: var(--color-panel-surface); color: var(--color-text-main);
+  border: 1px solid var(--color-panel-border);
+}
+.abd-kit-rocker--red[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-danger, var(--color-accent)); color: var(--color-bg-base); }
+.abd-kit-rocker--ivory[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-warning, var(--color-accent)); color: var(--color-bg-base); }
+.abd-kit-rocker--blue[aria-checked="true"] .abd-kit-rocker-on { background: var(--color-accent); color: var(--color-bg-base); }
+
+/* Unlayered geometry overrides: wider top tabs and a card title bar tall enough for the expand icon */
+.abd-kit-tablist { gap: 6px; }
+.abd-kit-tablist .abd-kit-tab,
+.abd-kit-tablist .abd-engine-tab { padding: 10px 28px; min-inline-size: 112px; }
+.abd-kit-card > .abd-kit-card-head { min-block-size: 34px; box-sizing: border-box; align-items: center; }
+

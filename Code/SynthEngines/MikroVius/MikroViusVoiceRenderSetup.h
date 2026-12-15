@@ -26,7 +26,14 @@ struct VoiceRenderParams
     float ncol { 0.0f }, nAlpha { 0.0f };
 
     int m1 { 0 }, m2 { 0 }, route { 0 }, satType { 0 };
-    float fbal { 0.0f };
+    // Balance de filtros (byte 48) ya resuelto por la ley medida: ganancia de
+    // la salida del filtro 1, de la del filtro 2, y parte del mix que entra
+    // directa al filtro 2 en los modos serie.
+    float balA { 0.0f }, balB { 1.0f }, balC { 0.0f };
+    float fbal { 0.0f };   // mando crudo 0..1 (solo lo usa el split)
+    // Mando de la saturación: (volumen de oscilador - 64) / 63. El tipo 6
+    // (shaper) cambia su periodo y su altura con este valor.
+    float satDrive01 { 0.0f };
     float pg1 { 1.0f }, pg2 { 1.0f };
     int f1Tap { 0 };
     float f1TapGain { 1.0f }, f2TapGain { 1.0f };
@@ -47,7 +54,7 @@ struct VoiceRenderParams
 
 [[nodiscard]] float runTptFilter(abd::dsp::FilterTpt& flt, float x, int virusMode) noexcept;
 
-[[nodiscard]] float applySaturation(float x, int satType, float shaperK, MikroViusVoice& v) noexcept;
+[[nodiscard]] float applySaturation(float x, int satType, float shaperK, float satDrive01, MikroViusVoice& v) noexcept;
 
 // Aplica los suavizados, los modos de filtro y las ganancias del bloque, y
 // devuelve los coeficientes que usa el bucle.

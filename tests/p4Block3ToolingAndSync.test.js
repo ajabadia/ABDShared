@@ -36,6 +36,11 @@ describe('P4 Block 3 Promotions (P4-05, P4-09, P4-12)', () => {
     expect(sysexCount).toBe(2);
     expect(processed[2].type).toBe('boolean');
 
+    const bipolarCheck = validateAndProcess([
+      { id: 'pan', name: 'Pan', type: 'bipolar', curve: 'SymBipolar', smoothing: 'None', wire: 'CC', wireCodec: 'Bipolar', min: 0, max: 127, default: 64, cc: 10 },
+    ]);
+    expect(bipolarCheck.errors).toEqual([]);
+
     const bad = validateAndProcess([
       { id: 'a', name: 'A', min: 0, max: 1, default: 0, type: 'continuous', cc: 7 },
       { id: 'a', name: 'A2', min: 0, max: 1, default: 0, type: 'choice', cc: 7 },

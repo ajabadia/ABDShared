@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ABD Unified Styles Bundle
  * =========================
  * Import this file in any synth or tool to load everything at once.
@@ -60,24 +60,25 @@
 @import './components/fx.css';   /* modulos de efecto del rack, temas por familia */
 @import './components/envelope.css';  /* EnvelopePad: curva ADSR compartida */
 @import './components/bank.css';      /* BankManagerModal: contenedor modal universal */
-@import './components/about-dialog.css';        /* AboutDialog: diálogo universal y autoupdater */
-@import './components/modals.css';              /* Modals: arquitectura universal de diálogos y confirmaciones */
-@import './components/modal-dialog.css';        /* WebFrame: modal dialog canónico unificado */
+@import './components/about-dialog.css';        /* AboutDialog: diÃ¡logo universal y autoupdater */
+@import './components/modals.css';              /* Modals: arquitectura universal de diÃ¡logos y confirmaciones */
+@import './components/modal-dialog.css';        /* WebFrame: modal dialog canÃ³nico unificado */
 @import './components/pills.css';               /* Unified tokenized pill & chip selectors */
 @import './components/catalog-browser.css';     /* Catalog & Model Browser: navegadores de modelos/tablas de ondas estilo ABDMS2000 */
 @import './components/midi-learn.css';          /* MIDI Learn & CC/NRPN Mapping Matrix (N:M) */
 @import './components/live-sysex-inspector.css'; /* LiveSysExInspector: inspector reactivo de tramas MIDI SysEx */
 @import './components/step-matrix.css';          /* StepMatrix: matriz de pasos / filas de tracker */
 @import './components/step-button-strip.css';   /* StepButtonStrip: botonera superior 16 pasos estilo Roland */
-@import './components/mpc-pad-matrix.css';      /* MpcPadMatrix: matriz de pads 4x4 táctiles MPC */
+@import './components/mpc-pad-matrix.css';      /* MpcPadMatrix: matriz de pads 4x4 tÃ¡ctiles MPC */
 @import './components/multi-bus-fx-rack.css';    /* MultiBusFxRack: rack multi-bus hardware & LCD */
 @import './components/global-lfo-modal.css';     /* GlobalLfoModal: modal flotante de LFOs globales */
 @import './components/piano-roll.css';           /* PianoRollModal: secuenciador rollo de pianola y drum grid */
-@import './components/groove-shuffle.css';       /* GrooveShuffleModal: motor de groove y shuffle multialgorítmico */
+@import './components/groove-shuffle.css';       /* GrooveShuffleModal: motor de groove y shuffle multialgorÃ­tmico */
 @import './components/synth-engine-panel.css';   /* EnginePanelHost & StructuredRomplerPanel */
 @import './components/synth-engine-browser.css'; /* EngineHeaderBar, EnginePresetBrowser & WavePicker */
 @import './components/unit-kit.css';             /* UnitKit: DRY UI Kit & Shells (Synths & FX) */
 @import './components/unit-kit-controls.css';    /* UnitKit: Standard Control Typography & States */
+@import './components/unit-kit-compat.css';      /* UnitKit: rocker, compact segmented & hardware bevel */
 @import './components/unit-kit-tooltip.css';     /* UnitKit: Technical Tooltip & Hardware Toggle */
 @import './components/abyssmind-panel.css';      /* AbyssMind unified responsive 2-row panel */
 @import './components/mod-matrix.css';           /* ModMatrix v2: 8/32 slots, List + Bezier Graph */
@@ -86,5 +87,7 @@
 @import './components/groove-arpeggiator-modal.css'; /* GrooveArpeggiatorModal: modal flotante de arpegiador */
 @import './components/control-sequencer-modal.css';  /* ControlSequencerModal: secuenciador 32 pasos bipolares */
 @import './components/chord-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
-@import './components/cover-popup.css';          /* CoverPopup: previsualización hover y visor ampliado de carátulas */
-@import './components/notice-service.css';       /* NoticeService: toasts accesibles y log de sesión */
+@import './components/cover-popup.css';          /* CoverPopup: previsualizaciÃ³n hover y visor ampliado de carÃ¡tulas */
+@import './components/notice-service.css';       /* NoticeService: toasts accesibles y log de sesiÃ³n */
+@import './components/compact-stereo-vu.css';    /* CompactStereoVu: indicador L/R compacto y modal VU */
+@import '../../Components/AudioMidiSettings/global-settings.css'; /* GlobalSettingsModal: grid audio/MIDI y tema */

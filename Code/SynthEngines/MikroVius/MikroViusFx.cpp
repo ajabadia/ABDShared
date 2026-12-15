@@ -1,5 +1,6 @@
 #include "MikroViusDistCorr.h"
 #include "MikroViusFxInternal.h"
+#include "MikroViusTuning.h"
 
 #include <algorithm>
 #include <cmath>
@@ -70,6 +71,7 @@ void MikroViusFx::reset() noexcept
     fx_->dist.reset();
     fx_->masterDistState.reset();
     fx_->chorus.reset();
+    fx_->chorusLpZ.fill(0.0f);
     fx_->phaser.reset();
     fx_->space.delay.reset();
     fx_->space.reverb.reset();
@@ -84,6 +86,8 @@ void MikroViusFx::reset() noexcept
     fx_->space.shimWrite = 0;
     fx_->space.shimPhaseA = 0.0f;
     fx_->space.shimLfoPhase = 0.0f;
+    fx_->space.shimFbLp = 0.0f;
+    fx_->space.shimFbHp = 0.0f;
 }
 
 void MikroViusFx::processBlock(float* l, float* r, int numSamples,
@@ -115,7 +119,7 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     // Nivel de salida por tipo, medido a intensidad 64 contra Osirus/Ostirus:
     // las curvas de DspVirusSaturation suben entre 2 y 7 dB de mas sin esto.
     static constexpr float kDistTrim[15] = { 1.0f, 0.785f, 0.410f, 1.27f, 0.370f, 0.430f,
-                                             1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
+                                             0.180f, 1.650f, 1.0f, 1.0f, 0.015f, 0.015f, 0.550f, 0.500f, 0.520f };
     // Correccion por intensidad: tabla e interpolacion en MikroViusDistCorr.h.
     const float corrDb = detail::distCorrectionDb(distType, distInt);
     const float distTrim = kDistTrim[std::clamp(distType, 0, 14)] * abd::dsp::exp2(corrDb * 0.1660964f);
@@ -131,14 +135,23 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     if (boostOn)
     {
         const float boostHz = 40.0f * abd::dsp::exp2((static_cast<float>(b[param::kAnalogBoostTune]) / 127.0f) * 2.8f);
-        calcPeakingEq(fs, boostHz, 1.6f, boostInt * 12.0f, boostB0, boostB1, boostB2, boostA1, boostA2);
+        calcPeakingEq(fs, boostHz, 0.7f, boostInt * 9.0f, boostB0, boostB1, boostB2, boostA1, boostA2);
     }
 
     const bool chorusOn = (b[param::kChorusMix] > 0);
-    const float chGain = MikroViusParamMapper::toChorusFeedbackGain(b[param::kChorusFeedback]);
+    // Tope del seco + wet del chorus. 0.45 y no 0.9: el delay, el reverb y el
+    // phaser que van despues suman otro poco y con 0.9 varios presets recortaban.
+    // Medido: con 0.45 ningun preset con chorus recorta por culpa del chorus.
+    constexpr float kChorusHeadroom = 0.45f;
+    const float chFb = MikroViusParamMapper::toChorusFeedbackCoeff(b[param::kChorusFeedback]);
     const float chMixNorm = static_cast<float>(b[param::kChorusMix]) / 127.0f;
     const float chDry = abd::dsp::cos(chMixNorm * (0.25f * kFxTwoPi));
-    const float chWet = abd::dsp::sin(chMixNorm * (0.25f * kFxTwoPi));
+    const float chExtra = std::pow(10.0f, 0.05f *
+        tuning::chorusExtraDb(b[param::kChorusFeedback], b[param::kChorusDelay],
+                              b[param::kChorusDepth]));
+    const float chWet = abd::dsp::sin(chMixNorm * (0.25f * kFxTwoPi)) *
+                        tuning::kChorusWetGain0 * chExtra;
+    const float chLpHz = tuning::chorusLpCutHz(b[param::kChorusFeedback]);
     if (chorusOn)
     {
         const float chHz = tables.lookup(TableId::ChorusHz, static_cast<float>(b[param::kChorusRate]));
@@ -152,9 +165,10 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
         fx_->chorus.setPhaseNorm(1.0f);
         fx_->chorus.setWaveNorm(static_cast<float>(b[param::kChorusShape]) / 127.0f);
         fx_->chorus.setSpreadNorm(0.0f);
-        // La realimentacion del byte 109 no va por el bucle del retardo (ver
-        // toChorusFeedbackGain): se aplica como ganancia sobre la mezcla.
-        fx_->chorus.setFeedback(0.0f);
+        fx_->chorus.setFeedback(chFb);
+        // La realimentacion del byte 109 va DENTRO del bucle del retardo: el wet
+        // sube donde el retardo resuena y casi nada donde esta modulado y es
+        // largo. Con una ganancia fija el preset caliente recortaba en el tanh.
     }
 
     const auto spaceParams = detail::prepareDelayOrReverb(fx_->space, patch, bpm, tables);
@@ -166,7 +180,7 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     // Bajos: misma ley que medios y agudos (centro 63.5, rango +-12 dB). Antes
     // tenia su propia curva (+-14 dB, centro 64, potencia 1.15) y esa asimetria
     // hacia que el byte 0 y el 127 no fueran iguales en valor absoluto.
-    const float eqLowDb = MikroViusParamMapper::toEqGainDb(b[param::kEqLowGain], 12.0f);
+    const float eqLowDb = MikroViusParamMapper::toEqGainDb(b[param::kEqLowGain], 16.0f);
     const bool eqLowOn = (std::fabs(eqLowDb) > 0.2f);
     float lowA = 1.0f, lowGainLin = 1.0f;
     if (eqLowOn)
@@ -181,16 +195,16 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
     float midB0 = 1.0f, midB1 = 0.0f, midB2 = 0.0f, midA1 = 0.0f, midA2 = 0.0f;
     if (eqMidOn)
     {
-        const float midHz = 80.0f * abd::dsp::exp2((static_cast<float>(b[param::kEqMidFreq]) / 127.0f) * 5.0f);
-        const float midQ = 0.5f + (static_cast<float>(b[param::kEqMidQ]) / 127.0f) * 1.0f;
+        const float midHz = 40.0f * abd::dsp::exp2((static_cast<float>(b[param::kEqMidFreq]) / 127.0f) * 8.8f);
+        const float midQ = 0.35f + (static_cast<float>(b[param::kEqMidQ]) / 127.0f) * 1.35f;
         calcPeakingEq(fs, midHz, midQ, eqMidDb, midB0, midB1, midB2, midA1, midA2);
     }
 
-    const float eqHighDb = MikroViusParamMapper::toEqGainDb(b[param::kEqHighGain]);
+    const float eqHighDb = MikroViusParamMapper::toEqGainDb(b[param::kEqHighGain], 16.0f);
     const bool eqHighOn = (std::fabs(eqHighDb) > 0.2f);
     if (eqHighOn)
     {
-        fx_->eqHigh.setFrequencyHz(MikroViusParamMapper::toEqShelfFreqHz(b[param::kEqHighFreq], 1500.0f, 14000.0f));
+        fx_->eqHigh.setFrequencyHz(MikroViusParamMapper::toEqShelfFreqHz(b[param::kEqHighFreq], 800.0f, 16500.0f));
         fx_->eqHigh.setGainDB(eqHighDb);
     }
 
@@ -241,10 +255,34 @@ void MikroViusFx::processBlock(float* l, float* r, int numSamples,
         if (chorusOn)
         {
             fx_->chorus.process(chL, chR, wetL.data(), wetR.data(), n);
+            // El byte 109 solo cambia el bucle del chorus (chFb); el polo del
+            // wet inclina los agudos como Osirus a partir del byte 112.
+            const float chLpA = 1.0f - std::exp(-kFxTwoPi * chLpHz / fs);
+            float& lpL = fx_->chorusLpZ[0];
+            float& lpR = fx_->chorusLpZ[1];
+            float dryPk = 0.0f, wetPk = 0.0f;
             for (int i = 0; i < n; ++i)
             {
-                chL[i] = (chL[i] * chDry + wetL[static_cast<std::size_t>(i)] * chWet) * chGain;
-                chR[i] = (chR[i] * chDry - wetR[static_cast<std::size_t>(i)] * chWet) * chGain;
+                const std::size_t k = static_cast<std::size_t>(i);
+                lpL += chLpA * (wetL[k] - lpL);
+                lpR += chLpA * (wetR[k] - lpR);
+                wetL[k] = lpL;
+                wetR[k] = lpR;
+                dryPk = std::max(dryPk, std::max(std::fabs(chL[i] * chDry), std::fabs(chR[i] * chDry)));
+                wetPk = std::max(wetPk, std::max(std::fabs(lpL), std::fabs(lpR)));
+            }
+            // El extra del byte 109 llega a +27.5 dB. El seco no se toca: el wet solo
+            // usa el hueco que deja el seco hasta kChorusHeadroom. Un preset caliente
+            // (seco ya alto) recibe poco wet; uno flojo (Da Funk) lo recibe entero.
+            // Se baja el bloque entero del wet y no muestra a muestra: limitar la
+            // muestra metia una onda cuadrada y recortaba mas que antes.
+            const float room = std::max(0.0f, kChorusHeadroom - dryPk);
+            const float wetG = (wetPk > 1e-9f) ? std::min(chWet, room / wetPk) : chWet;
+            for (int i = 0; i < n; ++i)
+            {
+                const std::size_t k = static_cast<std::size_t>(i);
+                chL[i] = chL[i] * chDry + wetL[k] * wetG;
+                chR[i] = chR[i] * chDry - wetR[k] * wetG;
             }
         }
 

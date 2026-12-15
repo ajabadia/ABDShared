@@ -23,7 +23,7 @@
 
 ### 2.1 Importación
 ```ts
-import '@abdsynths/shared/styles';
+import '@abdsynths/shared/styles/core';
 import '@abdsynths/shared/diagnostic-probe/styles';
 import { createDiagnosticProbeModal } from '@abdsynths/shared/diagnostic-probe';
 ```

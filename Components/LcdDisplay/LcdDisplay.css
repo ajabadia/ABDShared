@@ -27,8 +27,9 @@
 }
 
 .abd-lcd-panel__pad {
-  display: flex;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(26px, auto));
+  gap: 3px;
   margin-top: 6px;
 }
 

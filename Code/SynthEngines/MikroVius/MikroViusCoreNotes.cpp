@@ -111,10 +111,33 @@ void MikroViusCore::syncArpFromPatch() noexcept
     arp_.setTempoBPM(static_cast<float>(std::clamp(ctrl_.bpm, 30.0, 300.0)));
 }
 
-void MikroViusCore::noteOn(int midiNote, float velocity01) noexcept
+int MikroViusCore::memberSlot(int channel) noexcept
+{
+    return (channel <= 0) ? 0 : std::clamp(channel - 1, 0, 15);
+}
+
+void MikroViusCore::setChannelPitchBend(int channel, float normalized) noexcept
+{
+    if (channel < 2 || channel > 16)
+        return;
+    mpeActive_ = true;
+    chanBend_[static_cast<std::size_t>(memberSlot(channel))] = std::clamp(normalized, -1.0f, 1.0f);
+}
+
+void MikroViusCore::setChannelPressure(int channel, float pressure01) noexcept
+{
+    if (channel < 2 || channel > 16)
+        return;
+    mpeActive_ = true;
+    chanPress_[static_cast<std::size_t>(memberSlot(channel))] = std::clamp(pressure01, 0.0f, 1.0f);
+}
+
+void MikroViusCore::noteOn(int midiNote, float velocity01, int channel) noexcept
 {
     if (midiNote < 0 || midiNote > 127)
         return;
+    if (channel >= 2)
+        mpeActive_ = true;
 
     const float vel = std::clamp(velocity01, 0.0f, 1.0f);
     if (vel <= 0.0f)
@@ -134,19 +157,26 @@ void MikroViusCore::noteOn(int midiNote, float velocity01) noexcept
         return;
     }
 
-    triggerVoiceNoteOn(midiNote, vel);
+    triggerVoiceNoteOn(midiNote, vel, channel);
 }
 
-void MikroViusCore::triggerVoiceNoteOn(int midiNote, float vel) noexcept
+void MikroViusCore::triggerVoiceNoteOn(int midiNote, float vel, int channel) noexcept
 {
     const int keyMode = patch_.bytes[param::kKeyMode];
+    const int chanSlot = memberSlot(channel);
     const bool isMono = keyMode >= 1 && keyMode <= 4;
 
     int uniCount = 1;
     const int uniByte = patch_.bytes[param::kUnison];
     if (uniByte > 0)
     {
-        uniCount = (uniByte == 1) ? 2 : std::clamp(uniByte, 2, 16);
+        // El byte cuenta el par de unison: 1 ya son 2 voces y 2 son 3. Medido en
+        // el patch limpio con detune 127 (voces incoherentes, +3 dB por doblar):
+        // byte 1 +2.9 dB en Osirus y +2.8 en Ostirus, byte 2 +4.4 y +4.7, byte 3
+        // +5.7 y +6.4, byte 4 +6.9 y +7.4. Osirus encaja con voces = byte + 1.
+        // Antes el byte 2 daba 2 voces, lo mismo que el 1, y hacia arriba MV iba
+        // una voz corto.
+        uniCount = std::clamp(uniByte + 1, 2, 16);
         uniCount = std::min(uniCount, maxVoices_);
     }
 
@@ -166,6 +196,7 @@ void MikroViusCore::triggerVoiceNoteOn(int midiNote, float vel) noexcept
             rngSeed_ ^= (rngSeed_ >> 17);
             rngSeed_ ^= (rngSeed_ << 5);
             v.startNote(midiNote, vel, u, uniCount, startPitch, isLegato, patch_, rngSeed_, ageCounter_++);
+            v.channel = chanSlot;
         }
         lastMonoPitch_ = static_cast<float>(midiNote);
         return;
@@ -179,11 +210,12 @@ void MikroViusCore::triggerVoiceNoteOn(int midiNote, float vel) noexcept
         rngSeed_ ^= (rngSeed_ >> 17);
         rngSeed_ ^= (rngSeed_ << 5);
         v.startNote(midiNote, vel, u, uniCount, lastMonoPitch_, false, patch_, rngSeed_, ageCounter_++);
+        v.channel = chanSlot;
     }
     lastMonoPitch_ = static_cast<float>(midiNote);
 }
 
-void MikroViusCore::noteOff(int midiNote) noexcept
+void MikroViusCore::noteOff(int midiNote, int channel) noexcept
 {
     if (midiNote < 0 || midiNote > 127)
         return;
@@ -194,12 +226,13 @@ void MikroViusCore::noteOff(int midiNote) noexcept
         return;
     }
 
-    triggerVoiceNoteOff(midiNote);
+    triggerVoiceNoteOff(midiNote, channel);
 }
 
-void MikroViusCore::triggerVoiceNoteOff(int midiNote) noexcept
+void MikroViusCore::triggerVoiceNoteOff(int midiNote, int channel) noexcept
 {
     const int keyMode = patch_.bytes[param::kKeyMode];
+    const int chanSlot = memberSlot(channel);
     const bool isMono = keyMode >= 1 && keyMode <= 4;
     if (isMono)
     {
@@ -229,7 +262,8 @@ void MikroViusCore::triggerVoiceNoteOff(int midiNote) noexcept
     for (int i = 0; i < maxVoices_; ++i)
     {
         auto& v = voices_[static_cast<std::size_t>(i)];
-        if (v.active && v.gate && (isMono || v.midiNote == midiNote))
+        const bool sameChannel = (channel < 2) || (v.channel == chanSlot);
+        if (v.active && v.gate && sameChannel && (isMono || v.midiNote == midiNote))
         {
             if (sustainDown_)
             {

@@ -1,6 +1,8 @@
 # Guía de Compilación WebAssembly y AudioWorklet — Suite ABDSynths
 
-> **Gobernanza:** Alineado con los estándares de paridad y arquitectura headless 2026. Ver [ADR-001](../decisions/ADR-001-2026-arquitectura-modernizacion.md) y [ADR-003](../decisions/ADR-003-2026-integration-puente-telemetria.md).
+> **Tipo:** Guía de integración  
+> **Alcance:** Compilación Emscripten WASM y puente AudioWorklet en toda la suite `ABDSynths`  
+> **Estado:** ✅ Vigente (`2026-12-14` — incorpora `WasmWrapper.cmake`, `WasmPluginBridge.cpp` y `BaseWasmAudioBridge`, `P4-03` / `P4-04`). Ver [ADR-001](../decisions/ADR-001-2026-arquitectura-modernizacion.md) y [ADR-003](../decisions/ADR-003-2026-integration-puente-telemetria.md).
 
 ---
 
@@ -20,7 +22,13 @@ Para evitar la deriva de código entre la versión nativa (VST3/Standalone) y la
   add_executable(${WASM_TARGET_NAME} ../Source/Wasm/WasmBridge.cpp ${MCX_CORE_DSP_SOURCES})
   target_link_libraries(${WASM_TARGET_NAME} PRIVATE ABDShared::SynthCore ABDShared::DspCore ABDShared::DspEffects)
   ```
-- **Prohibido compilar capas JUCE de escritorio en WASM:** Se compilan únicamente las fuentes libres de JUCE de `DspSources.cmake` más `WasmBridge.cpp`. Los módulos de `ABDShared` (`SynthCore`, `DspCore`, `DspEffects`) se compilan bajo Emscripten desactivando módulos con dependencias de audio nativo/GUI.
+- **Prohibido compilar capas JUCE de escritorio en WASM:** Se compilan únicamente las fuentes libres de JUCE de `DspSources.cmake` más el adaptador C++. Los módulos de `ABDShared` (`SynthCore`, `DspCore`, `DspEffects`) se compilan bajo Emscripten desactivando módulos con dependencias de audio nativo/GUI.
+
+### Ruta Canónica Recomendada (`P4-03` / `P4-04`) para Sintetizadores sobre `IPluginEngine`
+Todo sintetizador nuevo basado en `IPluginEngine` / `PluginEngineBase` evita escribir un `WasmBridge.cpp` o `AudioWorklet` manual:
+- **CMake (`wasm/CMakeLists.txt`):** Reutiliza el mismo `engine_lib` (`DspSources.cmake` + `*PluginAdapter.cpp`), incluye `Code/PluginWrapper/WasmWrapper.cmake` e invoca `abd_add_wasm_plugin(TARGET <synth>_dsp ENGINE_LIB <engine_lib> INITIAL_MEMORY 33554432)`. Esto compila automáticamente `WasmPluginBridge.cpp` (`_abd_wasm_create`, `_abd_wasm_process`, `_abd_wasm_set_param`, `_abd_wasm_get_state_json`, etc.).
+- **WebUI:** Usa `BaseWasmWorkletProcessor` (`Utils/Wasm/BaseWasmWorkletProcessor.js`, con vistas `HEAPF32.subarray()` ya cacheadas sin GC en `process()`) + `BaseWasmAudioBridge` (`Utils/Wasm/BaseWasmAudioBridge.js`, con auto-unlock en primer gesto y detección `detectNativeHost` para no arrancar WebAudio dentro del WebView nativo CHOC) conectados a `createWebViewBridgeClient` (`Utils/WebViewBridgeClient.js`).
+- **Alcance de la interfaz manual:** La interfaz C-extern manual documentada en las §§3–6 se conserva únicamente para hosts multi-motor especializados (`ABDMCX0X`) o targets legacy anteriores a `P4-03`.
 
 ---
 

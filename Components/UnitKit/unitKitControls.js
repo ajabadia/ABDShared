@@ -8,6 +8,7 @@ import { resolveUnitContext } from './unitKitRegistry.js';
 import { createKitCard } from './unitKitCards.js';
 import { mountKitFader, mountKitNumberBox, mountKitHardwareSwitch } from './unitKitExtendedControls.js';
 import { mountKitRockerSwitch } from './unitKitRockerSwitch.js';
+import { mountKitSelect, mountKitSegmented } from './unitKitDiscreteControls.js';
 import {
   formatKitValue, getSpecDefault, kitNormToRaw, kitRoundSym,
   kitSpecToNorm, resolveSpecKey, resolveSpecLabel, safeSetBridgeParam,
@@ -95,50 +96,7 @@ export function mountKitToggle(host, scope, bridge, spec, options = {}) {
   scope?.register(key, tog, (v) => tog.setValue?.(fromEng(v) >= 0.5));
   return { cell, control: tog };
 }
-export function mountKitSelect(host, scope, bridge, spec, options = {}) {
-  const locale = options.locale === 'es' ? 'es' : 'en';
-  const ctx = options.context || resolveUnitContext(options.unitId, options);
-  const key = resolveSpecKey(spec);
-  const cell = createCell(host, spec, '', 'abd-kit-cell--wide');
-  const SelectCtor = ctx.resolveComponent('select');
-  const optsList = (spec.choices || spec.options || []).map((c, idx) => (
-    typeof c === 'object' ? { value: c.value ?? idx, label: locale === 'es' ? (c.labelEs || c.label) : c.label, note: c.note } : { value: idx, label: String(c) }
-  ));
-  const sel = new SelectCtor(cell, {
-    id: spec.domId, label: resolveSpecLabel(spec, locale, options.t), skin: ctx.skin,
-    options: optsList.map((o) => (o.note ? { label: o.label, note: o.note } : o.label)),
-    value: Math.max(0, optsList.findIndex((o) => o.value === kitRoundSym(getSpecDefault(spec)))),
-    onChange: (idx) => { const val = optsList[idx]?.value ?? idx; safeSetBridgeParam(bridge, key, val); options.onParamInput?.(key, val, spec); },
-  });
-  scope?.register(key, sel, (raw) => {
-    const idx = optsList.findIndex((o) => Math.abs(Number(o.value) - raw) < 0.01);
-    sel.setValue?.(idx >= 0 ? idx : Math.max(0, Math.min(optsList.length - 1, kitRoundSym(raw))));
-  });
-  return { cell, control: sel };
-}
-export function mountKitSegmented(host, scope, bridge, spec, options = {}) {
-  const locale = options.locale === 'es' ? 'es' : 'en';
-  const ctx = options.context || resolveUnitContext(options.unitId, options);
-  const key = resolveSpecKey(spec);
-  const cell = createCell(host, spec, '', 'abd-kit-cell--wide');
-  const SegCtor = ctx.resolveComponent('segmented');
-  const items = (spec.choices || spec.options || []).map((c, idx) => (
-    typeof c === 'object' ? { value: c.value ?? idx, label: locale === 'es' ? (c.labelEs || c.label) : c.label, glyph: c.glyph || c.svg, disabled: c.disabled, note: c.note } : { value: idx, label: String(c) }
-  ));
-  const seg = new SegCtor(cell, {
-    id: spec.domId, label: resolveSpecLabel(spec, locale, options.t), skin: ctx.skin, variant: options.variant || spec.variant,
-    options: items.map((it) => (it.glyph || it.disabled || it.note ? { label: it.label, glyph: it.glyph, disabled: it.disabled, note: it.note } : it.label)),
-    value: Math.max(0, items.findIndex((it) => Math.abs(Number(it.value) - getSpecDefault(spec)) < 0.06)),
-    onChange: (idx) => { const val = items[idx]?.value ?? idx; safeSetBridgeParam(bridge, key, val); options.onParamInput?.(key, val, spec); },
-  });
-  if (options.compact || spec.compact || options.variant === 'compact' || spec.variant === 'compact') cell.classList.add('abd-segmented--compact');
-  scope?.register(key, seg, (raw) => {
-    let bestIdx = 0; let bestDist = Infinity;
-    items.forEach((it, i) => { const d = Math.abs(Number(it.value) - raw); if (d < bestDist) { bestDist = d; bestIdx = i; } });
-    seg.setValue?.(bestIdx);
-  });
-  return { cell, control: seg };
-}
+export { mountKitSelect, mountKitSegmented };
 
 export function mountKitSlider(host, scope, bridge, spec, options = {}) {
   const locale = options.locale === 'es' ? 'es' : 'en';

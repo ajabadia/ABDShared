@@ -26,6 +26,12 @@ const CONTRACTS_DIR = path.resolve(process.cwd(), 'Contracts');
 /** Motores que solo existen como entrada de host, sin ISoundEngine en ABDShared. */
 const HOST_ONLY_IDS = new Set(['external_midi', 'juno601_synth', 'ms2000_synth']);
 
+/**
+ * Specs de plugins standalone con motor propio fuera de Code/SynthEngines (no son
+ * motores seleccionables en el catalogo compartido): NEURONiK vive en ABDNeural.
+ */
+const STANDALONE_SPEC_IDS = new Set(['neuronik_synth']);
+
 const TYPE_ID_PATTERN = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
 
 /** Lee los literales devueltos por getEngineTypeId() en cada cabecera de motor. */
@@ -56,7 +62,7 @@ function collectSpecEngineIds() {
   for (const file of readdirSync(CONTRACTS_DIR)) {
     if (!file.endsWith('_parameter_spec.json')) continue;
     const spec = JSON.parse(readFileSync(path.join(CONTRACTS_DIR, file), 'utf8'));
-    if (!spec.engineId) continue;
+    if (!spec.engineId || STANDALONE_SPEC_IDS.has(spec.engineId)) continue;
     byEngine.set(spec.engineId, [...(byEngine.get(spec.engineId) ?? []), file]);
   }
   return byEngine;

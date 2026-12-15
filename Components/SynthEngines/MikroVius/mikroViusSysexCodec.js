@@ -8,39 +8,31 @@ export const VIRUS_SYSEX_SINGLE_SIZE = 267;
 export const VIRUS_PATCH_SIZE = 256;
 export const VIRUS_SHIM_SIZE = 8;
 
-const BYTE_TO_KEY = Object.freeze([
-  [5, 'portamento'], [7, 'part_volume'], [10, 'pan'],
-  [17, 'osc1_shape'], [18, 'osc1_pw'], [19, 'osc1_wave'], [20, 'osc1_semi'], [21, 'osc1_keyfollow'],
-  [22, 'osc2_shape'], [23, 'osc2_pw'], [24, 'osc2_wave'], [25, 'osc2_semi'], [26, 'osc2_detune'],
-  [27, 'osc2_fm'], [28, 'osc2_sync'], [31, 'osc2_keyfollow'],
-  [33, 'osc_balance'], [34, 'sub_vol'], [35, 'sub_shape'], [36, 'osc_vol'], [37, 'noise_vol'],
-  [38, 'ring_vol'], [39, 'noise_color'],
-  [40, 'cutoff1'], [41, 'cutoff2'], [42, 'reso1'], [43, 'reso2'], [44, 'fenv1_amt'], [45, 'fenv2_amt'],
-  [46, 'filter_kf1'], [47, 'filter_kf2'], [48, 'filter_balance'], [49, 'sat_type'],
-  [51, 'filter1_mode'], [52, 'filter2_mode'], [53, 'filter_routing'],
-  [54, 'fenv_attack'], [55, 'fenv_decay'], [56, 'fenv_sustain'], [57, 'fenv_slope'], [58, 'fenv_release'],
-  [59, 'amp_attack'], [60, 'amp_decay'], [61, 'amp_sustain'], [62, 'amp_slope'], [63, 'amp_release'],
-  [67, 'lfo1_rate'], [68, 'lfo1_shape'], [74, 'lfo1_osc1'], [75, 'lfo1_osc2'], [76, 'lfo1_pw'], [77, 'lfo1_reso'],
-  [79, 'lfo2_rate'], [80, 'lfo2_shape'], [88, 'lfo2_cut1'], [89, 'lfo2_cut2'], [90, 'lfo2_pan'],
-  [91, 'patch_volume'], [93, 'transpose'], [94, 'key_mode'],
-  [97, 'unison'], [98, 'unison_detune'], [99, 'unison_spread'],
-  [105, 'chorus_mix'], [106, 'chorus_rate'], [107, 'chorus_depth'], [108, 'chorus_delay'], [109, 'chorus_feedback'],
-  [112, 'fx_mode'], [113, 'fx_send'], [114, 'delay_time'], [115, 'delay_feedback'],
-  [116, 'reverb_decay'], [117, 'delay_depth'], [118, 'reverb_damping'], [119, 'delay_color'],
-  [129, 'arp_mode'], [130, 'arp_pattern'], [131, 'arp_octaves'], [132, 'arp_hold'],
-  [133, 'arp_length'], [134, 'arp_swing'],
-  [135, 'lfo3_rate'], [136, 'lfo3_shape'], [139, 'lfo3_dest'], [140, 'lfo3_amount'],
-  [145, 'arp_clock'], [148, 'delay_clock'], [164, 'punch'],
-  [169, 'osc3_mode'], [170, 'osc3_vol'], [171, 'osc3_semi'], [172, 'osc3_detune'],
-  [213, 'phaser_mix'], [214, 'phaser_rate'], [215, 'phaser_depth'], [216, 'phaser_freq'], [217, 'phaser_feedback'],
-  [225, 'analog_boost'], [226, 'analog_boost_tune'],
-  [228, 'dist_type'], [229, 'dist_intensity'], [230, 'vocoder_mode'],
-]);
+import { BYTE_TO_KEY, SHIM_KEYS } from './mikroViusByteKeys.js';
 
-const SHIM_KEYS = Object.freeze([
-  'shimmer_amount', 'shimmer_layers', 'shimmer_grain', 'shimmer_tone',
-  'shimmer_mod', 'shimmer_width', 'shimmer_tail', 'shimmer_swell',
-]);
+// The tables live in mikroViusByteKeys.js and mirror kParamMap in the engine.
+export { SHIM_KEYS };
+
+// Keys that left kParamMap (docs/SYSEX_AND_PARAMS.md 3.2). Old JSON presets and
+// state dumps still carry them; SysEx keeps the bytes, so only names must move.
+// A live control key receives the value. `byte_N` keeps it in the raw patch byte
+// when that byte has no control: lfo1_mode (70) and lfo2_mode (82) are not read by
+// the DSP, so no control holds them, but the byte travels in the patch unchanged.
+export const MIKROVIUS_RETIRED_KEYS = Object.freeze({
+  cutoff: 'cutoff1', resonance: 'reso1', volume: 'patch_volume',
+  attack: 'amp_attack', decay: 'amp_decay', sustain: 'amp_sustain', release: 'amp_release',
+  lfo1_mode: 'byte_70', lfo2_mode: 'byte_82',
+});
+
+export function migrateMikroViusParams(params = {}) {
+  const out = { ...params };
+  for (const [oldKey, newKey] of Object.entries(MIKROVIUS_RETIRED_KEYS)) {
+    if (!(oldKey in out)) continue;
+    if (!(newKey in out)) out[newKey] = out[oldKey];
+    delete out[oldKey];
+  }
+  return out;
+}
 
 export function bytesToHex(u8) {
   let out = '';

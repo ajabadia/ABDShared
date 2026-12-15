@@ -5,6 +5,7 @@
 #include "DspEffects/DspStereoDelay.h"
 #include "MikroViusPatch.h"
 #include "MikroViusTables.h"
+#include "MikroViusTuning.h"
 
 #include <algorithm>
 #include <cmath>
@@ -92,16 +93,12 @@ struct MikroViusParamMapper
         }
     }
 
-    // Feedback del chorus (byte 109). En Osirus/Ostirus el byte es una ganancia
-    // de realimentacion sin neutro en 64: sube el nivel del chorus entero (seco y
-    // wet) 13 dB entre 0 y 120 (Da Funk BC) y 19.7 dB en 127, y **no** cambia con
-    // el byte de profundidad, asi que no resuena en la linea de retardo modulada.
-    // Ley medida: ganancia = 1/(1 - 0.9 * t^2), t = byte/127.
-    [[nodiscard]] static float toChorusFeedbackGain(std::uint8_t byteVal) noexcept
+    // Feedback del chorus (byte 109): solo hay realimentacion en el lazo, no
+    // ganancia plana. El nivel del wet lo pone el propio lazo.
+    // Coeficiente del bucle del chorus (0..0.94).
+    [[nodiscard]] static float toChorusFeedbackCoeff(std::uint8_t byteVal) noexcept
     {
-        const float t = std::clamp(static_cast<float>(byteVal) / 127.0f, 0.0f, 1.0f);
-        const float fb = 0.9f * t * t;
-        return 1.0f / (1.0f - fb);
+        return tuning::chorusFeedbackCoeff(static_cast<int>(byteVal));
     }
 
     [[nodiscard]] static float toEqShelfFreqHz(std::uint8_t byteVal, float minHz, float maxHz) noexcept

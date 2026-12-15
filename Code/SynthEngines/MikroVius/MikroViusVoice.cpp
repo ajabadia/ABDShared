@@ -1,4 +1,5 @@
 #include "MikroViusVoiceInternal.h"
+#include "MikroViusTuning.h"
 
 #include <algorithm>
 #include <cmath>
@@ -73,22 +74,48 @@ void MikroViusVoice::startNote(int note, float vel01, int uniIdx, int uniCount, 
     {
         const float initP = static_cast<float>(patch.bytes[param::kInitPhase]) / 128.0f;
         ph1 = initP;
-        ph2 = std::fmod(initP + 0.461f + 0.13f * static_cast<float>(uniIdx), 1.0f);
+        ph2 = initP;
         ph3 = initP;
         phSub = 0.25;
     }
     else if (!legato)
     {
+        // Criterio del unison (escrito ANTES de tocar la fase).
+        // A N=1 Osirus y Ostirus coinciden dentro de 0.2 dB en todas las
+        // ventanas, asi que la referencia base es comun. A N=8 con detune 0 los
+        // dos baten: Osirus a 0.70 Hz con 13.2 dB de recorrido y Ostirus a
+        // 1.75 Hz con 7.2 dB, de modo que su nivel depende del momento de la
+        // medida (Osirus: +8.5 dB sobre Ostirus en el ataque 0.05-0.10 s y solo
+        // +2.2 dB en el sostenido 1.0-2.0 s). Un pico de batido no es un objetivo
+        // copiable, asi que no manda el ataque.
+        // Se compara la subida del stack sobre una sola voz (N8 menos N1) en el
+        // sostenido, que anula el desfase de nivel entre motores.
+        // Decision: en N=8 MV sigue a OSIRUS (+8.3 dB sobre una voz), no al tope
+        // de 4 voces de Ostirus (+6.3). MV si crea 8 voces con el byte 97 = 7, y
+        // un motor que crea 8 voces tiene que sonar como 8, no como 4. Ostirus
+        // se queda en +6.3 porque topa el unison, no porque esa sea la ley.
+        // La diferencia entre referencias no es una ley de ganancia: Ostirus
+        // topa el unison en 4 voces. Medido a detune 127 y spread 0 (sin
+        // recorte, byte 91 a 64), el byte 5 y todos los siguientes dan el mismo
+        // nivel, +6.2 dB, y el render es identico; Osirus sigue sumando (+8.7 a
+        // N=8, +11.4 a N=16). Por eso Osirus da +8.4 a N=8: 4 voces contra 8.
+        // Las fases de la tabla reparten el arranque de las 8 voces para que la
+        // suma quede en ese +8.3 (medido: 8.34).
         // Unison stack: cada voz arranca en una fase distinta, sacada del RNG de
         // la voz. La referencia no suma en fase: medido en Osirus, unison 8 da
         // +10 dB y unison 2 +3 dB sobre una voz, no los +18 / +6 de una suma
         // coherente. Con fases iguales el stack detuneado se anulaba al batir
         // (Devlish SV quedaba 9 dB por debajo de Osirus).
-        const float spread = (uniIdx > 0)
-            ? 0.5f * (detail::nextRandBipolar(rng) + 1.0f)
-            : 0.0f;
+        // Con mas de una voz, cada una saca su fase de una tabla fija
+        // (tuning::unisonStartPhase), tambien la voz 0. Antes salia del RNG de la
+        // voz, que cambia en cada nota: el nivel del stack variaba de nota a nota
+        // y no habia forma de fijarlo. La tabla esta calibrada a detune 0 para que
+        // la subida del stack sobre una voz sea +3.6 dB a N=2, +4.8 a N=4 y +8.3 a
+        // N=8. Con una sola voz no se reparte nada: el arranque queda en las fases
+        // base (ph1 = 0.17), asi los patches monofonicos no cambian.
+        const float spread = (unisonCount > 1) ? tuning::unisonStartPhase(unisonIndex) : 0.0f;
         ph1 = std::fmod(0.17f + spread, 1.0f);
-        ph2 = std::fmod(ph1 + 0.461f, 1.0f);
+        ph2 = ph1;
         ph3 = std::fmod(0.38f + spread, 1.0f);
         phSub = std::fmod(0.75 + spread, 1.0);
     }

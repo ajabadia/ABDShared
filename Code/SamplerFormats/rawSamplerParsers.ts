@@ -71,6 +71,11 @@ import {
   parseEmuDiskProgram,
 } from './EmuDiskFormat.ts';
 import {
+  isEmulator1DiskImage,
+  listEmulator1DiskPrograms,
+  parseEmulator1DiskProgram,
+} from './EmuEmulator1Format.ts';
+import {
   importSf2PresetToNative,
   listSf2Presets,
 } from './Sf2Parser.ts';
@@ -2319,6 +2324,17 @@ export async function listZipSamplerPrograms(
 
   // Vintage Sampler Disk Images (.iso, .img, .dsk, .out, .hda, .efe, .ede)
   if (typeof data !== 'string') {
+    // 0. E-mu Emulator I FM Floppy Disk Image (.hfe / raw 35-track)
+    const e1Bytes = new Uint8Array(data);
+    if (isEmulator1DiskImage(e1Bytes)) {
+      try {
+        const e1Progs = listEmulator1DiskPrograms(e1Bytes, cleanBasename(filename));
+        if (e1Progs.length > 0) return e1Progs;
+      } catch {
+        // Fallback
+      }
+    }
+
     // 1. Akai S-Series Disk Image (flat, MDX, Nero pregap or raw CD sectors)
     const akaiImage = unwrapAkaiDiskImage(data);
     if (akaiImage) {
@@ -3032,6 +3048,10 @@ export async function parseUniversalSampler(
         regions: converted.regions,
         audioBuffers: converted.audioBuffers,
       };
+    }
+    const e1Bytes = new Uint8Array(data);
+    if (isEmulator1DiskImage(e1Bytes)) {
+      return parseEmulator1DiskProgram(e1Bytes, targetProgramPath, filename);
     }
     const akaiImage = unwrapAkaiDiskImage(data);
     if (akaiImage) {

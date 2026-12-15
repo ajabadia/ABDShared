@@ -171,7 +171,7 @@ Plantilla de decisión para revisar **sintetizador por sintetizador** antes de m
 5. **Temas y Polaridad (`ThemeManager` + `THEME_FAMILIES`):** selector de todas las familias de `ABDShared` + conmutador Claro/Oscuro sincronizado.
 6. **Internacionalización (`@abdsynths/i18n` Tier-2):** selector `ES / EN` en vivo en `View` / HUD / Settings preservando acrónimos técnicos sin traducir.
 7. **Undo / Redo + Compare A/B (`Utils/HistoryManager.js`):** en menú `Edit`, atajos `Ctrl+Z`/`Ctrl+Y` y opcionalmente HUD.
-8. **Ajustes Audio / MIDI unificados (`GlobalSettingsModal` sobre `WebFrame v2`):** directorio, idioma, apariencia, familia de tema, **dispositivo de salida de audio, frecuencia de muestreo, tamaño de buffer** y entradas/salidas MIDI (absorbiendo al antiguo `AudioMidiSettingsModal`).
+8. **Ajustes Audio / MIDI unificados (`GlobalSettingsModal` sobre `WebFrame v2`):** directorio único `<SuiteWorkspaceRoot>` en disco (sin fallback silencioso a IndexedDB), idioma, apariencia, familia de tema, **dispositivo de salida de audio, frecuencia de muestreo, tamaño de buffer**, modo DAW y entradas/salidas MIDI (absorbiendo al antiguo `AudioMidiSettingsModal`).
 9. **Avisos y Carga de Archivos:** `NoticeService` (`aria-live`) + `FileDropRouter` si admite `.syx`/patches por arrastre.
 10. **Contratos completos:** `<modelo>.json` (`hardware_profile`), `<modelo>_parameter_spec.json` (`parameterSpecCatalog`) y registro en `hardwareIdentityCatalog.js`.
 
@@ -189,6 +189,8 @@ Plantilla de decisión para revisar **sintetizador por sintetizador** antes de m
 - [ ] **Live SysEx Inspector** (`LiveSysExInspector`)
 - [ ] **MIDI Learn** (`Components/MidiLearn`)
 - [ ] **Grabación / Exportación Audio y MIDI** (`RecordWavModal` + `LiveRecordingSession`, `MidiExporter`)
+- [ ] **Control de Hardware Externo** (`WebMidiService` + `WebMidiDiscovery` + `Utils/HardwareSync/` + `HardwareMidiDetect` C++ sin JUCE, selector `INT / EXT / A+B` y botón de inicialización/Modo Módulo cuando emula hardware MIDI físico)
+- [ ] **Backup / Restauración CAS de Workspace** (`workspaceBackupModal` + `onOpenBackup` en menú `File`, `ADR-011`)
 
 ### 6.3 Brechas Cerradas en `ABDShared` en este Ciclo (`2026-12-09`)
 

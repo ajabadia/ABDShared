@@ -1,0 +1,71 @@
+{
+  "$schema": "./parameter_dictionary.schema.json",
+  "schemaVersion": "2.0.0",
+  "id": "emu_emulator1",
+  "displayName": "E-mu Emulator I (1981) functional parameter spec (clean-room)",
+  "topology": "hierarchical_sampler",
+  "totalParameters": 16,
+  "engineId": "emulator1_synth",
+  "legacyIds": ["emulator1_synth", "emu_emulator1", "emulator_i", "emu_e1"],
+  "cleanRoom": {
+    "policy": "behavior-only",
+    "romBytes": false,
+    "romTables": false,
+    "disassembly": false,
+    "oraclePoints": false,
+    "measured": false,
+    "measuredHardware": false,
+    "tolerance": "sin medir",
+    "note": "Solo se modelan los 16 controles reales de performance del Emulator I. No hay bytes de ROM, tablas volcadas, desensamblado ni samples en el repo."
+  },
+  "equivalencePolicy": {
+    "formulaFirst": true,
+    "oracleIsOfflineOnly": true,
+    "lutAllowed": false,
+    "lutMustBeGenerated": true,
+    "singleTuningPoint": "ABDShared/Code/SynthEngines/Emulator1/Emulator1SoundEngine.cpp",
+    "tolerance": "sin medir",
+    "measured": false,
+    "measuredHardware": false,
+    "note": "Companding DAC-76 analitico, filtro paso-bajo de 4 polos TPT con control discreto de 3 bits, maquina de estados de sample (Attack/Loop/Tail/Idle), ley de timer y vibrato triangular son reformulaciones propias con measured=false."
+  },
+  "geometry": {
+    "voices": 8,
+    "zones": 32,
+    "samples": 64,
+    "sampleRateHz": 27778,
+    "note": "Polifonia clasica de 8 voces (reparto fijo 5/3 o 8/8 dinamico) y doble banco Lower/Upper de 57344 bytes. 32 zonas es limite de implementacion; la libreria usa 1/2/3/4/6 zonas por mitad. sampleRateHz es nominal derivado (~27,8 kHz)."
+  },
+  "compatibility": {
+    "legacyAliases": {
+      "voiceLevelDb": "mixLevelDb",
+      "lfoRateHz": "vibratoRateHz",
+      "lfoPitchDepth": "vibratoDepth"
+    },
+    "retiredParameters": [
+      "voicePolyphony", "voicePan", "coarseTune", "fineTuneCents", "glideTimeMs",
+      "dacCompandMode", "loopEnable", "filterCutoffHz", "filterResonance", "filterKeyTrack",
+      "filterEnvDepth", "ampAttackMs", "ampDecayMs", "ampSustain", "ampReleaseMs",
+      "lfoFilterDepth"
+    ],
+    "note": "Los alias legacy solo se aceptan en loader/deserializador; los parametros retirados se ignoran. El DAC-76 y el filtro son fijos; los limites de loop/sample viven en el banco."
+  },
+  "parameters": [
+    { "id": "mixLevelDb", "hostKey": "mixLevelDb", "name": "Mix Level", "shortName": "Mix Level", "group": "Output", "type": "float", "min": -60, "max": 0, "default": 0, "unit": "dB", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "outputRouting", "hostKey": "outputRouting", "name": "Output Routing", "shortName": "Routing", "group": "Output", "type": "int", "min": 0, "max": 1, "default": 0, "unit": "enum", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "dynamicAllocation", "hostKey": "dynamicAllocation", "name": "Dynamic Allocation", "shortName": "Dyn Alloc", "group": "Voice/System", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "tuneLowerCents", "hostKey": "tuneLowerCents", "name": "Lower Tune", "shortName": "Lower Tune", "group": "Master Tune", "type": "float", "min": -100, "max": 100, "default": 0, "unit": "cents", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "tuneUpperCents", "hostKey": "tuneUpperCents", "name": "Upper Tune", "shortName": "Upper Tune", "group": "Master Tune", "type": "float", "min": -100, "max": 100, "default": 0, "unit": "cents", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "pitchBendSemitones", "hostKey": "pitchBendSemitones", "name": "Pitch Bend", "shortName": "Pitch Bend", "group": "Vibrato/Pitch", "type": "float", "min": -2, "max": 2, "default": 0, "unit": "st", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "vibratoRateHz", "hostKey": "vibratoRateHz", "name": "Vibrato Rate", "shortName": "Vib Rate", "group": "Vibrato/Pitch", "type": "float", "min": 0.5, "max": 12, "default": 5, "unit": "Hz", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "vibratoDepth", "hostKey": "vibratoDepth", "name": "Vibrato Depth", "shortName": "Vib Depth", "group": "Vibrato/Pitch", "type": "float", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "vibratoLowerEnable", "hostKey": "vibratoLowerEnable", "name": "Lower Vibrato", "shortName": "Lower Vib", "group": "Vibrato/Pitch", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "vibratoUpperEnable", "hostKey": "vibratoUpperEnable", "name": "Upper Vibrato", "shortName": "Upper Vib", "group": "Vibrato/Pitch", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "naturalReleaseLower", "hostKey": "naturalReleaseLower", "name": "Natural Release Lower", "shortName": "Nat Rel L", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "naturalReleaseUpper", "hostKey": "naturalReleaseUpper", "name": "Natural Release Upper", "shortName": "Nat Rel U", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "releasePedalAssign", "hostKey": "releasePedalAssign", "name": "Release Pedal Assign", "shortName": "Pedal Asgn", "group": "Release/Doubling", "type": "int", "min": 0, "max": 2, "default": 2, "unit": "enum", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "releasePedalDown", "hostKey": "releasePedalDown", "name": "Release Pedal", "shortName": "Pedal Down", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "doublingMode", "hostKey": "doublingMode", "name": "Doubling Mode", "shortName": "Doubling", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "channelMask", "hostKey": "channelMask", "name": "Channel Mask", "shortName": "Chan Mask", "group": "Voice/System", "type": "int", "min": 0, "max": 255, "default": 255, "unit": "mask", "wire": "None", "measured": false, "measuredHardware": false }
+  ]
+}

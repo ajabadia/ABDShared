@@ -57,7 +57,9 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
   const conditionalCells = [];
   const mountList = (targetEl, list, zone = 'basic') => {
     for (const spec of list) {
-      const res = mountKitSpecCell(targetEl, scope, bridge, spec, { ...options, context: ctx, zone });
+      // `cardSize` is a card-only hint: other hosts (the drawer) mount the spec as declared.
+      const size = zone === 'basic' && spec.cardSize ? { size: spec.cardSize } : {};
+      const res = mountKitSpecCell(targetEl, scope, bridge, spec, { ...options, context: ctx, zone, ...size });
       if (spec.when && res?.cell) conditionalCells.push({ spec, cell: res.cell });
     }
   };

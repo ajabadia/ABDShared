@@ -20,7 +20,9 @@
   "lifecycle": {
     "preSessionSetup": [
       { "description": "All Sound Off", "method": "MIDI_CC", "controlNumber": 120, "normalizedValue": 0.0, "settlingDelayMs": 30 },
-      { "description": "Reset All Controllers", "method": "MIDI_CC", "controlNumber": 121, "normalizedValue": 0.0, "settlingDelayMs": 30 }
+      { "description": "Reset All Controllers", "method": "MIDI_CC", "controlNumber": 121, "normalizedValue": 0.0, "settlingDelayMs": 30 },
+      { "description": "Disable Reverb Send (CC91 = 0)", "method": "MIDI_CC", "controlNumber": 91, "normalizedValue": 0.0, "settlingDelayMs": 20 },
+      { "description": "Disable Chorus Send (CC93 = 0)", "method": "MIDI_CC", "controlNumber": 93, "normalizedValue": 0.0, "settlingDelayMs": 20 }
     ],
     "postSessionTeardown": [
       { "description": "All Sound Off", "method": "MIDI_CC", "controlNumber": 120, "normalizedValue": 0.0, "settlingDelayMs": 20 }
@@ -51,6 +53,28 @@
         { "index": 1, "name": "Attack Time", "semanticRole": "AmpEnvAttack", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 73, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "midi" },
         { "index": 2, "name": "Decay Time", "semanticRole": "AmpEnvDecay", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 75, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "midi" },
         { "index": 3, "name": "Release Time", "semanticRole": "AmpEnvRelease", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 72, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "midi" }
+      ]
+    },
+    {
+      "id": "fx_sends",
+      "name": "Part Mixer, Effect Sends & Drum Kit NRPN",
+      "blockType": "AmplitudeGain",
+      "suggestedStimulus": "DIRAC_IMPULSE",
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On (Ch 1..7 / Ch 10 Drums)",
+        "responseInput": "Roland D-2 Line Out L/R -> Audio Interface In 1/2",
+        "notes": "Part Mixer: CC7 Volume, CC10 Pan, CC91 Reverb, CC93 Chorus. Drum Kit per-key NRPN: CC99=24 Pitch, 26 Level, 28 Pan, 29 Reverb, 30 Chorus (CC98=key)."
+      },
+      "controls": [
+        { "index": 1, "name": "Part Volume", "semanticRole": "PartVolume", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 7, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 100.0, "unit": "midi" },
+        { "index": 2, "name": "Part Pan", "semanticRole": "PartPan", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 10, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "midi" },
+        { "index": 3, "name": "Reverb Depth", "semanticRole": "PartReverbSend", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 91, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 0.0, "unit": "midi" },
+        { "index": 4, "name": "Chorus Depth", "semanticRole": "PartChorusSend", "type": "Knob", "controlMethod": "MIDI_CC", "cc": 93, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 0.0, "unit": "midi" },
+        { "index": 5, "name": "Drum Pitch Coarse", "semanticRole": "DrumKeyPitch", "type": "Knob", "controlMethod": "NRPN", "nrpn": 3072, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "step" },
+        { "index": 6, "name": "Drum TVA Level", "semanticRole": "DrumKeyLevel", "type": "Knob", "controlMethod": "NRPN", "nrpn": 3328, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 127.0, "unit": "midi" },
+        { "index": 7, "name": "Drum Panpot", "semanticRole": "DrumKeyPan", "type": "Knob", "controlMethod": "NRPN", "nrpn": 3584, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 64.0, "unit": "step" },
+        { "index": 8, "name": "Drum Reverb Send", "semanticRole": "DrumKeyReverbSend", "type": "Knob", "controlMethod": "NRPN", "nrpn": 3712, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 40.0, "unit": "midi" },
+        { "index": 9, "name": "Drum Chorus Send", "semanticRole": "DrumKeyChorusSend", "type": "Knob", "controlMethod": "NRPN", "nrpn": 3840, "minVal": 0.0, "maxVal": 127.0, "defaultVal": 0.0, "unit": "midi" }
       ]
     }
   ],

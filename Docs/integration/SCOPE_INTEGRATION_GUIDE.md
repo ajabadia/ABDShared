@@ -30,6 +30,8 @@ Para evitar discrepancias y prevenir modificaciones en repositorios erróneos, s
 | **Host Sintetizador** | `ABDMS2000` (y futuros) | Taps específicos del motor de síntesis (Osc 1/2, Filter, VCA, LFO), temas retro (`ms2000`), controles embebidos. |
 | **Repositorio Legado** | `ABDScope/` (raíz histórica) | **Archivado / Deprecado.** Se conserva solo como historial git inmutable. Ningún desarrollo nuevo se aplica sobre él. |
 
+> **Nota normativa `ADR-010` (`2026-12-14`, sin JUCE):** En plugins nuevos sobre `ABDShared::PluginWrapper`, la integración canónica consume `ABDShared::ScopeCoreHeaders` (`ScopeTap::writeStereo`) + `@abdsynths/scope` directamente sobre `ChocWebViewHost`, quedando `JuceWebScopeComponent` como legacy.
+
 ---
 
 ## 3. Integración en CMake y Targets Públicos

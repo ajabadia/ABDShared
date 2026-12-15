@@ -1,5 +1,5 @@
-/* ============================================================================
- * ABDShared — Master Control Skins & Shared Component Styles (100% DRY)
+﻿/* ============================================================================
+ * ABDShared â€” Master Control Skins & Shared Component Styles (100% DRY)
  * Single entry point for every synth WebUI consuming @abdsynths/shared.
  * ============================================================================ */
 @import './tokens.css';
@@ -11,6 +11,7 @@
 @import './components/skins-junio.css';
 @import './components/unit-kit.css';
 @import './components/unit-kit-controls.css';
+@import './components/unit-kit-compat.css';      /* UnitKit: rocker, compact segmented & hardware bevel */
 @import './components/unit-kit-tooltip.css';
 @import './components/navbar.css';
 @import './components/widgets.css';
@@ -22,6 +23,7 @@
 @import './components/step-matrix.css';
 @import './components/step-button-strip.css';
 @import './components/compact-stereo-vu.css';
+@import '../../Components/AudioMidiSettings/global-settings.css';
 @import './components/compact-transport-bar.css';
 @import './components/compact-transport-navbar.css';
 

@@ -89,6 +89,13 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/engines/rompler_faceplate.webp',
     description: 'Reproductor derivado E-mu EOS / E5B0: zonas E5P1, cords, envolvente de 6 etapas y filtro H-chip (measured=false).',
   },
+  emulator1_synth: {
+    typeId: 'emulator1_synth', displayName: 'E-mu Emulator I (1981)', shortBadge: 'EMU1',
+    category: 'sampler', accentToken: 'var(--color-cat-4)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h12M6 14h6"/><circle cx="17.5" cy="14" r="1.5"/></svg>',
+    defaultImage: '/assets/models/emu-emulator1.webp',
+    description: 'Sampler clásico E-mu Emulator I (1981): 8 voces, split Lower/Upper, DAC-76 fijo, filtro 4 polos por VCF de 3 bits y Tune/Vibrato analógicos modelados (measured=false).',
+  },
   roland_s7xx_synth: {
     typeId: 'roland_s7xx_synth', displayName: 'Roland S-7xx / S-5xx Sampler', shortBadge: 'S7XX',
     category: 'sampler', accentToken: 'var(--color-cat-4)',
@@ -158,5 +165,12 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M6 15l3-6 3 6 3-5 3 5"/><circle cx="7.5" cy="7.5" r="1"/><circle cx="16.5" cy="7.5" r="1"/></svg>',
     defaultImage: '/assets/models/mikrovius.webp',
     description: 'Sintetizador VA y wavetable polifónico compatible SysEx Virus A/B/C con doble filtro, matriz 6x3, unísono y reverb Shimmer.',
+  },
+  mc303_synth: {
+    typeId: 'mc303_synth', displayName: 'ABDRMC-303', shortBadge: '303',
+    category: 'groovebox_rompler', accentToken: 'var(--color-cat-1)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="7" height="3" rx="0.5"/><circle cx="16" cy="9.5" r="1.5"/><path d="M5 15h2M9 15h2M13 15h2M17 15h2"/></svg>',
+    defaultImage: '/assets/models/roland-mc303.webp',
+    description: 'Emulación fiel Roland MC-303 Groovebox (TC6116AF, 28 voces, 2 parciales PCM/VA, 12 Drum Kits GS/MC y FX de sistema).',
   },
 });

@@ -30,7 +30,7 @@ export function createLcdPanel(container, options = {}) {
   pad.className = 'abd-lcd-panel__pad';
   const buttons = {};
   const GLYPH_NAMES = { menu: 'Menu', ok: 'OK', left: 'Cursor left', right: 'Cursor right', up: 'Cursor up', down: 'Cursor down' };
-  for (const [key, label] of [['menu', 'MENU'], ['ok', 'OK'], ['left', '‹'], ['right', '›'], ['up', '^'], ['down', 'v']]) {
+  for (const [key, label] of [['menu', 'MENU'], ['ok', 'OK'], ['up', '▲'], ['left', '◄'], ['right', '►'], ['down', '▼']]) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `abd-lcd-panel__btn abd-lcd-panel__btn--${key}`;

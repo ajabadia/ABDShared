@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { createModalDialog, MODAL_ICON_CLOSE } from './ModalDialog.js';
 import { attachDialogDrag, bringToFront } from './dialogDragCore.js';
+import { attachDialogResize } from './dialogResizeCore.js';
 import { bringToFront as bringProbeDialogToFront } from '../../Code/DiagnosticProbe/WebUI/DiagnosticProbeI18n.js';
 
 describe('WebFrame Framework — ModalDialog & DragCore', () => {
@@ -124,5 +125,83 @@ describe('WebFrame Framework — ModalDialog & DragCore', () => {
     dlgA.destroy();
     dlgB.destroy();
     dlgModal.destroy();
+  });
+
+  it('attaches right, bottom and bottom-right resize handles by default and resizes cleanly', () => {
+    const events = [];
+    const modal = createModalDialog({
+      id: 'wf-resize',
+      title: 'RESIZE',
+      host: container,
+      minWidth: 280,
+      minHeight: 180,
+      onResize: (w, h) => events.push(['move', w, h]),
+      onResizeEnd: (w, h) => events.push(['end', w, h]),
+    });
+
+    const handles = modal.dialog.querySelectorAll(':scope > .abd-modal-resize');
+    expect(handles.length).toBe(3);
+    expect(modal.dialog.querySelector('.abd-modal-resize--r')).not.toBeNull();
+    expect(modal.dialog.querySelector('.abd-modal-resize--b')).not.toBeNull();
+    expect(modal.dialog.querySelector('.abd-modal-resize--br')).not.toBeNull();
+
+    modal.dialog.getBoundingClientRect = () => ({ left: 100, top: 80, width: 400, height: 300, right: 500, bottom: 380 });
+
+    const Ptr = globalThis.PointerEvent || MouseEvent;
+    const br = modal.dialog.querySelector('.abd-modal-resize--br');
+    br.dispatchEvent(new Ptr('pointerdown', { button: 0, clientX: 500, clientY: 380, bubbles: true }));
+    expect(modal.dialog.classList.contains('is-resizing')).toBe(true);
+    expect(modal.dialog.style.left).toBe('100px');
+    expect(modal.dialog.style.top).toBe('80px');
+    expect(modal.dialog.style.maxWidth).toBe('none');
+    expect(modal.dialog.style.maxHeight).toBe('none');
+
+    // Stretch larger
+    window.dispatchEvent(new Ptr('pointermove', { clientX: 620, clientY: 460 }));
+    expect(modal.dialog.style.width).toBe('520px');
+    expect(modal.dialog.style.height).toBe('380px');
+
+    // Contract below minWidth/minHeight -> clamped
+    window.dispatchEvent(new Ptr('pointermove', { clientX: 200, clientY: 120 }));
+    expect(modal.dialog.style.width).toBe('280px');
+    expect(modal.dialog.style.height).toBe('180px');
+
+    window.dispatchEvent(new Ptr('pointerup', {}));
+    expect(modal.dialog.classList.contains('is-resizing')).toBe(false);
+    expect(events[events.length - 1]).toEqual(['end', 280, 180]);
+
+    modal.destroy();
+
+    // resizable: false skips resize handles
+    const fixedModal = createModalDialog({ id: 'wf-fixed', title: 'FIXED', resizable: false, host: container });
+    expect(fixedModal.dialog.querySelectorAll(':scope > .abd-modal-resize').length).toBe(0);
+    fixedModal.destroy();
+
+    // attachDialogResize is idempotent and detach removes handles
+    const raw = document.createElement('dialog');
+    container.appendChild(raw);
+    const detach1 = attachDialogResize(raw);
+    const detach2 = attachDialogResize(raw);
+    expect(raw.querySelectorAll(':scope > .abd-modal-resize').length).toBe(3);
+    detach2();
+    expect(raw.querySelectorAll(':scope > .abd-modal-resize').length).toBe(3);
+    detach1();
+    expect(raw.querySelectorAll(':scope > .abd-modal-resize').length).toBe(0);
+
+    // Default bounds: min = 25% of initial size, max = 90% of viewport
+    const defModal = createModalDialog({ id: 'wf-def-bounds', title: 'BOUNDS', host: container });
+    defModal.dialog.getBoundingClientRect = () => ({ left: 20, top: 20, width: 800, height: 600, right: 820, bottom: 620 });
+    const defBr = defModal.dialog.querySelector('.abd-modal-resize--br');
+    defBr.dispatchEvent(new Ptr('pointerdown', { button: 0, clientX: 820, clientY: 620, bubbles: true }));
+    window.dispatchEvent(new Ptr('pointermove', { clientX: 20, clientY: 20 }));
+    expect(defModal.dialog.style.width).toBe('200px'); // 25% of 800
+    expect(defModal.dialog.style.height).toBe('150px'); // 25% of 600
+    window.dispatchEvent(new Ptr('pointermove', { clientX: 3000, clientY: 3000 }));
+    const vw90 = Math.round((window.innerWidth || 1024) * 0.9);
+    const vh90 = Math.round((window.innerHeight || 768) * 0.9);
+    expect(defModal.dialog.style.width).toBe(`${vw90}px`);
+    expect(defModal.dialog.style.height).toBe(`${vh90}px`);
+    window.dispatchEvent(new Ptr('pointerup', {}));
+    defModal.destroy();
   });
 });

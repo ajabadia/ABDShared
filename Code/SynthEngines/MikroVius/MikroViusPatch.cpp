@@ -17,6 +17,7 @@ struct ParamKeyEntry
 };
 
 constexpr ParamKeyEntry kParamMap[] = {
+    // >>> GENERATED kParamMap: tools/gen_mv_tables.mjs (no editar a mano) >>>
     { "portamento", param::kPortamento },
     { "part_volume", param::kPartVolume },
     { "pan", param::kPan },
@@ -167,6 +168,7 @@ constexpr ParamKeyEntry kParamMap[] = {
     { "shimmer_width", shimmer::kWidth, true },
     { "shimmer_tail", shimmer::kTail, true },
     { "shimmer_swell", shimmer::kSwell, true },
+    // <<< END GENERATED kParamMap <<<
 };
 
 inline std::uint8_t clamp7Bit(float v) noexcept

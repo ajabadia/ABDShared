@@ -22,6 +22,9 @@ export interface ModalDialogOptions {
   mode?: ModalDialogMode;
   closedby?: ModalDialogClosedBy;
   draggable?: boolean;
+  resizable?: boolean;
+  minWidth?: number;
+  minHeight?: number;
   modal?: boolean;
   backdropClose?: boolean;
   closeOnEsc?: boolean;
@@ -34,6 +37,8 @@ export interface ModalDialogOptions {
   onOpen?: () => void;
   onClose?: (returnValue?: string) => void;
   onDragEnd?: (left: number, top: number) => void;
+  onResize?: (width: number, height: number) => void;
+  onResizeEnd?: (width: number, height: number) => void;
 }
 
 export interface ModalDialogInstance {
@@ -69,6 +74,19 @@ export declare function attachDialogDrag(
   handle: HTMLElement | null,
   opts?: { baseZIndex?: number; clampToWindow?: boolean; onDragEnd?: (left: number, top: number) => void }
 ): (() => void) | undefined;
+export declare function attachDialogResize(
+  dialog: HTMLElement | null,
+  opts?: {
+    baseZIndex?: number;
+    minWidth?: number;
+    minHeight?: number;
+    maxWidth?: number | string;
+    maxHeight?: number | string;
+    clampToWindow?: boolean;
+    onResize?: (width: number, height: number) => void;
+    onResizeEnd?: (width: number, height: number) => void;
+  }
+): () => void;
 export declare function attachLightDismissFallback(dialog: HTMLElement | null, closeFn: () => void): () => void;
 export declare function registerFloatingDialog(dialog: HTMLElement | null, closeFn: () => void): () => void;
 export declare function bringToFront(dialog: HTMLElement | null, baseZ?: number): void;

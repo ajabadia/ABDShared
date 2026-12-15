@@ -76,6 +76,16 @@ public:
     void noteOff(int midiNote) noexcept override;
     void allNotesOff() noexcept override;
     void setSustainPedal(bool down) noexcept override;
+    // Bend de tono en semitonos. Va al transporte porque syncControls reescribe
+    // controlOffsets().pitchBend en cada bloque desde el transporte; escribir el
+    // offset a mano se perdia y el bend no sonaba.
+    void setPitchBendSemitones(float semitones) noexcept;
+    // MPE: the note keeps its channel, and each member channel carries its own
+    // bend and pressure.
+    void noteOnChannel(int midiNote, float velocity01, int channel) noexcept { core_.noteOn(midiNote, velocity01, channel); }
+    void noteOffChannel(int midiNote, int channel) noexcept { core_.noteOff(midiNote, channel); }
+    void setChannelPitchBend(int channel, float normalized) noexcept { core_.setChannelPitchBend(channel, normalized); }
+    void setChannelPressure(int channel, float pressure01) noexcept { core_.setChannelPressure(channel, pressure01); }
     [[nodiscard]] bool renderBlock(float* outL, float* outR, int numSamples) noexcept override;
 
     // Standalone / extended helpers

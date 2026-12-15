@@ -132,9 +132,9 @@ void MikroViusCore::renderSubBlock(float* outL, float* outR, int n) noexcept
         arp_.setTempoBPM(static_cast<float>(std::clamp(ctrl_.bpm, 30.0, 300.0)));
         arp_.generate(n, [&](const abd::synth::Arpeggiator::NoteEvent& ev) noexcept {
             if (ev.isNoteOn)
-                triggerVoiceNoteOn(ev.note, ev.velocity);
+                triggerVoiceNoteOn(ev.note, ev.velocity, 0);
             else
-                triggerVoiceNoteOff(ev.note);
+                triggerVoiceNoteOff(ev.note, 0);
         });
     }
 
@@ -144,8 +144,18 @@ void MikroViusCore::renderSubBlock(float* outL, float* outR, int n) noexcept
     for (int i = 0; i < maxVoices_; ++i)
     {
         auto& v = voices_[static_cast<std::size_t>(i)];
-        if (v.active)
-            (void)v.processBlock(outL, outR, n, fs, patch_, ctrl_, tables);
+        if (!v.active)
+            continue;
+        // MPE member notes carry their own bend and pressure; a master-channel
+        // voice (channel 0) keeps the global offsets, so normal mode does not move.
+        ControlOffsets vctrl = ctrl_;
+        if (mpeActive_ && v.channel > 0)
+        {
+            vctrl.mpePitchBend = chanBend_[static_cast<std::size_t>(v.channel)];
+            vctrl.mpePressure = chanPress_[static_cast<std::size_t>(v.channel)];
+            vctrl.aftertouch = vctrl.mpePressure;
+        }
+        (void)v.processBlock(outL, outR, n, fs, patch_, vctrl, tables);
     }
 
     fx_.processBlock(outL, outR, n, patch_, ctrl_.bpm, tables);

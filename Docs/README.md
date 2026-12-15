@@ -1,6 +1,6 @@
 # Documentación técnica de ABDShared
 
-> **Qué es:** el centro de documentación de la infraestructura transversal de la suite **ABDSynths** (`ABDAudioLab`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDAxionikVS`, `ABDBankManager`).
+> **Qué es:** el centro de documentación de la infraestructura transversal de la suite **ABDSynths** (`ABDAudioLab`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDNeural`, `ABDNeuModMakr`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDAxionikVS`, `ABDBankManager`).
 > **Qué no es:** un almacén. Cada carpeta tiene un género definido y un documento que mezcla géneros se separa, no se deja crecer.
 
 ---
@@ -99,7 +99,8 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 | [INTEGRATION_GUIDE.md](integration/INTEGRATION_GUIDE.md) | Índice maestro | ✅ | Punto de entrada: CMake, WebUI, componentes y contratos |
 | [INTEGRACION_PERFORMANCE_DECK.md](integration/INTEGRACION_PERFORMANCE_DECK.md) | Guía de componente | ✅ | Superficie universal aséptica `PerformanceDeck` (CDD v2.0, modos `overlay`/`modeless`, `EDIT`/`LEARN`, `.abdperf.json` y motion sin saltos) |
 | [PLUGIN_WRAPPER_INTEGRATION_GUIDE.md](integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) | Procedimiento | ✅ | Migración paso a paso de un sintetizador a `PluginWrapper` (`IPluginEngine` + `abd_add_synth_plugin`) |
-| [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | ✅ | Contratos, CMake y pasos; **PASO 6** reformateado (`2026-12-01`) y enlazado a `ABDBankManagerCore` |
+| [REGISTRY_CODEGEN.md](integration/REGISTRY_CODEGEN.md) | Procedimiento | ✅ | Generador compartido sin JUCE (`Scripts/registry/cli.mjs` `--cpp` / `--js` / `--check`, `P4-05`) |
+| [BANK_MANAGER_INTEGRATION.md](integration/BANK_MANAGER_INTEGRATION.md) | Guía | ✅ | §0 estándar Zero-Iframe `UnifiedBankModal` + workspace CAS compartido (`2026-12-10`, [`ADR-011`](decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md)) |
 | [CLEAN_MACHINE_VERIFICATION_CHECKLIST.md](integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) | Plantilla + acta | ✅ | Acta de verificación en equipo limpio Windows 11 (`S11.11`, `T7.5`): instalación, `UserDataFolder`, recorrido de UI y veredicto por plugin |
 | [BUILD_AND_PACKAGING_GUIDE.md](integration/BUILD_AND_PACKAGING_GUIDE.md) | Guía | 🟡 | Parcialmente superada según [`ADR-003`](decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: credenciales en CLI, WiX 3, generador fijado y binario no universal |
 | [COVER_POPUP_INTEGRATION.md](integration/COVER_POPUP_INTEGRATION.md) | Guía | ✅ | Hover preview (`role="tooltip"`) y modal ampliado de carátulas y frontales 19'' |
@@ -130,7 +131,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**. Los ti
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
-| [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, cuatro áreas, `mountFitStage` obligatorio y carcasas `UnitKit` |
+| [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, cuatro áreas, layout `100vh` responsive por defecto (`mountFitStage` acotado a réplicas 1:1 rígidas) y carcasas `UnitKit` |
 | [UNIT_UI_KIT_AND_SHELL_GUIDE.md](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) | Estándar y guía de componente | ✅ | Kit UI declarativo DRY (`UnitKit v2`), taxonomía semántica, sub-instancias, metrología, `UnitEngineShell`, `UnitFxShell` y `registerUnitOverride` |
 | [WEB_FRONTEND_FRAMEWORK.md](ui-ux/WEB_FRONTEND_FRAMEWORK.md) | Guía de componente | ✅ | Marco `WebFrame` (`ModalDialog`, `SynthNavBar`, `Drawer` y escala canónica `z-index`) |
 | [STYLES_GUIDE.md](ui-ux/STYLES_GUIDE.md) | Estándar | ✅ | Tokens en cascada, temas por instrumento y texturas |
@@ -165,6 +166,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [ADR-008](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) | 2026-11-28 | `UnitKit`, identidad por arquetipo y Dual-Kit compositivo | ✅ Adoptado |
 | [ADR-009](decisions/ADR-009-2026-contrato-modulacion-abdeep.md) | 2026-10-06 | Etiquetas honestas `Dest N` en matriz `abdeep` (rescatado `2026-11-28`) | ✅ Adoptado |
 | [ADR-010](decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) | 2026-12-08 | Deprecación oficial de JUCE y adopción de `CLAP` + `clap-wrapper` + `CHOC` | ✅ Adoptado |
+| [ADR-011](decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md) | 2026-12-09 | Bank Manager unificado Zero-Iframe, workspace compartido `banksRootDir` y CAS | ✅ Adoptado (ejecución en `PLAN_BANK_MANAGER_UNIFICADO.md`) |
 
 Índice detallado, con el resumen de cada decisión: [decisions/README.md](decisions/README.md).
 
@@ -191,6 +193,7 @@ Registro **inmutable**. Un ADR no se corrige: se le añade una sección fechada 
 | [CHECKLIST_MAESTRO_ESTANDARES_SUITE.md](status/CHECKLIST_MAESTRO_ESTANDARES_SUITE.md) | Auditoría transversal de estándares (`ABDShared/Docs` + `ABDSKILLS`), veredictos `ABDMikroVius` y promoción desde sintes | Completado (Fases 1–4 cerradas 2026-12-09) |
 | [ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md](status/ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) | Mapa de Nav-Bar por sinte, utilidades adoptadas/huérfanas en `ABDShared`, auditoría `ABDAudioLab`/Contratos y checklist MCD | Vigente (`2026-12-09`) |
 | [ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md](status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) | Roadmap vivo Fase 0–2 (críticos transversales + migración técnica/funcional de los 11 sintes) | Activo (`2026-12-09`) |
+| [PLAN_BANK_MANAGER_UNIFICADO.md](status/PLAN_BANK_MANAGER_UNIFICADO.md) | Ejecución de `ADR-011` (`UnifiedBankModal` Zero-Iframe, `banksRootDir` y CAS `_originals/` + `_covers/`) | Activo (`2026-12-11`, Fases B0–B3, B6 y Post-B6 cerradas) |
 
 Reglas de la carpeta: [status/README.md](status/README.md).
 

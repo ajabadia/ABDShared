@@ -197,16 +197,16 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 25 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 27 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(25);
+    expect(ids).toHaveLength(27);
     expect(ids).toEqual(expect.arrayContaining([
-      'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'roland_juno106', 'roland_tb303',
-      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital',
+      'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'emu_emulator1', 'roland_juno106', 'roland_tb303',
+      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303',
     ]));
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
     expect(resolveCanonicalSpecId('structured_rompler')).toBe('abdmcx0x');
@@ -576,5 +576,64 @@ describe('@abdsynths/contracts', () => {
     const aliases = hardwareAliasesFor('hartmann_neuron');
     expect(aliases).toContain('hartmann_neuron');
     expect(aliases).toContain('neuron');
+  });
+
+  it('registers Roland MC-303 (ABDRMC-303) 86-parameter CDD v2.0 spec, SymBipolar curves and identity', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId, findParameterById } = await import('./parameterSpecCatalog.js');
+    expect(listContracts()).toEqual(expect.arrayContaining(['roland_mc303.json', 'roland_mc303_parameter_spec.json']));
+
+    for (const alias of ['mc303_synth', 'mc303', 'roland_mc303', 'abdrmc303']) {
+      expect(resolveCanonicalSpecId(alias)).toBe('roland_mc303');
+    }
+
+    const spec = getParameterSpec('mc303_synth');
+    expect(spec.schemaVersion).toBe('2.0.0');
+    expect(spec.topology).toBe('fixed');
+    expect(spec.totalParameters).toBe(86);
+    expect(spec.parameters).toHaveLength(86);
+    expect(new Set(spec.parameters.map((p) => p.id)).size).toBe(86);
+
+    const allowedTypes = new Set(['continuous', 'bipolar', 'integer', 'choice', 'boolean']);
+    const seenCcs = new Set();
+    for (const p of spec.parameters) {
+      expect(allowedTypes.has(p.type)).toBe(true);
+      expect(p.default).toBeGreaterThanOrEqual(p.min);
+      expect(p.default).toBeLessThanOrEqual(p.max);
+      expect(p.shortName.length).toBeLessThanOrEqual(12);
+      if (p.type === 'bipolar') {
+        expect(p.curve).toBe('SymBipolar');
+        expect(p.wireZeroCenter).toBe(64);
+      }
+      if (p.type === 'choice') {
+        expect(p.choices).toHaveLength(p.max - p.min + 1);
+      }
+      if (p.cc !== undefined && p.cc !== null) {
+        expect(seenCcs.has(p.cc)).toBe(false);
+        seenCcs.add(p.cc);
+      }
+    }
+
+    const engine = new MidiTranslationEngine(spec);
+    expect(engine.wireToDomain('tvf.cutoff', 0)).toBeCloseTo(20, 1);
+    expect(engine.wireToDomain('tvf.cutoff', 127)).toBeCloseTo(20000, 0);
+    expect(engine.wireToDomain('tone.pan', 64)).toBe(0);
+    expect(engine.domainToWire('tone.pan', 0)).toBe(64);
+    expect(engine.wireToDomain('p1.coarse', 64)).toBe(0);
+    expect(engine.domainToWire('p1.coarse', 0)).toBe(64);
+    expect(engine.wireToDomain('drum.padPitch', 64)).toBe(0);
+
+    expect(spec.performanceDeck.macros).toHaveLength(8);
+    for (const m of spec.performanceDeck.macros) {
+      const target = findParameterById(spec, m.paramId);
+      expect(target).not.toBeNull();
+      expect(target.automatable).not.toBe(false);
+    }
+    expect(spec.performanceDeck.xyPad.x).toBe('tvf.cutoff');
+    expect(spec.performanceDeck.xyPad.y).toBe('tvf.resonance');
+    expect(spec.performanceDeck.xyPad.labels).toHaveLength(4);
+
+    const hw = getContract('roland_mc303.json');
+    expect(hw.modelImage).toBe('models/roland-mc303.webp');
+    expect(getHardwareIdentity('mc303_synth')?.hardwareId).toBe('roland_mc303');
   });
 });

@@ -28,9 +28,25 @@
     position: relative;
     width: var(--abd-knob-size, 64px);
     height: var(--abd-knob-size, 64px);
+    border-radius: 50%;
+    border: 1px solid var(--color-panel-border);
+    background: radial-gradient(
+      circle at 35% 28%,
+      var(--color-panel-surface-elevated) 0%,
+      color-mix(in srgb, var(--color-panel-surface) 82%, var(--color-bg-base)) 68%,
+      color-mix(in srgb, var(--color-bg-base) 76%, var(--color-text-main)) 100%
+    );
+    box-shadow:
+      0 2px 5px color-mix(in srgb, var(--color-text-main) 20%, transparent),
+      inset 0 1px 1px color-mix(in srgb, var(--color-panel-surface-elevated) 85%, transparent);
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
     cursor: grab;
     touch-action: none;   /* pointer events own the gesture */
     outline: none;
+}
+
+.abd-knob__dial:hover {
+    border-color: var(--color-panel-border-strong);
 }
 
 .abd-knob__dial:focus-visible {
@@ -48,7 +64,7 @@
     stroke-linecap: round;
 }
 
-.abd-knob__track { stroke: var(--color-panel-surface-elevated); }
+.abd-knob__track { stroke: color-mix(in srgb, var(--color-text-main) 16%, transparent); }
 
 /* dasharray/offset are set inline by knob.js from the value */
 .abd-knob__arc { stroke: var(--color-accent); }

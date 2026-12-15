@@ -21,18 +21,15 @@ inline float readFracRing(const std::array<float, kShimSize>& buf, std::uint32_t
     return buf[i0] + frac * (buf[i1] - buf[i0]);
 }
 
-// Ley de Send medida en Osirus/Ostirus para Delay y Reverb (nodos 0/32/64/96/127): plana 96..127.
-inline float fxSendGain(std::uint8_t sendByte) noexcept
+// Ganancia del seco con el reverb o el delay: 1.0 hasta el nodo del 96 y desde
+// ahi 1 - t, o sea seco nulo en el 127. La curva sale medida en las dos
+// referencias, que la llevan igual en las dos etapas (ver kFxDryZeroByte).
+inline float fxDryGain(std::uint8_t sendByte) noexcept
 {
-    static constexpr float kNodes[5] = { 0.0f, 32.0f, 64.0f, 96.0f, 127.0f };
-    static constexpr float kVals[5]  = { 0.0f, 0.145f, 0.415f, 1.0f, 1.0f };
-    const float x = static_cast<float>(sendByte);
-    for (int i = 0; i < 4; ++i)
-    {
-        if (x <= kNodes[i + 1])
-            return kVals[i] + (kVals[i + 1] - kVals[i]) * ((x - kNodes[i]) / (kNodes[i + 1] - kNodes[i]));
-    }
-    return 1.0f;
+    const float knee = tuning::kFxSendNodes[3];
+    const float t = (static_cast<float>(sendByte) - knee) /
+                    (tuning::kFxDryZeroByte - knee);
+    return (t > 0.0f) ? std::max(0.0f, 1.0f - t) : 1.0f;
 }
 
 } // namespace
@@ -48,8 +45,34 @@ SpaceParams prepareDelayOrReverb(
     // Virus C: 0=Off, 1=Classic Delay, 2..4=Reverb/Rev+Fb1/Rev+Fb2, 5..26=Pattern/PingPong Delays.
     sp.reverbOn = (fxMode >= 2 && fxMode <= 4 && sendByte > 0);
     sp.delayOn = ((fxMode == 1 || fxMode >= 5) && sendByte > 0);
-    sp.send = (sp.reverbOn || sp.delayOn) ? fxSendGain(sendByte) : 0.0f;
-    sp.wetScale = (fxMode == 4) ? tuning::kMode4Wet : 1.0f;
+    // Reverb y delay comparten la ley de Send (medida en MikroViusTuning.h): las
+    // dos referencias llegan al tope en el byte 96. El nivel de cada uno se ajusta
+    // aparte, con su ganancia wet.
+    sp.send = sp.reverbOn ? tuning::fxSendGain(sendByte) : 0.0f;
+    sp.delaySend = sp.delayOn ? tuning::fxSendGain(sendByte) : 0.0f;
+    // El Send baja el seco con reverb y con delay, con una sola curva que acaba
+    // en silencio en el 127 (ver kFxDryZeroByte).
+    sp.dryGain = (sp.reverbOn || sp.delayOn) ? fxDryGain(sendByte) : 1.0f;
+    // Los tres modos de reverb comparten la ley del modo 2: medido con el wet
+    // aislado, en Osirus el modo 3 suena exactamente al nivel del modo 2 y el 4
+    // esta 4.3 dB por debajo, tambien con el mismo byte de Decay. El modo 4 anade
+    // su factor fijo.
+    {
+        const float over = static_cast<float>(b[param::kDelayRateOrDecay]) - tuning::kMode2WetKneeByte;
+        sp.wetScale = tuning::kMode2WetTrim *
+                      ((over > 0.0f)
+                           ? std::pow(10.0f, tuning::kMode2WetDbPerByte * over / 20.0f)
+                           : 1.0f);
+        if (fxMode == 4)
+        {
+            // Modo 4: pendiente propia con el Decay, a medias entre las dos
+            // referencias (ver kMode4WetDecayDb).
+            const float decByte = static_cast<float>(b[param::kDelayRateOrDecay]);
+            const float trimDb = tuning::kMode4WetDecayDb +
+                tuning::kMode4WetDecayDbPerByte * (decByte - tuning::kMode4WetDecayRefByte);
+            sp.wetScale *= tuning::kMode4Wet * std::pow(10.0f, trimDb / 20.0f);
+        }
+    }
 
     if (sp.delayOn)
     {
@@ -59,8 +82,9 @@ SpaceParams prepareDelayOrReverb(
         fx.delay.setTimeNorm(sp.baseDelayNorm);
         if (fxMode == 1)
         {
-            fx.delay.setMode(MikroViusParamMapper::toDelayMode(b[param::kDelayShape]));
-            fx.delay.setFactorLNorm(0.5f);
+            const int shape = b[param::kDelayShape];
+            fx.delay.setMode(MikroViusParamMapper::toDelayMode(shape));
+            fx.delay.setFactorLNorm(shape == 1 ? 0.375f : 0.5f);
             fx.delay.setFactorRNorm(0.5f);
         }
         else
@@ -80,29 +104,39 @@ SpaceParams prepareDelayOrReverb(
     }
     if (sp.reverbOn)
     {
-        const int room = b[param::kDelayDepth] & 3;
+        // Las referencias recortan el byte 117 a la ultima sala (117 = 5 suena
+        // como la sala 3); con la mascara & 3 caia en la sala 1 y no coincidia.
+        const int room = std::clamp(static_cast<int>(b[param::kDelayDepth]), 0, 3);
         fx.reverb.setSizeNorm(tuning::kRoomSizes[room]);
         fx.reverb.setDecayNorm(static_cast<float>(b[param::kDelayRateOrDecay]) / 127.0f);
         // Damping con la forma de Ostirus: el minimo cae en el byte de fabrica
         // (64) y el amortiguado sube hacia los dos extremos, mas por la derecha.
-        // Asi la cola mas larga esta en medio del mando y la mas corta en el 127.
-        const float colour = static_cast<float>(b[param::kDelayColor]);
-        const float peak = static_cast<float>(tuning::kDampingPeakByte);
-        float dampNorm = 0.0f;
-        if (colour >= peak)
-        {
-            // Lado alto cubico: Ostirus sigue con la cola larga en el 96 (4.37 s)
-            // y solo la acorta del todo en el 127. Con u*u el 96 ya perdia 0.4 s.
-            const float u = (colour - peak) / (127.0f - peak);
-            dampNorm = tuning::kDampingHigh * u * u * u;
-        }
-        else
-        {
-            const float u = (peak - colour) / peak;
-            dampNorm = tuning::kDampingLow * u * u;
-        }
-        fx.reverb.setDampingNorm(dampNorm);
+        // La forma (0 a 1) y su justificacion viven en MikroViusTuning.h
+        // (dampingMixNorm); el peso lo pone kDampMixTop en el bucle.
+        fx.reverb.setDampingNorm(tuning::dampingMixNorm(b[param::kDelayColor]));
         fx.reverb.setMixNorm(1.0f);
+        // Lazo de Rev+Fb1 (modo 3) y Rev+Fb2 (modo 4): el byte 115 manda sobre la
+        // cola. Por debajo del umbral del 96 la ganancia vale 1 y no cambia nada;
+        // por encima gana y la sostiene hasta los ~95 s del 127, como las dos
+        // referencias. Con el byte 115 en 0 no hay lazo, igual que en la
+        // referencia. El modo 3 y el 4 la llevan igual: la diferencia entre ellos
+        // es cuando suena la primera cola, no cuanto dura.
+        const float fbByte = static_cast<float>(b[param::kDelayFeedback]);
+        float loopNorm = 0.0f;
+        if (fxMode >= 3)
+            loopNorm = fbByte / 127.0f;
+        fx.reverb.setLoopNorm(loopNorm, room);
+        // Con el lazo casi cerrado la red acumula energia y el wet sube. Las
+        // referencias no lo hacen, asi que se recorta con la tabla del tramo alto
+        // (ver kReverbLoopWetBytes).
+        if (fxMode >= 3 && fbByte >= tuning::kReverbLoopNodeByte)
+        {
+            // El modo 4 tiene su propia tabla (ver kReverbLoopWetMode4Dbs).
+            const float trim = (fxMode == 4) ? tuning::reverbLoopWetDbMode4(fbByte)
+                                             : tuning::reverbLoopWetDb(fbByte);
+            if (trim != 0.0f)
+                sp.wetScale *= std::pow(10.0f, trim / 20.0f);
+        }
     }
 
     sp.shimAmt = static_cast<float>(patch.shim[shimmer::kAmount]) / 127.0f;
@@ -129,18 +163,24 @@ void processDelayOrReverbShimmer(
         }
         for (int i = 0; i < n; ++i)
         {
-            fx.inL[static_cast<std::size_t>(i)] = chL[i] * sp.send;
-            fx.inR[static_cast<std::size_t>(i)] = chR[i] * sp.send;
+            fx.inL[static_cast<std::size_t>(i)] = chL[i] * sp.delaySend;
+            fx.inR[static_cast<std::size_t>(i)] = chR[i] * sp.delaySend;
         }
         fx.delay.process(fx.inL.data(), fx.inR.data(), fx.wetL.data(), fx.wetR.data(), n);
+        const float dryGain = sp.dryGain;
         for (int i = 0; i < n; ++i)
         {
-            chL[i] += fx.wetL[static_cast<std::size_t>(i)] * tuning::kDelayWetGain;
-            chR[i] += fx.wetR[static_cast<std::size_t>(i)] * tuning::kDelayWetGain;
+            chL[i] = chL[i] * dryGain + fx.wetL[static_cast<std::size_t>(i)] * tuning::kDelayWetGain;
+            chR[i] = chR[i] * dryGain + fx.wetR[static_cast<std::size_t>(i)] * tuning::kDelayWetGain;
         }
     }
     else if (sp.reverbOn)
     {
+        // Paso bajo del lazo de shimmer (~3.5 kHz): quita el brillo que realimenta
+        // el grano y deja el lazo estable.
+        const float shimFbA = 1.0f - std::exp(-kFxTwoPi * 3500.0f * invFs);
+        // Banda del lazo (150 Hz a 3.5 kHz): fuera de ella el lazo no gana.
+        const float shimFbHpA = 1.0f - std::exp(-kFxTwoPi * 150.0f * invFs);
         for (int i = 0; i < n; ++i)
         {
             float shimFeed = 0.0f;
@@ -154,6 +194,17 @@ void processDelayOrReverbShimmer(
                 const float rdA = readFracRing(fx.shimBufL, fx.shimWrite, 32.0f + (1.0f - pA) * kGrainSamples);
                 const float rdB = readFracRing(fx.shimBufL, fx.shimWrite, 32.0f + (1.0f - pB) * kGrainSamples);
                 shimFeed = (rdA * winA + rdB * winB) * sp.shimAmt * sp.shimLayers;
+                // El lazo shimmer -> reverb -> shimmer puede pasar de 1 con
+                // HyperSaw y shimmer 77 y el render peta. Se filtra y se acota:
+                // el tanh limita la energia que vuelve y, con pendiente 0.6 en
+                // la zona pequena (1.2 * 0.5), el lazo se contrae siempre en
+                // vez de quedarse oscilando bajo para siempre.
+                fx.shimFbLp += shimFbA * (shimFeed - fx.shimFbLp);
+                fx.shimFbLp += shimFbA * (shimFeed - fx.shimFbLp);
+                fx.shimFbHp += shimFbHpA * (fx.shimFbLp - fx.shimFbHp);
+                shimFeed = std::tanh((fx.shimFbLp - fx.shimFbHp) * 1.2f) * 0.5f;
+                if (!std::isfinite(shimFeed)) { shimFeed = 0.0f; fx.shimFbLp = 0.0f; fx.shimFbHp = 0.0f; }
+                if (!std::isfinite(shimFeed)) { shimFeed = 0.0f; fx.shimFbLp = 0.0f; }
 
                 fx.shimPhaseA += (1.0f / kGrainSamples) * (1.0f + sp.shimModDepth * abd::dsp::sin(kFxTwoPi * fx.shimLfoPhase));
                 if (fx.shimPhaseA >= 1.0f)
@@ -170,6 +221,7 @@ void processDelayOrReverbShimmer(
 
         fx.reverb.process(fx.inL.data(), fx.inR.data(), fx.wetL.data(), fx.wetR.data(), n);
         const float wetGain = tuning::kReverbWetGain * sp.wetScale;
+        const float dryGain = sp.dryGain;
         for (int i = 0; i < n; ++i)
         {
             const float wL = fx.wetL[static_cast<std::size_t>(i)];
@@ -179,8 +231,8 @@ void processDelayOrReverbShimmer(
                 fx.shimBufL[fx.shimWrite & kShimMask] = 0.5f * (wL + wR);
                 ++fx.shimWrite;
             }
-            chL[i] += wL * wetGain;
-            chR[i] += wR * wetGain;
+            chL[i] = chL[i] * dryGain + wL * wetGain;
+            chR[i] = chR[i] * dryGain + wR * wetGain;
         }
     }
 }
@@ -232,7 +284,7 @@ void processVirusPhaser(
     {
         float ph = st.lfoPhase + (ch ? tuning::kPhaserPhaseOffset : 0.0f);
         ph -= std::floor(ph);
-        const float sweepCh = fq + 1.0f + dp * (1.0f / 128.0f) * sweepSpan * std::fabs(1.0f - 2.0f * ph);
+        const float sweepCh = fq + 1.0f + (ch ? 0.8f : 0.0f) + dp * (1.0f / 128.0f) * sweepSpan * std::fabs(1.0f - 2.0f * ph);
         const float fLim = tuning::kPhaserCeil * fs * 0.5f;
         const float modeCtr = tuning::kPhaserCenterFactor[std::clamp(
             static_cast<int>(b[param::kPhaserMode]), 0, kPhaserMaxModeIndex)];

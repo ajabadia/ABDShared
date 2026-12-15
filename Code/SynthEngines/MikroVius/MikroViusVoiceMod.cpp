@@ -109,27 +109,34 @@ VoiceModResult evaluateVoiceModulation(
     };
     const bool lfoEnv[3] = { b[param::kLfo1EnvMode] > 0, b[param::kLfo2EnvMode] > 0, false };
 
-    // Keyfollow del LFO1 (byte 72). La referencia no toca la profundidad: sube la
-    // velocidad del LFO con la nota, x2 con el byte a 64 y x4 con 127 en la 84,
+    // Keyfollow de LFO1 (byte 72) y LFO2 (byte 84). La referencia no toca la profundidad:
+    // sube la velocidad del LFO con la nota, x2 con el byte a 64 y x4 con 127 en la 84,
     // y nada en la 60 ni por debajo. La ley sale de las medidas de Ostirus (ver
     // kLfoKfBaseNote en MikroViusTuning.h).
-    const float kfLfo1 = static_cast<float>(b[param::kLfo1Keyfollow]) / 127.0f;
     const float kfNote = static_cast<float>(v.midiNote);
-    float lfo1RateMul = 1.0f;
-    if (kfNote > tuning::kLfoKfBaseNote)
-        lfo1RateMul = std::clamp(
-            abd::dsp::exp2(((kfNote - tuning::kLfoKfBaseNote) / tuning::kLfoKfOctaveSpan) * kfLfo1),
-            1.0f, 64.0f);
-    else if (kfNote < tuning::kLfoKfBaseNote)
-        // Por debajo de la nota base la referencia no sigue bajando: se queda en
-        // la mitad con el mando al maximo (medido en 36, 40, 48 y 54).
-        lfo1RateMul = 1.0f - tuning::kLfoKfLowHalf * kfLfo1;
+    const auto calcKfMul = [kfNote](int kfByte) -> float
+    {
+        const float kf = static_cast<float>(kfByte) / 127.0f;
+        if (kfNote > tuning::kLfoKfBaseNote)
+            return std::clamp(
+                abd::dsp::exp2(((kfNote - tuning::kLfoKfBaseNote) / tuning::kLfoKfOctaveSpan) * kf),
+                1.0f, 64.0f);
+        if (kfNote < tuning::kLfoKfBaseNote)
+            // Por debajo de la nota base la referencia no sigue bajando: se queda en
+            // la mitad con el mando al maximo (medido en 36, 40, 48 y 54).
+            return 1.0f - tuning::kLfoKfLowHalf * kf;
+        return 1.0f;
+    };
+    const float lfoRateMuls[3] = {
+        calcKfMul(b[param::kLfo1Keyfollow]),
+        calcKfMul(b[param::kLfo2Keyfollow]),
+        1.0f
+    };
 
     for (int i = 0; i < 3; ++i)
     {
-        const float rateMul = (i == 0) ? lfo1RateMul : 1.0f;
         stepLfo(v.lfos[static_cast<std::size_t>(i)],
-                tables.lookup(TableId::LfoHz, lfoRates[i]) * blockSec * rateMul,
+                tables.lookup(TableId::LfoHz, lfoRates[i]) * blockSec * lfoRateMuls[i],
                 lfoShapes[i], lfoSyms[i], lfoEnv[i], tables);
     }
 

@@ -43,7 +43,7 @@ const HOSTS = [
   {
     project: 'ABDMS2000',
     stripSelector: '.keyboard-container',
-    cssFiles: ['ABDMS2000/WebUI/src/styles/main.css'],
+    cssFiles: ['ABDMS2000/WebUI/src/styles/main-keyboard.css'],
     stripHeightPx: 155,
   },
   {
@@ -63,8 +63,14 @@ const HOSTS = [
     // altura vive en main.css como calc sobre --abd-keys-h (120 - 14).
     project: 'ABDNeural',
     stripSelector: '.keys-strip',
-    cssFiles: ['ABDNeural/WebUI/src/styles/main.css'],
+    cssFiles: ['ABDNeural/WebUI/src/styles/main.css', 'ABDNeural/WebUI/src/styles/panel.css'],
     stripHeightPx: 106,
+  },
+  {
+    project: 'ABDRMC303',
+    stripSelector: '.keyboard-container.mc303-keyboard-footer',
+    cssFiles: ['ABDRMC303/WebUI/src/styles/mc303-standalone.css'],
+    stripHeightPx: 155,
   },
   {
     project: 'ABDMCS48SE',
@@ -475,10 +481,15 @@ describe('host strip height (smoke)', () => {
           + 'pero renderiza su propio keybed (el caso que este contrato prohibe).',
         ).toBeGreaterThan(0);
 
-        const mounts = importers.filter((abs) => MOUNT_CALL_RE.test(readFileSync(abs, 'utf8')));
+        // El factory puede inyectarse (app.js importa y pasa `createKeyboard` en un ctx
+        // que otro modulo invoca): basta con que el importador lo referencie y algun
+        // fichero del proyecto lo llame de verdad.
+        const referencesFactory = importers.some((abs) => /\bcreateKeyboard\b/.test(readFileSync(abs, 'utf8')));
+        const callers = projectSources(host.project).filter((abs) => MOUNT_CALL_RE.test(readFileSync(abs, 'utf8')));
+        const mounts = referencesFactory ? callers : [];
         expect(
           mounts.length,
-          `${host.project}: importa ${PKG} pero no llama a createKeyboard() en el mismo fichero — `
+          `${host.project}: importa ${PKG} pero ningun fichero llama a createKeyboard() — `
           + 'la dependencia esta declarada y el keybed es propio.',
         ).toBeGreaterThan(0);
       }, 30000);

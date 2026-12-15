@@ -2,7 +2,7 @@
 
 > **Tipo:** Referencia  
 > **Alcance:** Inventario de módulos C++20 y WebUI en `ABDShared` (`Code/`, `Components/`, `Assets/`, `Contracts/`)  
-> **Estado:** 🟡 Vigente (`2026-12-08` — incorpora `Code/PluginWrapper/` y deprecación de JUCE / `Code/WebView2Bridge/` según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md); las secciones §1–§9 conservan el corte analítico original con marcas de entrega en línea)
+> **Estado:** 🟡 Vigente (`2026-12-14` — incorpora `§14` con primitivas `P4-01..P4-24` y `ADR-011`, además de `Code/PluginWrapper/` y deprecación de JUCE según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md); las secciones §1–§9 conservan el corte analítico original con marcas de entrega en línea)
 
 > **⚠️ Nota de actualización (`2026-12-08`):** Para nuevos desarrollos y builds `dry/` sin JUCE, el módulo de entrada oficial es [`Code/PluginWrapper/`](../../Code/PluginWrapper/PluginWrapper.cmake) (`CLAP` + `clap-wrapper` VST3/AUv2 + `CHOC` WebView/JSON + `miniaudio` + `libremidi` + `Vst2Wrapper`). `Code/WebView2Bridge/` queda deprecado para mantenimiento legacy.
 
@@ -771,3 +771,18 @@ Guía normativa: [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_
 - **Matemática de parámetros, alcance y seguridad (`unitKitParamMath.js`, `unitBindingScope.js`):** normalización lineal/logarítmica (`kitSpecToNorm`, `kitNormToRaw`), formateo con unidades (`formatKitValue`), sanitizador `safeSetBridgeParam` (bloquea `NaN`/`Infinity` antes del bridge C++/WASM), `UnitBindingScope` (registro, `sync()` masivo y `destroy()` sin fugas) y frontera de errores `runUnitBoundary`.
 - **Tarjetas, controles y carcasas (`unitKitCards.js`, `unitKitControls.js`, `unitEngineShell.js`, `unitFxShell.js`):** `createKitCard`, `createKitSubCard`, `createKitSubTabs`, `createKitStatusPill`, `createKitLcdStrip` (`.abd-kit-lcd` inmune a inversión de texto en temas `-light`), `mountKitSpecCell` (`Knob`, `Toggle`, `Select`, `Segmented`, `Slider`), `UnitEngineShell` + `createManifestEnginePanel` para motores `ISoundEngine`, y `UnitFxShell` + `createKitFxFaceplate` para algoritmos del rack de efectos.
 - **Verificación:** suite `tests/unitKitAndShell.test.js` + guardia `Components/q2-guard-test.test.js` (`< 200` líneas en todos los ficheros, `0` `#hex`/`rgb`).
+
+---
+
+## 14. Primitivas Transversales Promovidas en Fase 4 y Bank Manager Zero-Iframe (`2026-12-09..11`)
+
+- **C++20 (`Code/SynthCore/`, `Code/DspCore/`, `Code/PluginWrapper/`, `Code/Testing/`):**
+  - `SynthCore`: `FlatParamStore.h`, `NrpnCodec.h`, `MidiChannelFilter.h`, `MidiClockEmitter.h`, `MidiModDecimator.h`, `TuningManager.h`, `CalibrationParam.h`, `ParameterRandomizer.h`, `PatchController.h`.
+  - `DspCore`: `LatencyCompensator.h`, `MinimalWavCodec.h`.
+  - `PluginWrapper`: `PluginEngineBase.h`, `PluginBridgeJson.h`, `ParamGrouping.h`, `BanksWorkspaceService.h/.cpp`, `WasmPluginBridge.cpp`, `WasmStructLayout.h`, `WasmWrapper.cmake` (`abd_add_wasm_plugin`), `BuildInfo.h.in`.
+  - `ABDShared::Testing`: `RtAllocationGuard.h`, `ProcessBlockBenchmarkRunner.h`, `Vst3DiskContractTest.h`.
+- **Motores incorporados en `Code/SynthEngines/`:** `RolandS7xx`, `Eos`, `AkaiS950`, `AkaiS3K`, `AkaiS56`, `AkaiZ48`, `TrDrums`, `MinMg`, `AbyssMind` y `MikroVius` (véase la tabla SSOT en [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md) §4).
+- **WebUI, Transporte y Scripts (`Utils/`, `Components/`, `Scripts/`):**
+  - `Utils/Wasm/{BaseWasmAudioBridge,BaseWasmWorkletProcessor}.js`, `Utils/WebViewBridgeClient.js`, `Utils/{HistoryManager,ParamStore,PatchFlow,Shortcuts,FileDropRouter,LiveRecorder,LiveRecordingSession,WavCodec,MidiExporter}.js`, `Utils/HardwareSync/*`, `Utils/Midi/{webMidiService,webMidiDiscovery}.js`, `Utils/BanksStorage/*`.
+  - `Components/Theme/ThemeManager.js`, `Components/AudioMidiSettings/GlobalSettingsModal.js`, `Components/NoticeService/`, `Components/BankManager/unifiedBankModal.js` ([`ADR-011`](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md), [`BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md) §0).
+  - `Scripts/registry/{registry_core,cli}.mjs` ([`REGISTRY_CODEGEN.md`](../integration/REGISTRY_CODEGEN.md)), `Scripts/webui/{build_webui,sync_abdbank,verify_embedded_bundle}.mjs`.

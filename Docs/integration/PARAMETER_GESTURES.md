@@ -28,6 +28,8 @@ El mecanismo es de JUCE, no de la WebUI: `RangedAudioParameter::beginChangeGestu
 Todo lo que hay por debajo del parámetro es fontanería para llegar a esas dos llamadas
 **exactamente una vez por arrastre y por parámetro**.
 
+> **Nota normativa `ADR-010` (`2026-12-14`, sin JUCE):** En el estándar vigente (`ABDShared::PluginWrapper`), los 4 saltos se cierran sin JUCE mediante `createGestureTracker` (`Components/paramGesture.js`) + `createWebViewBridgeClient` (`Utils/WebViewBridgeClient.js`) → `window.__ABD_BRIDGE__.beginGesture`/`endGesture` → `CLAP_EVENT_PARAM_GESTURE_BEGIN`/`END` (`ClapPluginInstance.cpp`), quedando `RangedAudioParameter::beginChangeGesture()` únicamente como referencia legacy JUCE.
+
 ---
 
 ## 2. La cadena en cuatro saltos

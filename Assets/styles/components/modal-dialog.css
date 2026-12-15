@@ -62,7 +62,7 @@ dialog.abd-modal-dialog.abd-modal--xl { width: min(1100px, 96vw); max-height: 94
   padding: var(--space-2, 6px) var(--space-3, 10px);
   background: var(--color-panel-surface);
   border-bottom: 1px solid var(--color-panel-border-dim);
-  user-select: none; touch-action: none;
+  flex-shrink: 0; user-select: none; touch-action: none;
 }
 .abd-modal-head[data-drag-handle] { cursor: grab; }
 dialog.abd-modal-dialog.is-dragging .abd-modal-head[data-drag-handle] { cursor: grabbing; }
@@ -108,7 +108,7 @@ dialog.abd-modal-dialog.is-dragging .abd-modal-head[data-drag-handle] { cursor: 
 
 .abd-modal-subbar {
   display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
-  gap: var(--space-2, 6px); min-height: 38px; padding: 0 var(--space-3, 10px);
+  gap: var(--space-2, 6px); min-height: 38px; flex-shrink: 0; padding: 0 var(--space-3, 10px);
   background: var(--color-panel-bg); border-bottom: 1px solid var(--color-panel-border-dim); box-sizing: border-box;
 }
 .abd-modal-subbar[hidden], .abd-modal-foot[hidden] { display: none; }
@@ -139,7 +139,7 @@ dialog.abd-modal-dialog.is-dragging .abd-modal-head[data-drag-handle] { cursor: 
 
 .abd-modal-foot {
   display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2, 8px);
-  padding: var(--space-2, 8px) var(--space-3, 12px);
+  flex-shrink: 0; padding: var(--space-2, 8px) var(--space-3, 12px);
   background: var(--color-panel-surface);
   border-top: 1px solid var(--color-panel-border-dim);
   box-sizing: border-box;
@@ -178,3 +178,12 @@ dialog.abd-modal-dialog.is-dragging .abd-modal-head[data-drag-handle] { cursor: 
 .abd-record-wav-input:focus { outline: none; border-color: var(--color-accent); }
 .abd-record-wav-hint { margin: 2px 0 0; font-size: var(--text-2xs, 11px); line-height: 1.4; color: var(--color-text-muted, var(--color-text-main)); opacity: 0.85; }
 .abd-record-wav-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2, 8px); width: 100%; }
+
+.abd-modal-resize { position: absolute; z-index: 20; touch-action: none; }
+.abd-modal-resize--r { top: 8px; right: 0; bottom: 12px; width: 6px; cursor: ew-resize; }
+.abd-modal-resize--b { left: 8px; right: 12px; bottom: 0; height: 6px; cursor: ns-resize; }
+.abd-modal-resize--br {
+  right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 55%, color-mix(in srgb, var(--color-text-dim) 45%, transparent) 55%, transparent 65%, color-mix(in srgb, var(--color-text-dim) 45%, transparent) 65%, transparent 75%, color-mix(in srgb, var(--color-text-dim) 45%, transparent) 75%);
+}
+dialog.abd-modal-dialog.is-resizing { user-select: none; }

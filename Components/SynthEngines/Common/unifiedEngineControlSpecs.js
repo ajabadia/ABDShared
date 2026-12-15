@@ -6,7 +6,10 @@
  */
 import { AKAI_Z48_UNIFIED_BINDINGS } from './akaiZ48UnifiedBindings.js';
 import { MIKROVIUS_UNIFIED_BINDINGS } from './mikroViusUnifiedBindings.js';
-import { TR_DRUM_UNIFIED_BINDINGS, TR_DRUM_DRAWER_CAPABILITIES } from './trDrumsUnifiedBindings.js';
+import { MC303_UNIFIED_BINDINGS } from '../Mc303/mc303UnifiedBindings.js';
+import { TR_DRUM_UNIFIED_BINDINGS } from './trDrumsUnifiedBindings.js';
+import { EMULATOR1_UNIFIED_BINDINGS } from '../Emulator1/emulator1UnifiedBindings.js';
+export { ENGINE_DRAWER_CAPABILITIES, getEngineDrawerCapabilities } from './unifiedEngineCapabilities.js';
 export const UNIFIED_COMMON_SPECS = Object.freeze([
   { id: 'coarse', section: 'osc', semanticRole: 'OscCoarseTune', label: 'Coarse', labelEs: 'Semitonos', min: -48, max: 48, defaultValue: 0, bipolar: true, intStep: true },
   { id: 'fine', section: 'osc', semanticRole: 'OscFineTune', label: 'Fine', labelEs: 'Centésimas', min: -100, max: 100, defaultValue: 0, bipolar: true },
@@ -147,7 +150,7 @@ export const ENGINE_BINDINGS = {
     level: { key: 'masterLevel', label: 'Level', labelEs: 'Nivel', min: 0, max: 127, defaultValue: 100 }, pan: { key: 'masterPan', label: 'Pan', labelEs: 'Panorama', min: 0, max: 127, defaultValue: 64, bipolar: false },
   },
   akai_z48_synth: AKAI_Z48_UNIFIED_BINDINGS,
-  mikrovius_synth: MIKROVIUS_UNIFIED_BINDINGS,
+  mikrovius_synth: MIKROVIUS_UNIFIED_BINDINGS, mc303_synth: MC303_UNIFIED_BINDINGS, emulator1_synth: EMULATOR1_UNIFIED_BINDINGS,
   external_midi: {
     cutoffHz: {}, resonance: {}, attack: {}, decay: {}, release: {}, lfoDepth: {}, chorusSend: {}, level: {}, pan: {},
   },
@@ -169,28 +172,4 @@ export function resolveUnifiedEngineControls(engineTypeId, stateObj = {}) {
   });
 }
 
-const FULL_DRAWER_CAPS = Object.freeze({
-  cutoffOffset: true, resonanceOffset: true, envAttackOffset: true, envDecayOffset: true,
-  envReleaseOffset: true, vibratoOffset: true, pitchCoarse: true, pitchFine: true,
-  portaMode: true, eq: true, drive: true, sends: true, insertFx: true, pan: true, level: true,
-});
-export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
-  ...TR_DRUM_DRAWER_CAPABILITIES,
-  structured_rompler: FULL_DRAWER_CAPS, jv880_synth: FULL_DRAWER_CAPS,
-  la50_synth: FULL_DRAWER_CAPS, cm32_synth: FULL_DRAWER_CAPS, ms2000_synth: FULL_DRAWER_CAPS,
-  mikrovius_synth: FULL_DRAWER_CAPS,
-  emax_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, portaMode: false, drive: false },
-  eos_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, pitchFine: false, portaMode: false, drive: false },
-  tb303_synth: { ...FULL_DRAWER_CAPS, envAttackOffset: false, envReleaseOffset: false },
-  abyssmind_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false },
-  juno601_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false },
-  mcs48_synth: { ...FULL_DRAWER_CAPS, cutoffOffset: false, resonanceOffset: false, envDecayOffset: false,
-    vibratoOffset: false, pitchCoarse: false },
-  external_midi: { ...FULL_DRAWER_CAPS, pitchCoarse: false, pitchFine: false, portaMode: false,
-    eq: false, drive: false, sends: false, insertFx: false, pan: false },
-});
-export function getEngineDrawerCapabilities(engineTypeId, isExternalRoute = false) {
-  const base = ENGINE_DRAWER_CAPABILITIES[engineTypeId] || FULL_DRAWER_CAPS;
-  if (!isExternalRoute) return base;
-  return { ...base, eq: false, drive: false, sends: false, insertFx: false, pan: false };
-}
+

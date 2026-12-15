@@ -26,9 +26,52 @@ inline constexpr float kDecayExp = 1.285f;
 // referencias, x1.6 del 104 al 112 y x2.25 del 112 al 120, que un tramo de
 // potencia desde el 64 no alcanza. En el 112 la ley pide 10.7 s, en el 120 23.4
 // y en el 127 54.9; en 127 no hay T60 de referencia (ver docs seccion 6).
+
+// Correccion del tramo alto del T60, en dB del PROPIO T60: positiva = cola mas
+// larga. Es una rampa con cuatro nodos: (64, 0), (80, -0.44), (96, +0.82) y
+// (127, 0). En el 80 acorta un poco y en el 96 alarga: medido asi, MV ya es largo
+// en el 72 y se queda corto del 92 en adelante.
+//
+// METODO (el unico que vale): nota SOSTENIDA de 3 s, init saw, modo 2, envio 127,
+// sala 3, damping 39. Se descarta el primer 0.5 s tras el note-off, para que la
+// cola este en regimen, y se ajusta la pendiente en bloques de 50 ms entre -5 y
+// -25 dB bajo el pico de esa cola. Los dos nodos salen de un ajuste por minimos
+// cuadrados de los bytes 80, 84, 88, 92, 96, 104 y 112 contra Osirus; el residuo
+// maximo es 0.35 dB.
+//
+// Con nota corta (0.25 s) el mismo ajuste pide 3.1 dB y cambia de signo, porque
+// el grupo lento de la red no llega a cargarse y la cola de referencia sale mas
+// corta. Esa medida no se usa: el recorte se queda con el de nota larga.
+inline constexpr float kDecayTrimPeakDb = -0.44f; // en el byte 80
+inline constexpr float kDecayTrimEndDb = 0.82f;   // en el byte 96
+inline constexpr float decayT60TrimDb(float bytes) noexcept
+{
+    if (bytes <= 64.0f || bytes >= 127.0f) return 0.0f;
+    if (bytes <= 80.0f) return kDecayTrimPeakDb * (bytes - 64.0f) / 16.0f;
+    if (bytes <= 96.0f)
+        return kDecayTrimPeakDb + (kDecayTrimEndDb - kDecayTrimPeakDb) *
+                                      (bytes - 80.0f) / 16.0f;
+    return kDecayTrimEndDb * (127.0f - bytes) / 31.0f;
+}
 inline constexpr int kDecayKneeByte = 80;
 inline constexpr float kDecayTopGain = 0.054f;
 inline constexpr float kDecayTopRate = 0.145f;
+// Tercer tramo del Decay, desde el byte 120: la exponencial de arriba se queda
+// corta en el 127 (MV 40.9 s con el lazo abierto contra 1809 de Ostirus y 15674
+// de Osirus). Medido en Decay 112/120/127 con el byte 115 en 0, sala 3, envio
+// 127: MV 10.8/21.0/40.9 y Ostirus 8.6/20.9/1809. Empieza en el 120 para no
+// tocar el 112 ni el 120. Con 150 el T60 interno del 127 vale 4872 s y medido
+// da 2003 s, entre las dos referencias.
+inline constexpr int kDecayTop2KneeByte = 120;
+inline constexpr float kDecayTop2Gain = 150.0f;
+inline constexpr float kDecayTop2Rate = 0.5f;
+// Quitado el corte por Decay del amortiguado y del paso alto del bucle: con el,
+// el timbre de la cola cambiaba con el mando de Decay (desde el byte 112 el
+// amortiguado se quedaba en el 5% y el paso alto bajaba a 3 Hz) y eso las
+// referencias no lo hacen. Ahora los dos son fijos y el Decay solo manda en el
+// T60. La perdida que acortaba la cola arriba se corrige donde toca: el paso
+// alto es bajo y fijo (kReverbHpHz) y el amortiguado lleva su propio peso
+// (kDampDepth), medido contra la caida de 4-12 kHz de las referencias.
 
 // Reverb: damping por el byte 119, con la forma de Ostirus: el mando de fabrica
 // (64) amortigua MENOS (0) y la cola se acorta hacia los dos extremos. En el
@@ -37,20 +80,56 @@ inline constexpr float kDecayTopRate = 0.145f;
 // comian 1.2 y 3.2 s (Ostirus pierde 0.04 y 1.6). Antes el amortiguado subia con
 // el byte de forma monótona, asi que la cola solo podia acortarse a la derecha.
 inline constexpr int kDampingPeakByte = 64;
-inline constexpr float kDampingHigh = 0.15f;
-inline constexpr float kDampingLow = 0.015f;
+// El byte 119 ya no lleva una escala absoluta: da una FORMA de 0 a 1 con el
+// minimo en el byte de fabrica (64) y el peso lo pone kDampMixTop. Antes el
+// amortiguado era un efecto de segundo orden (peso 0.28 sobre una forma de 0 a
+// 0.15) y por eso el 3-12 kHz de la cola decaia en 163 s donde Osirus y Ostirus
+// tardan 4 s. Medido con el byte 119 = 39, modo 3, Decay 96, byte 115 = 127:
+//   banda        MV (antes)   Osirus   Ostirus
+//   30-120 Hz       298 s     140 s    144 s
+//   120-600 Hz      212 s      95 s     94 s
+//   600-3 kHz       181 s      30 s     20 s
+//   3-12 kHz        163 s       4 s      4 s
+// La forma: el lado alto va cubico (Ostirus mantiene la cola larga en el 96 y
+// solo amortigua del todo en el 127) y el lado bajo sube en seguida al salir del
+// 64, porque en el 39 las dos referencias ya estan casi tan amortiguadas como en
+// el 127.
+// Forma del byte 119, de 0 (byte 64, sin amortiguar) a 1 (extremos). Lado alto
+// cubico y lado bajo en cuarto grado al reves: 1 - (c/64)^4, que en el 39 vale
+// 0.86, o sea que al salir del 64 el amortiguado sube en seguida.
+inline constexpr float dampingMixNorm(int byte) noexcept
+{
+    const int c = (byte < 0) ? 0 : ((byte > 127) ? 127 : byte);
+    if (c >= kDampingPeakByte)
+    {
+        const float u = static_cast<float>(c - kDampingPeakByte) / 63.0f;
+        return u * u * u;
+    }
+    const float t = static_cast<float>(c) / static_cast<float>(kDampingPeakByte);
+    const float t2 = t * t;
+    return 1.0f - t2 * t2;
+}
+// Perdida de agudos por pasada en el tope del mando. En el byte 39 la forma vale
+// 0.86, asi que la perdida ahi es 0.152 por pasada: con kDampLp = 0.671 eso deja
+// 15 dB/s en 12 kHz (T60 4 s) y 2.5 dB/s en 3 kHz, que es la inclinacion medida
+// en las dos referencias.
+inline constexpr float kDampMixTop = 0.68f;
+// Corte del filtro de agudos que hace el amortiguado (coeficiente del paso bajo
+// de una polea; el amortiguado lleva dos en cascada): 0.70 son ~9.2 kHz. Con 0.15
+// el corte caia en ~1.2 kHz y la perdida llegaba al medio, que las referencias
+// conservan (en ellas el 120-600 Hz decae casi como el 600-3 kHz). Con 0.671 la
+// perdida se quedaba tan arriba que el 12 kHz apenas bajaba.
+inline constexpr float kDampLp = 0.70f;
 
-// Reverb: la red conservaba un modo de continua/subgrave que se comia la cola
-// medida (T60 1.435 s con Decay 64 contra 1.916 de la calibracion) y hacia
-// crecer CreameryBC. Con el paso alto de entrada hay que alargar el T60 de las
-// lineas para devolver el T60 medido a su banda: 1.916/1.435.
-inline constexpr float kReverbDecayComp = 1.47f;
-
-// Reverb: red de dos grupos (cuatro lineas rapidas, cuatro lentas).
-inline constexpr float kFastT60 = 0.48f;
-// Lento a 1.00 tras medir: con 1.25 el tramo largo sobraba 5.81 dB en la
-// ventana 1.50-2.50 y el error crecia con el tiempo; con 1.00 queda en -0.88.
-inline constexpr float kSlowT60 = 1.00f;
+// Reverb: red de dos grupos (cuatro lineas rapidas, cuatro lentas). Los dos
+// valores ya llevan dentro el 1.47 del alargamiento que antes era multiplo
+// aparte: 0.48 * 1.47 y 1.00 * 1.47. Asi el T60 calibrado es un solo numero por
+// grupo.
+inline constexpr float kFastT60 = 0.7056f;
+// Lento a 1.47 (1.00 sin el alargamiento) tras medir: con 1.25 el tramo largo
+// sobraba 5.81 dB en la ventana 1.50-2.50 y el error crecia con el tiempo;
+// con 1.00 queda en -0.88.
+inline constexpr float kSlowT60 = 1.47f;
 inline constexpr float kFastInj = 3.2f;
 inline constexpr float kSlowInj = 0.55f;
 inline constexpr float kInjBase = 0.575f;
@@ -63,6 +142,48 @@ inline constexpr float kApGain = 0.72f;
 
 // Reverb: tamano por sala del mando Depth (modos 2 a 4).
 inline constexpr float kRoomSizes[4] = { 0.25f, 0.45f, 0.72f, 0.92f };
+
+// Patch volume (byte 91): recta de 0.252 dB por unidad, medida en Osirus (de 64
+// a 127 da 0.252/0.253/0.252/0.251 dB por byte). El ancla es el byte 110, donde
+// MV ya estaba 1.74 dB bajo Osirus, para no mover la calibracion. Antes la ley
+// era una rampa lineal (byte/127), que se quedaba corta arriba (byte 127: -4.8
+// dB) y sobraba abajo (byte 32: +12.7 dB). El byte 7 (part volume) queda fuera:
+// en modo single Osirus no lo aplica (de 16 a 127 su nivel no cambia).
+inline constexpr float kPatchVolDbPerUnit = 0.252f;
+inline constexpr int kPatchVolAnchorByte = 110;
+inline constexpr float kPatchVolAnchorDb = -1.25f;
+// Tramo bajo del byte 91: por debajo del byte 47.5 la recta se empina.
+// El barrido del patch limpio (Rasberry) pedia 0.3555 dB mas por unidad: en el
+// byte 32 queda 13.6 dB bajo el 64 (la recta sola daria 8.1), en el 20 20.9 y en
+// el 0 63. Pero ese barrido no vale para todo el banco: Blkvelvt lleva la LFO1 en
+// la amplitud (mod 1, destino 1, byte 193) y solo baja 8.0 dB del 64 al 32, asi
+// que con la correccion entera quedaba 7.5 dB bajo Osirus. Se aplica la MITAD
+// (0.1778), que reparte el error: -2.9 dB en Blkvelvt y +2.7 en Rasberry, contra
+// -7.5 y 0.0. El corte es continuo: en el byte 47.5 las dos ramas dan lo mismo.
+inline constexpr float kPatchVolLowBreak = 47.5f;
+inline constexpr float kPatchVolLowDbPerUnit = 0.1778f;
+inline constexpr float patchVolumeDb(int byte) noexcept
+{
+    const int v = (byte < 0) ? 0 : (byte > 127 ? 127 : byte);
+    const float f = static_cast<float>(v);
+    const float rect = kPatchVolAnchorDb + kPatchVolDbPerUnit *
+                       (f - static_cast<float>(kPatchVolAnchorByte));
+    return (f < kPatchVolLowBreak)
+        ? rect - kPatchVolLowDbPerUnit * (kPatchVolLowBreak - f)
+        : rect;
+}
+
+// El tramo bajo es la recta MAS un extra: la pendiente de abajo es la suma.
+static_assert(kPatchVolLowDbPerUnit > 0.0f,
+              "el tramo bajo del patch volume tiene que sumar un extra");
+// El paso del byte 47 al 48 mezcla las dos ramas; no puede saltar.
+static_assert(patchVolumeDb(48) - patchVolumeDb(47) > kPatchVolDbPerUnit &&
+              patchVolumeDb(48) - patchVolumeDb(47) < 0.7f,
+              "el patch volume tiene que ser continuo en el byte 47.5");
+// Media correccion: (32 - 64) queda en -10.8 dB. Con la entera eran -13.6.
+static_assert(patchVolumeDb(32) - patchVolumeDb(64) < -10.7f &&
+              patchVolumeDb(32) - patchVolumeDb(64) > -10.95f,
+              "el tramo bajo a media fuerza tiene que dar -10.8 dB entre el 32 y el 64");
 
 // Osciladores: keyfollow de tono (bytes 21 y 31). Ley medida con la fundamental
 // en Osirus y Ostirus: kf = (byte - 64) / 32 en todo el recorrido (96 -> x1.00,
@@ -78,6 +199,20 @@ inline constexpr float oscKeyfollowCurve(int byte) noexcept
     if (byte >= 127) return kOscKeyfollowMax;
     return (static_cast<float>(byte) - 64.0f) / kOscKeyfollowSpan;
 }
+
+// Filtro: pendiente de la tabla de corte, en semitonos por byte. Medida sobre
+// kCutoffHz entre los bytes 8 y 120 (0.933 a 0.951): un byte sube el corte
+// 0.935 semitonos de media. El keyfollow del filtro suma la nota en BYTES, asi
+// que sin esta correccion el filtro se movia 6.5 % de menos que la referencia:
+// la pendiente medida daba 0.935 octavas por octava contra 1.006 de Osirus, o
+// sea 1.2-1.6 semitonos de menos a dos octavas del pivote. Se corrige el paso
+// del keyfollow, no la tabla: la tabla byte->Hz esta a menos de 0.75 semitonos
+// de Osirus en los 16 bytes medidos.
+inline constexpr float kFilterKfSemiPerByte = 0.935f;
+// El factor 1.064 cierra el 6.4 % que faltaba para que la pendiente del keyfollow
+// llegue a 1.0 octava por octava (antes 0.935, que es lo que da la tabla sola).
+inline constexpr float kFilterKfSlopeTrim = 1.064f;
+inline constexpr float kFilterKfStepScale = kFilterKfSlopeTrim / kFilterKfSemiPerByte;
 
 // LFO 1: keyfollow (byte 72). Medido en Ostirus con la velocidad del LFO (el
 // recorrido en cents no se mueve: x0.97 en la 84 y x0.95 en la 108). Por encima
@@ -99,14 +234,396 @@ inline constexpr float kPhaserCeil = 0.49f;
 // Phaser: factor de centro por modo (modos 1 a 6).
 inline constexpr float kPhaserCenterFactor[6] = { 1.0f, 1.08f, 1.16f, 1.24f, 1.32f, 1.40f };
 
-// Reverb: paso alto de la entrada de la red. Sin el, el modo de 120-300 Hz se
-// carga con material de grave sostenido (CreameryBC: +34 dB en la cola).
-inline constexpr float kReverbHpHz = 60.0f;
-
 // Reverb y Delay: ganancias wet base y anchura estereo.
-inline constexpr float kReverbWetGain = 0.112f;
-inline constexpr float kMode4Wet = 1.96f;
+// Reverb: ganancia wet base de los tres modos. Lleva el tramo bajo del modo 2
+// (+5.3 dB, el del Decay 40): 1.5614 -> 2.8743. Los modos 3 y 4 deshacen esa
+// subida con su escala, asi que su nivel util es el producto de las dos.
+inline constexpr float kReverbWetGain = 2.8743f;
+// Modo 2: la ganancia del wet va recta en dB por encima del Decay 40, con
+// pendiente NEGATIVA: la red ya sube sola con el Decay (+0.076 dB por byte,
+// porque con T60 largo cada linea realimenta mas antes de leerse) y el wet
+// subia 0.134 dB por byte contra los 0.057 de Osirus. Con -0.0148 el total queda
+// en 0.057.
+inline constexpr float kMode2WetKneeByte = 40.0f;
+inline constexpr float kMode2WetDbPerByte = -0.0148f;
+// Nivel fijo del wet del modo 2, en lineal (-21.2 dB). Con el wet aislado (modo
+// 2 menos el mismo patch en modo 0, ventana 0.30-0.55 s, init saw, sala 3,
+// damping 39, envio 127) MV iba entre +20.1 y +21.7 dB sobre Osirus en todo el
+// recorrido del Decay. Es un desfase plano, no de pendiente, asi que va en una
+// constante: no toca ni la pendiente ni los tiempos. Solo el modo 2 la usa.
+inline constexpr float kMode2WetTrim = 0.0683f;
+// Modo 4: la misma ley que el modo 2 menos 4.3 dB. Medido con el wet aislado
+// (ventana 0.30-0.55 s tras el note-off, init saw, sala 3, damping 39, envio
+// 127, byte 96): Osirus da modo 2 -25.0 y modo 4 -29.3 dB. El modo 3 no lleva
+// constante: en Osirus su wet es igual al del modo 2. Antes los dos llevaban la
+// ganancia vieja (0.54323 y 0.2173) y quedaban 16.8 y 14.5 dB altos.
+inline constexpr float kMode4Wet = 0.61f;
+// Modo 4: pendiente propia con el byte de Decay. La ley del modo 2 deja a MV con
+// 0.15 dB por byte y las referencias no coinciden: medido con el wet aislado
+// (envio 96, sala 3, damping 39, release 0, byte 115 en 0), de Decay 40 a 127
+// Osirus sube 32.2 dB (0.370 por byte) y Ostirus 37.6 (0.432), mientras MV subia
+// 21.6 (0.248). No hay una pendiente que cuadre con las dos, asi que el ajuste va
+// a medias: la recta que mejor pasa por el punto medio de las dos referencias en
+// los cuatro bytes medidos (40, 64, 96 y 127) es -2.02 dB en el 96 y +0.150 dB
+// por byte. Deja a MV a 0.4 dB o menos del punto medio en los cuatro.
+inline constexpr float kMode4WetDecayDb = -2.02f;
+inline constexpr float kMode4WetDecayDbPerByte = 0.150f;
+inline constexpr float kMode4WetDecayRefByte = 96.0f;
+// El Send tambien baja el seco. Medido con la ventana 0.02-0.28 s (dentro de la
+// nota, release 0, antes del primer eco) y el mismo patch en modo 0 para restar
+// el seco, las dos referencias dan la misma ley en el delay (modo 1, byte 115 en
+// 0) y en el reverb (modo 3, Decay 0, sala 0):
+//   envio       96    108    118     127
+//   Osirus    -0.3   -4.5  -11.0  -83.0 (sin seco)
+//   Ostirus   -0.3   -4.5  -11.0  -30.1 (sin seco)
+// Una sola ley para las dos etapas: 1 - t desde el nodo del 96, que vale -4.2 en
+// el 108, -10.8 en el 118 y cero en el 127, a 0.3 dB de las medidas. MV iba con
+// un -6 dB recto y llegaba al 118 con -5.5 (5.5 dB alto) y al 127 con -6.9 en
+// vez de sin seco.
+inline constexpr float kFxDryZeroByte = 127.0f;
+// Ley del Send (byte 113) para el wet del reverb y del delay. Barrido con el wet
+// aislado (init saw, byte 96 de Decay, envios 64..127): Osirus sube hasta el 96 y
+// del 96 al 127 no sube nada, o sea que el envio llega al tope en el 96. Por eso
+// el nodo del 96 vale 1.0 y la ley queda plana del 96 al 127. Con el 0.575
+// anterior MV quedaba hasta 5.2 dB corto con envios medios. El 127 no se mueve y
+// sigue calibrado contra Osirus; el cambio sube el wet hasta 4.8 dB en el 96 y se
+// apaga hasta 0 en el 127 (3.7 dB en el 85).
+// Los nodos del 32 y del 64 salen de la medida con Creamery (envio 85) y del
+// barrido del reverb. El delay comparte la ley: sus envios medidos (0, 64, 96 y
+// 127) caen en los mismos valores, asi que no lleva tabla propia.
+inline constexpr float kFxSendNodes[5] = { 0.0f, 32.0f, 64.0f, 96.0f, 127.0f };
+inline constexpr float kFxSendVals[5] = { 0.0f, 0.145f, 0.415f, 1.0f, 1.0f };
+// Interpolacion recta entre nodos: los tres tramos de subida guardan la forma
+// medida. 0 en el byte 0 (sin envio no hay wet) y 1.0 del 96 en adelante.
+inline constexpr float fxSendGain(int sendByte) noexcept
+{
+    const float x = static_cast<float>(sendByte);
+    for (int i = 0; i < 4; ++i)
+    {
+        if (x <= kFxSendNodes[i + 1])
+            return kFxSendVals[i] + (kFxSendVals[i + 1] - kFxSendVals[i]) *
+                                       ((x - kFxSendNodes[i]) /
+                                        (kFxSendNodes[i + 1] - kFxSendNodes[i]));
+    }
+    return 1.0f;
+}
 inline constexpr float kReverbStereoWidth = 0.62f;
-inline constexpr float kDelayWetGain = 1.28f;
+// Ganancia base del wet del delay, propia y ajena al Send. Medida con el Classic
+// Delay (modo 1, tiempo 64, feedback 0, init saw, nota de 1 s, wet en 1.1-4.5 s)
+// contra Osirus en los envios 64, 85 y 96: con 0.817 queda a 0.04-0.15 dB. Antes
+// valia 1.28 e iba 3.9 dB alto con esos envios. La ley de Send no entra aqui.
+inline constexpr float kDelayWetGain = 0.817f;
+
+// Chorus: el byte 109 sube el wet y ademas inclina los agudos. La tabla de cuatro
+// puntos (4700 / 30000 / 8000 / 3900) no aguanta el cambio de nota: midiendo el
+// giro 8-16k contra 200-800 en Creamery y Five in1, el desvio de MV contra Osirus
+// se mueve hasta 12 dB entre las notas 36, 60 y 72 en el mismo byte. Se queda en
+// dos tramos: plano hasta el 96 (ahi los dos motores coinciden) y una sola recta
+// hasta el 127.
+inline constexpr float chorusLpCutHz(int byte) noexcept
+{
+    constexpr float kOpenHz = 30000.0f;
+    constexpr float kEndHz = 3900.0f;
+    if (byte <= 96)
+    {
+        return kOpenHz;
+    }
+    if (byte >= 127)
+    {
+        return kEndHz;
+    }
+    const float t = static_cast<float>(byte - 96) / 31.0f;
+    return kOpenHz + (kEndHz - kOpenHz) * t;
+}
+
+// Unison: fase de arranque de cada voz (fraccion de ciclo). Tabla fija, no RNG
+// por nota: con fases aleatorias el nivel del stack cambiaba de una nota a otra
+// y no se podia fijar con un test.
+//
+// La tabla se calcula sumando ARMONICOS con peso 1/h (H=32), no solo la
+// fundamental: con la fundamental sola, N=2 a detune 0 daba el mismo nivel que
+// una voz (-3.07 dB respecto a la ley anterior).
+//
+// Objetivo actual, detune 0, sostenido 1.0-2.0 s, relativo a N=1: +3.6 dB en N=2,
+// +4.8 en N=4 (con la ganancia por numero de voces, no con las fases) y +8.3 en
+// N=8. En N=8 manda Osirus: MV crea 8 voces de verdad con el byte 97 = 7, y un
+// motor con 8 voces tiene que sonar como 8. Ostirus se queda en +6.3 porque topa
+// el unison en 4 voces, no porque esa sea la ley.
+//
+// La metrica de armonicos da 2.43 / 5.12 / 6.31 para esta tabla. Medido contra
+// las referencias con el byte 97 y detune 0 (relativo al byte 97 = 0, una voz):
+// MV +2.35 / +5.36 / +9.29, Osirus +2.41 / +5.88 / +8.74, Ostirus +3.71 / +7.05
+// / +6.38. El byte 97 = 1 ya son DOS voces; una sola voz es el byte 97 = 0.
+inline constexpr float kUnisonStartPhase[16] = {
+    0.994f, 0.745f, 0.233f, 0.205f, 0.190f, 0.305f, 0.556f, 0.030f,
+    0.008f, 0.592f, 0.871f, 0.638f, 0.499f, 0.492f, 0.338f, 0.307f
+};
+
+inline constexpr float unisonStartPhase(int index) noexcept
+{
+    return kUnisonStartPhase[index & 15];
+}
+
+// Ganancia del stack de unison por numero de voces, en dB. La tabla de fases NO
+// puede fijar el nivel del stack: medido a detune 0 con las cuatro fases iguales
+// (+6.48 dB) y con las de la tabla (+7.49), el N=4 solo se mueve 1.3 dB en total,
+// porque el detune del byte 0 (1.2 cents) decorrelaciona las voces en pocos ms y
+// el nivel queda en ~sqrt(N) mire lo que mire la fase de arranque. Osirus y
+// Ostirus no dejan crecer el stack: su N=4 queda en +4.8/+4.9 dB sobre una voz,
+// casi lo mismo que su N=2. Se corrige solo el N=4, para no mover N=2 ni N=8.
+inline constexpr float unisonStackGainDb(int voices) noexcept
+{
+    return (voices == 4) ? -2.65f : 0.0f;
+}
+
+// Chorus: el byte 109 es REALIMENTACION dentro de la linea de retardo, no una
+// ganancia plana. Queda demostrado con la medida: Osirus sube +13.5 dB del byte 0
+// al 127 en Da Funk BC (retardo corto, sin modulacion) y solo +2.7 en CreameryBC
+// (retardo largo y modulado). Una ganancia fija daria lo mismo en los dos.
+// El coeficiente del lazo va como k * t^2 (t = byte/127). Con 0.9 el lazo no
+// llegaba a la subida medida, asi que kK = 0.94, justo por debajo del tope del
+// DSP (0.95). Con 0.94 el lazo se volvia inestable (Creamery recortaba a pico 2.0
+// y perdia 12 dB de cresta), asi que el lazo se queda en 0.35, solo para dar
+// caracter, y el nivel lo pone la ganancia plana de abajo.
+// Ganancia PLAN A sobre el wet (no sobre el lazo): un solo numero por byte que
+// reparte el error de nivel entre los dos presets.
+inline constexpr float kChorusFbCoeffTop = 0.35f;
+
+inline constexpr float chorusFeedbackCoeff(int byte) noexcept
+{
+    const float t = static_cast<float>(byte < 0 ? 0 : (byte > 127 ? 127 : byte)) / 127.0f;
+    return kChorusFbCoeffTop * t * t;
+}
+
+// Ganancia del wet del chorus (byte 109). El nivel base es plano y el EXTRA sube
+// con el byte, pero pesado por la resonancia del lazo: un retardo corto y sin
+// modulacion (Da Funk BC: delay 0, depth 3) acumula energia y responde; uno largo
+// y modulado (CreameryBC: delay 127, depth 41) decorrelaciona y casi no responde.
+// Medido en Osirus con el byte 0 y el 127: +26.4 dB en delay 0/depth 3, +9.4 en
+// delay 64/depth 64 y +10.5 en delay 127/depth 41. La forma 1/(1 + 6*d*p) con
+// d y p normalizados reproduce esas tres subidas (26.1 / 9.3 / 9.2 dB) y deja a
+// Creamery en +2.7 dB con el extra calibrado.
+// Nivel base del wet. 4.169 (+12.4 dB) saturaba la salida (MV quedaba +2 dB de
+// nivel donde Osirus da -10) y el extra del byte no se oia. 1.02 es 4.169 menos
+// 12.2 dB, que es justo la diferencia medida en Creamery con el byte 0.
+inline constexpr float kChorusWetGain0 = 1.02f;
+// 27.5 dB en el byte 127 con retardo corto: medido, Osirus sube 21.6 dB del
+// byte 0 al 127 en Da Funk y MV solo subia 1.8, porque el seco pesa mas que el
+// wet y hay que mover el wet ~5.6 dB por encima del seco para que el total suba.
+// En Creamery (retardo largo y modulado) el peso 1/(1+6dp) deja 9.4 dB, que es
+// la subida de 8.9 que da Osirus.
+inline constexpr float kChorusExtraDb = 27.5f;
+inline constexpr float kChorusResoK = 6.0f;           // cuanto pesa d*p
+
+// Extra en dB del byte 109 para un retardo y una profundidad dados.
+inline constexpr float chorusExtraDb(int byte, int delayByte, int depthByte) noexcept
+{
+    const float t = static_cast<float>(byte < 0 ? 0 : (byte > 127 ? 127 : byte)) / 127.0f;
+    const float d = static_cast<float>(delayByte < 0 ? 0 : (delayByte > 127 ? 127 : delayByte)) / 127.0f;
+    const float p = static_cast<float>(depthByte < 0 ? 0 : (depthByte > 127 ? 127 : depthByte)) / 127.0f;
+    return kChorusExtraDb * t * t / (1.0f + kChorusResoK * d * p);
+}
+
+// Reverb: lazo de los modos 3 y 4 (Rev+Fb1 y Rev+Fb2). Cada pasada cuesta unos
+// dB, asi que la cola se acorta; como dos decaimientos en serie se combinan en
+// 1/T, el ajuste va en dB por SEGUNDO y el resultado no depende del pre-delay.
+// Medido en Osirus, el byte 114 casi no mueve la cola (4.91 a 4.97 s del 16 al
+// 127 con fb 64 y Decay 96), y eso confirma que la perdida va por segundo.
+//
+// Medido en Osirus (modo 4, Decay 96, sala 0, damping 64): el T60 baja de 5.54 s
+// a 5.22 (fb 32), 4.97 (64) y 4.75 (96). Con la cola de la red en 5.54 s eso son
+// 0.67, 1.24 y 1.80 dB/s de perdida extra: 0.0188 dB por byte, o sea 2.38 dB/s
+// con el byte en 127. Ahi la referencia no llega a decaer (140 s); MV se queda
+// acotado, que es lo que interesa.
+//
+// El byte 115 no es una pendiente continua: la cola se queda corta mientras el
+// byte sube y solo se sostiene al final del recorrido. Medido en Osirus y
+// Ostirus (Decay 96, sala 3, envio 127), el T60 pasa de 5.9 s en el 96 (Ostirus
+// 4.1) a 95.8 s en el 127 (Ostirus 93.0) sin punto medio: es un escalon, no una
+// rampa. Por eso la ley tiene dos tramos con un nodo en el 96.
+//
+// La ley es una GANANCIA de lazo con umbral, no una perdida: por debajo del nodo
+// del 96 la ganancia vale 1 y el byte 115 no toca la cola; por encima gana
+// dB por segundo y la sostiene. La forma la piden las dos referencias medidas
+// con init saw, Decay 96, sala 3, damping 39 y envio 127 (T60 en el modo 3):
+//   byte 115:  64    96   104   112   120   127
+//   Osirus    5.8   5.9   6.0   7.7  15.2  95.8 s
+//   Ostirus   4.1   4.1   5.3   7.4  15.1  93.0 s
+// Hasta el 96 las dos están planas (el 64 y el 96 valen lo mismo que el modo 2,
+// o sea que ahí el lazo no hace nada). Del 96 al 120 suben rectas en dB por
+// segundo: la cola pasa de 6.0 a 15.2 s, que son +6.05 dB/s de ganancia. Del 120
+// al 127 el lazo casi se cierra y solo ahi aparece el salto a ~95 s.
+//
+// La ley es una tabla de ratios de T60, no una rampa de dB por segundo. Una
+// rampa recta se quedaba corta en el 120 (MV 10.4 s contra 15.2 de las dos
+// referencias) porque la cola no sube en dB/s constantes: sube poco hasta el 104,
+// luego se acelera y al final salta. La tabla lleva el T60 a multiplicar sobre la
+// cola base (la del lazo abierto, la misma del byte 96), con nodos en el
+// 96/104/112/120. Los ratios salen de los T60 medidos en las dos referencias
+// (Decay 96, sala 3, envio 127, modo 3), divididos por el T60 del 96:
+//   byte 115:   96   104   112   120   127
+//   Osirus     5.9   6.0   7.7  15.2  95.8 s
+//   Ostirus    4.1   5.3   7.4  15.1  93.0 s
+//   ratio     1.00  1.07  1.45  3.20     -
+// El 127 no va en la tabla: lo fija kReverbLoopT60AtMaxSec (techo de 238 s), y
+// del 120 al 127 se mezcla la pendiente 1/T hacia el.
+// Nodo del byte 115: por debajo, ratio 1 y la cola no se toca.
+inline constexpr float kReverbLoopNodeByte = 96.0f;
+// Nodos de la tabla de ratios de T60 (byte 115), en orden creciente.
+inline constexpr float kReverbLoopRatioBytes[] = { 96.0f, 104.0f, 112.0f, 120.0f };
+// Ratio de T60 en cada nodo, sobre la cola base del lazo abierto.
+inline constexpr float kReverbLoopRatioVals[] = { 1.00f, 1.07f, 1.45f, 3.20f };
+inline constexpr int kReverbLoopRatioCount = 4;
+// Byte donde acaba la tabla y empieza el tramo que mezcla hacia el techo.
+inline constexpr float kReverbLoopRampByte = 120.0f;
+
+// La ganancia del lazo depende del tamano de sala. Medido en el byte 115 = 120
+// (Decay 96, envio 127): en la sala 3 las dos referencias dan 15.2 s y en las
+// salas 0, 1 y 2 dan 31-38 s, o sea unas 2.2 veces mas. El ratio se aplica sobre
+// el exceso sobre 1, con una escala por sala: 2.2 abajo y 1 en la sala 3.
+// Medido en el byte 120 (modo 3, Decay 96): Osirus/Ostirus dan 34.6/31.2 en la
+// sala 0, 37.5/37.9 en la 1, 36.9/38.5 en la 2 y 15.2/15.1 en la 3. Con estas
+// escalas MV da 32.6, 37.5, 38.3 y 15.2.
+inline constexpr float kReverbLoopRoomScale[4] = { 3.7f, 2.9f, 7.0f, 1.0f };
+
+// Ratio de T60 que pide el byte 115. Por debajo del primer nodo vale 1; entre
+// nodos interpola en recta; por encima del ultimo nodo se queda en el ultimo
+// ratio (el tramo del 120 al 127 lo resuelve el propio lazo).
+inline float reverbLoopT60Scale(float fbByte) noexcept
+{
+    if (fbByte <= kReverbLoopRatioBytes[0])
+        return kReverbLoopRatioVals[0];
+    for (int i = 1; i < kReverbLoopRatioCount; ++i)
+    {
+        const float b1 = kReverbLoopRatioBytes[i];
+        if (fbByte <= b1)
+        {
+            const float b0 = kReverbLoopRatioBytes[i - 1];
+            const float u = (fbByte - b0) / (b1 - b0);
+            return kReverbLoopRatioVals[i - 1] +
+                   u * (kReverbLoopRatioVals[i] - kReverbLoopRatioVals[i - 1]);
+        }
+    }
+    return kReverbLoopRatioVals[kReverbLoopRatioCount - 1];
+}
+
+// Ratio de T60 del byte 115 para una sala. El exceso sobre 1 se escala por
+// kReverbLoopRoomScale; en la sala 3 la ley queda igual que antes.
+inline float reverbLoopT60Scale(float fbByte, int room) noexcept
+{
+    const int r = (room < 0) ? 0 : ((room > 3) ? 3 : room);
+    const float base = reverbLoopT60Scale(fbByte);
+    return 1.0f + (base - 1.0f) * kReverbLoopRoomScale[r];
+}
+// Objetivo interno de T60 con el byte 115 al maximo. No es el T60 medido: con
+// el lazo casi cerrado la cola se mide en la salida y ahi pesan tambien el
+// amortiguado y las cuatro lineas rapidas, que anaden ~0.0063 s^-1 a la
+// pendiente. Con 95 s de objetivo el T60 medido salia 59.3 s, asi que el
+// objetivo es 1/(1/95 - 0.0063) = 238 s, que deja la cola medida en los 95 s de
+// Osirus (95.8) y Ostirus (93.0) en el modo 3.
+inline constexpr float kReverbLoopT60AtMaxSec = 238.0f;
+// El techo tambien escala con la cola base del Decay: con 238 s fijos, en Decay
+// 127 el byte 115 daba 96 s contra ~1900 s de las referencias. El techo se
+// multiplica por (cola base / cola base en Decay 96), pero solo por encima de esa
+// cola: de Decay 16 al 96 el factor vale 1 y el techo no cambia. Medido con el
+// factor puesto tambien por debajo, el Decay 64 bajaba a 66 s (referencias 92-99),
+// o sea que ahi las referencias no escalan. La cola base es el T60 que pide la ley
+// del Decay antes del lazo: en Decay 96 vale 5.17 s (0.010 + 6.02 * (96/127)^1.285
+// + 0.054 * (e^(0.145 * 16) - 1), con el recorte de +0.82 dB del byte 96).
+// La referencia es la cola base del Decay 120 (22.5 s), no la del 96. Medido con
+// la referencia del 96, el Decay 112 subia a 126 s cuando las referencias siguen
+// en 91-93 s hasta ese punto: el techo solo crece desde el 120.
+inline constexpr float kReverbLoopCeilDecayRefSec = 22.5f;
+// Limite de ese factor: la cola base del Decay 127 es 942 veces la del 96 y el
+// lazo al maximo se iba a 3543 s (Ostirus 2400). Con el factor acotado a 40 MV
+// da 2482 s en esa combinacion. Por debajo del Decay 112 el factor es menor y no
+// le afecta.
+inline constexpr float kReverbLoopCeilDecayMaxScale = 40.0f;
+// El techo no vale igual en todas las salas: con el mismo objetivo interno la
+// sala pequena mide mas cola que la grande. Medido en el byte 115 = 127, Decay 96
+// y envio 127, con 238 s internos: sala 3 da 96 s (Osirus 95.8, Ostirus 93.0) y
+// sala 0 da 101 s. La cola medida no crece recta con el techo interno, asi que la
+// escala va por sala y no interpolada por tamano: con la interpolacion entre la 0
+// y la 3, la sala 1 daba 204 s (referencias 227-254) y la sala 2 62 s (219-254).
+// Medido el byte 127 con cada escala (Decay 96): sala 0 4.12 -> 222.6 s (refs
+// 224/218), sala 1 4.6 -> 226.9 (227/254), sala 3 1.00 -> 96.3 (96/93).
+// Sala 2: no la arregla el techo. Con 8.0 da 72.9 s y con 30.0 solo sube a 76.9
+// contra 219/254 de las referencias: sus lineas son las mas cortas y la perdida
+// de cada pasada la satura en ~77 s. Para igualarla hay que quitarle amortiguado
+// a esa sala, y eso cambia el timbre de la cola; no se hace.
+inline constexpr float kReverbLoopCeilRoomScale[4] = { 4.12f, 4.6f, 8.0f, 1.0f };
+
+// Techo del lazo para la sala dada, en segundos internos de T60.
+inline float reverbLoopT60CeilSec(int room) noexcept
+{
+    const int r = (room < 0) ? 0 : ((room > 3) ? 3 : room);
+    return kReverbLoopT60AtMaxSec * kReverbLoopCeilRoomScale[r];
+}
+// Recorte del wet en el tramo alto del byte 115. Con el lazo abierto la red
+// acumula energia y el wet sube. Medido con el amortiguado nuevo (byte 119 = 39)
+// y el wet aislado (nota 3 s, release 0, ventana 0.30-0.55 s, Decay 96, sala 3,
+// envio 127), contra Osirus. Antes de actualizar, MV quedaba 0.6-0.9 dB bajo en
+// el 104-127 del modo 3 (0.17 alto en el 96) y 1.2-2.1 dB bajo en el modo 4:
+//   byte 115:    96    104    112    120    127
+//   modo 3      0.0   -0.6   -2.6   -6.8  -10.6 dB
+//   modo 4     +3.3   +3.2   +1.6   -2.0   -5.0 dB
+// En recta entre nodos y sin pasar de 0 dB.
+// El modo 4 lleva tabla propia. Escalar la del 3 por 0.8584 dejaba al 4 a 0.29 dB
+// de Osirus en el 127 pero 4.7 dB bajo el 3 en todo el recorrido, cuando las
+// referencias solo bajan 1.6-4.2 dB del 3 al 4. La cola del 4 en MV sale 6.3 dB
+// bajo la del 3 sin recorte, asi que la tabla del 4 no es proporcional: sube en
+// los nodos bajos y recorta mas arriba.
+inline constexpr float kReverbLoopWetMode4Dbs[] = { 3.3f, 3.2f, 1.6f, -2.0f, -5.0f };
+inline constexpr float kReverbLoopWetBytes[] = { 96.0f, 104.0f, 112.0f, 120.0f, 127.0f };
+inline constexpr float kReverbLoopWetDbs[] = { 0.0f, -0.6f, -2.6f, -6.8f, -10.6f };
+inline constexpr int kReverbLoopWetCount = 5;
+
+// Recorte del wet para una tabla de nodos, en dB (0 por debajo del primer nodo).
+inline float reverbLoopWetTableDb(float fbByte, const float* dbs) noexcept
+{
+    // Por debajo del primer nodo no hay recorte; en el nodo vale dbs[0], que en el
+    // modo 3 es 0 y en el 4 no (su cola ya sale baja ahi).
+    if (fbByte < kReverbLoopWetBytes[0])
+        return 0.0f;
+    for (int i = 1; i < kReverbLoopWetCount; ++i)
+    {
+        const float b1 = kReverbLoopWetBytes[i];
+        if (fbByte <= b1)
+        {
+            const float b0 = kReverbLoopWetBytes[i - 1];
+            const float u = (fbByte - b0) / (b1 - b0);
+            return dbs[i - 1] + u * (dbs[i] - dbs[i - 1]);
+        }
+    }
+    return dbs[kReverbLoopWetCount - 1];
+}
+
+// Recorte del wet del modo 3 para el byte 115 dado, en dB.
+inline float reverbLoopWetDb(float fbByte) noexcept
+{
+    return reverbLoopWetTableDb(fbByte, kReverbLoopWetDbs);
+}
+
+// Recorte del wet del modo 4 para el byte 115 dado, en dB.
+inline float reverbLoopWetDbMode4(float fbByte) noexcept
+{
+    return reverbLoopWetTableDb(fbByte, kReverbLoopWetMode4Dbs);
+}
+// Los modos 3 y 4 llevan la misma perdida: lo que los distingue es cuando suena
+// la primera cola (el 3 la retrasa), no cuanto dura. Medido en Osirus con fb 64
+// y Decay 96, el 3 sale 4.73 s y el 4 4.97 en la sala 0, y al reves en la sala 3
+// (5.16 contra 4.74): la diferencia no es estable, asi que no se modela.
+
+// Reverb: paso alto de la entrada de la red. La matriz Householder tiene
+// autovalor +1 en la direccion de todos-uno, asi que la continua no decae nunca;
+// sin este filtro una entrada de grave sostenido (CreameryBC) carga ese modo y
+// la cola se queda ahi. Probado en el bucle (por linea): con el preset HyperSaw
+// y el shimmer realimentado el lazo se va y el render peta.
+// Corte BAJO y FIJO. Antes eran 60 Hz y bajaba con el Decay: quita el grave de
+// la cola en cada pasada, y como la perdida va por segundo, la sala 2 se queda
+// en 73 s aunque su T60 interno pase de 1900 s (medido: techo x4 solo gana 4 s).
+// Con 60 Hz la cola tambien salia 27-35 dB baja de grave contra las referencias.
+inline constexpr float kReverbHpHz = 5.0f;
+
 
 } // namespace abd::mikrovius::tuning

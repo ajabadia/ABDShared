@@ -167,7 +167,8 @@
 .abd-wave-bank-cover { display: inline-flex; flex-shrink: 0; }
 .abd-wave-bank-cover[hidden] { display: none; }
 .abd-wave-active { grid-column: 1 / -1; font-size: var(--text-xs); font-family: var(--font-mono); color: var(--color-accent); }
-.abd-pad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); }
+.abd-kit-pane-body { display: flex; flex-direction: column; gap: var(--space-3); inline-size: 100%; }
+.abd-pad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); inline-size: 100%; flex: 1 1 100%; min-inline-size: 0; }
 .abd-pad-card {
   min-block-size: 46px; display: flex; flex-direction: column; justify-content: space-between;
   padding: var(--space-2); border-radius: var(--radius-sm); text-align: left; cursor: pointer;
@@ -180,6 +181,14 @@
 .abd-pad-card[aria-pressed="true"] { border-width: 2px; border-color: var(--color-accent); background: var(--color-accent-dim); }
 .abd-pad-note { font-family: var(--font-mono); font-size: var(--text-2xs); color: var(--color-text-dim); }
 .abd-pad-wave { font-size: var(--text-xs); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abd-kit-overview-table-wrap { inline-size: 100%; flex: 1 1 100%; min-inline-size: 0; overflow-x: auto; }
+.abd-kit-overview-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-xs); }
+.abd-kit-overview-table th, .abd-kit-overview-table td {
+  padding: var(--space-1) var(--space-2); border-block-end: 1px solid var(--color-border-subtle); text-align: left; white-space: nowrap;
+}
+.abd-kit-overview-table th { color: var(--color-text-muted); font-weight: 600; }
+.abd-kit-overview-table tbody tr { cursor: pointer; }
+.abd-kit-overview-table tbody tr:hover { background: var(--color-panel-surface-elevated); }
 [data-el="partial-sel"] .abd-segmented__segment[data-enabled="true"]::after {
   content: ""; display: inline-block; inline-size: 6px; block-size: 6px;
   margin-inline-start: 4px; border-radius: 50%; background: var(--color-success);

@@ -38,6 +38,8 @@ struct FxSpaceBundle
     std::uint32_t shimWrite { 0 };
     float shimPhaseA { 0.0f };
     float shimLfoPhase { 0.0f };
+    float shimFbLp { 0.0f };
+    float shimFbHp { 0.0f };
 
     std::array<float, kFxScratchFrames> inL {};
     std::array<float, kFxScratchFrames> inR {};
@@ -51,7 +53,12 @@ struct SpaceParams
     bool reverbOn { false };
     bool shimOn { false };
     float send { 0.0f };
+    // Send del delay: ley propia, llega al tope en el byte 96 (no en el 127).
+    float delaySend { 0.0f };
     float wetScale { 1.0f };
+    // Ganancia del seco con el reverb y con el delay: el Send lo baja en el tramo
+    // alto y lo deja en cero en el 127 (ver kFxDryZeroByte).
+    float dryGain { 1.0f };
     float baseDelayNorm { 0.0f };
     float delayModDepth { 0.0f };
     float delayModHz { 0.0f };
@@ -133,6 +140,7 @@ struct MikroViusFx::FxBundle
     std::array<detail::OnePoleShelf, 2> eqLowShelf {};
     std::array<std::array<float, 2>, 2> eqMidZ {};
     std::array<std::array<float, 2>, 2> boostZ {};
+    std::array<float, 2> chorusLpZ {}; // paso bajo del extra del chorus (byte 109)
     detail::FxSpaceBundle space {};
 };
 

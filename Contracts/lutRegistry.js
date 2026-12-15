@@ -13,7 +13,7 @@
  * las 128 entradas (`raw / 127 * (n - 1) = raw`). Entre entradas se interpola linealmente.
  */
 
-import lutTablesContract from './lut_tables.json';
+import lutTablesContract from './lut_tables.json' with { type: 'json' };
 
 /** Error lanzado cuando un parámetro declara un `lutId` que no existe en el contrato. */
 export class LutNotFoundError extends Error {

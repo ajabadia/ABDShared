@@ -23,7 +23,7 @@ constexpr int kApLens[MikroViusReverb::kAllpasses] = { 347, 613, 919, 1201 } ;
 // largos se clavaban en kApCapacity y el barrido de salas dejaba de ser
 // monotono. El tamaño ya lo marcan las longitudes de la red.
 constexpr float kApScale = tuning::kApScale; // el punto con el que se calibro la cola
-constexpr float kApGain = tuning::kApGain ;
+constexpr float kApGain = tuning::kApGain;
 constexpr float kTwoPi = 6.2831853071795864769f;
 
 } // namespace
@@ -56,8 +56,8 @@ void MikroViusReverb::reset() noexcept
     pos_.fill(0);
     apPos_.fill(0);
     dampState_.fill(0.0f);
-    hpStateL_ = 0.0f;
-    hpStateR_ = 0.0f;
+    dampState2_.fill(0.0f);
+    hpLoopState_ = 0.0f;
 }
 
 void MikroViusReverb::setSizeNorm(float norm) noexcept
@@ -96,11 +96,62 @@ void MikroViusReverb::process(const float* inL, const float* inR,
         t60 += tuning::kDecayTopGain *
                (std::exp(tuning::kDecayTopRate *
                          (bytes - static_cast<float>(tuning::kDecayKneeByte))) - 1.0f);
+    // Tercer tramo, desde el byte 120 (ver kDecayTop2Gain): sin el, el 127 se
+    // queda en 41 s con el lazo abierto.
+    if (bytes > static_cast<float>(tuning::kDecayTop2KneeByte))
+        t60 += tuning::kDecayTop2Gain *
+               (std::exp(tuning::kDecayTop2Rate *
+                         (bytes - static_cast<float>(tuning::kDecayTop2KneeByte))) - 1.0f);
+    // El tramo alto lleva su correccion en dB del propio T60 (decayT60TrimDb):
+    // positiva alarga la cola, negativa la acorta.
+    const float trimDb = tuning::decayT60TrimDb(bytes);
+    if (trimDb != 0.0f)
+        t60 *= std::pow(10.0f, trimDb / 20.0f);
+    // Modos 3 y 4 (Rev+Fb1 y Rev+Fb2): lazo con umbral en el byte 115. Por debajo
+    // del nodo el ratio de T60 vale 1 y la cola no se toca. Por encima el T60 se
+    // multiplica por el ratio de la tabla (nodos 96/104/112/120); del byte 120 al
+    // 127 la pendiente se mezcla hacia el techo de 238 s. La forma esta medida
+    // contra las dos referencias en MikroViusTuning.h. La pendiente se acota al
+    // techo, asi que fb sigue < 1.
+    if (loopNorm_ > 0.0f)
+    {
+        const float fbBytes = loopNorm_ * 127.0f;
+        if (fbBytes > tuning::kReverbLoopNodeByte)
+        {
+            const float scaled = t60 * tuning::reverbLoopT60Scale(fbBytes, loopRoom_);
+            // El techo depende de la sala (ver kReverbLoopCeilSizeLo) y de la cola
+            // base que pide el Decay (ver kReverbLoopCeilDecayRefSec). Aqui t60 es
+            // todavia esa cola base: el lazo se aplica despues. Por debajo de la
+            // cola del Decay 96 el factor vale 1.
+            const float decayScale = std::min(
+                tuning::kReverbLoopCeilDecayMaxScale,
+                std::max(1.0f, t60 / tuning::kReverbLoopCeilDecayRefSec));
+            const float ceilT60 = tuning::reverbLoopT60CeilSec(loopRoom_) * decayScale;
+            float slope = 1.0f / scaled;
+            if (fbBytes > tuning::kReverbLoopRampByte)
+            {
+                const float u = (fbBytes - tuning::kReverbLoopRampByte) /
+                                (127.0f - tuning::kReverbLoopRampByte);
+                slope = (1.0f - u) * slope + u / ceilT60;
+            }
+            // Techo del lazo: la cola mas larga es la del 127.
+            slope = std::max(slope, 1.0f / ceilT60);
+            t60 = 1.0f / slope;
+        }
+    }
     // El amortiguado es una inclinacion de agudos por pasada, no un paso bajo
     // en la cola: el paso bajo por pasada mataba todo lo que hubiera por encima
     // de ~2 kHz (la cola quedaba 50 dB mas oscura que la de referencia).
-    const float dampMix = dampNorm_ * 0.28f;
-    const float dampLp = 0.15f;
+    // El amortiguado NO depende del Decay: antes se recortaba desde el byte 112
+    // y el timbre de la cola cambiaba con el mando de Decay, que las referencias
+    // no hacen. El peso sale de la caida de 4-12 kHz medida (kDampDepth).
+    // La perdida tampoco se quita por el lazo: con el byte 115 al maximo y Decay
+    // 96 la cola subia de 96 a 222 s, pero el timbre cambiaba (el grave caia
+    // 7.8 dB y el agudo 2.1 dB respecto al medio).
+    const float dampMix = dampNorm_ * tuning::kDampMixTop;
+    // El amortiguado es de dos poleas (hp2 en el bucle): una sola no separa la
+    // perdida de 3 kHz de la de 12 kHz como las referencias.
+    const float dampLp = tuning::kDampLp;
 
     float fb[kLines];
     float inj[kLines];
@@ -132,29 +183,30 @@ void MikroViusReverb::process(const float* inL, const float* inR,
     {
         const float seconds = static_cast<float>(lens_[i]) / static_cast<float>(sampleRate_);
         const bool fast = (i < 4);
-        const float t60Line = (fast ? (t60 * tuning::kFastT60) : (t60 * tuning::kSlowT60)) *
-                              tuning::kReverbDecayComp;
+        const float t60Line = t60 * (fast ? tuning::kFastT60 : tuning::kSlowT60);
         fb[i] = std::pow(10.0f, -3.0f * seconds / t60Line);
         inj[i] = tuning::kInjBase * injRef * (fast ? tuning::kFastInj : tuning::kSlowInj);
     }
 
-    // Paso alto en la entrada de la red. Sin el, una entrada con grave sostenido
-    // (CreameryBC: filtro 1 en 36, saturacion y nota larga) carga el modo de
-    // 120-300 Hz de la red hasta +34 dB sobre Osirus y la cola se queda ahi: la
-    // medida por bandas da -32 dB relativos en 120-300 y nada por encima. Las
-    // colas cortas que ya cuadraban no se mueven porque llevan poca energia ahi.
-    const float hpA = 1.0f - std::exp(-kTwoPi * tuning::kReverbHpHz / static_cast<float>(sampleRate_));
+    // Paso alto en el BUCLE de la red (sobre la suma de la realimentacion): sin
+    // el, el modo de continua de la matriz se carga con material de grave
+    // sostenido (CreameryBC: filtro 1 en 36, saturacion y nota larga) y la cola
+    // se queda ahi. En el bucle mide mejor que en la entrada; antes se hundia
+    // con HyperSaw y el shimmer realimentado, pero el shimmer ya va acotado
+    // (ver el paso bajo y el tanh en MikroViusFxSpace.cpp).
+    // El paso alto del bucle no se quita: sin el, el modo de continua de la
+    // matriz vuelve. Su corte es bajo y FIJO (kReverbHpHz): con el corte alto o
+    // movido por el Decay quitaba el grave de la cola en cada pasada y acortaba
+    // la cola de forma que no se podia compensar con el lazo.
+    const float hpfHz = tuning::kReverbHpHz;
+    const float hpA = 1.0f - std::exp(-kTwoPi * hpfHz / static_cast<float>(sampleRate_));
 
     for (int s = 0; s < numSamples; ++s)
     {
         const float xL = inL[s];
         const float xR = inR[s];
-        hpStateL_ += hpA * (xL - hpStateL_);
-        hpStateR_ += hpA * (xR - hpStateR_);
-        const float hL = xL - hpStateL_;
-        const float hR = xR - hpStateR_;
         // Difusion a la entrada: reparte la inyeccion en el tiempo (carga lenta).
-        float dL = hL, dR = hR;
+        float dL = xL, dR = xR;
         for (int i = 0; i < kAllpasses; ++i)
         {
             const int p = apPos_[i];
@@ -176,19 +228,34 @@ void MikroViusReverb::process(const float* inL, const float* inR,
         for (int i = 0; i < kLines; ++i)
         {
             const float y = lineBuf_[static_cast<std::size_t>(i * lineCap_ + pos_[i])];
+            // Amortiguado: mezcla de la señal con su paso bajo de dos poleas.
+            // La mezcla (y no la resta del paso alto) es lo que garantiza que la
+            // ganancia del lazo no pase de 1: restarle al lazo un paso alto de
+            // dos poleas da ganancia >1 en las frecuencias donde el filtro gira
+            // la fase y el lazo se va.
             dampState_[i] += dampLp * (y - dampState_[i]);
+            dampState2_[i] += dampLp * (dampState_[i] - dampState2_[i]);
             out[i] = y;
-            fbin[i] = y - dampMix * (y - dampState_[i]);
+            fbin[i] = y + dampMix * (dampState2_[i] - y);
             sum += fbin[i];
         }
 
+        // La matriz Householder tiene autovalor +1 en la direccion de todos-uno,
+        // o sea un modo de continua que ninguna realimentacion apaga: con una
+        // entrada con grave sostenido (CreameryBC: filtro 1 en 36, saturacion y
+        // nota larga) se carga hasta +34 dB sobre Osirus y la cola se queda ahi.
+        // Se filtra la SUMA que vuelve al bucle (ver hpA arriba): asi el modo no
+        // circula, y el grave de la entrada no se recorta antes de inyectarse.
+        hpLoopState_ += hpA * (sum - hpLoopState_);
+        const float sumHp = sum - hpLoopState_;
         float evenSum = 0.0f, oddSum = 0.0f;
         for (int i = 0; i < kLines; ++i)
         {
-            const float mixed = 0.25f * sum - fbin[i];
+            const float mixed = 0.25f * sumHp - fbin[i];
             const float inject = (i == 0) ? dL : ((i == 1) ? dR : input);
+            const float wr = mixed * fb[i] + inject * inj[i];
             const int p = pos_[i];
-            lineBuf_[static_cast<std::size_t>(i * lineCap_ + p)] = mixed * fb[i] + inject * inj[i];
+            lineBuf_[static_cast<std::size_t>(i * lineCap_ + p)] = wr;
             pos_[i] = (p + 1 < lens_[i]) ? (p + 1) : 0;
             if ((i & 1) == 0) evenSum += out[i];
             else oddSum += out[i];

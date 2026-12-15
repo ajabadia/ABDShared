@@ -14,72 +14,53 @@ MikroViusPatch makeInitPatch() noexcept
     auto& b = p.bytes;
     b.fill(0);
 
-    b[param::kVersion] = 7; b[param::kPortamento] = 0; b[param::kPartVolume] = 127; b[param::kPan] = kNeutral;
-
-    b[param::kOsc1Shape] = 64; b[param::kOsc1Pw] = 0; b[param::kOsc1Wave] = 0;
-    b[param::kOsc1Semi] = kNeutral; b[param::kOsc1Keyfollow] = 96;
-
-    b[param::kOsc2Shape] = 64; b[param::kOsc2Pw] = 0; b[param::kOsc2Wave] = 0;
-    b[param::kOsc2Semi] = kNeutral; b[param::kOsc2Detune] = 32; b[param::kOsc2Fm] = 0;
-    b[param::kOsc2Sync] = 0; b[param::kOsc2FenvPitch] = kNeutral; b[param::kOsc2FenvFm] = kNeutral;
-    b[param::kOsc2Keyfollow] = 96;
-
-    b[param::kOscBalance] = 0; b[param::kSubVol] = 0; b[param::kSubShape] = 0; b[param::kOscVol] = 64;
-    b[param::kNoiseVol] = 0; b[param::kRingVol] = 0; b[param::kNoiseColor] = kNeutral;
-
-    b[param::kCutoff1] = 127; b[param::kCutoff2] = kNeutral; b[param::kReso1] = 0; b[param::kReso2] = 0;
-    b[param::kFenv1Amt] = 0; b[param::kFenv2Amt] = 0; b[param::kFilterKf1] = kNeutral; b[param::kFilterKf2] = kNeutral;
-    b[param::kFilterBalance] = kNeutral; b[param::kSatType] = 0;
-    b[param::kFilter1Mode] = 0; b[param::kFilter2Mode] = 0; b[param::kFilterRouting] = 0;
-
-    b[param::kFiltEnvAttack] = 0; b[param::kFiltEnvDecay] = 46; b[param::kFiltEnvSustain] = 0;
-    b[param::kFiltEnvSlope] = kNeutral; b[param::kFiltEnvRelease] = 127;
-
-    b[param::kAmpEnvAttack] = 0; b[param::kAmpEnvDecay] = 127; b[param::kAmpEnvSustain] = 127;
-    b[param::kAmpEnvSlope] = kNeutral; b[param::kAmpEnvRelease] = 12;
-
-    b[param::kLfo1Rate] = 48; b[param::kLfo1Shape] = 1; b[param::kLfo1Symmetry] = kNeutral;
-    for (int i = param::kLfo1Osc1; i <= param::kLfo1Fgain; ++i) b[static_cast<std::size_t>(i)] = kNeutral;
-
-    b[param::kLfo2Rate] = 48; b[param::kLfo2Shape] = 1; b[param::kLfo2Symmetry] = kNeutral;
-    for (int i = param::kLfo2ShapeAmt; i <= param::kLfo2Pan; ++i) b[static_cast<std::size_t>(i)] = kNeutral;
-
-    b[param::kPatchVolume] = 100; b[param::kTranspose] = kNeutral; b[param::kKeyMode] = 0;
-    b[param::kUnison] = 0; b[param::kUnisonDetune] = 48; b[param::kUnisonSpread] = 127; b[param::kUnisonLfoPhase] = kNeutral;
-
-    b[param::kChorusMix] = 0; b[param::kChorusRate] = 69; b[param::kChorusDepth] = 16;
-    b[param::kChorusDelay] = 127; b[param::kChorusFeedback] = kNeutral; b[param::kChorusShape] = 1;
-
-    b[param::kDelayReverbMode] = 0; b[param::kDelayReverbSend] = 0; b[param::kDelayTime] = kNeutral;
-    b[param::kDelayFeedback] = 0; b[param::kDelayRateOrDecay] = 16; b[param::kDelayDepth] = 12;
-    b[param::kDelayShape] = 1; b[param::kDelayColor] = kNeutral;
-
+    // >>> GENERATED Init: tools/gen_mv_tables.mjs (no editar a mano) >>>
+    b[param::kPortamento] = 0; b[param::kPartVolume] = 127; b[param::kPan] = 64; b[param::kOsc1Shape] = 64;
+    b[param::kOsc1Pw] = 0; b[param::kOsc1Wave] = 0; b[param::kOsc1Semi] = 64; b[param::kOsc1Keyfollow] = 96;
+    b[param::kOsc2Shape] = 64; b[param::kOsc2Pw] = 0; b[param::kOsc2Wave] = 0; b[param::kOsc2Semi] = 64;
+    b[param::kOsc2Detune] = 32; b[param::kOsc2Fm] = 0; b[param::kOsc2Sync] = 0; b[param::kOsc2FenvPitch] = 64;
+    b[param::kOsc2FenvFm] = 64; b[param::kOsc2Keyfollow] = 96; b[param::kOscBalance] = 0; b[param::kSubVol] = 0;
+    b[param::kSubShape] = 0; b[param::kOscVol] = 64; b[param::kNoiseVol] = 0; b[param::kRingVol] = 0;
+    b[param::kNoiseColor] = 64; b[param::kCutoff1] = 127; b[param::kCutoff2] = 64; b[param::kReso1] = 0;
+    b[param::kReso2] = 0; b[param::kFenv1Amt] = 0; b[param::kFenv2Amt] = 0; b[param::kFilterKf1] = 64;
+    b[param::kFilterKf2] = 64; b[param::kFilterBalance] = 64; b[param::kSatType] = 0; b[param::kFilter1Mode] = 0;
+    b[param::kFilter2Mode] = 0; b[param::kFilterRouting] = 0; b[param::kFiltEnvAttack] = 0; b[param::kFiltEnvDecay] = 46;
+    b[param::kFiltEnvSustain] = 0; b[param::kFiltEnvSlope] = 64; b[param::kFiltEnvRelease] = 127; b[param::kAmpEnvAttack] = 0;
+    b[param::kAmpEnvDecay] = 127; b[param::kAmpEnvSustain] = 127; b[param::kAmpEnvSlope] = 64; b[param::kAmpEnvRelease] = 12;
+    b[param::kLfo1Rate] = 48; b[param::kLfo1Shape] = 1; b[param::kLfo1EnvMode] = 0; b[param::kLfo1Symmetry] = 64;
+    b[param::kLfo1Keyfollow] = 0; b[param::kLfo1Trig] = 0; b[param::kLfo1Osc1] = 64; b[param::kLfo1Osc2] = 64;
+    b[param::kLfo1Pw] = 64; b[param::kLfo1Reso] = 64; b[param::kLfo1Fgain] = 64; b[param::kLfo2Rate] = 48;
+    b[param::kLfo2Shape] = 1; b[param::kLfo2EnvMode] = 0; b[param::kLfo2Symmetry] = 64; b[param::kLfo2Trig] = 0;
+    b[param::kLfo2ShapeAmt] = 64; b[param::kLfo2Fm] = 64; b[param::kLfo2Cut1] = 64; b[param::kLfo2Cut2] = 64;
+    b[param::kLfo2Pan] = 64; b[param::kPatchVolume] = 100; b[param::kTranspose] = 64; b[param::kKeyMode] = 0;
+    b[param::kUnison] = 0; b[param::kUnisonDetune] = 48; b[param::kUnisonSpread] = 127; b[param::kUnisonLfoPhase] = 64;
+    b[param::kChorusMix] = 0; b[param::kChorusRate] = 69; b[param::kChorusDepth] = 16; b[param::kChorusDelay] = 127;
+    b[param::kChorusFeedback] = 64; b[param::kChorusShape] = 1; b[param::kDelayReverbMode] = 0; b[param::kDelayReverbSend] = 0;
+    b[param::kDelayTime] = 64; b[param::kDelayFeedback] = 0; b[param::kDelayRateOrDecay] = 16; b[param::kDelayDepth] = 12;
+    b[param::kDelayShape] = 1; b[param::kDelayColor] = 64; b[param::kArpMode] = 0; b[param::kArpPattern] = 0;
+    b[param::kArpOctaves] = 0; b[param::kArpHold] = 0; b[param::kArpNoteLength] = 64; b[param::kArpSwing] = 0;
     b[param::kLfo3Rate] = 92; b[param::kLfo3Shape] = 1; b[param::kLfo3Dest] = 1; b[param::kLfo3Amount] = 0;
-    b[param::kTempo] = 57; b[param::kBendUp] = 66; b[param::kBendDown] = 62;
-
-    b[param::kFenvPol1] = 1; b[param::kFenvPol2] = 1; b[param::kCutoffLink] = 1;
-    b[param::kKfBaseNote] = 36; b[param::kPunch] = kNeutral;
-
-    b[param::kOsc3Mode] = 0; b[param::kOsc3Vol] = kNeutral; b[param::kOsc3Semi] = kNeutral; b[param::kOsc3Detune] = 40;
-
-    b[param::kEqLowFreq] = 43; b[param::kEqHighFreq] = 85; b[param::kEqLowGain] = kNeutral;
-    b[param::kEqMidGain] = kNeutral; b[param::kEqMidFreq] = 71; b[param::kEqMidQ] = 51; b[param::kEqHighGain] = kNeutral;
-
-    for (int idx : { param::kVelOsc1Shape, param::kVelOsc2Shape, param::kVelPw, param::kVelFm,
-                     param::kVelFenv1, param::kVelFenv2, param::kVelReso1, param::kVelReso2,
-                     param::kVelAmp, param::kVelPan })
+    b[param::kLfo3Fade] = 0; b[param::kArpClock] = 3; b[param::kDelayClock] = 0; b[param::kBendUp] = 66;
+    b[param::kBendDown] = 62; b[param::kFenvPol1] = 1; b[param::kFenvPol2] = 1; b[param::kCutoffLink] = 1;
+    b[param::kKfBaseNote] = 36; b[param::kFmMode] = 0; b[param::kInitPhase] = 0; b[param::kPunch] = 64;
+    b[param::kVocoderMode] = 0; b[param::kOsc3Mode] = 0; b[param::kOsc3Vol] = 64; b[param::kOsc3Semi] = 64;
+    b[param::kOsc3Detune] = 40; b[param::kEqLowFreq] = 43; b[param::kEqHighFreq] = 85; b[param::kVelOsc1Shape] = 64;
+    b[param::kVelOsc2Shape] = 64; b[param::kVelPw] = 64; b[param::kVelFm] = 64; b[param::kVelReso1] = 64;
+    b[param::kVelReso2] = 64; b[param::kVelAmp] = 64; b[param::kPhaserMode] = 6; b[param::kPhaserMix] = 0;
+    b[param::kPhaserRate] = 36; b[param::kPhaserDepth] = 112; b[param::kPhaserFreq] = 48; b[param::kPhaserFeedback] = 64;
+    b[param::kPhaserSpread] = 127; b[param::kEqMidGain] = 64; b[param::kEqMidFreq] = 71; b[param::kEqMidQ] = 51;
+    b[param::kEqLowGain] = 64; b[param::kEqHighGain] = 64; b[param::kAnalogBoostInt] = 0; b[param::kAnalogBoostTune] = 32;
+    b[param::kDistType] = 0; b[param::kDistIntensity] = 0; b[param::kVersion] = 7; b[param::kTempo] = 57;
+    p.shim = { 0, 0, 100, 64, 0, 0, 0, 57 };
+    // <<< END GENERATED Init <<<
+    // Bytes the Init patch writes with no key of their own: velocity to filter and
+    // modulation depths stay neutral.
+    for (int idx : { param::kVelFenv1, param::kVelFenv2, param::kVelPan })
         b[static_cast<std::size_t>(idx)] = kNeutral;
-
-    for (int idx : { param::kMod1Amt, param::kMod2Amt1, param::kMod2Amt2,
-                     param::kMod3Amt1, param::kMod3Amt2, param::kMod3Amt3,
-                     param::kLfo1AssignAmt, param::kLfo2AssignAmt,
+    for (int idx : { param::kMod1Amt, param::kMod2Amt1, param::kMod2Amt2, param::kMod3Amt1,
+                     param::kMod3Amt2, param::kMod3Amt3, param::kLfo1AssignAmt, param::kLfo2AssignAmt,
                      param::kMod4Amt, param::kMod5Amt, param::kMod6Amt })
         b[static_cast<std::size_t>(idx)] = kNeutral;
-
-    b[param::kPhaserMode] = 6; b[param::kPhaserMix] = 0; b[param::kPhaserRate] = 36; b[param::kPhaserDepth] = 112;
-    b[param::kPhaserFreq] = 48; b[param::kPhaserFeedback] = kNeutral; b[param::kPhaserSpread] = 127;
-
-    p.shim = { 0, 0, 100, 64, 0, 0, 0, 57 };
     p.setName("Init Saw");
     return p;
 }
@@ -147,7 +128,7 @@ MikroViusPatch getFactoryPreset(int index) noexcept
         b[param::kCutoff1] = 74; b[param::kReso1] = 20;
         b[param::kAmpEnvAttack] = 72; b[param::kAmpEnvSustain] = 112; b[param::kAmpEnvRelease] = 88;
         b[param::kChorusMix] = 48; b[param::kDelayReverbMode] = 4; b[param::kDelayReverbSend] = 84; b[param::kDelayRateOrDecay] = 96;
-        p.shim = { 82, 2, 100, 74, 48, 96, 1, 64 };
+        p.shim = { 82, 1, 100, 74, 48, 96, 1, 64 }; // layers >= 1 is the same gain
         break;
     case 7:
         p.setName("SyncBrass");

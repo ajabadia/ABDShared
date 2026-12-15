@@ -642,40 +642,40 @@
 
 /* ── theme: mc303-light ── */
 /* canonical: ABDSharedAssets/styles/themes/mc303-light.css */
-/* Roland MC-303 Groovebox -- Brushed Silver-Grey Alloy (Light Theme) */
-/* Inspired by the iconic 1996 silver metal faceplate tinting bg_neutral.webp */
+/* Roland MC-303 Groovebox -- Brushed Silver Alloy, Black Silk-Screen & Crimson LED (Light Theme) */
+/* Authentic 1996 Roland MC-303 silver faceplate with slate buttons, black LED window & red 7-seg digits */
 [data-theme="mc303-light"], body.skin-mc303-light, body.theme-mc303-light {
-  --abd-bg-tint:                  #cfd5dc;
+  --abd-bg-tint:                  #cdd1d7;
   --abd-bg-blend:                 soft-light;
 
-  --color-bg-base:                #cfd5dc;
-  --color-bg-base-rgb:            207, 213, 220;
-  --color-panel-bg:               rgba(222, 227, 233, 0.84);
-  --color-panel-surface:          rgba(238, 241, 245, 0.90);
-  --color-panel-surface-elevated: rgba(250, 251, 253, 0.96);
-  --color-bg-elev:                #fafbfd;
-  --color-border:                 #b6c0cc;
-  --color-scrim-rgb:              15, 23, 35;
-  --navbar-bg:                    rgba(216, 222, 229, 0.94);
-  --navbar-shadow:                0 1px 4px rgba(15, 23, 35, 0.14);
-  --color-panel-border:           rgba(30, 41, 59, 0.18);
-  --color-panel-border-strong:    rgba(217, 72, 15, 0.44);
-  --color-panel-border-dim:       rgba(30, 41, 59, 0.09);
-  --shadow-card:                  0 3px 12px rgba(15, 23, 35, 0.10);
-  --shadow-card-hover:            0 5px 18px rgba(15, 23, 35, 0.16);
-  --shadow-elevation-1:           0 2px 6px rgba(15, 23, 35, 0.12);
-  --shadow-elevation-2:           0 8px 24px rgba(15, 23, 35, 0.18);
-  --shadow-elevation-3:           0 16px 36px rgba(15, 23, 35, 0.24);
-  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.65);
-  --color-led-active:             #d9480f;
-  --color-led-glow:               rgba(217, 72, 15, 0.45);
+  --color-bg-base:                #cdd1d7;
+  --color-bg-base-rgb:            205, 209, 215;
+  --color-panel-bg:               rgba(216, 220, 226, 0.88);
+  --color-panel-surface:          rgba(228, 231, 236, 0.92);
+  --color-panel-surface-elevated: rgba(238, 240, 244, 0.96);
+  --color-bg-elev:                #eef0f4;
+  --color-border:                 #9ca3ae;
+  --color-scrim-rgb:              16, 18, 22;
+  --navbar-bg:                    rgba(194, 199, 207, 0.95);
+  --navbar-shadow:                0 1px 4px rgba(16, 18, 22, 0.16);
+  --color-panel-border:           rgba(20, 22, 26, 0.22);
+  --color-panel-border-strong:    rgba(20, 22, 26, 0.46);
+  --color-panel-border-dim:       rgba(20, 22, 26, 0.10);
+  --shadow-card:                  0 3px 12px rgba(16, 18, 22, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(16, 18, 22, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(16, 18, 22, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(16, 18, 22, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(16, 18, 22, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.70);
+  --color-led-active:             #e02424;
+  --color-led-glow:               rgba(224, 36, 36, 0.48);
 
-  /* Classic Roland Orange-Red Silk-Screen & LED Accent */
-  --color-accent:                 #d9480f;
-  --color-accent-rgb:             217, 72, 15;
-  --color-accent-hover:           #e8590c;
-  --color-accent-active:          #b63a0a;
-  --color-accent-dim:             rgba(217, 72, 15, 0.13);
+  /* Industrial Slate-Graphite Accent (red reserved for LEDs & 7-seg display) */
+  --color-accent:                 #3b424d;
+  --color-accent-rgb:             59, 66, 77;
+  --color-accent-hover:           #252a32;
+  --color-accent-active:          #16191e;
+  --color-accent-dim:             rgba(59, 66, 77, 0.14);
 
   --color-success:                #15803d;
   --color-success-rgb:            21, 128, 61;
@@ -686,70 +686,69 @@
   --color-info:                   #0284c7;
   --color-info-rgb:               2, 132, 199;
 
-  /* Typography (Industrial Graphite Silk-Screen on Silver Alloy) */
-  --color-text-main:              #161a20;
-  --color-text-main-rgb:          22, 26, 32;
-  --color-text-main-rgb:          22, 26, 32;
-  --color-text-muted:             #46515e;
-  --color-text-dim:               #6e7b8a;
+  /* Industrial Black Silk-Screen Typography on Brushed Silver */
+  --color-text-main:              #14161a;
+  --color-text-main-rgb:          20, 22, 26;
+  --color-text-muted:             #3d434d;
+  --color-text-dim:               #68707d;
 
-  /* Authentic MC-303 Dark Backlit LCD */
-  --color-lcd-bg:                 #1b2619;
-  --color-lcd-text:               #ff9f2e;
-  --color-lcd-border:             rgba(217, 72, 15, 0.42);
+  /* Authentic MC-303 Jet-Black 7-Segment Window & Crimson Red Digits */
+  --color-lcd-bg:                 #0a0b0d;
+  --color-lcd-text:               #ff3333;
+  --color-lcd-border:             rgba(20, 22, 26, 0.65);
 
   /* Scrollbars */
-  --color-scrollbar-thumb:        #a9b4c0;
-  --color-scrollbar-thumb-hover:  #8d9aa8;
-  --color-scrollbar-thumb-active: #d9480f;
-  --color-scrollbar-track:        #d8dde3;
+  --color-scrollbar-thumb:        #9ea5b0;
+  --color-scrollbar-thumb-hover:  #828a96;
+  --color-scrollbar-thumb-active: #3b424d;
+  --color-scrollbar-track:        #cfd3d9;
 
   /* Vector / Stick Pad */
-  --color-stick-pad-bg:           #d3dae2;
-  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #f1f4f8 0%, #c6cfd9 100%);
-  --color-stick-pad-border:       rgba(30, 41, 59, 0.22);
-  --color-stick-pad-shadow:       inset 0 2px 6px rgba(15, 23, 35, 0.18);
-  --color-stick-crosshair:        rgba(217, 72, 15, 0.30);
-  --color-stick-ring:             rgba(217, 72, 15, 0.24);
-  --color-stick-pole-text:        #46515e;
+  --color-stick-pad-bg:           #c6cbd2;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eceff3 0%, #bcc2ca 100%);
+  --color-stick-pad-border:       rgba(20, 22, 26, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(16, 18, 22, 0.18);
+  --color-stick-crosshair:        rgba(214, 34, 34, 0.30);
+  --color-stick-ring:             rgba(214, 34, 34, 0.24);
+  --color-stick-pole-text:        #3d434d;
 }
 
 /* ── theme: mc303 ── */
 /* canonical: ABDSharedAssets/styles/themes/mc303.css */
-/* Roland MC-303 Groovebox -- Graphite Titanium & Orange LED (Dark Theme) */
-/* Tints ABDShared bg_neutral.webp grain & lighting via soft-light blend */
+/* Roland MC-303 Groovebox -- Brushed Graphite Steel & Crimson LED (Dark Theme) */
+/* Authentic 1996 Groovebox hardware dark mode: cold graphite steel, slate keys, black LED window & crimson-red LEDs */
 [data-theme="mc303"], [data-theme="mc303-dark"], body.skin-mc303, body.skin-mc303-dark, body.theme-mc303 {
-  --abd-bg-tint:                  #1b1f26;
+  --abd-bg-tint:                  #16181c;
   --abd-bg-blend:                 soft-light;
 
-  --color-bg-base:                #1b1f26;
-  --color-bg-base-rgb:            27, 31, 38;
-  --color-panel-bg:               rgba(27, 31, 38, 0.86);
-  --color-panel-surface:          rgba(37, 43, 52, 0.90);
-  --color-panel-surface-elevated: rgba(48, 56, 68, 0.94);
-  --color-bg-elev:                #252b34;
-  --color-border:                 #3a4352;
+  --color-bg-base:                #16181c;
+  --color-bg-base-rgb:            22, 24, 28;
+  --color-panel-bg:               rgba(26, 29, 34, 0.88);
+  --color-panel-surface:          rgba(35, 39, 46, 0.92);
+  --color-panel-surface-elevated: rgba(46, 51, 60, 0.95);
+  --color-bg-elev:                #23272e;
+  --color-border:                 #3a404a;
   --color-scrim-rgb:              0, 0, 0;
-  --navbar-bg:                    rgba(22, 26, 32, 0.94);
-  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.48);
-  --color-panel-border:           rgba(255, 106, 26, 0.24);
-  --color-panel-border-strong:    rgba(255, 106, 26, 0.50);
+  --navbar-bg:                    rgba(18, 20, 24, 0.95);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.50);
+  --color-panel-border:           rgba(168, 176, 188, 0.22);
+  --color-panel-border-strong:    rgba(168, 176, 188, 0.45);
   --color-panel-border-dim:       rgba(255, 255, 255, 0.08);
-  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.40);
-  --shadow-card-hover:            0 6px 20px rgba(0, 0, 0, 0.55);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.42);
+  --shadow-card-hover:            0 6px 20px rgba(0, 0, 0, 0.58);
   --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.48);
-  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.62);
-  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.80);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.64);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.82);
   --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
-  --color-led-active:             #ff6a1a;
-  --color-led-glow:               rgba(255, 106, 26, 0.60);
+  --color-led-active:             #ff2e2e;
+  --color-led-glow:               rgba(255, 46, 46, 0.62);
 
-  /* Roland Groovebox Orange-Red Accent */
-  --color-accent:                 #ff6a1a;
-  --color-accent-rgb:             255, 106, 26;
-  --color-accent-hover:           #ff8442;
-  --color-accent-active:          #e05308;
-  --color-accent-dim:             rgba(255, 106, 26, 0.16);
+  /* Roland MC-303 Brushed Silver-Slate Accent (red reserved for LEDs & display) */
+  --color-accent:                 #9aa4b4;
+  --color-accent-rgb:             154, 164, 180;
+  --color-accent-hover:           #b8c2d1;
+  --color-accent-active:          #7a8494;
+  --color-accent-dim:             rgba(154, 164, 180, 0.16);
 
   --color-success:                #22c55e;
   --color-success-rgb:            34, 197, 94;
@@ -760,31 +759,31 @@
   --color-info:                   #38bdf8;
   --color-info-rgb:               56, 189, 248;
 
-  /* Typography */
-  --color-text-main:              #eef2f6;
-  --color-text-main-rgb:          238, 242, 246;
-  --color-text-muted:             #9aa6b5;
-  --color-text-dim:               #687586;
+  /* Brushed Silver Silk-Screen Typography */
+  --color-text-main:              #eceff4;
+  --color-text-main-rgb:          236, 239, 244;
+  --color-text-muted:             #9ca4b0;
+  --color-text-dim:               #6c7482;
 
-  /* Classic MC-303 Backlit LCD (Amber-Orange / Warm Green Contrast) */
-  --color-lcd-bg:                 #1c2419;
-  --color-lcd-text:               #ff9f2e;
-  --color-lcd-border:             rgba(255, 159, 46, 0.42);
+  /* Authentic MC-303 Jet-Black 7-Segment Window & Crimson Red Digits */
+  --color-lcd-bg:                 #090a0c;
+  --color-lcd-text:               #ff3838;
+  --color-lcd-border:             rgba(168, 176, 188, 0.32);
 
   /* Scrollbars */
-  --color-scrollbar-thumb:        #343d4b;
-  --color-scrollbar-thumb-hover:  #465265;
-  --color-scrollbar-thumb-active: #ff6a1a;
-  --color-scrollbar-track:        #151920;
+  --color-scrollbar-thumb:        #3a404a;
+  --color-scrollbar-thumb-hover:  #4c5462;
+  --color-scrollbar-thumb-active: #9aa4b4;
+  --color-scrollbar-track:        #121418;
 
   /* Vector / Stick Pad */
-  --color-stick-pad-bg:           #151920;
-  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #262d38 0%, #14181f 100%);
-  --color-stick-pad-border:       rgba(255, 106, 26, 0.28);
+  --color-stick-pad-bg:           #121418;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #242830 0%, #101216 100%);
+  --color-stick-pad-border:       rgba(232, 50, 50, 0.28);
   --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.72);
-  --color-stick-crosshair:        rgba(255, 106, 26, 0.30);
-  --color-stick-ring:             rgba(255, 106, 26, 0.24);
-  --color-stick-pole-text:        #9aa6b5;
+  --color-stick-crosshair:        rgba(232, 50, 50, 0.30);
+  --color-stick-ring:             rgba(232, 50, 50, 0.24);
+  --color-stick-pole-text:        #9ca4b0;
 }
 
 /* ── theme: microkorg-light ── */

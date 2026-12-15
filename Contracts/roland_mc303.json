@@ -1,14 +1,14 @@
 {
   "schemaVersion": "2.0",
   "id": "roland_mc303",
-  "aliases": ["roland-mc303", "mc303", "roland-mc-303"],
+  "aliases": ["roland-mc303", "mc303", "roland-mc-303", "mc303_synth", "abdrmc303", "abdrmc-303"],
   "displayName": "Roland MC-303 Groovebox",
   "description": "Roland MC-303 Groovebox (1996, TC6116AF, Sound Module mode) - NRPN + DT1 SysEx profile.",
   "deviceType": "AUTOMATED_NRPN",
   "category": "Groovebox / Rompler",
   "brand": "Roland",
   "brandLogo": "brands/roland-logo.svg",
-  "modelImage": "",
+  "modelImage": "models/roland-mc303.webp",
   "midiIdentification": {
     "manufacturer": "Roland",
     "manufacturerIdHex": "41",

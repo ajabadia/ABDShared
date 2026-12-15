@@ -304,6 +304,35 @@ target_link_libraries(ABDShared_EosSynth PUBLIC
 )
 
 # ==============================================================================
+# E-mu Emulator I (1981) Player Engine (clean-room DAC-76 + 4-pole LPF)
+# ==============================================================================
+add_library(ABDShared_Emulator1Synth STATIC
+    Emulator1/Emulator1SoundEngine.cpp
+    Emulator1/Emulator1SoundEngineRender.cpp
+    Emulator1/Emulator1SoundEngineParams.cpp
+    Emulator1/Emulator1BankLoader.cpp
+)
+add_library(ABDShared::Emulator1Synth ALIAS ABDShared_Emulator1Synth)
+add_library(abd_emulator1_synth ALIAS ABDShared_Emulator1Synth)
+
+target_sources(ABDShared_Emulator1Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Emulator1/Emulator1SoundEngine.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Emulator1/Emulator1BankLoader.h
+)
+target_include_directories(ABDShared_Emulator1Synth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Emulator1"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_Emulator1Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_Emulator1Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+)
+
+# ==============================================================================
 # Akai S5000/S6000 Curves (Fase 0.5: unico punto de calibracion derivada)
 # ==============================================================================
 add_library(ABDShared_AkaiS56Curves STATIC
@@ -664,6 +693,36 @@ target_link_libraries(ABDShared_TrDrumsSynth PUBLIC
 )
 
 # ==============================================================================
+# MC-303 — Roland MC-303 Groovebox Sound Module Engine (mc303_synth)
+# ==============================================================================
+add_library(ABDShared_Mc303Synth STATIC
+    Mc303/Mc303SoundEngine.cpp
+    Mc303/Mc303SoundEngineParams.cpp
+    Mc303/Mc303SoundEngineRender.cpp
+)
+add_library(ABDShared::Mc303Synth ALIAS ABDShared_Mc303Synth)
+add_library(abd_mc303_synth ALIAS ABDShared_Mc303Synth)
+
+target_sources(ABDShared_Mc303Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mc303/Mc303Types.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mc303/Mc303Voice.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mc303/Mc303SoundEngine.h
+)
+target_include_directories(ABDShared_Mc303Synth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Mc303"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_Mc303Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_Mc303Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::StructuredRompler
+    ABDShared::SynthCore
+    ABDShared::DspCore
+    ABDShared::DspEffects
+)
+
+# ==============================================================================
 # Standalone Tests
 # ==============================================================================
 option(ABDSHARED_BUILD_SYNTHENGINES_TESTS "Build SynthEngines standalone tests" OFF)
@@ -758,6 +817,13 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
     target_compile_features(ABDShared_TrDigitalEngine_Tests PRIVATE cxx_std_20)
     add_test(NAME ABDShared_TrDigitalEngine_Tests COMMAND ABDShared_TrDigitalEngine_Tests)
 
+    add_executable(ABDShared_Mc303Engine_Tests
+        Tests/Mc303SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_Mc303Engine_Tests PRIVATE ABDShared::Mc303Synth ABDShared::Testing)
+    target_compile_features(ABDShared_Mc303Engine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_Mc303Engine_Tests COMMAND ABDShared_Mc303Engine_Tests)
+
     # Benchmark manual (no registrado en ctest): arranque y memoria a 64 instancias.
     add_executable(ABDShared_TrDigitalBanks_Bench
         Tests/TrDigitalBanksBench.cpp
@@ -800,6 +866,20 @@ if(ABDSHARED_BUILD_SYNTHENGINES_TESTS)
     target_link_libraries(ABDShared_EosFidelity_Tests PRIVATE ABDShared::EosSynth)
     target_compile_features(ABDShared_EosFidelity_Tests PRIVATE cxx_std_20)
     add_test(NAME ABDShared_EosFidelity_Tests COMMAND ABDShared_EosFidelity_Tests)
+
+    add_executable(ABDShared_Emulator1Engine_Tests
+        Tests/Emulator1SoundEngineTests.cpp
+    )
+    target_link_libraries(ABDShared_Emulator1Engine_Tests PRIVATE ABDShared::Emulator1Synth)
+    target_compile_features(ABDShared_Emulator1Engine_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_Emulator1Engine_Tests COMMAND ABDShared_Emulator1Engine_Tests)
+
+    add_executable(ABDShared_Emulator1BankLoader_Tests
+        Tests/Emulator1BankLoaderTests.cpp
+    )
+    target_link_libraries(ABDShared_Emulator1BankLoader_Tests PRIVATE ABDShared::Emulator1Synth)
+    target_compile_features(ABDShared_Emulator1BankLoader_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_Emulator1BankLoader_Tests COMMAND ABDShared_Emulator1BankLoader_Tests)
 
     add_executable(ABDShared_AkaiS56Equivalence_Tests
         Tests/AkaiS56EquivalenceTests.cpp

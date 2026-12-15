@@ -117,7 +117,9 @@ describe('AbyssMind DeepMind 12 SysEx Codec & Bank Store (T4.6)', () => {
     expect(bmHost.setRawProgramData(prog.dataBase64, 'From BankManager')).toBe(true);
     expect(rawBridge.setEngineStateJson).toHaveBeenLastCalledWith(expect.stringContaining('"presetName":"From BankManager"'));
 
-    const launcher = openUniversalBankManager({ hostModel: bmHost.hostModel, hostBridge: bmHost, locale: 'es' });
+    // Sin iframeSrc el launcher abre el modal Zero-Iframe; el puente window.__synthBridge
+    // solo se instala en la ruta embebida, que se pide explicitamente.
+    const launcher = openUniversalBankManager({ hostModel: bmHost.hostModel, hostBridge: bmHost, locale: 'es', iframeSrc: 'abdbank/root.html' });
     expect(window.__synthBridge).toBe(bmHost);
     expect(launcher.iframe.src).toContain('model=behringer-deepmind12');
     launcher.close();

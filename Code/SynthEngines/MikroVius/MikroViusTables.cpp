@@ -86,8 +86,14 @@ constexpr Point kPortaTau[] = {
     {0, 0}, {10, 0}, {12, 0.0025f}, {16, 0.0070f}, {24, 0.0125f}, {32, 0.0278f}, {48, 0.0420f},
     {64, 0.0658f}, {80, 0.0957f}, {90, 0.1362f}, {100, 0.2095f}, {110, 0.3210f}, {120, 0.4760f}, {127, 0.6660f}
 };
+// Detune de unison por voz, en cents. El byte 0 NO llega a cero en las
+// referencias: con dos voces separan 2.4 cents en Osirus (medido) y 5.5 en
+// Ostirus. El reparto es +-det (ver MikroViusVoiceRenderSetup), asi que 1.2 cents
+// por voz dan los 2.4 entre las dos voces de Osirus y el stack bate a detune 0
+// como la referencia. Con 0 las dos voces salian identicas y N=2 medía lo mismo
+// que N=1. Solo cambia el punto del byte 0; los demas son los medidos.
 constexpr Point kUniDet[] = {
-    {0, 0}, {16, 0.2f}, {24, 0.98f}, {32, 1.4f}, {40, 2.36f}, {48, 3.16f}, {56, 3.95f},
+    {0, 1.2f}, {16, 0.2f}, {24, 0.98f}, {32, 1.4f}, {40, 2.36f}, {48, 3.16f}, {56, 3.95f},
     {64, 4.77f}, {72, 5.55f}, {80, 6.33f}, {88, 8.34f}, {96, 10.31f}, {104, 13.1f}, {112, 15.87f},
     {120, 20.63f}, {127, 24.7f}
 };

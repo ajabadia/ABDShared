@@ -247,6 +247,10 @@ export declare function registerImportedMikroViusBank(name: string, buffer: Arra
 export declare function clearImportedMikroViusBanks(): void;
 export * from './Emax/emaxTypes';
 export * from './Eos/eosTypes';
+export declare const EMULATOR1_FACTORY_PRESETS: readonly Record<string, any>[];
+export declare const EMULATOR1_PARAM_SPECS: readonly any[];
+export declare const EMULATOR1_TELEMETRY_KEYS: readonly string[];
+export declare function createEmulator1EnginePanel(container: HTMLElement, bridge: EnginePanelBridge, options?: EnginePanelOptions): EnginePanelInstance;
 export * from './Tb303/tb303Types';
 export * from './RolandS7xx/rolandS7xxTypes';
 export * from '../CoverPopup/coverPopup';

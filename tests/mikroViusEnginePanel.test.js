@@ -84,7 +84,8 @@ describe('MikroViusEnginePanel & Virus SysEx Integration', () => {
     const f1Spec = MIKROVIUS_PARAM_SPECS.find((s) => s.key === 'filter1_mode');
     expect(f1Spec?.max).toBe(7);
     expect(MIKROVIUS_PARAM_SPECS.some((s) => s.key === 'arp_pattern')).toBe(true);
-    expect(MIKROVIUS_BLOCK_ROWS.length).toBe(3);
+    // synth (top+bottom fusionadas en una fila compacta) + fx
+    expect(MIKROVIUS_BLOCK_ROWS.length).toBe(2);
 
     const unified = resolveUnifiedEngineControls('mikrovius_synth');
     expect(unified.length).toBe(17);

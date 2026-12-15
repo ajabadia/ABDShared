@@ -103,3 +103,7 @@
 }
 
 
+
+.drawer__body .abd-kit-controls { gap: var(--space-3) var(--space-2); }
+.drawer .abd-kit-cell { inline-size: var(--abd-kit-cell-w, 72px); }
+.drawer .abd-kit-block-shared { border-block-start: 1px dashed var(--color-panel-border-dim); }

@@ -27,10 +27,13 @@ export function createWebViewBridgeClient(options = {}) {
   };
 
   if (hostKind === 'choc' && win?.__ABD_BRIDGE__?.on) {
-    const unsub = win.__ABD_BRIDGE__.on((eventName, payload) => {
-      emitIncoming({ type: eventName, payload });
-    });
-    if (typeof unsub === 'function') unsubscribes.push(unsub);
+    // The native shim registers one listener per event name: on(name, fn). A
+    // single broadcast listener never fired, so host state and parameter changes
+    // stopped at the bridge and never reached the controls.
+    for (const eventName of ['onParamChanged', 'onParameterChanged', 'onStateRestored', 'onTelemetry']) {
+      const unsub = win.__ABD_BRIDGE__.on(eventName, (payload) => emitIncoming({ type: eventName, payload }));
+      if (typeof unsub === 'function') unsubscribes.push(unsub);
+    }
   } else if (hostKind === 'webview2' && win?.chrome?.webview?.addEventListener) {
     const fn = (ev) => emitIncoming(ev?.data ?? ev);
     win.chrome.webview.addEventListener('message', fn);

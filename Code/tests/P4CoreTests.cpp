@@ -5,6 +5,7 @@
 #include "DspEffects/DspVocoder16Band.h"
 #include "HardwareDrivers/HardwareMidiTransport.h"
 #include "HardwareDrivers/MidiLearnCore.h"
+#include "PluginWrapper/GuiParamWrite.h"
 #include "PluginWrapper/ParamGrouping.h"
 #include "PluginWrapper/PluginBridgeJson.h"
 #include "PluginWrapper/PluginEngineBase.h"
@@ -26,6 +27,7 @@
 #include "WebView2Bridge/ColdStartWatch.h"
 
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -785,6 +787,45 @@ void testP423LatencyWavGroupingSpscMigrationVocoder()
 
 } // namespace
 
+// A WebUI parameter write must reach the engine even when the host never calls
+// process(), and it must reach it exactly once while the audio thread renders.
+void testGuiParamWriteRouting()
+{
+    std::printf("[Suite 11] GUI parameter write routing...\n");
+
+    MockPluginEngine engine;
+    std::atomic<bool> processing { false };
+    std::vector<std::pair<std::uint32_t, float>> queued;
+    const auto push = [&queued](std::uint32_t index, float value) { queued.push_back({ index, value }); };
+    constexpr std::uint32_t kIndex = 0u;
+
+    // Idle engine: no process() call, so the value must land in the engine now.
+    const bool wroteNow = abd::plugin::routeGuiParamWrite(&engine, processing, kIndex, 4250.0f, push);
+    CHECK(wroteNow);
+    CHECK(queued.empty());
+    CHECK_NEAR(engine.getParamByIndex(kIndex), 4250.0f, 1e-4f);
+
+    // Audio thread inside process(): the GUI must not touch the engine.
+    processing.store(true, std::memory_order_release);
+    engine.setParamByIndex(kIndex, 1000.0f);
+    const bool wroteWhileBusy = abd::plugin::routeGuiParamWrite(&engine, processing, kIndex, 8000.0f, push);
+    CHECK(!wroteWhileBusy);
+    CHECK(queued.size() == 1u);
+    CHECK(queued.size() == 1u && queued[0].first == kIndex && std::fabs(queued[0].second - 8000.0f) < 1e-4f);
+    CHECK_NEAR(engine.getParamByIndex(kIndex), 1000.0f, 1e-4f);
+
+    // The audio thread applies the queued value once: no duplicate, no loss.
+    for (const auto& entry : queued)
+        engine.setParamByIndex(entry.first, entry.second);
+    CHECK_NEAR(engine.getParamByIndex(kIndex), 8000.0f, 1e-4f);
+    CHECK(queued.size() == 1u);
+
+    // No engine: nothing to write and nothing to queue.
+    queued.clear();
+    CHECK(!abd::plugin::routeGuiParamWrite(nullptr, processing, kIndex, 1.0f, push));
+    CHECK(queued.empty());
+}
+
 int main()
 {
     testFlatParamStore();
@@ -797,6 +838,7 @@ int main()
     testP417DspAndMidiPrimitives();
     testP418And19RandomizerPatchControllerAndVst3Contract();
     testP423LatencyWavGroupingSpscMigrationVocoder();
+    testGuiParamWriteRouting();
 
     if (gFailures != 0)
     {
@@ -804,6 +846,6 @@ int main()
         return EXIT_FAILURE;
     }
 
-    std::printf("P4CoreTests PASSED (10 suites, 0 failures)\n");
+    std::printf("P4CoreTests PASSED (11 suites, 0 failures)\n");
     return EXIT_SUCCESS;
 }

@@ -10,6 +10,7 @@ import {
   bringToFront,
   registerFloatingDialog,
 } from './dialogDragCore.js';
+import { attachDialogResize } from './dialogResizeCore.js';
 
 export const MODAL_ICON_CLOSE = '<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 const VALID_SIZES = new Set(['sm', 'md', 'lg', 'xl']);
@@ -102,6 +103,7 @@ export function createModalDialog(options = {}) {
   const detachDrag = options.draggable !== false
     ? attachDialogDrag(dialog, head, { baseZIndex: options.baseZIndex || 10020, onDragEnd: options.onDragEnd })
     : null;
+  const detachResize = options.resizable !== false ? attachDialogResize(dialog, options) : null;
 
   let unregEsc = null;
   let closingInternal = false;
@@ -170,6 +172,7 @@ export function createModalDialog(options = {}) {
       unregEsc?.(); unregEsc = null;
       detachLightDismiss?.();
       detachDrag?.();
+      detachResize?.();
       dialog.remove();
     },
   };

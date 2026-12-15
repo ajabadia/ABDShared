@@ -8,6 +8,7 @@
 import { EngineHeaderBar } from '../SynthEngines/Common/engineHeaderBar.js';
 import { EnginePresetBrowser } from '../SynthEngines/Common/enginePresetBrowser.js';
 import { normalizeHartmannCategory } from '../SynthEngines/Common/engineUserPresetsStore.js';
+import { buildBrandHtml } from '../SynthNavBar/navBarDom.js';
 import { resolveUnitContext } from './unitKitRegistry.js';
 import { UnitBindingScope, runUnitBoundary } from './unitBindingScope.js';
 import { mountKitManifestSections } from './unitKitControls.js';
@@ -78,7 +79,11 @@ export class UnitEngineShell {
     )).join('');
 
     const showHeader = this.config.showHeaderBar !== false;
-    this.el.innerHTML = `<div class="abd-kit-shell abd-engine-shell">${showHeader ? '<div data-shell="header"></div>' : ''}<div class="abd-kit-tabs-bar abd-engine-tabs-bar"><div class="abd-kit-tablist abd-engine-tablist" role="tablist" aria-label="${es ? 'Vistas del motor' : 'Engine views'}">${tabsHtml}</div><div class="abd-kit-tabs-aux" data-shell="aux"></div></div><div data-shell="strip" ${this.activeTabIndex === 0 ? 'hidden' : ''}></div>${panesHtml}</div>`;
+    const brandOpt = typeof this.config.brand === 'string' ? { title: this.config.brand } : this.config.brand;
+    const brandHtml = brandOpt && (brandOpt.title || brandOpt.subtitle || brandOpt.logoHtml)
+      ? `<div class="abd-kit-tabs-brand" data-shell="brand">${buildBrandHtml(brandOpt)}</div>`
+      : '';
+    this.el.innerHTML = `<div class="abd-kit-shell abd-engine-shell">${showHeader ? '<div data-shell="header"></div>' : ''}<div class="abd-kit-tabs-bar abd-engine-tabs-bar"><div class="abd-kit-tablist abd-engine-tablist" role="tablist" aria-label="${es ? 'Vistas del motor' : 'Engine views'}">${tabsHtml}</div><div class="abd-kit-tabs-aux" data-shell="aux"></div>${brandHtml}</div><div data-shell="strip" ${this.activeTabIndex === 0 ? 'hidden' : ''}></div>${panesHtml}</div>`;
 
     this.auxEl = this.el.querySelector('[data-shell="aux"]');
     this.stripEl = this.el.querySelector('[data-shell="strip"]');
@@ -98,6 +103,7 @@ export class UnitEngineShell {
 
     this.browserView = new EnginePresetBrowser(this.panes.get('presets'), this.bridge, {
       locale: this.locale,
+      onItemsChange: () => this.config.onBrowserChange?.(),
       onSelect: (item, srcLabel, openEditor) => {
         this.sourceLabel = srcLabel || 'Factory';
         this.activeSubBank = item?.subBank || item?.sourceLabel || '';

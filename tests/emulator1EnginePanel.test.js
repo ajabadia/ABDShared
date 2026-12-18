@@ -32,6 +32,10 @@ const EXPECTED_KEYS = [
   'pitchBendSemitones', 'vibratoRateHz', 'vibratoDepth', 'vibratoLowerEnable', 'vibratoUpperEnable',
   'naturalReleaseLower', 'naturalReleaseUpper', 'releasePedalAssign', 'releasePedalDown',
   'doublingMode', 'channelMask',
+  'filterOffsetLower', 'filterOffsetUpper',
+  'startPointLower', 'loopLengthLower', 'truncateLower',
+  'startPointUpper', 'loopLengthUpper', 'truncateUpper',
+  'soundModeLower', 'soundModeUpper', 'backwardsLower', 'backwardsUpper', 'swapHalves',
 ];
 
 const RETIRED_KEYS = [
@@ -41,9 +45,9 @@ const RETIRED_KEYS = [
 ];
 
 describe('Emulator1EnginePanel', () => {
-  it('matches the 16-parameter clean-room contract with measured=false and sin medir', () => {
-    expect(contract.totalParameters).toBe(16);
-    expect(contract.parameters).toHaveLength(16);
+  it('matches the 29-parameter clean-room contract with measured=false and sin medir', () => {
+    expect(contract.totalParameters).toBe(29);
+    expect(contract.parameters).toHaveLength(29);
     expect(contract.cleanRoom).toMatchObject({
       policy: 'behavior-only', romBytes: false, romTables: false, disassembly: false,
       measured: false, measuredHardware: false, tolerance: 'sin medir',
@@ -59,16 +63,16 @@ describe('Emulator1EnginePanel', () => {
       voiceLevelDb: 'mixLevelDb', lfoRateHz: 'vibratoRateHz', lfoPitchDepth: 'vibratoDepth',
     });
     expect(resolveCanonicalSpecId('emulator1_synth')).toBe('emu_emulator1');
-    expect(getParameterSpec('emulator1_synth').parameters).toHaveLength(16);
+    expect(getParameterSpec('emulator1_synth').parameters).toHaveLength(29);
   });
 
-  it('registers emulator1_synth metadata and 16 real performance parameters', () => {
+  it('registers emulator1_synth metadata and 29 real performance parameters', () => {
     expect(listRegisteredEnginePanels()).toContain('emulator1_synth');
     expect(getEnginePanelFactory('emulator1_synth')).toBeTypeOf('function');
     const meta = getEngineMetadata('emulator1_synth');
     expect(meta?.shortBadge).toBe('EMU1');
     expect(meta?.defaultImage).toBe('/assets/models/emu-emulator1.webp');
-    expect(EMULATOR1_PARAM_SPECS.length).toBe(16);
+    expect(EMULATOR1_PARAM_SPECS.length).toBe(29);
     expect(EMULATOR1_PARAM_SPECS.map((p) => p.key).sort()).toEqual([...EXPECTED_KEYS].sort());
     expect(EMULATOR1_PARAM_SPECS.map((p) => p.section)).toEqual(expect.arrayContaining(
       ['tune', 'vibrato', 'output', 'system', 'release'],
@@ -124,8 +128,8 @@ describe('Emulator1EnginePanel', () => {
     const panel = createEmulator1EnginePanel(host, bridge, { locale: 'en' });
     expect(host.querySelector('.emulator1-panel')).toBeTruthy();
     expect(host.textContent).toContain('E-MU EMULATOR I (1981)');
-    expect(host.querySelectorAll('.abd-kit-card')).toHaveLength(5);
-    expect(host.querySelectorAll('[data-param-id]')).toHaveLength(16);
+    expect(host.querySelectorAll('.abd-kit-card')).toHaveLength(8);
+    expect(host.querySelectorAll('[data-param-id]')).toHaveLength(29);
     for (const key of EXPECTED_KEYS) {
       expect(host.querySelector(`[data-param-id="${key}"]`), key).toBeTruthy();
     }

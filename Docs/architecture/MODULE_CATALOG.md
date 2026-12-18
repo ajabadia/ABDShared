@@ -29,6 +29,7 @@ Namespace: `abd::dsp`
 - `DspResonantFilter.h` — filtro resonante TPT de etapa, con AGC de auto-oscilación.
 - `DspTb303DiodeLadder.h` — filtro escalera de diodos TB-303 de 4 polos sobremuestreado 2x con diezmador polifásico (`Tb303DiodeLadderFilter`, cumple `IsFilterStage`).
 - `DspEmaxHChipFilter.h` — filtro dual cascada biquad `Q2.14` H-Chip compartido por Emax II y EOS, con LUT `512` `cos(theta)` @ `39.0625 kHz`, *slew* `>> 6` en dominio logarítmico propio (radio/ángulo) y ganancia DC unitaria (`EmaxHChipFilter`, cumple `IsFilterStage`).
+- `DspCem3320Vcf.h` — filtro paso-bajo OTA-C de 4 polos inspirado en CEM3320 (`abd::dsp::Cem3320Vcf`), sobremuestreo interno 2x, topología TPT/ZDF, compensación de graves `OUT4 - α·OUT2` y saturación Padé 3/3 (consumido por `ABDPro008` vía shim `Pro008Vcf3320.h`).
 
 **Contrato clave (leyendo el header):**
 
@@ -64,6 +65,8 @@ Namespace: `abd::synth`
 - `OscillatorFamily.h` — EL CONTRATO de la familia de osciladores (idioma + rasgo `IsOscillator` + `processBlock`).
 - `OscVcoMinMg.h/.cpp` + `OscVcoMinMgProfile.h` — el miembro de CIRCUITO (rampa integrada con reinicio) y su perfil medido, como datos.
 - `OscPolyBlep.h` — el miembro de FASE (acumulador de fase sobre el PolyBLEP de arriba).
+- `MultiWavePolyBlepOsc.h` — generador PolyBLEP multifunción simultáneo (Saw + Tri + Rect con PWM) y reporte de fracción de *wrap* sub-muestra para *hard-sync* (`abd::synth::multiWavePolyBlepSample`, consumido por `ABDPro008`).
+- `DualCurveAdsr.h` — envolvente ADSR analógica dual Lineal/Exponencial con soporte configurable de objetivo negativo (*under-shoot*) en Decay/Release (`abd::synth::DualCurveAdsr`, consumido por `ABDPro008`).
 - `OscHalfbandDecimator.h` — la decimación de media banda que usa el VCO al sobremuestrear (herramienta, no miembro).
 - `VoiceAllocator.h` — asignación polifónica sin dependencia de UI.
 - `ModMatrix.h` — matriz de modulación genérica sin políticas de producto.

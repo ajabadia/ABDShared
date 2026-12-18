@@ -1,0 +1,22 @@
+[
+  {
+    "id": "pro800_factory",
+    "name": "Pro-800 Factory Bank",
+    "label": "Pro-800 Factory Bank",
+    "filename": "behringer-pro800-factory.syx",
+    "count": 100,
+    "author": "Behringer Factory ROM",
+    "description": "100 factory patches from Behringer Pro-800 (.syx)",
+    "coverUrl": "/assets/models/abd-pro008.webp"
+  },
+  {
+    "id": "pro800_v144",
+    "name": "Pro-800 Presets v1.4.4",
+    "label": "Pro-800 Presets v1.4.4",
+    "filename": "pro800-presets-v144.syx",
+    "count": 100,
+    "author": "Behringer Firmware 1.4.4",
+    "description": "100 firmware v1.4.4 presets for Pro-800 (.syx)",
+    "coverUrl": "/assets/models/abd-pro008.webp"
+  }
+]

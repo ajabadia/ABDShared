@@ -92,22 +92,15 @@ export class RolandLa50FxFaceplate {
       params: (spec.knobs || []).map(([key, label, defaultValue, format]) => ({
         key, label, min: 0, max: 1, defaultValue, format, size: 'md',
       })),
-      mountVisual: (visHost, sh) => {
-        const img = document.createElement('img');
-        img.src = spec.image;
-        img.alt = spec.banner;
-        img.style.cssText = 'width:100%;max-height:110px;object-fit:contain;display:block;border-radius:var(--abd-kit-radius-sm);';
-        visHost.appendChild(img);
-        if (spec.chipToggle) {
-          const row = document.createElement('div');
-          row.className = 'abd-kit-row';
-          visHost.appendChild(row);
-          mountKitSegmented(row, sh.scope, bridge, {
-            key: 'chipMode', label: 'CHIP', variant: 'led', defaultValue: 1,
-            choices: [{ label: 'CM-32L', value: 0 }, { label: 'MT-32', value: 1 }],
-          }, { locale: sh.locale, context: sh.context, onParamInput: (k, v) => sh.scope.setParamVisual(k, v) });
-        }
-      },
+      mountVisual: spec.chipToggle ? (visHost, sh) => {
+        const row = document.createElement('div');
+        row.className = 'abd-kit-row';
+        visHost.appendChild(row);
+        mountKitSegmented(row, sh.scope, bridge, {
+          key: 'chipMode', label: 'CHIP', variant: 'led', defaultValue: 1,
+          choices: [{ label: 'CM-32L', value: 0 }, { label: 'MT-32', value: 1 }],
+        }, { locale: sh.locale, context: sh.context, onParamInput: (k, v) => sh.scope.setParamVisual(k, v) });
+      } : undefined,
     }, options);
 
     this.el = this.shell.el;

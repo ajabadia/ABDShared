@@ -1,11 +1,12 @@
 /* Roland MC-303 Groovebox -- Brushed Graphite Steel & Crimson LED (Dark Theme) */
 /* Authentic 1996 Groovebox hardware dark mode: cold graphite steel, slate keys, black LED window & crimson-red LEDs */
 [data-theme="mc303"], [data-theme="mc303-dark"], body.skin-mc303, body.skin-mc303-dark, body.theme-mc303 {
-  --abd-bg-tint:                  #16181c;
+  --abd-bg-tint:                  #2b2d30;
   --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.24) 100%);
 
-  --color-bg-base:                #16181c;
-  --color-bg-base-rgb:            22, 24, 28;
+  --color-bg-base:                #2b2d30;
+  --color-bg-base-rgb:            43, 45, 48;
   --color-panel-bg:               rgba(26, 29, 34, 0.88);
   --color-panel-surface:          rgba(35, 39, 46, 0.92);
   --color-panel-surface-elevated: rgba(46, 51, 60, 0.95);
@@ -25,6 +26,19 @@
   --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
   --color-led-active:             #ff2e2e;
   --color-led-glow:               rgba(255, 46, 46, 0.62);
+
+  /* Roland MC-303 Dark Rubberized Knobs & Tactile Controls */
+  --color-knob-rim:               #12151a;
+  --color-knob-cap-top:           #3a404c;
+  --color-knob-cap-bottom:        #191c22;
+  --color-knob-tick:              #f4f6f9;
+  --color-knob-body-top:          #2b3038;
+  --color-knob-body-bot:          #0e1014;
+  --color-knob-center-top:        #f7f6f0;
+  --color-knob-center-bot:        #dcdad0;
+  --color-knob-pointer:           #ffffff;
+  --color-on-accent:              #14161a;
+  --color-ctrl-led:               #ff2e2e;
 
   /* Roland MC-303 Brushed Silver-Slate Accent (red reserved for LEDs & display) */
   --color-accent:                 #9aa4b4;

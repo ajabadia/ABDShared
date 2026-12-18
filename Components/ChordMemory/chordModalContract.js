@@ -24,11 +24,39 @@ export const CHORD_TYPES = [
 export const createDefaultPolyMap = () =>
   CHORD_ROOT_KEYS.map((_, i) => ({ root: i, type: i % 2 === 0 ? 1 : 2 }));
 
+export const EMPTY_INTERVAL = 255;
+export const MAX_CHORD_INTERVALS = 8;
+export const createEmptyIntervals = () => Array.from({ length: MAX_CHORD_INTERVALS }, () => EMPTY_INTERVAL);
+
+export function normalizeIntervals(input) {
+  const src = Array.isArray(input) ? input : [];
+  const out = createEmptyIntervals();
+  for (let i = 0; i < out.length && i < src.length; i += 1) {
+    const n = Number(src[i]);
+    out[i] = Number.isFinite(n) && n >= 0 && n <= 127 ? Math.round(n) : EMPTY_INTERVAL;
+  }
+  return out;
+}
+
+export function intervalsForChord(typeId) {
+  const t = CHORD_TYPES.find((c) => c.id === Number(typeId)) || CHORD_TYPES[1];
+  return normalizeIntervals(t.intervals);
+}
+
+export function captureIntervalNote(notes, midiNote) {
+  const n = Math.max(0, Math.min(127, Math.round(Number(midiNote) || 0)));
+  const next = Array.from(new Set([...(Array.isArray(notes) ? notes : []), n])).sort((a, b) => a - b).slice(0, MAX_CHORD_INTERVALS);
+  const base = next.length ? next[0] : n;
+  return { notes: next, intervals: normalizeIntervals(next.map((x) => x - base)) };
+}
+
 export const DEFAULT_CHORD_STATE = {
   mode: 'chord',
   chordEnabled: false,
   chordRoot: 0,
   chordType: 1,
+  intervals: normalizeIntervals([0]),
+  learnMode: false,
   polyEnabled: false,
   selectedPolyKey: 0,
   polyMap: createDefaultPolyMap(),

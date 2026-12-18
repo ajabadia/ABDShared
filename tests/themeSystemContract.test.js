@@ -32,8 +32,8 @@ describe('Assets/styles/themes contract', () => {
     .map((f) => readFileSync(join(themesDir, f), 'utf-8'))
     .join('\n');
 
-  it('has 22 theme files (11 dark/light pairs), each strictly under 200 lines', () => {
-    expect(themeFiles.length).toBe(22);
+  it('has symmetric dark/light theme files matching THEME_FAMILIES, each strictly under 200 lines', () => {
+    expect(themeFiles.length).toBe(THEME_FAMILIES.length * 2);
     for (const file of themeFiles) {
       const lines = readFileSync(join(themesDir, file), 'utf-8').split(/\r?\n/).length;
       expect(lines, `${file} exceeds 200 lines`).toBeLessThan(200);

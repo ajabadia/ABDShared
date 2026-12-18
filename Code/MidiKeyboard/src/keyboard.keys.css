@@ -1,0 +1,133 @@
+/* ══════════════════════════════════════════════════════════════
+   WHITE KEYS — with ivory texture support (ABDEep)
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key {
+  flex: 1;
+  min-width: var(--kbd-key-min-width, 18px);
+  background: linear-gradient(to bottom,
+    var(--kbd-ivory-top, var(--kbd-white-top)) 0%,
+    var(--kbd-ivory-base, var(--kbd-white-base)) 40%,
+    var(--kbd-ivory-bottom, var(--kbd-white-bottom)) 82%,
+    var(--kbd-white-deep) 96%,
+    var(--kbd-white-edge) 100%
+  );
+  border: 1px solid var(--kbd-white-border);
+  border-top: none;
+  border-right: 1px solid var(--kbd-white-border-right);
+  cursor: pointer;
+  position: relative;
+  border-radius: 0 0 4px 4px;
+  user-select: none;
+  overflow: visible !important;
+  box-shadow:
+    -1px 0 0 var(--kbd-white-hi),
+    1px 0 0 var(--kbd-white-border-right),
+    inset 0 -3px 4px var(--kbd-white-inset),
+    inset 0 1px 1px var(--kbd-white-highlight),
+    0 5px 6px var(--kbd-shadow-35);
+  transition: transform 0.04s ease, background 0.04s ease, box-shadow 0.04s ease;
+  z-index: 10;
+  will-change: transform;
+}
+
+.kbd-white-key:last-child {
+  border-right: 1px solid var(--kbd-white-border);
+}
+
+.kbd-white-key:hover {
+  background: linear-gradient(to bottom, var(--kbd-white-hover-top) 0%, var(--kbd-white-base) 40%, var(--kbd-white-hover-bottom) 82%, var(--kbd-white-hover-edge) 100%);
+}
+
+/* Active (note pressed) — velocity-sensitive coloring from ABDEep */
+.kbd-white-key.active {
+  transform: translateY(3px);
+  /* velocity influences color: higher velocity = more blue tint */
+  background: color-mix(in srgb,
+    var(--kbd-velocity-white),
+    var(--kbd-velocity-warm) calc(var(--kbd-velocity, 0.8) * 100%)
+  );
+  box-shadow: inset 0 2px 5px var(--kbd-shadow-30);
+}
+
+/* LED glow strip on top of active white key */
+.kbd-white-key.active::before,
+.kbd-white-key.kbd-led-sweep::before,
+.kbd-white-key.kbd-led-panic::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 15;
+  animation: kbdKeyGlow 0.22s ease-out;
+}
+
+.kbd-white-key.active::before {
+  background: var(--kbd-led-color, var(--kbd-accent));
+  box-shadow: 0 0 14px 4px var(--kbd-led-color, var(--kbd-accent));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BLACK KEYS
+   ══════════════════════════════════════════════════════════════ */
+.kbd-black-key {
+  position: absolute;
+  top: 0;
+  right: -60%;
+  width: 120%;
+  height: 64%;
+  background: linear-gradient(to bottom,
+    var(--kbd-black-top) 0%,
+    var(--kbd-black-base) 38%,
+    var(--kbd-black-bottom) 85%,
+    var(--kbd-black-deep) 100%
+  );
+  border: 1px solid var(--kbd-black-border);
+  border-top: 1px solid var(--kbd-black-border-hi);
+  z-index: 30;
+  cursor: pointer;
+  border-radius: 0 0 3px 3px;
+  box-shadow:
+    -1px 0 2px var(--kbd-shadow-60),
+    1px 0 2px var(--kbd-shadow-60),
+    0 5px 7px var(--kbd-shadow-70),
+    inset 0 1px 0 var(--kbd-black-highlight),
+    inset 0 -2px 3px var(--kbd-shadow-60);
+  user-select: none;
+  transition: transform 0.04s ease, background 0.04s ease, box-shadow 0.04s ease;
+  will-change: transform;
+}
+
+.kbd-black-key:hover {
+  background: linear-gradient(to bottom, var(--kbd-black-hover-top) 0%, var(--kbd-black-hover-mid) 38%, var(--kbd-black-hover-bottom) 100%);
+}
+
+.kbd-black-key.active {
+  transform: translateY(2px);
+  background: color-mix(in srgb,
+    var(--kbd-black-active-base),
+    var(--kbd-black-active-warm) calc(var(--kbd-velocity, 0.8) * 100%)
+  );
+  border-color: var(--kbd-surface-lo);
+  box-shadow: inset 0 1px 4px var(--kbd-shadow-60);
+}
+
+/* LED glow strip on active black key */
+.kbd-black-key.active::before,
+.kbd-black-key.kbd-led-sweep::before,
+.kbd-black-key.kbd-led-panic::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 35;
+  animation: kbdKeyGlow 0.22s ease-out;
+}
+
+.kbd-black-key.active::before {
+  background: var(--kbd-led-color, var(--kbd-accent));
+  box-shadow: 0 0 12px 3px var(--kbd-led-color, var(--kbd-accent));
+}

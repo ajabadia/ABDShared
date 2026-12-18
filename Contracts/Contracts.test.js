@@ -203,7 +203,7 @@ describe('@abdsynths/contracts', () => {
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(27);
+    expect(ids).toHaveLength(28);
     expect(ids).toEqual(expect.arrayContaining([
       'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'emu_emulator1', 'roland_juno106', 'roland_tb303',
       'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303',
@@ -576,6 +576,75 @@ describe('@abdsynths/contracts', () => {
     const aliases = hardwareAliasesFor('hartmann_neuron');
     expect(aliases).toContain('hartmann_neuron');
     expect(aliases).toContain('neuron');
+  });
+
+  it('registers Behringer Pro-800 hardware profile (behringer_pro800.json) valid against schema and in catalog', () => {
+    const hw = getContract('behringer_pro800');
+    expect(hw).toBeDefined();
+    expect(hw.id).toBe('behringer_pro800');
+    expect(hw.displayName).toBe('Behringer Pro-800');
+    expect(hw.deviceType).toBe('AUTOMATED_SYSEX');
+    expect(hw.isSoftsynth).toBe(false);
+    expect(hw.brand).toBe('Behringer');
+    expect(Array.isArray(hw.aliases)).toBe(true);
+    expect(hw.aliases).toContain('pro800');
+
+    // bankManagement required fields
+    expect(hw.bankManagement.bankCapacity).toBe(400);
+    expect(hw.bankManagement.banksCount).toBe(4);
+    expect(hw.bankManagement.programsPerBank).toBe(100);
+    expect(hw.bankManagement.patchDataSize).toBe(173);
+    expect(hw.bankManagement.patchNameMaxLength).toBe(16);
+    expect(hw.bankManagement.addressingFormat).toBe('LETTER_NUMBER');
+    expect(Array.isArray(hw.bankManagement.categories)).toBe(true);
+    expect(hw.bankManagement.categories.length).toBeGreaterThan(0);
+
+    // SysEx protocol
+    expect(hw.bankManagement.sysexProtocol.encoding).toBe('7_TO_8_BIT');
+    expect(hw.bankManagement.sysexProtocol.checksumAlgorithm).toBe('NONE');
+    expect(hw.bankManagement.sysexProtocol.dumpCommandHex).toBe('78');
+    expect(hw.bankManagement.sysexProtocol.requestCommandHex).toBe('77');
+
+    // hardwareSpecs present
+    expect(hw.hardwareSpecs.manufacturer).toBe('Behringer');
+    expect(hw.hardwareSpecs.model).toContain('Pro-800');
+
+    // midiIdentification
+    expect(hw.midiIdentification.manufacturer).toBe('Behringer');
+    expect(hw.midiIdentification.manufacturerIdHex).toBe('00 20 32');
+    expect(hw.midiIdentification.sysexHeaderHex).toBe('00 20 32 00 01 24 00');
+
+    // Registered in hardwareIdentityCatalog
+    const catalogEntry = getHardwareIdentity('behringer_pro800');
+    expect(catalogEntry).not.toBeNull();
+    expect(catalogEntry.hardwareId).toBe('behringer_pro800');
+    expect(catalogEntry.displayName).toBe('Behringer Pro-800');
+    const aliases = hardwareAliasesFor('behringer_pro800');
+    expect(aliases).toContain('behringer_pro800');
+    expect(aliases).toContain('pro800');
+  });
+
+  it('registers Behringer Pro-800 parameter spec (behringer_pro800_parameter_spec.json)', async () => {
+    const { getParameterSpec, resolveCanonicalSpecId } = await import('./parameterSpecCatalog.js');
+    expect(listContracts()).toEqual(expect.arrayContaining(['behringer_pro800.json', 'behringer_pro800_parameter_spec.json']));
+    const spec = getParameterSpec('behringer_pro800');
+    expect(spec).toBeDefined();
+    expect(spec.id).toBe('behringer_pro800');
+    expect(spec.schemaVersion).toBe('2.0.0');
+    expect(spec.topology).toBe('fixed');
+    expect(spec.totalParameters).toBeGreaterThan(0);
+    expect(spec.parameters).toHaveLength(spec.totalParameters);
+    expect(new Set(spec.parameters.map((p) => p.id)).size).toBe(spec.parameters.length);
+    for (const p of spec.parameters) {
+      expect(typeof p.name).toBe('string');
+      expect(p.name.length).toBeGreaterThan(0);
+      expect(typeof p.group).toBe('string');
+      expect(p.group.length).toBeGreaterThan(0);
+      expect(p.default).toBeGreaterThanOrEqual(p.min);
+      expect(p.default).toBeLessThanOrEqual(p.max);
+    }
+    const hw = getContract('behringer_pro800.json');
+    expect(hw.bankManagement.patchDataSize).toBe(173);
   });
 
   it('registers Roland MC-303 (ABDRMC-303) 86-parameter CDD v2.0 spec, SymBipolar curves and identity', async () => {

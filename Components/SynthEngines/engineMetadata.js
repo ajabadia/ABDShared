@@ -173,4 +173,11 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/models/roland-mc303.webp',
     description: 'Emulación fiel Roland MC-303 Groovebox (TC6116AF, 28 voces, 2 parciales PCM/VA, 12 Drum Kits GS/MC y FX de sistema).',
   },
+  pro800_synth: {
+    typeId: 'pro800_synth', displayName: 'Behringer Pro-800', shortBadge: 'PRO8',
+    category: 'analog_modeling', accentToken: 'var(--color-warning)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 10h3v4H6zM11 10h7M11 14h7"/><circle cx="6" cy="17" r="0.8"/><circle cx="10" cy="17" r="0.8"/><circle cx="14" cy="17" r="0.8"/><circle cx="18" cy="17" r="0.8"/></svg>',
+    defaultImage: '/assets/models/abd-pro008.webp',
+    description: 'Sintetizador polifónico analógico de 8 voces inspirado en Behringer Pro-800 / Sequential Prophet-600 (VCO A/B, Poly-Mod y VCF CEM3320).',
+  },
 });

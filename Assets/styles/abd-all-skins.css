@@ -37,6 +37,7 @@
 @import './components/groove-arpeggiator-modal.css';
 @import './components/control-sequencer-modal.css';
 @import './components/chord-modal.css';
+@import './components/micro-tuning-modal.css';
 @import './components/fx.css';
 @import './components/fx-faceplates.css';
 @import './components/fx-picker.css';

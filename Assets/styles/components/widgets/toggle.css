@@ -2,14 +2,21 @@
 
 .abd-toggle {
     appearance: none;
-    border: 1px solid var(--color-panel-border);
-    background: var(--color-panel-surface);
-    color: var(--color-text-muted);
+    border: 1px solid var(--color-ctrl-border, var(--color-panel-border));
+    background: linear-gradient(180deg, var(--color-ctrl-bg-hover, var(--color-panel-surface-elevated)) 0%, var(--color-ctrl-bg, var(--color-panel-surface)) 100%);
+    color: var(--color-ctrl-text, var(--color-text-muted));
     font-size: var(--text-sm, 9px);
+    font-weight: 700;
     padding: var(--space-2, 4px) var(--space-3, 8px);
     border-radius: 4px;
+    box-shadow: var(--shadow-ctrl, none);
     cursor: pointer;
     position: relative;
+}
+
+.abd-toggle:hover {
+    background: var(--color-ctrl-bg-hover, var(--color-panel-surface-elevated));
+    color: var(--color-text-main);
 }
 
 .abd-toggle::before {
@@ -19,21 +26,23 @@
     height: 8px;
     margin-right: var(--space-2, 4px);
     border-radius: 50%;
-    background: var(--abd-toggle-color, var(--color-accent));
-    opacity: 0.25;
+    background: var(--abd-toggle-color, var(--color-ctrl-led, var(--color-led-active)));
+    opacity: 0.28;
     transition: opacity var(--transition-fast, 0.15s ease),
                 box-shadow var(--transition-fast, 0.15s ease);
     vertical-align: middle;
 }
 
 .abd-toggle[aria-pressed="true"] {
-    color: var(--color-text-main);
+    background: var(--color-ctrl-bg-active, var(--color-bg-base));
+    color: var(--color-ctrl-text, var(--color-text-main));
     border-color: var(--color-panel-border-strong);
+    box-shadow: var(--shadow-ctrl-pressed, none);
 }
 
 .abd-toggle[aria-pressed="true"]::before {
     opacity: 1;
-    box-shadow: 0 0 6px 1px var(--abd-toggle-color, var(--color-accent));
+    box-shadow: 0 0 7px 1px var(--abd-toggle-color, var(--color-ctrl-led, var(--color-led-active)));
 }
 
 /* ── Toggle skin: ms2000 (token variant, extracted look of the MS2000 edits) ── */

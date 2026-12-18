@@ -3,17 +3,14 @@
  * Canonical tokenized styling for 19'' FX faceplates and detailed edit modal.
  * Strict line limit: < 200 lines, 0 hardcoded hex/rgb values.
  */
-dialog.abd-fx-modal-backdrop {
-  width: min(840px, 94vw); max-height: 88vh; font-family: var(--font-mono, monospace);
+dialog.abd-modal-dialog.abd-fx-modal-backdrop {
+  width: min(840px, 94vw); height: min(460px, 84vh); max-height: 92vh; resize: both; font-family: var(--font-mono, monospace);
+}
+dialog.abd-modal-dialog.abd-fx-modal-backdrop .abd-modal-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
 }
 dialog.abd-fx-modal-backdrop.is-dragging, dialog.abd-fx-modal-backdrop[style*="left"] { inset: auto; margin: 0; }
-dialog.abd-fx-modal-backdrop::before {
-  content: ''; position: absolute; inset: 0; background-image: var(--fx-bg-artwork, none);
-  background-size: auto 100%; background-repeat: no-repeat; background-position: left center; opacity: 0.65;
-  mask-image: linear-gradient(to right, var(--color-bg-base) 0%, var(--color-bg-base) 25%, transparent 55%);
-  -webkit-mask-image: linear-gradient(to right, var(--color-bg-base) 0%, var(--color-bg-base) 25%, transparent 55%);
-  pointer-events: none; z-index: 0;
-}
+dialog.abd-fx-modal-backdrop::before { display: none; }
 dialog.abd-fx-modal-backdrop .abd-modal-head, dialog.abd-fx-modal-backdrop .abd-modal-subbar,
 dialog.abd-fx-modal-backdrop .abd-modal-body, dialog.abd-fx-modal-backdrop .abd-modal-foot { position: relative; z-index: 1; }
 dialog.abd-fx-modal-backdrop .abd-modal-foot { padding: 0; }
@@ -35,12 +32,22 @@ dialog.abd-fx-modal-backdrop .abd-modal-foot { padding: 0; }
   border: 1px solid var(--color-border-subtle); border-radius: 4px;
 }
 .abd-fx-faceplate-body {
-  padding: 4px; display: flex; flex-direction: column; gap: 14px; background: transparent;
+  padding: 4px; display: flex; flex-direction: column; gap: 10px; background: transparent; flex: 1 1 auto; min-height: 0;
 }
 .abd-fx-chassis-shell {
-  border-radius: var(--radius-md, 6px); padding: 14px; border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md, 6px); padding: 12px 14px; border: 1px solid var(--color-border-subtle);
   background: color-mix(in srgb, var(--fx-base-color, var(--color-bg-secondary)) 25%, transparent);
-  display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; gap: 10px; position: relative; flex: 0 0 auto;
+}
+.abd-fx-chassis-shell .abd-kit-row,
+.abd-fx-chassis-shell .abd-kit-card__body,
+.abd-fx-chassis-shell .abd-kit-grid { justify-content: center; }
+.abd-fx-modal-artwork {
+  flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px 8px;
+}
+.abd-fx-modal-artwork img {
+  max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;
+  border-radius: var(--radius-sm, 4px); opacity: 0.92;
 }
 
 .abd-re201-div-btn {
@@ -68,4 +75,17 @@ dialog.abd-fx-modal-backdrop .abd-modal-foot { padding: 0; }
   background: var(--color-success); box-shadow: 0 0 6px var(--color-success);
 }
 .abd-fx-status-led.is-sleeping { background: var(--color-text-dim); box-shadow: none; }
+.abd-fx-dialog .abd-fx-slider {
+  -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-border-subtle, var(--color-panel-border)) 75%, var(--color-bg-base));
+  outline: none; cursor: pointer;
+}
+.abd-fx-dialog .abd-fx-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
+.abd-fx-dialog .abd-fx-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
 .abd-fx-status-led.is-bypassed { background: var(--color-danger); box-shadow: 0 0 6px var(--color-danger); }

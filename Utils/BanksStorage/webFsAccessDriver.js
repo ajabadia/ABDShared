@@ -64,7 +64,7 @@ export function createWebFsAccessDriver(initialHandle = null) {
     supportsNativeFs: false,
     getHandle: () => rootHandle,
     async getConfig() {
-      return { banksRootDir: rootHandle?.name || '', defaultDir: '', exists: Boolean(rootHandle) };
+      return { banksRootDir: rootHandle?.name || '', defaultDir: '', configured: Boolean(rootHandle), exists: Boolean(rootHandle) };
     },
     async pickBanksRootDir(startInHandle = null) {
       const picker = globalThis.window?.showDirectoryPicker || globalThis.showDirectoryPicker;
@@ -76,7 +76,7 @@ export function createWebFsAccessDriver(initialHandle = null) {
         if (!hint || err?.name === 'AbortError') throw err;
         rootHandle = await picker({ mode: 'readwrite' });
       }
-      return { banksRootDir: rootHandle.name, defaultDir: '', exists: true };
+      return { banksRootDir: rootHandle.name, defaultDir: '', configured: true, exists: true };
     },
     async listTree(opts = {}) {
       const root = requireRoot();

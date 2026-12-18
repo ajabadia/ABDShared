@@ -9,7 +9,8 @@
 @import '../../themes/microkorg.css';
 @import '../../themes/advanced.css';
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        :where(*) { box-sizing: border-box; }
+        :where(.bm-workspace, .bank-manager-modal, .abd-bank-modal, .bank-shell) * { box-sizing: border-box; margin: 0; padding: 0; }
 
         /* Mapa legacy -> tokens compartidos (SSOT: ABDSharedAssets/styles).
            Los temas (ms2000/microkorg/advanced) sobreescriben --color-* bajo
@@ -30,7 +31,7 @@
             --warning:        var(--color-warning);
             --error:          var(--color-danger);
         }
-        body {
+        :where(body.bm-standalone, .bm-workspace) {
             font-family: 'Space Grotesk', var(--font-sans);
             background: var(--bg-primary);
             color: var(--text-primary);

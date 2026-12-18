@@ -41,6 +41,7 @@ const DEFAULT_STATE = {
   skin: 'ms2000',
   showKnobValue: true,
   showFaderValue: true,
+  knobTicks: false,
   expandMode: 'inline',
   instanceLayout: 'switcher',
   controlMap: { ...DEFAULT_CONTROL_MAP },
@@ -65,6 +66,7 @@ export function getUnitKitDefaults() {
     skin: DEFAULT_STATE.skin,
     showKnobValue: DEFAULT_STATE.showKnobValue,
     showFaderValue: DEFAULT_STATE.showFaderValue,
+    knobTicks: DEFAULT_STATE.knobTicks,
     expandMode: DEFAULT_STATE.expandMode,
     instanceLayout: DEFAULT_STATE.instanceLayout,
     controlMap: { ...DEFAULT_STATE.controlMap },
@@ -78,6 +80,7 @@ export function configureUnitKitDefaults(partial = {}) {
   if (typeof partial.skin === 'string' && partial.skin) DEFAULT_STATE.skin = partial.skin;
   if (typeof partial.showKnobValue === 'boolean') DEFAULT_STATE.showKnobValue = partial.showKnobValue;
   if (typeof partial.showFaderValue === 'boolean') DEFAULT_STATE.showFaderValue = partial.showFaderValue;
+  if (partial.knobTicks !== undefined) DEFAULT_STATE.knobTicks = partial.knobTicks;
   if (typeof partial.expandMode === 'string' && partial.expandMode) DEFAULT_STATE.expandMode = partial.expandMode;
   if (typeof partial.instanceLayout === 'string' && partial.instanceLayout) DEFAULT_STATE.instanceLayout = partial.instanceLayout;
   if (partial.controlMap && typeof partial.controlMap === 'object') {
@@ -125,6 +128,7 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
   const skin = callOptions.skin || reg.skin || DEFAULT_STATE.skin;
   const showKnobValue = callOptions.showKnobValue ?? reg.showKnobValue ?? DEFAULT_STATE.showKnobValue;
   const showFaderValue = callOptions.showFaderValue ?? reg.showFaderValue ?? DEFAULT_STATE.showFaderValue;
+  const knobTicks = callOptions.knobTicks ?? reg.knobTicks ?? DEFAULT_STATE.knobTicks;
   const expandMode = callOptions.expandMode || reg.expandMode || DEFAULT_STATE.expandMode;
   const instanceLayout = callOptions.instanceLayout || reg.instanceLayout || DEFAULT_STATE.instanceLayout;
   const controlMap = {
@@ -153,16 +157,8 @@ export function resolveUnitContext(unitId = '', callOptions = {}) {
   };
 
   return {
-    unitId,
-    skin,
-    showKnobValue,
-    showFaderValue,
-    expandMode,
-    instanceLayout,
-    controlMap,
-    expandedControlMap,
-    knobSizes,
-    faderSizes,
+    unitId, skin, showKnobValue, showFaderValue, knobTicks, expandMode, instanceLayout,
+    controlMap, expandedControlMap, knobSizes, faderSizes,
     resolveControlKind(spec = {}, zone = 'basic') {
       if (spec.kind) return spec.kind;
       const inferredRole = spec.isSwitch

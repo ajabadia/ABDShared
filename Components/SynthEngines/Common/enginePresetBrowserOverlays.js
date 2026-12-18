@@ -130,6 +130,7 @@ export function attachBankManagerButton(hostEl, bridge, title, locale, onClose) 
   hostEl?.querySelector('[data-act="open-bank-manager"]')?.addEventListener('click', () => {
     const bm = bridge?.createBankManagerHostBridge?.();
     if (!bm) return;
+    if (typeof bm.openModal === 'function') { bm.openModal({ title, locale, onClose }); return; }
     openUniversalBankManager({ hostModel: bm.hostModel, title, hostBridge: bm, locale, onClose });
   });
 }
@@ -141,7 +142,7 @@ export function wireBrowserFileImports(el, supportsBankArchives, onBankFile, onP
     el.addEventListener('drop', async (e) => {
       e.preventDefault(); el.classList.remove('is-dragover');
       const files = Array.from(e.dataTransfer?.files || []);
-      const bankF = files.find((x) => x.name.toLowerCase().endsWith('.abdbank'));
+      const bankF = files.find((x) => /\.(abdbank|syx|jv8|d50)$/i.test(x.name));
       const preF = files.find((x) => /\.(abdpreset|json)$/i.test(x.name));
       if (bankF) await onBankFile(bankF); else if (preF) await onPresetFile(preF);
     });

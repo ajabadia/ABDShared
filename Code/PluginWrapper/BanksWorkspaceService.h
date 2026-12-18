@@ -24,6 +24,7 @@ public:
     [[nodiscard]] static std::filesystem::path getDefaultBanksRootDir();
 
     [[nodiscard]] std::filesystem::path getBanksRootDir() const;
+    [[nodiscard]] bool isWorkspaceConfigured() const;
     bool setBanksRootDir(const std::filesystem::path& newRoot);
 
     [[nodiscard]] std::optional<std::filesystem::path> resolveSafePath(std::string_view relPath) const;

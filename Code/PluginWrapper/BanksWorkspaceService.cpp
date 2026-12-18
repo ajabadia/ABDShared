@@ -1,9 +1,8 @@
 #include "BanksWorkspaceService.h"
 #include "BanksWorkspaceCodec.h"
+#include "BanksWorkspaceSeeder.h"
 
-#include <chrono>
 #include <system_error>
-#include <vector>
 
 #if defined(_WIN32)
     #ifndef WIN32_LEAN_AND_MEAN
@@ -22,12 +21,12 @@ fs::path BanksWorkspaceService::getSuiteConfigPath()
 {
     fs::path base;
 #if defined(_WIN32)
-    if (const auto appData = getEnvStr("APPDATA"); !appData.empty()) base = appData;
+    if (const auto appData = getEnvPath("APPDATA"); !appData.empty()) base = appData;
 #elif defined(__APPLE__)
-    if (const auto home = getEnvStr("HOME"); !home.empty()) base = fs::path(home) / "Library" / "Application Support";
+    if (const auto home = getEnvPath("HOME"); !home.empty()) base = home / "Library" / "Application Support";
 #else
-    if (const auto xdg = getEnvStr("XDG_CONFIG_HOME"); !xdg.empty()) base = xdg;
-    else if (const auto home = getEnvStr("HOME"); !home.empty()) base = fs::path(home) / ".config";
+    if (const auto xdg = getEnvPath("XDG_CONFIG_HOME"); !xdg.empty()) base = xdg;
+    else if (const auto home = getEnvPath("HOME"); !home.empty()) base = home / ".config";
 #endif
     if (base.empty()) base = fs::current_path();
     return base / "ABDSynths" / "suite_config.json";
@@ -37,9 +36,9 @@ fs::path BanksWorkspaceService::getDefaultBanksRootDir()
 {
     fs::path home;
 #if defined(_WIN32)
-    if (const auto up = getEnvStr("USERPROFILE"); !up.empty()) home = up;
+    if (const auto up = getEnvPath("USERPROFILE"); !up.empty()) home = up;
 #else
-    if (const auto h = getEnvStr("HOME"); !h.empty()) home = h;
+    if (const auto h = getEnvPath("HOME"); !h.empty()) home = h;
 #endif
     if (home.empty()) home = fs::current_path();
     return home / "Documents" / "ABDSynths" / "Banks";
@@ -47,8 +46,8 @@ fs::path BanksWorkspaceService::getDefaultBanksRootDir()
 
 fs::path BanksWorkspaceService::getBanksRootDir() const
 {
-    if (const auto envDir = getEnvStr("ABDSYNTHS_BANKS_DIR"); !envDir.empty())
-        return fromUtf8(envDir);
+    if (const auto envPath = getEnvPath("ABDSYNTHS_BANKS_DIR"); !envPath.empty())
+        return envPath;
 
     bool ok = false;
     const auto cfgRaw = readFileBytes(getSuiteConfigPath(), ok);
@@ -65,6 +64,7 @@ bool BanksWorkspaceService::setBanksRootDir(const fs::path& newRoot)
     if (newRoot.empty()) return false;
     std::error_code ec;
     fs::create_directories(newRoot, ec);
+    if (ec || !fs::is_directory(newRoot, ec)) return false;
     const auto cfgPath = getSuiteConfigPath();
     bool ok = false;
     const auto existing = readFileBytes(cfgPath, ok);
@@ -81,6 +81,7 @@ bool BanksWorkspaceService::setBanksRootDir(const fs::path& newRoot)
 
 std::optional<fs::path> BanksWorkspaceService::resolveSafePath(std::string_view relPath) const
 {
+    if (relPath.find('\0') != std::string_view::npos) return std::nullopt;
     const auto rel = fromUtf8(relPath);
     if (rel.is_absolute()) return std::nullopt;
     for (const auto& part : rel)
@@ -102,148 +103,42 @@ bool BanksWorkspaceService::writeBytesAtomic(const fs::path& target, std::string
     std::error_code ec;
     if (target.has_parent_path()) fs::create_directories(target.parent_path(), ec);
     if (ec) return false;
-    auto tmpPath = target;
-    tmpPath += ".tmp";
+    const auto tmpPath = makeUniqueTempPath(target);
     {
         std::ofstream ofs(tmpPath, std::ios::binary | std::ios::trunc);
         if (!ofs) return false;
         ofs.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
         ofs.flush();
-        if (!ofs.good()) return false;
+        if (!ofs.good()) { ofs.close(); fs::remove(tmpPath, ec); return false; }
     }
+#if defined(_WIN32)
+    if (MoveFileExW(tmpPath.c_str(), target.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0)
+        return true;
+    fs::remove(tmpPath, ec);
+    return false;
+#else
     fs::rename(tmpPath, target, ec);
-    if (ec)
-    {
-        fs::remove(target, ec);
-        ec.clear();
-        fs::rename(tmpPath, target, ec);
-    }
     if (ec) { fs::remove(tmpPath, ec); return false; }
     return true;
+#endif
+}
+
+bool BanksWorkspaceService::isWorkspaceConfigured() const
+{
+    return isSuiteWorkspaceConfigured();
 }
 
 std::string BanksWorkspaceService::getConfigJson() const
 {
     std::error_code ec;
-    const auto root = getBanksRootDir();
+    const bool configured = isWorkspaceConfigured();
+    const auto root = configured ? getBanksRootDir() : fs::path{};
     const auto def = getDefaultBanksRootDir();
-    const bool exists = fs::exists(root, ec);
+    const bool exists = configured && fs::exists(root, ec);
     return "{\"banksRootDir\":\"" + jsonEscape(toForwardSlashes(root))
         + "\",\"defaultDir\":\"" + jsonEscape(toForwardSlashes(def))
-        + "\",\"exists\":" + (exists ? "true" : "false") + "}";
-}
-
-std::string BanksWorkspaceService::listTreeJson(std::string_view argsJson) const
-{
-    const auto rootOpt = resolveSafePath("");
-    if (!rootOpt) return jsonError("Invalid banksRootDir");
-    const auto& canonRoot = *rootOpt;
-    const auto args = parseJson(argsJson);
-    std::vector<std::string> scopes;
-    if (const auto* arr = args.find("scopeModels"); arr && arr->isArray())
-        for (const auto& item : arr->arrVal)
-            if (item.isString() && !item.strVal.empty()) scopes.push_back(item.strVal);
-
-    std::string out = "{\"ok\":true,\"banksRootDir\":\"" + jsonEscape(toForwardSlashes(canonRoot)) + "\",\"items\":[";
-    bool first = true;
-    std::error_code ec;
-    for (fs::recursive_directory_iterator it(canonRoot, fs::directory_options::skip_permission_denied, ec), end; it != end; it.increment(ec))
-    {
-        if (ec) break;
-        const auto rel = it->path().lexically_relative(canonRoot);
-        const auto relStr = toForwardSlashes(rel);
-        if (relStr.rfind("_meta", 0) == 0) { if (it->is_directory()) it.disable_recursion_pending(); continue; }
-        if (!it->is_regular_file()) continue;
-        const auto fname = rel.filename().string();
-        if (fname == "library.json" || fname.ends_with(".webp") || fname.ends_with(".meta.json") || fname.ends_with(".tmp")) continue;
-        if (!scopes.empty())
-        {
-            const auto firstSeg = rel.begin() != rel.end() ? rel.begin()->string() : "";
-            const bool inScope = firstSeg == "_inbox" || std::find(scopes.begin(), scopes.end(), firstSeg) != scopes.end();
-            if (!inScope) continue;
-        }
-        const auto sz = it->file_size(ec);
-        const auto mtimeMs = std::chrono::duration_cast<std::chrono::milliseconds>(it->last_write_time(ec).time_since_epoch()).count();
-        const bool hasLib = fs::exists(it->path().parent_path() / "library.json", ec);
-        const bool hasSide = fs::exists(fromUtf8(toForwardSlashes(it->path()) + ".meta.json"), ec);
-        if (!first) out.push_back(',');
-        first = false;
-        out += "{\"relPath\":\"" + jsonEscape(relStr) + "\",\"name\":\"" + jsonEscape(fname)
-            + "\",\"ext\":\"" + jsonEscape(rel.extension().string())
-            + "\",\"sizeBytes\":" + std::to_string(sz) + ",\"mtimeMs\":" + std::to_string(mtimeMs)
-            + ",\"hasLibraryMeta\":" + (hasLib ? "true" : "false")
-            + ",\"hasSidecarMeta\":" + (hasSide ? "true" : "false") + "}";
-    }
-    out += "]}";
-    return out;
-}
-
-std::string BanksWorkspaceService::readFileJson(std::string_view argsJson) const
-{
-    const auto args = parseJson(argsJson);
-    const auto relPath = args.getString("relPath");
-    if (relPath.empty()) return jsonError("Missing relPath");
-    const auto target = resolveSafePath(relPath);
-    if (!target || !fs::is_regular_file(*target)) return jsonError("File not found or outside root");
-    bool ok = false;
-    const auto bytes = readFileBytes(*target, ok);
-    if (!ok) return jsonError("Read failed");
-    const auto enc = args.getString("encoding", "base64");
-    const auto encoded = (enc == "utf8") ? bytes : base64Encode(bytes);
-    return "{\"ok\":true,\"relPath\":\"" + jsonEscape(relPath) + "\",\"encoding\":\"" + jsonEscape(enc)
-        + "\",\"content\":\"" + jsonEscape(encoded) + "\"}";
-}
-
-std::string BanksWorkspaceService::writeFileAtomicJson(std::string_view argsJson) const
-{
-    const auto args = parseJson(argsJson);
-    const auto relPath = args.getString("relPath");
-    if (relPath.empty()) return jsonError("Missing relPath");
-    const auto target = resolveSafePath(relPath);
-    if (!target) return jsonError("Invalid path");
-    const auto enc = args.getString("encoding", "utf8");
-    const auto raw = args.getString("content");
-    const auto bytes = (enc == "base64") ? base64Decode(raw) : raw;
-    if (!writeBytesAtomic(*target, bytes)) return jsonError("Write failed");
-    return "{\"ok\":true,\"relPath\":\"" + jsonEscape(relPath) + "\"}";
-}
-
-std::string BanksWorkspaceService::moveItemJson(std::string_view argsJson) const
-{
-    const auto args = parseJson(argsJson);
-    const auto fromRel = args.getString("fromRelPath");
-    const auto toRel = args.getString("toRelPath");
-    const auto fromOpt = resolveSafePath(fromRel);
-    const auto toOpt = resolveSafePath(toRel);
-    if (!fromOpt || !toOpt || fromRel.empty() || toRel.empty()) return jsonError("Invalid path");
-    if (!fs::exists(*fromOpt)) return jsonError("Source not found");
-    const bool overwrite = args.getBool("overwrite", false);
-    if (fs::exists(*toOpt) && !overwrite) return jsonError("Destination exists");
-    std::error_code ec;
-    if (toOpt->has_parent_path()) fs::create_directories(toOpt->parent_path(), ec);
-    if (overwrite && fs::exists(*toOpt)) fs::remove(*toOpt, ec);
-    fs::rename(*fromOpt, *toOpt, ec);
-    if (ec) return jsonError("Move failed");
-    for (const char* suffix : { ".meta.json", ".webp" })
-    {
-        const auto sideFrom = fromUtf8(toForwardSlashes(*fromOpt) + suffix);
-        const auto sideTo = fromUtf8(toForwardSlashes(*toOpt) + suffix);
-        if (fs::exists(sideFrom, ec)) fs::rename(sideFrom, sideTo, ec);
-    }
-    return "{\"ok\":true,\"fromRelPath\":\"" + jsonEscape(fromRel) + "\",\"toRelPath\":\"" + jsonEscape(toRel) + "\"}";
-}
-
-std::string BanksWorkspaceService::deleteItemJson(std::string_view argsJson) const
-{
-    const auto args = parseJson(argsJson);
-    const auto relPath = args.getString("relPath");
-    const auto target = resolveSafePath(relPath);
-    if (!target || relPath.empty()) return jsonError("Invalid path");
-    std::error_code ec;
-    if (!fs::remove(*target, ec)) return jsonError("Delete failed");
-    for (const char* suffix : { ".meta.json", ".webp" })
-        fs::remove(fromUtf8(toForwardSlashes(*target) + suffix), ec);
-    return "{\"ok\":true,\"relPath\":\"" + jsonEscape(relPath) + "\"}";
+        + "\",\"configured\":" + (configured ? "true" : "false")
+        + ",\"exists\":" + (exists ? "true" : "false") + "}";
 }
 
 std::string BanksWorkspaceService::pickBanksRootDirJson()

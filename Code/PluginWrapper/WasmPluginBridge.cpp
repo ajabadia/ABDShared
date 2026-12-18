@@ -19,6 +19,7 @@ struct WasmEngineInstance
 {
     std::unique_ptr<abd::plugin::IPluginEngine> engine;
     std::string lastStateJson;
+    std::string lastTelemetryJson;
 };
 
 WasmEngineInstance* asInstance(void* handle) noexcept
@@ -135,6 +136,17 @@ ABD_WASM_EXPORT const char* abd_wasm_get_state_json(void* handle)
     if (inst->lastStateJson.empty())
         inst->lastStateJson = "{}";
     return inst->lastStateJson.c_str();
+}
+
+ABD_WASM_EXPORT const char* abd_wasm_get_telemetry_json(void* handle)
+{
+    auto* inst = asInstance(handle);
+    if (!inst || !inst->engine)
+        return "{}";
+    inst->lastTelemetryJson = inst->engine->getTelemetryJson();
+    if (inst->lastTelemetryJson.empty())
+        inst->lastTelemetryJson = "{}";
+    return inst->lastTelemetryJson.c_str();
 }
 
 ABD_WASM_EXPORT int abd_wasm_set_state_json(void* handle, const char* json)

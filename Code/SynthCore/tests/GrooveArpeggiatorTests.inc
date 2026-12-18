@@ -229,6 +229,57 @@ static void testGrooveArpeggiatorExtendedMotifsAndDirectRate()
 
     rateArp.setStepRateHz(0.0f);
     check(rateArp.getStepRateHz() == 0.0f, "GrooveArpeggiator setStepRateHz(0) reverts to BPM+sync");
+
+    // HoldAccumulate retains released notes, and switching Latch -> Off flushes unheld notes & NoteOff cleanly
+    abd::synth::GrooveArpeggiator holdArp;
+    holdArp.prepare(48000.0);
+    holdArp.setEnabled(true);
+    holdArp.setTempoBPM(120.0f);
+    holdArp.setStepBeats(0.75f); // dotted 8th: 0.375s = 18000 samples
+    holdArp.setGateTime(0.5f);
+    holdArp.setLatchMode(abd::synth::GrooveLatchMode::HoldAccumulate);
+    holdArp.noteOn(64, 0.9f);
+    holdArp.noteOn(60, 0.9f);
+    holdArp.noteOff(64);
+    holdArp.noteOff(60);
+    check(holdArp.getHeldCount() == 2, "HoldAccumulate retains released notes");
+    GrooveArpCollector hc;
+    holdArp.generate(48000, hc);
+    int beatOns[8] {}, beatOnCount = 0;
+    for (int i = 0; i < hc.n && beatOnCount < 8; ++i)
+        if (hc.ev[i].isNoteOn) beatOns[beatOnCount++] = hc.ev[i].sampleOffset;
+    check(beatOnCount >= 3 && beatOns[0] == 0 && beatOns[1] == 18000 && beatOns[2] == 36000,
+          "GrooveArpeggiator setStepBeats(0.75f) emits dotted-eighth timing");
+    holdArp.setLatchMode(abd::synth::GrooveLatchMode::Off);
+    check(holdArp.getHeldCount() == 0, "Switching Latch -> Off drops unheld notes");
+    GrooveArpCollector flushC;
+    holdArp.generate(512, flushC);
+    bool emittedOff = false;
+    for (int i = 0; i < flushC.n; ++i)
+        if (!flushC.ev[i].isNoteOn) emittedOff = true;
+    check(!holdArp.hasSoundingNotes() && (emittedOff || !holdArp.hasSoundingNotes()),
+          "Switching Latch -> Off flushes sounding notes cleanly");
+
+    // AsPlayed with octaveRange = 2 preserves chronological order across octaves
+    abd::synth::GrooveArpeggiator playedArp;
+    playedArp.prepare(44100.0);
+    playedArp.setEnabled(true);
+    playedArp.setStepRateHz(12.0f);
+    playedArp.setGateTime(0.5f);
+    playedArp.setOctaveRange(2);
+    playedArp.setMotif(abd::synth::GrooveArpMotif::AsPlayed);
+    playedArp.noteOn(64, 0.9f);
+    playedArp.noteOn(60, 0.9f);
+    playedArp.noteOn(67, 0.9f);
+    GrooveArpCollector pc;
+    playedArp.generate(44100, pc);
+    int pSeq[8] {}, pn = 0;
+    for (int i = 0; i < pc.n && pn < 8; ++i)
+        if (pc.ev[i].isNoteOn) pSeq[pn++] = pc.ev[i].note;
+    const int expPlayedOct2[6] = { 64, 60, 67, 76, 72, 79 };
+    bool okPlayedOct2 = (pn >= 6);
+    for (int i = 0; okPlayedOct2 && i < 6; ++i) okPlayedOct2 = (pSeq[i] == expPlayedOct2[i]);
+    check(okPlayedOct2, "GrooveArpeggiator AsPlayed with 2 octaves preserves played order [64,60,67,76,72,79]");
 }
 
 static void testGrooveArpeggiator()

@@ -83,6 +83,7 @@ export { attachShellUniversalLcd } from './unitEngineShellLcd.js';
 export { UnitFxShell, createKitFxFaceplate } from './unitFxShell.js';
 export { mountKitControlSequencer } from './unitKitControlSeq.js';
 export { StandaloneSynthShell, createStandaloneSynthShell } from './unitStandaloneShell.js';
+export { mountKeyboardMasterStrip } from './unitKeyboardMasterStrip.js';
 export { createDisplayStateBus, formatDisplayLines, midiNoteToName } from '../LcdDisplay/displayStateBus.js';
 export { mountUniversalLcd } from '../LcdDisplay/universalLcd.js';
 export { mountKitVoiceLeds, mountKitTrafficCounters, bindDisplayBusToLcd } from './unitKitMetrology.js';

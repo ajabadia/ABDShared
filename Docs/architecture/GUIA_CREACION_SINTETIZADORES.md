@@ -431,8 +431,9 @@ Every ABD synthesizer plugin fulfills up to four functional roles:
 
 ```
 ABD<SYNTH_NAME>/
-├── CMakeLists.txt                      # Main build
-├── build.bat / build.sh               # Build scripts
+├── CMakeLists.txt                      # Main build (o dry/CMakeLists.txt con PluginWrapper)
+├── build.bat / build.sh               # Master build pipeline (WebUI, tests, WASM, dry/PluginWrapper)
+├── start.bat                          # Local Vite dev server launcher (puerto dedicado + nobrowser)
 ├── package.json                       # NPM (Vitest, scripts)
 ├── vitest.config.js
 ├── README.md
@@ -1040,8 +1041,12 @@ cd ABD<NewSynth>/
 # 4. Generate all artifacts
 npm run generate
 
-# 5. Verify build
-build.bat
+# 5. Create root automation scripts
+# - build.bat: WebUI bundle + Vitest + WASM (si aplica) + dry/ build-dry (CLAP/VST3/Standalone) + C++ tests + verify_embedded_bundle.mjs (soporta nopause, SKIP_WEBUI=1, SKIP_WASM=1)
+# - start.bat: libera puerto dedicado (5320 ABDAxionikVS, 5330 ABDMCX0X, 5340 ABDMikroVius, 5350 ABDRMC303, 5360 ABDEMLTR-I), lanza Vite (--strictPort) y abre navegador salvo 'start.bat nobrowser'
+
+# 6. Verify build
+build.bat nopause
 ```
 
 **📄 Documentation required at Phase 0:**
@@ -1134,8 +1139,10 @@ git push origin main
 - [ ] `README.md` — add screenshots of the UI
 
 **🧪 Tests required at Phase 3:**
-- [ ] `registry_generator.test.js` — offsets auto-calculated, duplicates detected, types normalized
+- [ ] `registry_generator.test.js` & `cli.mjs --check` — capa de abstracción SSOT (`parameters_schema.json` → `ParameterRegistry.gen.h` + `registry.gen.js` + `MidiRouter` CC/NRPN/SysEx)
 - [ ] All UI param IDs match registry (cross-check)
+- [ ] Standalone UI checklist: `showTabBar: false`, `mountKeyboardMasterStrip` (Tune+Pan arriba, Volume LED abajo), ruedas `bender.png`, LCD bidireccional, menú `Tools` (`Scope` + `GrooveArpeggiator` + `PianoRollModal`), redimensionado HiDPI (`GetClientRect`)
+- [ ] Filtros, osciladores y envolventes genéricos promovidos a `ABDShared::{DspCore, SynthCore}` con shim local
 - [ ] Bridge IPC: `setParam` → C++ → `paramChanged` → UI roundtrip
 - [ ] ParamStore: batch sync from C++ state works correctly
 
@@ -1238,6 +1245,39 @@ git push origin main --tags
 
 ---
 
+## Appendix E: Lecciones de Integración y Reglas Críticas (2026-12)
+
+> **SSOT de workspace:** véase [`WORKSPACE_DISK_FIRST_STANDARD.md`](../WORKSPACE_DISK_FIRST_STANDARD.md).
+
+1. **Workspace Disk-First obligatorio y semilla híbrida:**
+   - Todo sinte debe bloquear el arranque con `ensureWorkspaceGate` (`ABDShared/Components/BankManager`) si `suite_config.json` no apunta a una carpeta válida.
+   - Usar `ensureModelWorkspace(modelFolder, seeds)` en nativo (`#ifdef <TARGET>_HAS_WORKSPACE_SEEDER` para no enlazar `PluginWrapper` en `build_headless` ni WASM): los bancos ligeros (`< 2 MB`) van embebidos en memoria; los pesados (`>= 2 MB`) van como adjunto en `FactoryBanks/<Modelo>/`. Si existen ambos para el mismo archivo, prevalece memoria.
+   - Usar `createWorkspacePropertiesSaver` en `UnifiedBankModal` para persistir portadas WebP (`_covers/`) y metadatos (`.meta.json`).
+2. **Thread-safety RT y RPC (`PluginAdapter` + `PluginRpc`):**
+   - **Prohibido** hacer heap o I/O de disco en `processMidiEvent()` (p. ej. `Program Change` con romplers): encolar con `std::atomic<int>` (`pendingProgramChange_`) y consumir fuera del hilo de audio, o usar preset VA sin asignaciones.
+   - Encolar `noteOn`, `noteOff`, `allNotesOff`, `pitchBend`, `modWheel` y `sustainPedal` desde WebUI vía `SpscQueue` (`uiCmdQueue_`) y drenarlos al inicio de `renderBlock()`.
+   - Proteger RPCs que mutan/leen estado complejo (`mountBankFromFile`, `loadFactoryPreset`, `setStateJson`) con `engineMutex_`, usando `std::try_to_lock` en `renderBlock()` y `processBlockBypassed()` para no bloquear jamás el hilo de audio.
+   - Usar `os.imbue(std::locale::classic())` en todo `std::ostringstream` que serialice JSON numérico (evita comas decimales en locales europeos).
+3. **UI/UX transversal y Dual-Host (`Standalone` vs `ABDMCX0X`):**
+   - **16 Pads (`MpcPadModal` / `MpcPadMatrix`):** pasar `allowedModes` según `drum_map` vs `chromatic`, usar `setPointerCapture` en pads y llamar `stopAllRolls()` en `render()`/`destroy()`.
+   - **Pestañas contextuales (`UnitEngineShell`):** ocultar pestañas no aplicables (`Tone` vs `Drum Kit`/`Kit Overview`) y filtrar pestañas ocultas en la navegación por flechas (`!b.hidden && b.offsetParent !== null`).
+   - **Ajustes Audio/MIDI:** si el sinte monta `createGlobalSettingsModal`, sobrescribir `window.__ABD_BRIDGE__.openAudioMidiSettings` y eliminar `#abd-standalone-am-btn` para evitar modales duplicados, restaurando el hook en `destroy()`.
+   - **CSS 100 % tokenizado:** cero literales `#hex` o `rgba(...)`; usar `var(--color-...)` y `color-mix(in srgb, ...)`.
+
+---
+
+## Piezas estándar de `ABDShared` — Catálogo de integración
+
+> **SSOT:** catálogo de módulos compartidos reutilizables por cualquier sintetizador de la suite (DSP, micro-tuning, reloj MIDI, FX Rack, utilidades, controles UI e historial de parches) vive en [`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md). Antes de crear un módulo nuevo, compruebe allí si ya existe uno equivalente para actualizarlo/extenderlo en lugar de duplicarlo.
+
 > **Last updated:** 2026-08-28
 > **Source projects:** ABDMS2000 v1.0.0, ABDEep v9.5, ABDCZ101 v1.0
 > **Maintainer:** ABD Synths (ajabadia)
+
+## Estándar de Menú `Herramientas > Hardware` (`SynthNavBar`)
+
+En todos los sintetizadores de la suite con soporte de hardware físico, la primera entrada del menú **Herramientas / Tools** debe ser el submenú **Hardware**, agrupando:
+
+1. **Detectar Hardware `<Modelo>`** (`scanHardware`)
+2. **MIDI Bulks** (submenú con **Enviar Bulk Dump (.syx)...** y **Recibir Bulk Dump (.syx)...**, habilitado únicamente cuando haya puerto MIDI configurado y el hardware esté detectado como conectado)
+3. **Modo Dispositivo / Device Modes** (submenú con los modos de hardware aplicables, p. ej. *Modo Módulo Sonido* / *Modo Groovebox*)

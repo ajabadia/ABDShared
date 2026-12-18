@@ -15,6 +15,8 @@ export const THEME_FAMILIES = Object.freeze([
   { family: 'virus-snow', label: 'Access Virus Snow', darkId: 'virus-snow-dark', lightId: 'virus-snow-light', legacyLightAlias: 'virus-snow' },
   { family: 'mc303', label: 'Roland MC-303', darkId: 'mc303-dark', lightId: 'mc303-light', legacyDarkAlias: 'mc303' },
   { family: 'dr5', label: 'Boss DR-5', darkId: 'dr5-dark', lightId: 'dr5-light', legacyDarkAlias: 'dr5' },
+  { family: 'emulator1', label: 'E-mu Emulator I', darkId: 'emulator1-dark', lightId: 'emulator1-light', legacyDarkAlias: 'emulator1' },
+  { family: 'pro800', label: 'Behringer Pro-800', darkId: 'pro800-dark', lightId: 'pro800-light', legacyDarkAlias: 'pro800' },
 ]);
 
 /**

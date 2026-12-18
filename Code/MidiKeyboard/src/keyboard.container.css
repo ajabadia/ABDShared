@@ -1,0 +1,102 @@
+/* ── Piano Container ── */
+#piano-keyboard {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  position: relative;
+  contain: layout style;
+}
+
+.keyboard-container {
+  transition: height 0.28s cubic-bezier(0.16, 1, 0.3, 1), padding 0.28s ease;
+  will-change: height;
+}
+
+.keyboard-container.collapsed {
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 4px 12px !important;
+}
+
+.keyboard-container.collapsed .wheels-block,
+.keyboard-container.collapsed .kbd-octave-controls {
+  display: none !important;
+}
+.kbd-octave-controls:has(.kbd-transpose-btn) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  align-content: center;
+  align-items: stretch;
+}
+.kbd-octave-controls:has(.kbd-transpose-btn) .kbd-octave-btn {
+  padding: 4px 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.kbd-octave-controls .kbd-transpose-btn {
+  grid-column: 1 / -1;
+  min-height: 30px;
+  padding: 3px 6px;
+}
+.kbd-action-controls { align-items: stretch; }
+.kbd-action-controls > button { height: 100%; white-space: nowrap; }
+.keyboard-container.collapsed .kbd-action-controls > :not(.kbd-collapse-btn):not(.kbd-panic-btn) {
+  display: none !important;
+}
+.keyboard-container.collapsed .kbd-action-controls {
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  padding: 2px 4px;
+  margin: 0 4px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.keyboard-container.collapsed .kbd-action-controls > .kbd-collapse-btn {
+  margin-top: 0;
+  width: 28px;
+}
+
+.kbd-piano-keys {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  min-width: 0;
+  background: var(--kbd-bg);
+  border-radius: 0 0 5px 5px;
+  overflow: visible;
+  position: relative;
+  border: 1px solid var(--kbd-border);
+  border-top: none;
+  box-shadow: 0 6px 12px var(--kbd-shadow-70);
+  will-change: contents;
+}
+
+/* ─── Keybed Flex Wrapper (Root fix: prevents keys from collapsing into vertical stack) ─── */
+.kbd-keys-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+/* Shadow gradient over keys for depth (from ABDEep) */
+.kbd-piano-keys::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 12px;
+  background: linear-gradient(to bottom, var(--kbd-scroll-shadow) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 100;
+}

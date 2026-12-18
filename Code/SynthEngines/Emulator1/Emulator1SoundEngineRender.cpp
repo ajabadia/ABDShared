@@ -35,7 +35,7 @@ float dbToGain(float db) noexcept
 }
 } // namespace
 
-void Emulator1SoundEngine::startVoice(int note, int zoneIdx, int half) noexcept
+void Emulator1SoundEngine::startVoice(int note, int triggerNote, int zoneIdx, int half) noexcept
 {
     if (zoneIdx < -1 || zoneIdx >= kZoneCount) return;
     const int idx = allocateVoice(half);
@@ -51,6 +51,7 @@ void Emulator1SoundEngine::startVoice(int note, int zoneIdx, int half) noexcept
     v.sustHeld = false;
     v.fadingOut = false;
     v.note = std::clamp(note, 0, 127);
+    v.triggerNote = std::clamp(triggerNote, 0, 127);
     v.zoneIndex = zoneIdx;
     v.half = half;
     v.phase = 0.0;
@@ -61,80 +62,47 @@ void Emulator1SoundEngine::startVoice(int note, int zoneIdx, int half) noexcept
 
 void Emulator1SoundEngine::noteOn(int midiNote, float, float) noexcept
 {
-    const int note = std::clamp(midiNote, 0, 127);
-    const int zIdx = findZone(note);
+    const int trigNote = std::clamp(midiNote, 0, 127);
+    int playNote = trigNote;
+    int zIdx = findZone(playNote);
     if (zIdx < 0 && hasMountedZones()) return;
-    const int half = (zIdx >= 0) ? std::clamp(zones_[static_cast<std::size_t>(zIdx)].fields.half, 0, 1) : (note >= 60 ? 1 : 0);
-    const auto& bank = banks_[static_cast<std::size_t>(half)];
+    int half = (zIdx >= 0) ? std::clamp(zones_[static_cast<std::size_t>(zIdx)].fields.half, 0, 1) : (trigNote >= 60 ? 1 : 0);
 
-    if (bank.soundType == 1)
+    if (params_.swapHalves && zIdx >= 0)
+    {
+        const int targetHalf = 1 - half;
+        const int shifted = std::clamp(half == 0 ? trigNote + 24 : trigNote - 24, 0, 127);
+        const int swapped = findZoneForHalf(shifted, targetHalf);
+        if (swapped >= 0) { zIdx = swapped; half = targetHalf; playNote = shifted; }
+    }
+
+    const int soundType = (half == 0) ? params_.soundModeLower : params_.soundModeUpper;
+    if (soundType == 1)
     {
         for (auto& v : voices_)
         {
             if (!v.active || v.half != half || !v.gateHeld) continue;
-            v.note = note;
+            v.note = playNote;
+            v.triggerNote = trigNote;
             v.zoneIndex = zIdx;
             if (v.stage == VoiceStage::Tail) { v.phase = 0.0; v.stage = VoiceStage::Attack; v.fadingOut = false; v.cutGain = 1.0f; }
-            if (params_.doublingMode && half == 0)
-            {
-                const int up = findZoneForHalf(note, 1);
-                if (up >= 0) startVoice(note, up, 1);
-            }
-            return;
+            break;
         }
     }
-    startVoice(note, zIdx, half);
+    else
+    {
+        startVoice(playNote, trigNote, zIdx, half);
+    }
+
     if (params_.doublingMode && half == 0)
     {
-        const int up = findZoneForHalf(note, 1);
-        if (up >= 0) startVoice(note, up, 1);
+        const int upperNote = std::clamp(trigNote + 24, 0, 127);
+        int up = findZoneForHalf(upperNote, 1);
+        int upNote = upperNote;
+        if (up < 0) { up = findZoneForHalf(trigNote, 1); upNote = trigNote; }
+        if (up >= 0) startVoice(upNote, trigNote, up, 1);
+        else if (!hasMountedZones()) startVoice(upperNote, trigNote, -1, 1);
     }
-}
-
-void Emulator1SoundEngine::noteOff(int midiNote) noexcept
-{
-    for (auto& v : voices_)
-    {
-        if (!v.active || v.note != midiNote || !v.gateHeld) continue;
-        v.gateHeld = false;
-        if (sustainDown_) v.sustHeld = true;
-        else releaseVoice(v);
-    }
-}
-
-void Emulator1SoundEngine::allNotesOff() noexcept
-{
-    for (auto& v : voices_)
-    {
-        v.active = false;
-        v.gateHeld = false;
-        v.sustHeld = false;
-        v.fadingOut = false;
-        v.stage = VoiceStage::Idle;
-        v.cutGain = 1.0f;
-    }
-    sustainDown_ = false;
-}
-
-void Emulator1SoundEngine::setSustainPedal(bool down) noexcept
-{
-    sustainDown_ = down;
-    if (down) return;
-    for (auto& v : voices_)
-    {
-        if (v.active && v.sustHeld)
-        {
-            v.sustHeld = false;
-            if (!v.gateHeld) releaseVoice(v);
-        }
-    }
-}
-
-int Emulator1SoundEngine::getActiveVoiceCount() const noexcept
-{
-    int count = 0;
-    for (const auto& v : voices_) if (v.active) ++count;
-    return count;
 }
 
 bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples) noexcept
@@ -142,10 +110,12 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
     if (outL == nullptr || outR == nullptr || numSamples <= 0 || getActiveVoiceCount() == 0)
         return false;
 
-    const float masterGain = dbToGain(params_.mixLevelDb);
-    const double lfoInc = static_cast<double>(params_.vibratoRateHz) / sampleRate_;
+    const float masterGain = dbToGain(std::clamp(params_.mixLevelDb + controlInputs_[0] * 12.0f, -60.0f, 0.0f));
+    const float effVibRate = std::clamp(params_.vibratoRateHz + controlInputs_[4] * 4.0f, 0.5f, 12.0f);
+    const double lfoInc = static_cast<double>(effVibRate) / sampleRate_;
     const float cutStep = static_cast<float>(1.0 / (sampleRate_ * 0.002));
-    const float vibratoDepth = std::clamp(params_.vibratoDepth, 0.0f, 1.0f);
+    const float vibratoDepth = std::clamp(params_.vibratoDepth + controlInputs_[5], 0.0f, 1.0f);
+    const float upperVibDepth = std::clamp(vibratoDepth + controlInputs_[6] * 0.5f, 0.0f, 1.0f);
     const float bendCents = params_.pitchBendSemitones * 100.0f + transport_.pitchBendSemitones * 100.0f;
     const bool routingSplit = params_.outputRouting == 1;
 
@@ -155,7 +125,7 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
         if (lfoPhase_ >= 1.0) lfoPhase_ -= 1.0;
         const float lfoTri = 4.0f * std::abs(static_cast<float>(lfoPhase_) - 0.5f) - 1.0f;
         const float modL = params_.vibratoLowerEnable ? vibratoDepth * static_cast<float>(kDepthMaxSemis) * lfoTri : 0.0f;
-        const float modU = params_.vibratoUpperEnable ? vibratoDepth * static_cast<float>(kDepthMaxSemis) * lfoTri : 0.0f;
+        const float modU = params_.vibratoUpperEnable ? upperVibDepth * static_cast<float>(kDepthMaxSemis) * lfoTri : 0.0f;
 
         float sumL = 0.0f;
         float sumR = 0.0f;
@@ -180,13 +150,14 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
             int loopEnd = kFallbackFrames;
             bool hasLoop = (zf == nullptr);
 
+            const int soundType = (v.half == 0) ? params_.soundModeLower : params_.soundModeUpper;
             if (zf != nullptr)
             {
                 if (zf->hasPitchTable)
                 {
                     const int lk = localKeyFor(*zf, v.note);
                     const auto& entry = zf->pitchTable[static_cast<std::size_t>(lk)];
-                    const int timer = (banks_[static_cast<std::size_t>(v.half)].soundType == 2)
+                    const int timer = (soundType == 2)
                         ? static_cast<int>(std::lround(0x400 - kHfvcoHz / kNominalSr))
                         : static_cast<int>(entry.timer);
                     const double period = static_cast<double>(0x400 - timer);
@@ -195,7 +166,7 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
                 }
                 else
                 {
-                    if (banks_[static_cast<std::size_t>(v.half)].soundType == 2)
+                    if (soundType == 2)
                     {
                         speedRatio = 1.0;
                     }
@@ -211,8 +182,21 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
                 loopEnd = std::max(loopStart + 1, zf->loopEnd);
                 endFrame = (zf->endFrame > loopEnd) ? zf->endFrame : std::max(loopEnd + 1, zf->loopStart + 1);
                 if (zf->hasPitchTable == false && zf->endFrame > 0) endFrame = zf->endFrame;
+                const float startOff = (v.half == 0) ? params_.startPointLower : params_.startPointUpper;
+                const float loopScale = (v.half == 0) ? params_.loopLengthLower : params_.loopLengthUpper;
+                const float truncScale = (v.half == 0) ? params_.truncateLower : params_.truncateUpper;
+                endFrame = std::max(4, static_cast<int>(std::lround(static_cast<float>(endFrame) * truncScale)));
+                if (startOff >= 0.98f) hasLoop = false;
+                else if (hasLoop && (startOff > 0.0f || loopScale < 0.999f || truncScale < 0.999f))
+                {
+                    const int span = std::max(1, endFrame - loopStart);
+                    loopStart = std::min(endFrame - 4, loopStart + static_cast<int>(std::lround(startOff * static_cast<float>(span) * 0.5f)));
+                    const int origLen = std::max(4, loopEnd - std::max(0, zf->loopStart));
+                    loopEnd = std::clamp(loopStart + static_cast<int>(std::lround(static_cast<float>(origLen) * loopScale)), loopStart + 4, endFrame);
+                    if (loopEnd - loopStart < 4) hasLoop = false;
+                }
             }
-            ctl = std::clamp(ctl, 0, 7);
+            ctl = std::clamp(ctl + (v.half == 0 ? params_.filterOffsetLower : params_.filterOffsetUpper), 0, 7);
 
             const float tuneCents = (v.half == 0) ? params_.tuneLowerCents : params_.tuneUpperCents;
             const float controlTune = (v.half == 0 ? controlInputs_[1] : controlInputs_[2]) * 100.0f;
@@ -221,7 +205,9 @@ bool Emulator1SoundEngine::renderBlock(float* outL, float* outR, int numSamples)
             const double speedMul = std::exp2(static_cast<double>(totalCents) / 1200.0);
             const double phaseInc = speedRatio * (kNominalSr / sampleRate_) * speedMul;
 
-            const float raw = readSample(v, v.phase);
+            const bool rev = (v.half == 0) ? params_.backwardsLower : params_.backwardsUpper;
+            const double readPos = rev ? std::max(0.0, static_cast<double>(endFrame - 1) - v.phase) : v.phase;
+            const float raw = readSample(v, readPos);
             const float dac = quantizeDac76(raw);
             const float fc = kFilterOpenHz * std::pow(kFilterClosedHz / kFilterOpenHz, static_cast<float>(ctl) / 7.0f);
             lastCutoffHz_ = fc;

@@ -58,6 +58,25 @@
      superficie clara (mismo rol que modulationRing en el tema nativo). */
   --color-mod-ring:      #6b21a8;
 
+  /* Hardware Controls (3D Dark Knobs preserved in light mode, tactile buttons & slots) */
+  --color-knob-rim:            #161b24;
+  --color-knob-rim-stroke:     rgba(15, 23, 42, 0.42);
+  --color-knob-cap-top:        #3e4756;
+  --color-knob-cap-bottom:     #1b2029;
+  --color-knob-cap-stroke:     rgba(255, 255, 255, 0.26);
+  --color-knob-tick:           #ffffff;
+  --color-knob-dot:            #748296;
+  --shadow-knob:               0 3px 7px rgba(15, 23, 42, 0.34), 0 1px 2px rgba(15, 23, 42, 0.46), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  --color-ctrl-bg:             #eef2f7;
+  --color-ctrl-bg-hover:       #e2e8f0;
+  --color-ctrl-bg-active:      #cbd5e1;
+  --color-ctrl-text:           #1e293b;
+  --color-ctrl-border:         rgba(15, 23, 42, 0.22);
+  --color-ctrl-led:            var(--color-led-active);
+  --color-slider-slot:         #181e28;
+  --shadow-ctrl:               0 1px 3px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --shadow-ctrl-pressed:       inset 0 2px 4px rgba(15, 23, 42, 0.26);
+
   /* 4. Texto (3 niveles de enfasis) */
   --color-text-main:   #14202b;
   --color-text-main-rgb: 20, 32, 43;

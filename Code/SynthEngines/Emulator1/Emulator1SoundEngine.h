@@ -128,6 +128,7 @@ private:
         bool sustHeld { false };
         bool fadingOut { false };
         int note { 60 };
+        int triggerNote { 60 };
         int zoneIndex { -1 };
         int half { 0 };
         double phase { 0.0 };
@@ -155,12 +156,25 @@ private:
         bool releasePedalDown { false };
         bool doublingMode { false };
         int channelMask { 0xFF };
+        int filterOffsetLower { 0 };
+        int filterOffsetUpper { 0 };
+        float startPointLower { 0.0f };
+        float loopLengthLower { 1.0f };
+        float truncateLower { 1.0f };
+        float startPointUpper { 0.0f };
+        float loopLengthUpper { 1.0f };
+        float truncateUpper { 1.0f };
+        int soundModeLower { 0 };
+        int soundModeUpper { 0 };
+        bool backwardsLower { false };
+        bool backwardsUpper { false };
+        bool swapHalves { false };
     };
 
     [[nodiscard]] int findZone(int note) const noexcept;
     [[nodiscard]] int findZoneForHalf(int note, int half) const noexcept;
     [[nodiscard]] int allocateVoice(int half) noexcept;
-    void startVoice(int note, int zoneIdx, int half) noexcept;
+    void startVoice(int note, int triggerNote, int zoneIdx, int half) noexcept;
     void releaseVoice(Voice& v) noexcept;
     [[nodiscard]] bool effectiveNatural(int half) const noexcept;
     [[nodiscard]] bool zoneHasLoop(const ZoneFields& z) const noexcept;

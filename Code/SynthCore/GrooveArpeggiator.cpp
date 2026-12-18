@@ -62,6 +62,15 @@ void GrooveArpeggiator::setTempoBPM(float bpm) noexcept
 void GrooveArpeggiator::setSyncResolution(int idx0to15) noexcept
 {
     syncResolutionIdx_ = std::clamp(idx0to15, 0, 15);
+    stepBeats_ = 0.0f;
+    directStepRateHz_ = 0.0f;
+    updateTiming();
+}
+
+void GrooveArpeggiator::setStepBeats(float beatsPerStep) noexcept
+{
+    stepBeats_ = (beatsPerStep > 0.0f) ? std::clamp(beatsPerStep, 0.01f, 32.0f) : 0.0f;
+    directStepRateHz_ = 0.0f;
     updateTiming();
 }
 
@@ -86,101 +95,6 @@ void GrooveArpeggiator::setStrumMs(float strumMs0to40) noexcept
     strumMs_ = std::clamp(strumMs0to40, 0.0f, 40.0f);
 }
 
-void GrooveArpeggiator::setLatchMode(GrooveLatchMode mode) noexcept
-{
-    if (latchMode_ != GrooveLatchMode::Off && mode == GrooveLatchMode::Off)
-    {
-        latchMode_ = mode;
-        physicallyHeldCount_ = 0;
-        heldCount_ = 0;
-        playCount_ = 0;
-        poolCount_ = 0;
-        reset();
-        return;
-    }
-    latchMode_ = mode;
-}
-
-namespace
-{
-void upsertNote(GrooveArpeggiator::HeldNote* arr, int& count, int cap, int note, float vel) noexcept
-{
-    for (int i = 0; i < count; ++i)
-    {
-        if (arr[i].note == note)
-        {
-            arr[i].velocity = vel;
-            return;
-        }
-    }
-    if (count < cap)
-        arr[count++] = { note, vel };
-}
-
-void removeNote(GrooveArpeggiator::HeldNote* arr, int& count, int note) noexcept
-{
-    for (int i = 0; i < count; ++i)
-    {
-        if (arr[i].note == note)
-        {
-            arr[i] = arr[--count];
-            return;
-        }
-    }
-}
-} // namespace
-
-void GrooveArpeggiator::noteOn(int midiNote, float velocity) noexcept
-{
-    ++physicallyHeldCount_;
-    if (latchMode_ == GrooveLatchMode::LatchReArm && physicallyHeldCount_ == 1)
-    {
-        heldCount_ = 0;
-        playCount_ = 0;
-        poolCount_ = 0;
-    }
-
-    upsertNote(held_, heldCount_, kMaxHeld, midiNote, velocity);
-    upsertNote(playOrder_, playCount_, kMaxHeld, midiNote, velocity);
-
-    if (keySync_ || heldCount_ == 1)
-    {
-        samplesToNextStep_ = 0.0;
-        poolCursor_ = 0;
-        motifStep_ = 0;
-        pingPongForward_ = true;
-        currentPatternStep_ = 0;
-    }
-    rebuildPool();
-}
-
-void GrooveArpeggiator::noteOff(int midiNote) noexcept
-{
-    if (physicallyHeldCount_ > 0)
-        --physicallyHeldCount_;
-
-    if (latchMode_ == GrooveLatchMode::Off)
-    {
-        removeNote(held_, heldCount_, midiNote);
-        removeNote(playOrder_, playCount_, midiNote);
-        rebuildPool();
-    }
-}
-
-void GrooveArpeggiator::allNotesOff() noexcept
-{
-    physicallyHeldCount_ = 0;
-    heldCount_ = 0;
-    playCount_ = 0;
-    poolCount_ = 0;
-    samplesToNextStep_ = 0.0;
-    totalStepsExecuted_ = 0;
-    currentPatternStep_ = 0;
-    motifStep_ = 0;
-    poolCursor_ = 0;
-    pingPongForward_ = true;
-}
-
 void GrooveArpeggiator::updateTiming() noexcept
 {
     if (directStepRateHz_ > 0.0f)
@@ -189,6 +103,11 @@ void GrooveArpeggiator::updateTiming() noexcept
         return;
     }
     const double secondsPerBeat = 60.0 / static_cast<double>(bpm_);
+    if (stepBeats_ > 0.0f)
+    {
+        samplesPerStep_ = secondsPerBeat * static_cast<double>(stepBeats_) * sampleRate_;
+        return;
+    }
     const double stepsPerBeat = static_cast<double>(kResolutionStepsPerBeat[syncResolutionIdx_]);
     samplesPerStep_ = (secondsPerBeat / stepsPerBeat) * sampleRate_;
 }
@@ -240,7 +159,7 @@ void GrooveArpeggiator::computeNextStep(int /*blockSamplePos*/, StepEmission& ou
     const int count = selectStepNotes(rawNotes, kMaxNotesPerStep);
     out.noteCount = 0;
     for (int i = 0; i < count; ++i)
-        out.notes[out.noteCount++] = std::clamp(rawNotes[i] + static_cast<int>(stepCfg.transposeSt), 0, 127);
+        out.notes[out.noteCount++] = std::clamp(rawNotes[i] + static_cast<int>(stepCfg.transposeSt) + transposeSemitones_, 0, 127);
 
     const float baseVel = held_[0].velocity > 0.0f ? held_[0].velocity : 0.8f;
     const float accentMul = 1.0f + accentAmount_ * (stepCfg.velocityScale - 1.0f);

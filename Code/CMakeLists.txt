@@ -59,6 +59,7 @@ target_include_directories(ABDShared_DspCore INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_sources(ABDShared_DspCore INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/DspCem3320Vcf.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/LatencyCompensator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/MinimalWavCodec.h
 )
@@ -98,6 +99,7 @@ add_library(ABDShared_SynthCore STATIC
     SynthCore/OscVcoMinMgRender.cpp
     SynthCore/Arpeggiator.cpp
     SynthCore/GrooveArpeggiator.cpp
+    SynthCore/GrooveArpeggiatorInput.cpp
     SynthCore/GrooveArpeggiatorPatterns.cpp
     SynthCore/ControlSequencer.cpp
     SynthCore/ModSequencer.cpp
@@ -436,6 +438,8 @@ if(ABDSHARED_BUILD_BANKS_WORKSPACE_TESTS OR ABDSHARED_BUILD_P4CORE_TESTS)
     add_executable(ABDShared_BanksWorkspace_Tests
         tests/BanksWorkspaceServiceTests.cpp
         PluginWrapper/BanksWorkspaceService.cpp
+        PluginWrapper/BanksWorkspaceServiceFs.cpp
+        PluginWrapper/BanksWorkspaceSeeder.cpp
     )
     target_include_directories(ABDShared_BanksWorkspace_Tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}

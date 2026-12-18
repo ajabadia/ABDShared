@@ -1,0 +1,161 @@
+/* ══════════════════════════════════════════════════════════════
+   ACCESSIBILITY
+   Screen reader support, focus indicators, keyboard navigation
+   ══════════════════════════════════════════════════════════════ */
+
+/* Screen reader only — offscreen but announced by screen readers */
+.kbd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Focus indicator for keyboard-navigable keys */
+.kbd-white-key:focus-visible,
+.kbd-black-key:focus-visible {
+  outline: 3px solid var(--kbd-led-color, var(--kbd-accent));
+  outline-offset: 2px;
+  z-index: 50;
+}
+
+/* Focus indicator for buttons (panic, sustain, octave) */
+.kbd-panic-btn:focus-visible,
+.kbd-sustain-btn:focus-visible,
+.kbd-octave-btn:focus-visible {
+  outline: 3px solid var(--kbd-led-color, var(--kbd-accent));
+  outline-offset: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COLLAPSE / EXPAND BUTTON
+   Chevron button to collapse keyboard downward
+   ══════════════════════════════════════════════════════════════ */
+.kbd-collapse-btn {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  min-height: 80px;
+  margin: 0 0 0 2px;
+  background: linear-gradient(to bottom, var(--color-kbd-cap-top) 0%, var(--color-kbd-cap-bot) 100%);
+  border: 1px solid var(--kbd-border);
+  border-radius: 0 0 5px 5px;
+  border-top: none;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: inset 0 2px 4px var(--kbd-shadow-60), 0 2px 4px var(--kbd-shadow-40);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kbd-collapse-btn:hover {
+  background: linear-gradient(to bottom, var(--kbd-collapse-hi) 0%, var(--kbd-collapse-mid) 100%);
+  border-color: var(--kbd-collapse-border-hi);
+}
+
+.kbd-collapse-btn:active {
+  background: linear-gradient(to bottom, var(--kbd-surface) 0%, var(--kbd-collapse-lo) 100%);
+  box-shadow: inset 0 2px 6px var(--kbd-shadow-60);
+}
+
+.kbd-collapse-chevron {
+  font-size: 14px;
+  color: var(--kbd-chevron);
+  line-height: 1;
+  transition: color 0.15s ease, transform 0.25s ease;
+}
+
+.kbd-collapse-btn:hover .kbd-collapse-chevron {
+  color: var(--kbd-accent);
+}
+
+/* Collapsed state: hide keys, show thin bar */
+.kbd-piano-keys.kbd-collapsed .kbd-white-key,
+.kbd-piano-keys.kbd-collapsed .kbd-black-key {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  overflow: hidden !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: height 0.3s ease, opacity 0.2s ease, min-height 0.3s ease;
+}
+
+.kbd-piano-keys.kbd-collapsed {
+  position: relative;
+  height: 28px !important;
+  min-height: 28px !important;
+  overflow: hidden !important;
+  transition: height 0.3s ease;
+  will-change: height;
+}
+
+.kbd-piano-keys.kbd-collapsed::before {
+  content: 'MIDI KEYBOARD';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--color-text-muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+@keyframes kbd-chevron-pulse {
+  0%, 100% {
+    background-color: var(--kbd-pulse-soft);
+    box-shadow: 0 0 0 0 var(--kbd-pulse-ring);
+  }
+  50% {
+    background-color: var(--kbd-pulse-mid);
+    box-shadow: 0 0 8px 1px var(--kbd-pulse-ring-hi);
+  }
+}
+
+.kbd-piano-keys.kbd-collapsed .kbd-collapse-btn,
+.kbd-collapsed .kbd-collapse-btn {
+  animation: kbd-chevron-pulse 2.2s ease-in-out infinite;
+}
+
+.kbd-piano-keys.kbd-collapsed::after {
+  display: none;
+}
+
+
+
+/* Expanded state: animate keys back */
+.kbd-piano-keys:not(.kbd-collapsed) .kbd-white-key,
+.kbd-piano-keys:not(.kbd-collapsed) .kbd-black-key {
+  transition: height 0.3s ease, opacity 0.2s ease 0.1s;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .kbd-white-key,
+  .kbd-black-key,
+  .kbd-panic-led,
+  .kbd-sustain-led,
+  .kbd-octave-led {
+    transition: none !important;
+  }
+  .kbd-white-key.active::before,
+  .kbd-black-key.active::before,
+  .kbd-white-key.kbd-led-sweep::before,
+  .kbd-black-key.kbd-led-sweep::before,
+  .kbd-white-key.kbd-led-panic::before,
+  .kbd-black-key.kbd-led-panic::before {
+    animation: none !important;
+  }
+}

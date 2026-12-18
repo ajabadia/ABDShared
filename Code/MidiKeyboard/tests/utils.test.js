@@ -382,25 +382,25 @@ describe('applyIvoryTexture', () => {
   it('sets --kbd-ivory-base CSS variable', () => {
     const key = createMockKey();
     applyIvoryTexture(key, 60);
-    expect(key._styles['--kbd-ivory-base']).toMatch(/^hsl\(\d+, \d+%, \d+%\)$/);
+    expect(key._styles['--kbd-ivory-base']).toMatch(/^color-mix\(in srgb, var\(--color-led-core\) \d+%, var\(--color-kbd-led-amber\)\)$/);
   });
 
   it('sets --kbd-ivory-top CSS variable (lighter)', () => {
     const key = createMockKey();
     applyIvoryTexture(key, 60);
-    expect(key._styles['--kbd-ivory-top']).toMatch(/^hsl\(/);
+    expect(key._styles['--kbd-ivory-top']).toContain('color-mix(in srgb, var(--color-led-core)');
   });
 
   it('sets --kbd-ivory-bottom CSS variable (darker)', () => {
     const key = createMockKey();
     applyIvoryTexture(key, 60);
-    expect(key._styles['--kbd-ivory-bottom']).toMatch(/^hsl\(/);
+    expect(key._styles['--kbd-ivory-bottom']).toContain('color-mix(in srgb, var(--color-led-core)');
   });
 
   it('sets --kbd-dirt-color with opacity', () => {
     const key = createMockKey();
     applyIvoryTexture(key, 60);
-    expect(key._styles['--kbd-dirt-color']).toMatch(/^rgba\(105, 90, 75, [\d.]+\)$/);
+    expect(key._styles['--kbd-dirt-color']).toMatch(/^color-mix\(in srgb, var\(--color-metal-mid\) \d+%, transparent\)$/);
   });
 
   it('sets --kbd-dirt-start percentage', () => {

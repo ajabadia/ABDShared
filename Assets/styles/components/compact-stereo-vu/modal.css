@@ -2,6 +2,9 @@
 dialog.abd-compact-vu-dialog {
   width: min(290px, 92vw);
 }
+dialog.abd-compact-vu-dialog.is-analog {
+  width: min(440px, 94vw);
+}
 dialog.abd-compact-vu-dialog.is-dragging,
 dialog.abd-compact-vu-dialog[style*="left"] {
   inset: auto;
@@ -52,8 +55,44 @@ dialog.abd-compact-vu-dialog[style*="left"] {
   display: flex;
   justify-content: center;
   padding: 8px 12px;
-  background: var(--color-panel-surface);
-  border: 1px solid var(--color-panel-border-dim);
+  background: transparent;
+  border: none;
   border-radius: var(--radius-sm, 4px);
   min-height: 180px;
+}
+.abd-compact-vu-meter-host[hidden] {
+  display: none;
+}
+
+.abd-compact-vu-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border-dim);
+}
+
+.abd-compact-vu-switch-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-dim);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 10px;
+  border-radius: var(--radius-xs, 2px);
+  cursor: pointer;
+}
+
+.abd-compact-vu-switch-btn:hover {
+  color: var(--color-text-main);
+}
+
+.abd-compact-vu-switch-btn.is-active {
+  background: var(--color-accent);
+  color: var(--color-panel-bg);
 }

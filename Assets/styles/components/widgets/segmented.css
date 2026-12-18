@@ -42,9 +42,10 @@
     padding: 5px 8px;
     font: inherit;
     font-size: var(--text-sm, 9px);
-    color: var(--color-text-muted);
-    background: var(--color-panel-surface);
-    border: 1px solid var(--color-panel-border);
+    font-weight: 700;
+    color: var(--color-ctrl-text, var(--color-text-muted));
+    background: linear-gradient(180deg, var(--color-ctrl-bg-hover, var(--color-panel-surface-elevated)) 0%, var(--color-ctrl-bg, var(--color-panel-surface)) 100%);
+    border: 1px solid var(--color-ctrl-border, var(--color-panel-border));
     margin-left: -1px;
     cursor: pointer;
     text-transform: uppercase;
@@ -70,9 +71,10 @@
 }
 
 .abd-segmented__segment.is-active {
-    color: var(--color-panel);
+    color: var(--color-on-accent, var(--color-text-main));
     background: var(--color-accent);
     border-color: var(--color-accent);
+    box-shadow: var(--shadow-ctrl-pressed, none);
 }
 
 /* Vetado: el mueble apagado cubre los dos selectores. El estado real es

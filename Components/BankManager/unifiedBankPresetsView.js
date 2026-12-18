@@ -28,17 +28,24 @@ function collectDynamicCategories(presets = []) {
     .map(([name, count]) => ({ name, count }));
 }
 
-function renderCategoryBar({ presets, categories, activeCategory, favCount, favPresetsOnly, presetSearchQuery = '', L }) {
+const VIEW_GRID_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>';
+const VIEW_LIST_SVG = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="3.5" x2="14" y2="3.5"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12.5" x2="14" y2="12.5"/></svg>';
+
+function renderCategoryBar({ presets, categories, activeCategory, favCount, favPresetsOnly, presetSearchQuery = '', presetViewMode = 'grid', L }) {
   if (!presets.length) return '';
   const searchInp = `<input type="search" class="abd-ubm-search abd-ubm-preset-search" data-el="preset-search" value="${escAttr(presetSearchQuery)}" placeholder="${escAttr(L.searchPresetsPlaceholder || L.searchPlaceholder)}" />`;
   const favChip = `<button type="button" class="abd-ubm-chip${favPresetsOnly ? ' is-active' : ''}" data-act="toggle-fav-presets">${renderStarSvg(favPresetsOnly)} ${escHtml(L.favoritesFilter)} (${favCount})</button>`;
-  if (!categories.length) return `<div class="abd-ubm-cat-bar">${searchInp}${favChip}</div>`;
+  const viewToggle = `<div class="abd-ubm-view-toggle" role="group" aria-label="View mode">
+    <button type="button" class="abd-ubm-mini-btn abd-ubm-icon-btn${presetViewMode !== 'list' ? ' is-active' : ''}" data-act="preset-view-mode" data-view="grid" title="${escAttr(L.viewGridTitle || 'Vista Matriz / Grid View')}" aria-pressed="${presetViewMode !== 'list'}">${VIEW_GRID_SVG}</button>
+    <button type="button" class="abd-ubm-mini-btn abd-ubm-icon-btn${presetViewMode === 'list' ? ' is-active' : ''}" data-act="preset-view-mode" data-view="list" title="${escAttr(L.viewListTitle || 'Vista Lista / List View')}" aria-pressed="${presetViewMode === 'list'}">${VIEW_LIST_SVG}</button>
+  </div>`;
+  if (!categories.length) return `<div class="abd-ubm-cat-bar">${searchInp}${favChip}${viewToggle}</div>`;
   const allChip = `<button type="button" class="abd-ubm-chip${activeCategory === 'all' && !favPresetsOnly ? ' is-active' : ''}" data-cat="all">${escHtml(L.allCategories)} (${presets.length})</button>`;
   const catChips = categories.map((c) => {
     const cls = activeCategory === c.name ? 'abd-ubm-chip is-active' : 'abd-ubm-chip';
     return `<button type="button" class="${cls}" data-cat="${escAttr(c.name)}">${escHtml(c.name)} (${c.count})</button>`;
   }).join('');
-  return `<div class="abd-ubm-cat-bar">${searchInp}${favChip}${allChip}${catChips}</div>`;
+  return `<div class="abd-ubm-cat-bar">${searchInp}${favChip}${allChip}${catChips}${viewToggle}</div>`;
 }
 
 function renderFichaActions({
@@ -72,7 +79,7 @@ function renderFichaActions({
 }
 
 export function renderPresetsPane({
-  selectedBank, presets = [], selectedPresetIndex = -1, searchQuery = '', presetSearchQuery = '', activeCategory = 'all',
+  selectedBank, presets = [], selectedPresetIndex = -1, searchQuery = '', presetSearchQuery = '', activeCategory = 'all', presetViewMode = 'grid',
   presetFavorites = new Set(), isBankFavorite = false, favPresetsOnly = false, modelCoverUrl = '', bankSlotLimit = 0, compatibleNames = [],
   compareSlotA = null, hasSendToHardware = false, hasFetchFromHardware = false,
   hasExportBank = false, hasExportPreset = false, hasLoadBank = true, hasLoadSlot = true,
@@ -132,12 +139,14 @@ export function renderPresetsPane({
         const loadHtml = hasLoadSlot
           ? `<button type="button" class="abd-ubm-mini-btn${isCur ? ' is-active' : ''}" data-act="load-preset" data-preset-idx="${slotIdx}">${escHtml(L.loadPresetBtn)}</button>`
           : '';
+        const metaSub = presetViewMode === 'list' ? String(p.author || p.patchData?.author || p.notes || p.patchData?.notes || '').trim() : '';
+        const metaSubHtml = metaSub ? `<span class="abd-ds-sub">${escHtml(metaSub)}</span>` : '';
         return `
           <div class="abd-ubm-preset-row${isCur ? ' is-selected' : ''}${isHit ? ' is-search-hit' : ''}" data-preset-idx="${slotIdx}"${canDrag ? ' draggable="true"' : ''}>
             <span class="abd-ds-num">${escHtml(label)}</span>
             ${favBtn}${proHtml}
             <span class="abd-ds-name" title="${escAttr(p.name)}">${highlightMatch(p.name || `Patch ${slotIdx + 1}`, hlQuery)}</span>
-            ${catHtml}${menuHtml}${loadHtml}
+            ${metaSubHtml}${catHtml}${menuHtml}${loadHtml}
           </div>`;
       }).join('')
     : `<div class="abd-ubm-empty">${escHtml(q ? (L.noResults || L.empty) : L.empty)}</div>`;
@@ -159,6 +168,6 @@ export function renderPresetsPane({
       <div class="abd-ubm-pane-acts">${actionsHtml}</div>
     </div>
     ${compareBarHtml}
-    ${renderCategoryBar({ presets, categories, activeCategory: effectiveCat, favCount, favPresetsOnly, presetSearchQuery, L })}
-    <div class="abd-ubm-presets-grid">${rows}</div>`;
+    ${renderCategoryBar({ presets, categories, activeCategory: effectiveCat, favCount, favPresetsOnly, presetSearchQuery, presetViewMode, L })}
+    <div class="abd-ubm-presets-grid${presetViewMode === 'list' ? ' is-list' : ''}">${rows}</div>`;
 }

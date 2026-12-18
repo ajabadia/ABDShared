@@ -32,8 +32,8 @@
   font-size: var(--text-xs);
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--color-accent);
-  background: var(--color-accent-dim);
+  color: var(--color-text-main);
+  background: var(--color-ctrl-bg, var(--color-accent-dim));
   border: 1px solid var(--color-panel-border-strong);
   border-radius: var(--radius-sm);
 }

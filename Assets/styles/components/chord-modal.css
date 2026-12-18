@@ -19,7 +19,7 @@ dialog.abd-chord-dialog.is-dragging, dialog.abd-chord-dialog[style*="left"] { in
   border: 1px solid var(--color-panel-border); background: var(--color-panel-surface);
   color: var(--color-text-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; cursor: pointer;
 }
-.abd-chord-tab.is-active, .abd-chord-toggle.is-on, .abd-chord-cell.is-active {
+.abd-chord-tab.is-active, .abd-chord-toggle.is-on, .abd-chord-btn.is-on, .abd-chord-cell.is-active {
   border-color: var(--color-accent); background: var(--color-accent-dim); color: var(--color-accent);
 }
 

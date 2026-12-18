@@ -53,6 +53,7 @@ export class MpcPadModal {
     const lvlOpts = LEVEL16_TYPES
       .map((t) => `<option value="${t}"${this.level16Type === t ? ' selected' : ''}>${level16Label(t)}</option>`).join('');
 
+    this.stopAllRolls();
     this.matrix?.destroy();
     this.matrix = null;
     this.shell.setBadge(tag);
@@ -173,6 +174,10 @@ export class MpcPadModal {
     this.shell.setBadge(`P${String(partIdx + 1).padStart(2, '0')}`);
     const isDrum = ps?.kind === 'drum_map';
     this.shell.setSubtitle(ps?.name || (isDrum ? 'Drum Kit' : 'Chromatic'));
+    const allowed = Array.isArray(ps?.allowedModes) && ps.allowedModes.length
+      ? ps.allowedModes
+      : (isDrum ? ['drum', '16_levels'] : ['chromatic', 'chords', '16_levels']);
+    this.matrix?.setAllowedModes(allowed);
     if (isDrum) {
       const pads = Array.isArray(ps?.drumKitPads) && ps.drumKitPads.length > 0 ? ps.drumKitPads : DEFAULT_DRUM_KIT;
       this.matrix?.setDrumKit(pads);

@@ -13,9 +13,11 @@ import {
 import { vectorSkin } from './controlSkinVector.js';
 import { ms2000Skin } from './controlSkinMs2000.js';
 import { junioSkin } from './controlSkinJunio.js';
+import { mc303Skin } from './controlSkinMc303.js';
 
 registerSkin('vector', vectorSkin);
 registerSkin('ms2000', ms2000Skin);
 registerSkin('junio', junioSkin);
+registerSkin('mc303', mc303Skin);
 
 export { CONTROL_KIND, registerSkin, getSkin, skinNames, applySkin };

@@ -56,6 +56,8 @@ public:
     [[nodiscard]] float getTempoBPM() const noexcept { return bpm_; }
     void setSyncResolution(int idx0to15) noexcept;
     [[nodiscard]] int getSyncResolution() const noexcept { return syncResolutionIdx_; }
+    void setStepBeats(float beatsPerStep) noexcept;
+    [[nodiscard]] float getStepBeats() const noexcept { return stepBeats_; }
     void setStepRateHz(float hz) noexcept;
     [[nodiscard]] float getStepRateHz() const noexcept { return directStepRateHz_; }
     void setSwingPercent(float swingMinus100To100) noexcept;
@@ -66,6 +68,8 @@ public:
     [[nodiscard]] float getStrumMs() const noexcept { return strumMs_; }
     void setLatchMode(GrooveLatchMode mode) noexcept;
     [[nodiscard]] GrooveLatchMode getLatchMode() const noexcept { return latchMode_; }
+    void setTransposeSemitones(int st) noexcept { transposeSemitones_ = std::clamp(st, -36, 36); }
+    [[nodiscard]] int getTransposeSemitones() const noexcept { return transposeSemitones_; }
     void setKeySync(bool keySync) noexcept { keySync_ = keySync; }
     [[nodiscard]] bool getKeySync() const noexcept { return keySync_; }
     void setRandomSeed(std::uint32_t seed) noexcept { rng_.setSeed(seed); }
@@ -83,6 +87,8 @@ public:
     void loadFactoryBeatPattern(int presetIdx0to7) noexcept;
     void loadVirusPattern(int patternIdx0to63) noexcept;
     [[nodiscard]] int getHeldCount() const noexcept { return heldCount_; }
+    [[nodiscard]] bool hasSoundingNotes() const noexcept { return soundingCount_ > 0; }
+    [[nodiscard]] int getLastSoundingNote() const noexcept { return soundingCount_ > 0 ? sounding_[soundingCount_ - 1] : -1; }
 
     void noteOn(int midiNote, float velocity) noexcept;
     void noteOff(int midiNote) noexcept;
@@ -238,6 +244,7 @@ private:
     float gateTime_ { 0.8f };
     float bpm_ { 120.0f };
     int syncResolutionIdx_ { 3 };
+    float stepBeats_ { 0.0f };
     float directStepRateHz_ { 0.0f };
     float swingPercent_ { 0.0f };
     float accentAmount_ { 0.35f };
@@ -255,6 +262,7 @@ private:
     bool pingPongForward_ { true };
 
     int physicallyHeldCount_ { 0 };
+    bool physicalDown_[128] {};
     HeldNote held_[kMaxHeld] {};
     int heldCount_ { 0 };
     HeldNote playOrder_[kMaxHeld] {};
@@ -267,6 +275,7 @@ private:
     int sounding_[kMaxSounding] {};
     int soundingCount_ { 0 };
     FastRng rng_ {};
+    int transposeSemitones_ { 0 };
 };
 
 } // namespace abd::synth

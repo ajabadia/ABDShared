@@ -2,6 +2,7 @@
 
 > **Qué es:** el centro de documentación de la infraestructura transversal de la suite **ABDSynths** (`ABDAudioLab`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDNeural`, `ABDNeuModMakr`, `ABDMCS48SE`, `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601`, `ABDAxionikVS`, `ABDBankManager`).
 > **Qué no es:** un almacén. Cada carpeta tiene un género definido y un documento que mezcla géneros se separa, no se deja crecer.
+> **Navegación en Obsidian:** abre `ABDShared/Docs` como Vault en Obsidian y entra por [00_MAPA_DOCUMENTACION_OBSIDIAN.md](00_MAPA_DOCUMENTACION_OBSIDIAN.md) (MOC con `[[wikilinks]]` y rutas guiadas) o por [00_GRAFO_ARQUITECTURA.canvas](00_GRAFO_ARQUITECTURA.canvas) (mapa visual interactivo).
 
 ---
 

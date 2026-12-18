@@ -90,7 +90,10 @@ constexpr const char* kSerializableKeys[] = {
     "voice.portaTime", "voice.legato", "voice.bendRange", "voice.octaveShift",
     "fx.reverbSend", "fx.chorusSend", "fx.delaySend", "fx.reverbMacro", "fx.reverbTime",
     "fx.chorusMacro", "fx.delayMacro", "fx.delayTime", "fx.delayFeedback", "fx.bypassInternal",
-    "mode.drum"
+    "mode.drum", "drum.selectedNote",
+    "drum.padPitch", "drum.padLevel", "drum.padPan", "drum.padReverb", "drum.padChorus",
+    "drum.padMuteGroup", "drum.padWave", "drum.padTrigger", "drum.padCutoff",
+    "drum.padResonance", "drum.padAttack", "drum.padDecay"
 };
 } // namespace
 
@@ -108,6 +111,7 @@ void Mc303SoundEngine::prepare(double sampleRate, int maxBlockSize) noexcept
     reverb_.prepare(sampleRate_);
     chorus_.prepare(sampleRate_);
     delay_.prepare(sampleRate_);
+    arpeggiator_.prepare(sampleRate_);
     reset();
 }
 
@@ -116,6 +120,7 @@ void Mc303SoundEngine::reset() noexcept
     for (auto& v : voices_)
         v.reset();
     allocator_.reset();
+    arpeggiator_.reset();
     nrpn_.reset();
     nrpnTimeoutSamples_ = 0;
     reverb_.reset();
@@ -137,18 +142,53 @@ void Mc303SoundEngine::reset() noexcept
 
 const char* Mc303SoundEngine::getFactoryPresetName(int index) const noexcept
 {
+    if (index < 0) return "";
+    if (bankIndex_.isValid())
+    {
+        const int tc = bankIndex_.getToneCount();
+        const int kc = bankIndex_.getDrumKitCount();
+        if (index < tc)
+        {
+            const auto* t = bankIndex_.getTone(index);
+            return t ? t->name.c_str() : "";
+        }
+        if (index < tc + kc)
+        {
+            const auto* k = bankIndex_.getDrumKit(index - tc);
+            return k ? k->name.c_str() : "";
+        }
+        index -= (tc + kc);
+    }
     if (index < 0 || index >= kFactoryVaPresetCount) return "";
     return kVaPresets[static_cast<std::size_t>(index)].name;
 }
 
 int Mc303SoundEngine::getFactoryPresetCategory(int index) const noexcept
 {
+    if (index < 0) return 0;
+    if (bankIndex_.isValid())
+    {
+        const int tc = bankIndex_.getToneCount();
+        const int kc = bankIndex_.getDrumKitCount();
+        if (index < tc) return 0;
+        if (index < tc + kc) return 5;
+        index -= (tc + kc);
+    }
     if (index < 0 || index >= kFactoryVaPresetCount) return 0;
     return kVaPresets[static_cast<std::size_t>(index)].category;
 }
 
 bool Mc303SoundEngine::isFactoryPresetDrumMode(int index) const noexcept
 {
+    if (index < 0) return false;
+    if (bankIndex_.isValid())
+    {
+        const int tc = bankIndex_.getToneCount();
+        const int kc = bankIndex_.getDrumKitCount();
+        if (index < tc) return false;
+        if (index < tc + kc) return true;
+        index -= (tc + kc);
+    }
     if (index < 0 || index >= kFactoryVaPresetCount) return false;
     return kVaPresets[static_cast<std::size_t>(index)].drum;
 }
@@ -158,11 +198,13 @@ const char* Mc303SoundEngine::getCurrentPresetName() const noexcept
     return getFactoryPresetName(currentPresetIndex_);
 }
 
-bool Mc303SoundEngine::loadFactoryPreset(int index) noexcept
+bool Mc303SoundEngine::loadVaFallbackPresetNoAlloc(int vaIdx) noexcept
 {
-    if (index < 0 || index >= kFactoryVaPresetCount) return false;
-    currentPresetIndex_ = index;
-    const auto& p = kVaPresets[static_cast<std::size_t>(index)];
+    if (vaIdx < 0 || vaIdx >= kFactoryVaPresetCount) return false;
+    const int bankOffset = bankIndex_.isValid() ? (bankIndex_.getToneCount() + bankIndex_.getDrumKitCount()) : 0;
+    currentPresetIndex_ = bankOffset + vaIdx;
+    vaFallbackActive_ = true;
+    const auto& p = kVaPresets[static_cast<std::size_t>(vaIdx)];
 
     state_ = Mc303PatchState {};
     state_.partials[0].enabled = true;
@@ -181,14 +223,151 @@ bool Mc303SoundEngine::loadFactoryPreset(int index) noexcept
     state_.tvfEnv = abd::rompler::makeEnv4T4L(0.0f, 0.0f, p.atkMs, p.decMs * 0.4f, p.decMs, p.relMs, 1.0f, 0.8f, p.sus * 0.7f, 0.0f);
 
     state_.drumMode = p.drum;
-    populateFallbackDrumPads(state_, index == 7);
+    populateFallbackDrumPads(state_, vaIdx == 7);
     return true;
+}
+
+bool Mc303SoundEngine::loadFactoryPreset(int index) noexcept
+{
+    if (index < 0) return false;
+    int vaIdx = index;
+    if (bankIndex_.isValid())
+    {
+        try
+        {
+            const int tc = bankIndex_.getToneCount();
+            const int kc = bankIndex_.getDrumKitCount();
+            if (index < tc)
+            {
+                const auto* t = bankIndex_.getTone(index);
+                if (!t) return false;
+                currentPresetIndex_ = index;
+                vaFallbackActive_ = false;
+                state_ = Mc303PatchState {};
+                state_.drumMode = false;
+                state_.tvfCutoffHz = (t->partials[0].cutoffHz > 20.0f) ? t->partials[0].cutoffHz : 14000.0f;
+                state_.tvfResonance = std::clamp(t->partials[0].resonance, 0.0f, 0.95f);
+                state_.tvfEnvDepth = 0.12f;
+                state_.tvaEnv = abd::rompler::makeEnv4T4L(0.0f, 0.0f, 2.0f, 80.0f, 220.0f, 180.0f, 1.0f, 0.95f, 0.85f, 0.0f);
+                state_.tvfEnv = abd::rompler::makeEnv4T4L(0.0f, 0.0f, 2.0f, 100.0f, 240.0f, 180.0f, 1.0f, 0.85f, 0.70f, 0.0f);
+                for (auto& h : melodicHandles_)
+                {
+                    if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
+                    h = abd::rompler::kInvalidWaveHandle;
+                }
+                std::uint16_t nextSlot = 0;
+
+            for (std::size_t pIdx = 0; pIdx < 2; ++pIdx)
+            {
+                auto& dst = state_.partials[pIdx];
+                dst.enabled = false;
+                dst.splitCount = 0;
+                const std::string& wId = t->partialWaveIds[pIdx];
+                if (!t->partials[pIdx].enabled || wId.empty())
+                    continue;
+
+                struct SplitRef { int rootKey; std::string id; };
+                std::vector<SplitRef> found;
+                const auto nPos = wId.rfind("_n");
+                if (wId.rfind("w_w", 0) == 0 && nPos != std::string::npos)
+                {
+                    const std::string prefix = wId.substr(0, nPos + 2);
+                    const int wc = bankIndex_.getWaveDescriptorCount();
+                    for (int wi = 0; wi < wc; ++wi)
+                    {
+                        const auto* wd = bankIndex_.getWaveDescriptor(wi);
+                        if (wd && wd->id.rfind(prefix, 0) == 0)
+                            found.push_back({ wd->rootKey, wd->id });
+                    }
+                    std::sort(found.begin(), found.end(), [](const SplitRef& a, const SplitRef& b) { return a.rootKey < b.rootKey; });
+                }
+                if (found.empty())
+                {
+                    const auto* wd = bankIndex_.findWaveDescriptor(wId);
+                    found.push_back({ wd ? wd->rootKey : 60, wId });
+                }
+
+                const int count = std::min<int>(static_cast<int>(found.size()), kMaxSplits);
+                int built = 0;
+                for (int s = 0; s < count && nextSlot < melodicHandles_.size(); ++s)
+                {
+                    const auto h = bankIndex_.acquireWaveOnDemand(found[static_cast<std::size_t>(s)].id, wavePool_);
+                    if (h == abd::rompler::kInvalidWaveHandle) continue;
+                    const int low = (built == 0) ? 0 : ((found[static_cast<std::size_t>(s - 1)].rootKey + found[static_cast<std::size_t>(s)].rootKey) / 2 + 1);
+                    const int high = (s == count - 1) ? 127 : ((found[static_cast<std::size_t>(s)].rootKey + found[static_cast<std::size_t>(s + 1)].rootKey) / 2);
+                    melodicHandles_[nextSlot] = h;
+                    dst.splits[static_cast<std::size_t>(built)] = {
+                        static_cast<std::uint8_t>(std::clamp(low, 0, 127)),
+                        static_cast<std::uint8_t>(std::clamp(high, 0, 127)),
+                        static_cast<std::uint8_t>(std::clamp(found[static_cast<std::size_t>(s)].rootKey, 0, 127)),
+                        nextSlot
+                    };
+                    ++nextSlot;
+                    ++built;
+                }
+                if (built > 0)
+                {
+                    int displayWaveIdx = 0;
+                    if (wId.rfind("w_w", 0) == 0 && nPos != std::string::npos && nPos > 3)
+                        displayWaveIdx = std::clamp(std::atoi(wId.substr(3, nPos - 3).c_str()), 0, 140);
+                    dst.enabled = true;
+                    dst.splitCount = static_cast<std::uint8_t>(built);
+                    dst.waveIndex = static_cast<std::uint16_t>(displayWaveIdx);
+                    dst.level = t->partials[pIdx].level > 0.0f ? t->partials[pIdx].level : ((pIdx == 0) ? 0.85f : 0.65f);
+                    dst.coarseSt = t->partials[pIdx].coarseSemitones;
+                    dst.fineCents = t->partials[pIdx].fineCents;
+                    dst.pan = t->partials[pIdx].pan;
+                }
+            }
+            return true;
+        }
+            if (index < tc + kc)
+            {
+                const auto* kit = bankIndex_.getDrumKit(index - tc);
+                if (!kit) return false;
+                currentPresetIndex_ = index;
+                vaFallbackActive_ = false;
+                state_ = Mc303PatchState {};
+                state_.drumMode = true;
+                for (auto& h : drumHandles_)
+                {
+                    if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
+                    h = abd::rompler::kInvalidWaveHandle;
+                }
+                populateFallbackDrumPads(state_, false);
+                for (int n = 0; n < 128; ++n)
+                {
+                    const auto& slot = kit->slots[static_cast<std::size_t>(n)];
+                    if (slot.waveId.empty()) continue;
+                    const auto h = bankIndex_.acquireWaveOnDemand(slot.waveId, wavePool_);
+                    if (h == abd::rompler::kInvalidWaveHandle) continue;
+                    drumHandles_[static_cast<std::size_t>(n)] = h;
+                    auto& pad = state_.drumPads[static_cast<std::size_t>(n)];
+                    pad.waveIndex = static_cast<std::uint16_t>(n);
+                    pad.rootKey = static_cast<std::uint8_t>(n);
+                    pad.level = slot.level;
+                    pad.pan = slot.pan;
+                    pad.muteGroup = slot.muteGroup;
+                    pad.cutoffHz = slot.cutoffHzOverride;
+                }
+                return true;
+            }
+            vaIdx = index - (tc + kc);
+        }
+        catch (...)
+        {
+            return false;
+        }
+    }
+
+    return loadVaFallbackPresetNoAlloc(vaIdx);
 }
 
 bool Mc303SoundEngine::mountBankFromFile(const std::string& filePath)
 {
     unmountBank();
     if (!bankIndex_.indexFromFilePath(filePath, "roland_mc303")) return false;
+    (void)loadFactoryPreset(0);
     return true;
 }
 
@@ -196,7 +375,9 @@ bool Mc303SoundEngine::mountBankFromMemory(const void* data, std::size_t sizeByt
 {
     unmountBank();
     if (data == nullptr || sizeBytes == 0 || sizeBytes > kMaxBankBytes) return false;
-    return bankIndex_.indexFromMemory(data, sizeBytes, "roland_mc303", true);
+    if (!bankIndex_.indexFromMemory(data, sizeBytes, "roland_mc303", true)) return false;
+    (void)loadFactoryPreset(0);
+    return true;
 }
 
 void Mc303SoundEngine::unmountBank() noexcept
@@ -221,6 +402,34 @@ std::string Mc303SoundEngine::serializeStateJson() const
             json += buf;
         }
     }
+    if (state_.drumMode)
+    {
+        static constexpr const char* kDrumFields[] = {
+            "pitch", "level", "pan", "reverb", "chorus", "muteGroup",
+            "wave", "trigger", "cutoff", "resonance", "attack", "decay"
+        };
+        for (int n = 0; n < 128; ++n)
+        {
+            const auto& pad = state_.drumPads[static_cast<std::size_t>(n)];
+            const bool hasChanges = (pad.coarseSt != 0) || (std::fabs(pad.level - 1.0f) > 0.001f)
+                || (std::fabs(pad.pan) > 0.001f) || (std::fabs(pad.reverbSend - 0.315f) > 0.005f)
+                || (std::fabs(pad.chorusSend) > 0.001f) || (pad.muteGroup != 0)
+                || (pad.waveIndex != 0) || (pad.triggerMode != 0)
+                || (std::fabs(pad.cutoffHz - 20000.0f) > 0.5f) || (std::fabs(pad.resonance) > 0.001f)
+                || (std::fabs(pad.attackMs) > 0.001f) || (std::fabs(pad.decayMs - 350.0f) > 0.5f);
+            if (!hasChanges) continue;
+            for (const char* f : kDrumFields)
+            {
+                float val = 0.0f;
+                const std::string dkey = "drum." + std::to_string(n) + "." + f;
+                if (getParamByKey(dkey, val))
+                {
+                    std::snprintf(buf, sizeof(buf), ",\"%s\":%.6g", dkey.c_str(), static_cast<double>(val));
+                    json += buf;
+                }
+            }
+        }
+    }
     json += "}";
     return json;
 }
@@ -228,11 +437,13 @@ std::string Mc303SoundEngine::serializeStateJson() const
 bool Mc303SoundEngine::deserializeStateJson(std::string_view jsonText)
 {
     if (jsonText.empty() || jsonText.front() != '{') return false;
+    bool applied = false;
     const auto presetPos = jsonText.find("\"preset\":");
     if (presetPos != std::string_view::npos)
     {
         const int idx = std::atoi(jsonText.data() + presetPos + 9);
-        if (idx >= 0 && idx < kFactoryVaPresetCount) loadFactoryPreset(idx);
+        if (idx >= 0 && idx < getFactoryPresetCount())
+            applied = loadFactoryPreset(idx) || applied;
     }
     std::size_t i = 0;
     const std::size_t n = jsonText.size();
@@ -259,9 +470,9 @@ bool Mc303SoundEngine::deserializeStateJson(std::string_view jsonText)
             val = std::strtof(jsonText.data() + i, &endPtr);
             if (endPtr > jsonText.data() + i && std::isfinite(val)) { ok = true; i = static_cast<std::size_t>(endPtr - jsonText.data()); }
         }
-        if (ok) (void)setParamByKey(key, val);
+        if (ok) applied = setParamByKey(key, val) || applied;
     }
-    return true;
+    return applied;
 }
 
 } // namespace abd::synth::mc303

@@ -55,7 +55,14 @@
   background: var(--color-panel-surface-elevated); border: 1px solid var(--color-panel-border-strong);
   border-radius: var(--radius-panel); color: var(--color-text-main);
 }
+.abd-cover-modal.is-floating {
+  position: fixed; inset: auto; margin: 0; z-index: 100020; box-sizing: border-box;
+  inline-size: min(460px, calc(100vw - 24px)); min-inline-size: 300px; min-block-size: 240px;
+  max-inline-size: calc(100vw - 16px); max-block-size: calc(100vh - 16px); resize: both; overflow: auto;
+  box-shadow: 0 18px 48px color-mix(in srgb, var(--color-bg-base, var(--color-panel-bg)) 82%, transparent);
+}
 .abd-cover-modal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-base); }
+.abd-cover-modal.is-floating .abd-cover-modal-head { cursor: move; user-select: none; }
 .abd-cover-close-btn {
   min-inline-size: 26px; min-block-size: 26px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--radius-sm); border: 1px solid var(--color-panel-border);

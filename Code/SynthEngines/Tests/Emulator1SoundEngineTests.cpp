@@ -180,7 +180,30 @@ int main()
         eng.adoptWaveHandles({ fx.handle });
         eng.setParamByKey("doublingMode", 1.0f);
         eng.noteOn(48, 1.0f);
-        check(eng.getActiveVoiceCount() == 2, "10. Doubling triggers Upper voice from Lower key");
+        const int doubledOn = eng.getActiveVoiceCount();
+        eng.noteOff(48);
+        (void)blockRms(eng, 256);
+        const int doubledOff = eng.getActiveVoiceCount();
+        check(doubledOn == 2 && doubledOff == 0, "10. Doubling triggers and releases Upper voice from Lower key");
+        eng.allNotesOff();
+
+        // Filter offset slider + backwards + solo/no-transp + swap
+        eng.setParamByKey("doublingMode", 0.0f);
+        eng.setParamByKey("filterOffsetLower", 0.0f);
+        eng.noteOn(48, 1.0f);
+        const float rmsFilt0 = blockRms(eng, 512);
+        eng.allNotesOff();
+        eng.setParamByKey("filterOffsetLower", 7.0f);
+        eng.noteOn(48, 1.0f);
+        const float rmsFilt7 = blockRms(eng, 512);
+        eng.allNotesOff();
+        eng.setParamByKey("filterOffsetLower", 0.0f);
+        eng.setParamByKey("backwardsLower", 1.0f);
+        eng.setParamByKey("soundModeLower", 2.0f);
+        eng.setParamByKey("swapHalves", 1.0f);
+        eng.noteOn(48, 1.0f);
+        const float rmsMod = blockRms(eng, 512);
+        check(rmsFilt0 > rmsFilt7 && rmsMod > 0.002f, "10b. Filter offset, backwards, no-transp and swap work");
         eng.allNotesOff();
     }
 
@@ -214,17 +237,21 @@ int main()
         }
     }
 
-    // 8. State JSON round-trip (all 16 keys with non-null defaults) and legacy aliases
+    // 8. State JSON round-trip (all 29 keys with non-null defaults) and legacy aliases
     {
         Emulator1SoundEngine eng;
         eng.prepare(44100.0, 256);
         eng.loadFactoryPreset(1);
         const std::string json = eng.serializeStateJson();
-        const std::array<const char*, 16> keys = {
+        const std::array<const char*, 29> keys = {
             "mixLevelDb", "outputRouting", "dynamicAllocation", "tuneLowerCents", "tuneUpperCents",
             "pitchBendSemitones", "vibratoRateHz", "vibratoDepth", "vibratoLowerEnable", "vibratoUpperEnable",
             "naturalReleaseLower", "naturalReleaseUpper", "releasePedalAssign", "releasePedalDown",
-            "doublingMode", "channelMask" };
+            "doublingMode", "channelMask",
+            "filterOffsetLower", "filterOffsetUpper",
+            "startPointLower", "loopLengthLower", "truncateLower",
+            "startPointUpper", "loopLengthUpper", "truncateUpper",
+            "soundModeLower", "soundModeUpper", "backwardsLower", "backwardsUpper", "swapHalves" };
         bool allPresent = true;
         for (const auto key : keys) if (json.find(std::string("\"") + key + "\":") == std::string::npos) allPresent = false;
         Emulator1SoundEngine eng2;
@@ -249,6 +276,13 @@ int main()
         (void)eng3.getParamByKey("vibratoDepth", d3);
         check(legacy && std::abs(lvl + 6.0f) < 0.01f && std::abs(r3 - 6.5f) < 0.01f && std::abs(d3 - 0.5f) < 0.01f,
               "14. Legacy state aliases map only in the deserializer");
+        Emulator1SoundEngine eng4;
+        float tl = 0.0f, tu = 0.0f;
+        (void)eng4.deserializeStateJson("{\"truncateScale\":0.5}");
+        (void)eng4.getParamByKey("truncateLower", tl);
+        (void)eng4.getParamByKey("truncateUpper", tu);
+        check(std::abs(tl - 0.5f) < 0.01f && std::abs(tu - 0.5f) < 0.01f,
+              "15. Shared sustain keys map cleanly to both halves");
     }
 
     std::printf("Summary: %d passed, %d failed\n", gPassed, gFailed);

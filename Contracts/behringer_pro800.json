@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "2.0",
+  "id": "behringer_pro800",
+  "aliases": ["behringer-pro800", "pro800", "behringer_pro-800"],
+  "displayName": "Behringer Pro-800",
+  "description": "8-voice analog polysynth with SysEx patch dump, 400 presets across 4 banks, 7→8-bit overflow packing, and continuous parameters 0–65535.",
+  "deviceType": "AUTOMATED_SYSEX",
+  "category": "Analog Polysynth",
+  "brand": "Behringer",
+  "brandLogo": "brands/behringer-logo.svg",
+  "modelImage": "models/behringer-pro800.webp",
+  "midiIdentification": {
+    "manufacturer": "Behringer",
+    "manufacturerIdHex": "00 20 32",
+    "model": "Pro-800",
+    "modelIdHex": "00 01 24",
+    "familyIdHex": "00",
+    "sysexHeaderHex": "00 20 32 00 01 24 00",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": [
+      "Pro-800",
+      "Pro 800",
+      "PRO-800",
+      "BEHRINGER Pro-800",
+      "Behringer Pro 800"
+    ]
+  },
+  "bankManagement": {
+    "bankCapacity": 400,
+    "banksCount": 4,
+    "programsPerBank": 100,
+    "patchDataSize": 173,
+    "patchNameMaxLength": 16,
+    "categories": [
+      "Bass",
+      "Lead",
+      "Pad",
+      "Brass",
+      "Strings",
+      "FX",
+      "Keys",
+      "Organ",
+      "Other"
+    ],
+    "defaultCategory": "Other",
+    "addressingFormat": "LETTER_NUMBER",
+    "compatibleModels": [],
+    "sysexProtocol": {
+      "manufacturerIdHex": "00 20 32",
+      "modelIdByteHex": "00",
+      "modelIdByteMultiHex": "01 24",
+      "dumpCommandHex": "78",
+      "requestCommandHex": "77",
+      "checksumAlgorithm": "NONE",
+      "encoding": "7_TO_8_BIT",
+      "supportsEditBuffer": false,
+      "interMessageDelayMs": 50,
+      "dumpTimeoutMs": 5000,
+      "maxSysExMessageSize": 256,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "00",
+      "portNameMatches": [
+        "Pro-800",
+        "Pro 800",
+        "PRO-800"
+      ]
+    }
+  },
+  "functions": [
+    {
+      "id": "oscillators",
+      "name": "Oscillators",
+      "blockType": "WaveShaper",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On C3 -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure VCO A/B waveform, level, pulse width, sync, fine tune, detune, noise."
+      },
+      "controls": [
+        { "index": 1, "name": "Osc A Frequency", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 8, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc1CoarseTune", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "Osc A Level", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 9, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc1Level", "wire": "CC", "wireCodec": "Value" },
+        { "index": 3, "name": "Osc A Pulse Width", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 10, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc1PulseWidth", "wire": "CC", "wireCodec": "Value" },
+        { "index": 4, "name": "Osc B Frequency", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 11, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc2CoarseTune", "wire": "CC", "wireCodec": "Value" },
+        { "index": 5, "name": "Osc B Level", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 12, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "Osc2Level", "wire": "CC", "wireCodec": "Value" },
+        { "index": 6, "name": "Osc B Pulse Width", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 13, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc2PulseWidth", "wire": "CC", "wireCodec": "Value" },
+        { "index": 7, "name": "Osc B Fine Frequency", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 14, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Osc2FineTune", "wire": "CC", "wireCodec": "Value" },
+        { "index": 8, "name": "Unison Detune", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 36, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "Osc1Detune", "wire": "CC", "wireCodec": "Value" },
+        { "index": 9, "name": "Noise Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 37, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "Osc1Noise", "wire": "CC", "wireCodec": "Value" },
+        { "index": 10, "name": "Osc A Sync", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 54, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "Osc1Sync", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 11, "name": "PolyMod Dest Freq A", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 55, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "ModSlot1Amount", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 12, "name": "PolyMod Dest Filter", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 56, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "ModSlot2Amount", "wire": "CC", "wireCodec": "Enum" }
+      ]
+    },
+    {
+      "id": "filter",
+      "name": "Filter",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On C3 -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure VCF cutoff, resonance, envelope amount, keytrack."
+      },
+      "controls": [
+        { "index": 1, "name": "Filter Cutoff", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 15, "minVal": 0, "maxVal": 65535, "defaultVal": 65535, "unit": "0-65535", "semanticRole": "FilterCutoff", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "Filter Resonance", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 16, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "FilterResonance", "wire": "CC", "wireCodec": "Value" },
+        { "index": 3, "name": "Filter Envelope Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 17, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "FilterEnvDepth", "wire": "CC", "wireCodec": "Value" },
+        { "index": 4, "name": "Filter Keyboard Tracking", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 60, "minVal": 0, "maxVal": 2, "defaultVal": 0, "unit": "0/1/2", "semanticRole": "FilterKeyTrack", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 5, "name": "Filter Envelope Shape", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 61, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "FilterEnvShape", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 6, "name": "Filter Envelope Speed", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 62, "minVal": 0, "maxVal": 1, "defaultVal": 1, "unit": "0/1", "semanticRole": "FilterEnvSpeed", "wire": "CC", "wireCodec": "Enum" }
+      ]
+    },
+    {
+      "id": "amp_envelope",
+      "name": "Amp Envelope",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "GATE_PULSE",
+      "captureMode": "ADAPTIVE_ENVELOPE",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure VCA attack, decay, sustain, release."
+      },
+      "controls": [
+        { "index": 1, "name": "Amp Attack", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 25, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AmpEnvAttack", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "Amp Decay", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 24, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AmpEnvDecay", "wire": "CC", "wireCodec": "Value" },
+        { "index": 3, "name": "Amp Sustain", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 23, "minVal": 0, "maxVal": 65535, "defaultVal": 65535, "unit": "0-65535", "semanticRole": "AmpEnvSustain", "wire": "CC", "wireCodec": "Value" },
+        { "index": 4, "name": "Amp Release", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 22, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AmpEnvRelease", "wire": "CC", "wireCodec": "Value" },
+        { "index": 5, "name": "Amp Envelope Shape", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 63, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "AmpEnvShape", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 6, "name": "Amp Envelope Speed", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 72, "minVal": 0, "maxVal": 1, "defaultVal": 1, "unit": "0/1", "semanticRole": "AmpEnvSpeed", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 7, "name": "Amp Velocity", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 31, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "VelocityToAmp", "wire": "CC", "wireCodec": "Value" },
+        { "index": 8, "name": "Amp Aftertouch Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 39, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AftertouchToAmp", "wire": "CC", "wireCodec": "Value" }
+      ]
+    },
+    {
+      "id": "filter_envelope",
+      "name": "Filter Envelope",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "GATE_PULSE",
+      "captureMode": "ADAPTIVE_ENVELOPE",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure VCF envelope attack, decay, sustain, release."
+      },
+      "controls": [
+        { "index": 1, "name": "Filter Attack", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 21, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "FilterEnvAttack", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "Filter Decay", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 20, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "FilterEnvDecay", "wire": "CC", "wireCodec": "Value" },
+        { "index": 3, "name": "Filter Sustain", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 19, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "FilterEnvSustain", "wire": "CC", "wireCodec": "Value" },
+        { "index": 4, "name": "Filter Release", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 18, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "FilterEnvRelease", "wire": "CC", "wireCodec": "Value" },
+        { "index": 5, "name": "Filter Velocity", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 32, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "VelocityToFilter", "wire": "CC", "wireCodec": "Value" },
+        { "index": 6, "name": "Filter Aftertouch Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 40, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AftertouchToFilter", "wire": "CC", "wireCodec": "Value" }
+      ]
+    },
+    {
+      "id": "lfo",
+      "name": "LFO",
+      "blockType": "CyclicModulator",
+      "suggestedStimulus": "IMPULSE",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On + LFO -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure LFO rate, amount, shape, delay, destinations, vibrato."
+      },
+      "controls": [
+        { "index": 1, "name": "LFO Frequency", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 28, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Lfo1Rate", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "LFO Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 29, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "Lfo1Depth", "wire": "CC", "wireCodec": "Value" },
+        { "index": 3, "name": "LFO Shape", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 57, "minVal": 0, "maxVal": 5, "defaultVal": 1, "unit": "0..5", "semanticRole": "Lfo1Waveform", "wire": "CC", "wireCodec": "Enum", "options": ["Pulse", "Tri", "Rand", "Sin", "Noise", "Saw"] },
+        { "index": 4, "name": "LFO Range", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 58, "minVal": 0, "maxVal": 1, "defaultVal": 1, "unit": "0/1", "semanticRole": "Lfo1Range", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 5, "name": "LFO Destination", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 59, "minVal": 0, "maxVal": 127, "defaultVal": 0, "unit": "bitmask", "semanticRole": "Lfo1Destination", "wire": "CC", "wireCodec": "Bitfield" },
+        { "index": 6, "name": "Modulation Delay", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 33, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "ModEnv1Delay", "wire": "CC", "wireCodec": "Value" },
+        { "index": 7, "name": "Vibrato Speed", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 34, "minVal": 0, "maxVal": 65535, "defaultVal": 32768, "unit": "0-65535", "semanticRole": "Lfo1Rate", "wire": "CC", "wireCodec": "Value" },
+        { "index": 8, "name": "Vibrato Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 35, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "Lfo1Depth", "wire": "CC", "wireCodec": "Value" },
+        { "index": 9, "name": "LFO Aftertouch Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 41, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "AftertouchToLfo", "wire": "CC", "wireCodec": "Value" }
+      ]
+    },
+    {
+      "id": "glide_unison",
+      "name": "Glide / Unison / Arpeggiator",
+      "blockType": "AmplitudeGain",
+      "suggestedStimulus": "LEGATO_PITCH_SWEEP",
+      "captureMode": "FIXED_TIME",
+      "defaultBurstDurationSec": 2,
+      "maxTimeoutSec": 10,
+      "routingGuide": {
+        "stimulusOutput": "MIDI Note On legato -> Pro-800 MIDI In",
+        "responseInput": "Audio Out L -> Audio In 1",
+        "notes": "Measure glide time/mode, unison detune/pattern, arpeggiator mode."
+      },
+      "controls": [
+        { "index": 1, "name": "Glide Amount", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 30, "minVal": 0, "maxVal": 65535, "defaultVal": 0, "unit": "0-65535", "semanticRole": "PortamentoGlideTime", "wire": "CC", "wireCodec": "Value" },
+        { "index": 2, "name": "Glide Mode", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 79, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "GlideMode", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 3, "name": "Unison", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 65, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "VoiceUnison", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 4, "name": "Voice Spread", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 77, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "VoiceSpread", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 5, "name": "Pitchbend Range", "type": "Knob", "controlMethod": "MIDI_CC", "ccNumber": 42, "minVal": 0, "maxVal": 65535, "defaultVal": 24576, "unit": "0-65535", "semanticRole": "PitchBendRange", "wire": "CC", "wireCodec": "Value" },
+        { "index": 6, "name": "Arpeggiator Mode", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 73, "minVal": 0, "maxVal": 6, "defaultVal": 0, "unit": "0..6", "semanticRole": "ArpMode", "wire": "CC", "wireCodec": "Enum", "options": ["Off", "Up", "Down", "UpDown", "Up+Down", "Random", "Played"] },
+        { "index": 7, "name": "Mod Wheel Amount", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 67, "minVal": 0, "maxVal": 3, "defaultVal": 0, "unit": "0..3", "semanticRole": "ModWheelAmount", "wire": "CC", "wireCodec": "Enum" },
+        { "index": 8, "name": "Mod Wheel Target", "type": "Switch", "controlMethod": "MIDI_CC", "ccNumber": 70, "minVal": 0, "maxVal": 1, "defaultVal": 0, "unit": "0/1", "semanticRole": "ModWheelTarget", "wire": "CC", "wireCodec": "Enum" }
+      ],
+      "measurementRecipe": {
+        "recipeType": "LEGATO_PITCH_SWEEP",
+        "description": "Glide and unison measured via legato pitch sweeps across the keyboard.",
+        "setupActions": [],
+        "excitationNotes": [
+          { "noteNumber": 60, "velocity": 100, "startDelayMs": 0, "durationMs": 1000, "isLegato": true }
+        ],
+        "postSettlingDelayMs": 100
+      }
+    }
+  ],
+  "isSoftsynth": false,
+  "hardwareSpecs": {
+    "manufacturer": "Behringer",
+    "model": "Pro-800",
+    "year": 2023,
+    "type": "Analog Polyphonic",
+    "synthesis": "2 DCO per voice, analog VCF/VCA, 2 envelopes, LFO, unison",
+    "polyphony": 8,
+    "voices": "8",
+    "oscillators": "2 DCO per voice with saw/tri/rect waves, sync, fine tune",
+    "keyboard": "49 keys (velocity, aftertouch)",
+    "display": "LCD monochrome with preset name",
+    "midi": "In / Out / Thru + USB",
+    "audio": "2× 6.3mm out L/R, phones",
+    "connections": [
+      "MIDI In/Out/Thru",
+      "Audio Out L/R",
+      "Headphones",
+      "USB",
+      "Sustain Pedal",
+      "CV/Gate"
+    ],
+    "effects": "Chorus, Delay, Reverb via modulation matrix",
+    "arpeggiator": "Yes (7 modes, up/down/random)",
+    "sequencer": "No",
+    "modMatrix": "PolyMod source filter env / Osc B, LFO destinations",
+    "dimensions": "700 × 300 × 100 mm",
+    "weight": "4.2 kg",
+    "power": "External PSU",
+    "firmware": "1.4.6",
+    "links": {
+      "manual": "https://www.behringer.com/pro-800",
+      "website": "https://www.behringer.com/pro-800"
+    },
+    "notes": "Behringer Pro-800 analog polysynth. SysEx header F0 00 20 32 00 01 24 00. Patch dump uses 7→8-bit overflow packing (Korg-style). Patch data: 173 decoded bytes (v111 format). 400 presets across 4 banks (A001–D100)."
+  }
+}

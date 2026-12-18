@@ -53,11 +53,14 @@ En Windows: `%APPDATA%\ABDSynths\suite_config.json` (macOS: `~/Library/Applicati
 ### 3.2. Árbol físico en `<BanksRoot>`
 ```text
 <BanksRoot>/
-  ├── <Marca>/                          # Ej: Access Music, Behringer, Casio, Korg, Roland, Yamaha, ABDSynths
-  │   └── <Modelo>/                     # Ej: MS2000, ABDEep, ABDModular
-  │       ├── Banks/{Official,Commercial,Community,User}/
+  ├── <Marca>/                          # Hardware real: Access Music, Behringer, Casio, Korg, Roland, Yamaha
+  │   └── <Modelo>/                     # Ej: Roland/MC-303, Roland/D-50, Access Music/Access Virus B C Indigo (ABDMikroVius VA)
+  │       ├── Banks/{Official,Factory,Commercial,Community,User}/
   │       ├── Presets/User/singles.abdbank  # Presets sueltos (1 solo patch en ingesta)
   │       └── Tapes|Exports|MidiLearn|Modules/
+  ├── ABDSynths/                        # Instrumentos propios / extensiones Pro de la suite (ABDEep, ABDModular, etc.)
+  │   └── <Producto>/
+  │       └── Banks/{Official,Factory,Commercial,Community,User}/
   ├── _originals/                       # Almacén CAS: <sourceHash>.syx|.mid|.wav (copia única en disco)
   ├── _covers/                          # Almacén CAS: <coverHash>.webp (portadas deduplicadas, no descargables)
   ├── _inbox/                           # Bandeja de entrada procesada automáticamente al escanear

@@ -11,6 +11,7 @@
 > • `Code/DspCore/DspKorgMS20.h`  
 > • `Code/DspCore/DspTb303DiodeLadder.h`  
 > • `Code/DspCore/DspEmaxHChipFilter.h`  
+> • `Code/DspCore/DspCem3320Vcf.h` (`abd::dsp::Cem3320Vcf`, 4 polos OTA-C CEM3320 2x TPT/ZDF)  
 > **Estándar C++:** C++17 / C++20  
 > **Dependencias:** Ninguna (100% C++ puro estándar, `<cmath>`, `<algorithm>`, libre de JUCE)  
 > **Garantía de Tiempo Real:** Zero-alloc en lazo de audio, noexcept/RT-safe, precisión `double` en estados integradores, modelado no lineal de saturación analógica.
@@ -23,6 +24,7 @@
 
 Dentro del ecosistema ABDSynths (especialmente en **ABDEep** y extensiones multi-modelo para **ABDJUNiO601**, **ABDMS2000** y **ABDCZ101**), los sintetizadores incorporan modelos avanzados de filtrado analógico virtual:
 1. **Filtro OTA IR3109 / 80017A en Cascada ZDF (`JunoVCF_ZDF` + `VcfVoicing`):** Emulación de la clásica topología de 4 polos OTA con sobremuestreo polifásico IIR (2x/4x), aproximación Padé 3/3 de saturación $\tanh$, solucionador no lineal Newton-Raphson de 1 paso y perfiles de sonoridad inyectados (Juno-106 vs DeepMind).
+2. **Filtro CEM3320 4-Pole OTA-C ZDF (`Cem3320Vcf`, `DspCem3320Vcf.h`):** Promovido desde `ABDPro008` (`Pro008Vcf3320.h` actúa como shim). Topología TPT/ZDF de 4 polos con sobremuestreo interno 2x, ganancia DC con fuga de polo (`0.5 Hz`), compensación de graves en realimentación (`OUT4 - [0.70·OUT2 + 0.30·LP(OUT2)]`) tras paso alto de acoplamiento `1.6 Hz`, y saturación OTA suave Padé 3/3.
 2. **Filtro de Escalera de Transistores Moog (`MoogLadderVCF`):** Emulación de la clásica topología de escalera de 4 polos con saturación no lineal diferencial y compensación de pérdida de graves por resonancia.
 3. **Filtro Sallen-Key Korg MS-20 (`KorgMS20VCF`):** Emulación de la topología Korg35 basada en pares Sallen-Key con saturación en el lazo de realimentación modelada mediante recorte por diodos.
 4. **Bloque Primario TPT ZDF de 1 Polo (`VAOnePoleFilter`):** El bloque integrador elemental utilizado para construir las topologías Moog y MS-20.

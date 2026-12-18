@@ -26,6 +26,20 @@
   --color-mod-ring:               #525b66;
   --color-border-subtle:          rgba(28, 36, 46, 0.09);
 
+  /* Virus TI Polar 3D Slate Knobs & Tactile Buttons */
+  --color-knob-rim:               #2b313a;
+  --color-knob-rim-stroke:        #9ca5b2;
+  --color-knob-cap-top:           #565e6a;
+  --color-knob-cap-bottom:        #383e47;
+  --color-knob-cap-stroke:        #666f7b;
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #7c8591;
+  --color-ctrl-bg:                #f4f6f9;
+  --color-ctrl-bg-hover:          #e8ecf2;
+  --color-ctrl-bg-active:         #dce2ea;
+  --color-ctrl-text:              #475361;
+  --color-ctrl-border:            rgba(28, 36, 46, 0.16);
+
   --color-success:                #059669;
   --color-success-rgb:            5, 150, 105;
   --color-warning:                #d97706;
@@ -72,40 +86,17 @@
   --kbd-wheel-value-color:        #1c2229;
 }
 
-/* Virus TI Polar hardware surface details (identical darker grey SVG knob cap + white pointer, charcoal tabs, white LCD, silver cheeks) */
+/* Virus TI Polar hardware surface details (silver cheeks, charcoal tabs, LCD) */
 html[data-theme="virus-snow"] .abd-standalone-stage,
 html[data-theme="virus-snow-light"] .abd-standalone-stage {
   box-shadow: inset 6px 0 0 #cfd5dd, inset -6px 0 0 #cfd5dd;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__rim,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__rim {
-  fill: #2b313a;
-  stroke: #9ca5b2;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__cap,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__cap,
-html[data-theme="virus-snow"] .abd-knob__track,
-html[data-theme="virus-snow-light"] .abd-knob__track {
-  fill: #4a515b;
-  stroke: #666f7b;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__tick,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__tick { fill: #ffffff; }
-html[data-theme="virus-snow"] .abd-ms2000-knob__dot,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__dot { fill: #7c8591; }
-html[data-theme="virus-snow"] .abd-knob__pointer,
-html[data-theme="virus-snow-light"] .abd-knob__pointer {
-  stroke: #ffffff;
-  stroke-width: 4.5;
 }
 html[data-theme="virus-snow"] .abd-kit-card-title,
 html[data-theme="virus-snow-light"] .abd-kit-card-title { color: #1c2229; }
 html[data-theme="virus-snow"] .abd-kit-inst-btn,
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn,
 html[data-theme="virus-snow"] .abd-kit-subtab,
-html[data-theme="virus-snow-light"] .abd-kit-subtab,
-html[data-theme="virus-snow"] .abd-segmented__segment,
-html[data-theme="virus-snow-light"] .abd-segmented__segment {
+html[data-theme="virus-snow-light"] .abd-kit-subtab {
   background: #f4f6f9;
   color: #475361;
   border-color: rgba(28, 36, 46, 0.16);
@@ -115,11 +106,7 @@ html[data-theme="virus-snow"] .abd-kit-inst-btn.is-active,
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn[aria-selected="true"],
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn.is-active,
 html[data-theme="virus-snow"] .abd-kit-subtab[aria-selected="true"],
-html[data-theme="virus-snow-light"] .abd-kit-subtab[aria-selected="true"],
-html[data-theme="virus-snow"] .abd-segmented__segment[aria-checked="true"],
-html[data-theme="virus-snow"] .abd-segmented__segment.is-active,
-html[data-theme="virus-snow-light"] .abd-segmented__segment[aria-checked="true"],
-html[data-theme="virus-snow-light"] .abd-segmented__segment.is-active {
+html[data-theme="virus-snow-light"] .abd-kit-subtab[aria-selected="true"] {
   color: #ffffff;
   background: #3d444e;
   border-color: #262b33;

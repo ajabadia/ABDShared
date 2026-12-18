@@ -8,30 +8,6 @@ namespace abd::emulator1
 namespace
 {
 constexpr float kTwoPi = 6.28318530717958647692f;
-
-float quantizeDac76(float sample) noexcept
-{
-    const float clamped = std::clamp(sample, -1.0f, 1.0f);
-    const int target = static_cast<int>(std::lround(std::abs(clamped) * 8031.0f));
-    if (target <= 0)
-        return 0.0f;
-
-    int chord = 0;
-    while (chord < 7 && (((33 + 30) << chord) - 33) < target)
-        ++chord;
-
-    const int base = (33 << chord) - 33;
-    const int stepWidth = 2 << chord;
-    const int step = std::clamp((target - base + (stepWidth >> 1)) / stepWidth, 0, 15);
-    const int mag = ((2 * step + 33) << chord) - 33;
-    const float out = static_cast<float>(mag) / 8031.0f;
-    return (clamped < 0.0f) ? -out : out;
-}
-
-float dbToGain(float db) noexcept
-{
-    return (db <= -95.0f) ? 0.0f : std::pow(10.0f, db * 0.05f);
-}
 } // namespace
 
 Emulator1SoundEngine::Emulator1SoundEngine() noexcept
@@ -52,6 +28,11 @@ void Emulator1SoundEngine::releaseActiveWaves() noexcept
 {
     allNotesOff();
     for (auto& z : zones_) z = Zone{};
+    banks_ = {};
+    params_.naturalReleaseLower = false;
+    params_.naturalReleaseUpper = false;
+    params_.soundModeLower = 0;
+    params_.soundModeUpper = 0;
     waveHandles_.releaseAll();
 }
 
@@ -63,7 +44,10 @@ bool Emulator1SoundEngine::applyZone(int zoneIndex, const ZoneFields& fields, ab
     z.handle = handle;
     z.occupied = (handle != abd::rompler::kInvalidWaveHandle);
     const int half = std::clamp(fields.half, 0, 1);
-    banks_[static_cast<std::size_t>(half)].soundType = std::clamp(fields.soundType, 0, 2);
+    const int st = std::clamp(fields.soundType, 0, 2);
+    banks_[static_cast<std::size_t>(half)].soundType = st;
+    if (half == 0) params_.soundModeLower = st;
+    else params_.soundModeUpper = st;
     const bool nat = fields.naturalRelease || fields.loopRelease;
     banks_[static_cast<std::size_t>(half)].naturalRelease = nat;
     if (half == 0) params_.naturalReleaseLower = nat;
@@ -78,8 +62,8 @@ void Emulator1SoundEngine::applyBankState(int half, int soundType, bool naturalR
     b.soundType = std::clamp(soundType, 0, 2);
     b.naturalRelease = naturalRelease;
     b.keysPerZone = std::clamp(keysPerZone, 1, 25);
-    if (half == 0) params_.naturalReleaseLower = naturalRelease;
-    else params_.naturalReleaseUpper = naturalRelease;
+    if (half == 0) { params_.naturalReleaseLower = naturalRelease; params_.soundModeLower = b.soundType; }
+    else { params_.naturalReleaseUpper = naturalRelease; params_.soundModeUpper = b.soundType; }
 }
 
 bool Emulator1SoundEngine::hasMountedZones() const noexcept
@@ -184,13 +168,9 @@ float Emulator1SoundEngine::readSample(const Voice& v, double phase) const noexc
         {
             const int nFrames = w->frameCount();
             if (nFrames <= 0 || w->sampleDataL.empty()) return 0.0f;
-            if (phase >= static_cast<double>(nFrames - 1))
-                return w->sampleDataL.back();
-            const int i0 = std::max(0, static_cast<int>(phase));
-            if (i0 >= nFrames - 1) return w->sampleDataL.back();
-            const float frac = static_cast<float>(phase - static_cast<double>(i0));
-            return w->sampleDataL[static_cast<std::size_t>(i0)] * (1.0f - frac)
-                 + w->sampleDataL[static_cast<std::size_t>(i0 + 1)] * frac;
+            // Hardware Zero-Order Hold (ZOH) clocked by variable 10-bit timer (no linear interpolation)
+            const int i0 = std::clamp(static_cast<int>(phase), 0, nFrames - 1);
+            return w->sampleDataL[static_cast<std::size_t>(i0)];
         }
     }
     const int idx0 = ((static_cast<int>(phase) % kFallbackFrames) + kFallbackFrames) % kFallbackFrames;
@@ -226,6 +206,52 @@ void Emulator1SoundEngine::releaseVoice(Voice& v) noexcept
         v.fadingOut = true;
         v.stage = VoiceStage::Tail;
     }
+}
+
+void Emulator1SoundEngine::noteOff(int midiNote) noexcept
+{
+    for (auto& v : voices_)
+    {
+        if (!v.active || v.triggerNote != midiNote || !v.gateHeld) continue;
+        v.gateHeld = false;
+        if (sustainDown_) v.sustHeld = true;
+        else releaseVoice(v);
+    }
+}
+
+void Emulator1SoundEngine::allNotesOff() noexcept
+{
+    for (auto& v : voices_)
+    {
+        v.active = false;
+        v.gateHeld = false;
+        v.sustHeld = false;
+        v.fadingOut = false;
+        v.stage = VoiceStage::Idle;
+        v.cutGain = 1.0f;
+    }
+    sustainDown_ = false;
+}
+
+void Emulator1SoundEngine::setSustainPedal(bool down) noexcept
+{
+    sustainDown_ = down;
+    if (down) return;
+    for (auto& v : voices_)
+    {
+        if (v.active && v.sustHeld)
+        {
+            v.sustHeld = false;
+            if (!v.gateHeld) releaseVoice(v);
+        }
+    }
+}
+
+int Emulator1SoundEngine::getActiveVoiceCount() const noexcept
+{
+    int count = 0;
+    for (const auto& v : voices_) if (v.active) ++count;
+    return count;
 }
 
 } // namespace abd::emulator1

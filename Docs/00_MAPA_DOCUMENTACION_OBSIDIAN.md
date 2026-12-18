@@ -1,0 +1,248 @@
+---
+title: Mapa Maestro de Documentación — ABDSynths (Obsidian MOC)
+type: moc
+tags:
+  - abdsynths
+  - abdshared
+  - moc
+  - obsidian
+  - arquitectura
+updated: 2026-12-16
+---
+
+# Mapa Maestro de Documentación (`ABDShared/Docs`)
+
+> Abre la carpeta `D:\desarrollos\ABDSynths\ABDShared\Docs` como **Vault de Obsidian** para navegar este índice con **Vista de Grafo** (*Graph View*), retroenlaces (*Backlinks*) y el lienzo visual [[00_GRAFO_ARQUITECTURA.canvas|00_GRAFO_ARQUITECTURA.canvas]].
+
+---
+
+## Arquitectura general de la documentación
+
+```mermaid
+flowchart LR
+  D["decisions/ (ADRs)"] --> A["architecture/ (Normas y Blueprints)"]
+  A --> I["integration/ (Procedimientos)"]
+  A --> S["specs/ (Contratos y SysEx)"]
+  A --> DSP["dsp/ (Modelado y Algoritmos)"]
+  A --> UI["ui-ux/ (UnitKit v2 y Controles)"]
+  I --> ST["status/ (Checklists y Roadmaps)"]
+  DSP --> ST
+  UI --> ST
+  S --> ST
+  ST --> P["projects/ (Productos Concretos)"]
+```
+
+---
+
+## Rutas guiadas por flujo de trabajo (Workflows)
+
+### 1. Crear o modernizar un sintetizador (0% JUCE · Dual-Host)
+1. [[ADR-010-2026-deprecacion-juce-clap-wrapper-choc|ADR-010: Deprecación JUCE → PluginWrapper]]
+2. [[ADR-001-2026-arquitectura-modernizacion|ADR-001: Arquitectura de Modernización]]
+3. [[GUIA_CREACION_SINTETIZADORES|Guía Maestra de Creación de Sintetizadores]]
+4. [[PLUGIN_WRAPPER_DRY_STANDARD|Estándar DRY de PluginWrapper]] → [[PLUGIN_WRAPPER_INTEGRATION_GUIDE|Guía de Integración PluginWrapper]]
+5. [[SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD|Estándar Dual-Host (Standalone vs ABDMCX0X)]] → [[SYNTH_ENGINE_INTEGRATION_GUIDE|Integración de Motores en Host]]
+6. [[PIEZAS_ESTANDAR_ABDSHARED|Catálogo de Piezas Estándar ABDShared]]
+7. [[CHECKLIST_MAESTRO_ESTANDARES_SUITE|Checklist Maestro de Estándares de la Suite]]
+
+### 2. Modelado y promoción DSP (`SynthCore` / `DspCore`)
+- [[ADR-002-2026-dsp-filtros-oversampling|ADR-002: Filtros y Oversampling]] · [[ADR-007-2026-perfil-lfo-j6-j60|ADR-007: Perfil LFO J6/J60]]
+- [[DSP_MODULE_PROMOTION_WORKFLOW|Workflow de Promoción DSP]] · [[PATRON_DUAL_ENGINE_SANCTUARY|Patrón Dual Engine Sanctuary]] · [[LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY|Lecciones DSP & Thread-Safety]]
+- [[SYNTHCORE_TRIAD_GUIDE|SynthCore Triad]] · [[ANALOG_FILTERS_DESIGN_AND_INTEGRATION|Filtros Analógicos]] · [[JUNO_HPF_FILTER_GUIDE|Juno HPF]]
+- [[ENVELOPE_ANALOG_INTEGRATION_GUIDE|Envolventes Analógicas]] · [[LFO_ANALOG_INTEGRATION_GUIDE|LFO Analógico]] · [[DRIFT_ENGINE_GUIDE|Drift Engine]]
+- [[ARPEGGIATOR_INTEGRATION_GUIDE|Integración Arpegiador]] · [[ARPEGGIATORS_GUIDE|Guía de Arpegiadores]] · [[CONTROL_SEQUENCER_INTEGRATION_GUIDE|Control Sequencer]]
+
+### 3. Sistema de Diseño, `UnitKit v2`, Controles e `I18n`
+- [[ADR-005-2026-ui-ux-design-tokens|ADR-005: Design Tokens]] · [[ADR-006-2026-ui-ux-critica-auditoria-externa|ADR-006: Crítica UI/UX]] · [[ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva|ADR-008: UnitKit Shells]]
+- [[DESIGN_SYSTEM_GUIDE|Design System]] · [[STYLES_GUIDE|Guía de Estilos]] · [[WEB_FRONTEND_FRAMEWORK|Web Frontend Framework]] · [[UNIT_UI_KIT_AND_SHELL_GUIDE|UnitKit & Shell Guide]]
+- [[CONTROLS_CATALOG_REFERENCE|Catálogo de Controles]] · [[WEBUI_COMPONENT_WRAPPERS|Wrappers WebUI]] · [[ICONS_GUIDE|Iconos]] · [[I18N_MULTI_LANGUAGE_STANDARD|Estándar I18n ES/EN]]
+- [[SYNTH_NAVBAR|SynthNavBar]] · [[ABOUT_DIALOG|AboutDialog]] · [[LCD_GUIDE|LCD]] · [[MOD_MATRIX_GUIDE|ModMatrix]] · [[PIANO_ROLL_INTEGRATION_GUIDE|PianoRoll]]
+- [[COMPACT_STEREO_VU_INTEGRATION_GUIDE|CompactStereoVu]] · [[COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE|CompactTransportBar]] · [[GLOBAL_LFO_MODAL_INTEGRATION_GUIDE|GlobalLfoModal]]
+- [[MINI_WAVE_SCOPE|MiniWaveScope]] · [[STEP_MATRIX|StepMatrix]] · [[RECORD_WAV_MODAL_GUIDE|RecordWavModal]] · [[LIVE_SYSEX_INSPECTOR|LiveSysExInspector]]
+- [[KEYBED_WEBVIEW2_INTEGRATION|Keybed WebView2]] · [[SCOPE_INTEGRATION_GUIDE|Scope Integration]]
+
+### 4. Efectos (`DspEffects`), Faceplates y Rack Multi-Bus
+- [[EFECTOS_CATALOGO_EMULACION|Catálogo de 56 Efectos]] · [[HOJA_RUTA_MIGRACION_EFECTOS_FX|Hoja de Ruta Migración FX]]
+- [[FX_FACEPLATES_AND_MODAL_INTEGRATION|Faceplates 19'' y Modales FX]] · [[COVER_POPUP_INTEGRATION|Cover Popup]]
+
+### 5. Contratos, Parámetros, Bancos y SysEx
+- [[ADR-003-2026-integration-puente-telemetria|ADR-003: Puente y Telemetría]] · [[ADR-004-2026-specs-cdd-wire-bipolar|ADR-004: CDD Wire Bipolar]] · [[ADR-009-2026-contrato-modulacion-abdeep|ADR-009: Contrato Modulación]] · [[ADR-011-2026-bank-manager-unificado-y-workspace-bancos|ADR-011: BankManager Unificado]]
+- [[COMMON_DATA_DICTIONARY_AND_INTEGRATION|Common Data Dictionary (CDD)]] · [[REGISTRY_CODEGEN|Registry Codegen]] · [[PARAMETER_GESTURES|Parameter Gestures]]
+- [[UNIFIED_ENGINE_REGISTRATION_CONTRACT|Contrato Unificado de Registro]] · [[THREE_TIER_HARDWARE_ARCHITECTURE|Arquitectura Hardware 3 Capas]]
+- [[BANK_MANAGER_INTEGRATION|Integración BankManager]] · [[PLAN_BANK_MANAGER_UNIFICADO|Plan BankManager Unificado]] · [[WORKSPACE_DISK_FIRST_STANDARD|Estándar Workspace Disk-First]] · [[INTEGRACION_PERFORMANCE_DECK|Performance Deck]]
+- [[ABDSYNTHS_SYSEX_SPEC|ABDSynths SysEx Spec]] · [[ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC|Structured Rompler & .abdbank]]
+- Hardware: [[PRO-800_SYSEX_SPEC|Pro-800 SysEx]] · [[JUNO-106_SYSEX_SPEC|Juno-106 SysEx]] · [[ROLAND_AIRA_MODULAR_SYSEX_SPEC|Roland AIRA SysEx]]
+
+### 6. Build, WASM, Seguridad, Diagnóstico y Calidad
+- [[BUILD_AND_PACKAGING_GUIDE|Build & Packaging]] · [[WASM_DSP_BUILD_GUIDE|WASM DSP Build]] · [[WEBVIEW_BRIDGE_PROTOCOL|WebView Bridge Protocol]]
+- [[CALIDAD_Y_ESTANDARES_VST3|Calidad VST3]] · [[COMPATIBILIDAD_LEGACY_VST2_VMACHINE|Compatibilidad VST2 / V-Machine]] · [[PLUGINVAL_Y_CONVENCIONES_CI|Pluginval & CI]]
+- [[DIAGNOSTIC_PROBE_INTEGRATION_GUIDE|Diagnostic Probe]] · [[SECURITY_STANDARDS|Estándares de Seguridad]] · [[AUTO_UPDATER_RELEASES|Auto-Updater]] · [[CLEAN_MACHINE_VERIFICATION_CHECKLIST|Checklist Máquina Limpia]]
+
+---
+
+## Inventario completo por carpeta
+
+<!-- AUTO-INVENTORY:START -->
+### `Docs/` — 4 documentos
+- [[FX_RACK_CHASSIS_STANDARD]]
+- [[README|README]]
+- [[UNIFIED_ENGINE_REGISTRATION_CONTRACT]]
+- [[WORKSPACE_DISK_FIRST_STANDARD]]
+
+### `architecture/` — 15 documentos
+- [[CALIDAD_Y_ESTANDARES_VST3]]
+- [[COMPATIBILIDAD_LEGACY_VST2_VMACHINE]]
+- [[DEPRECATION_POLICY]]
+- [[DSP_MODULE_PROMOTION_WORKFLOW]]
+- [[GUIA_CREACION_SINTETIZADORES]]
+- [[I18N_MULTI_LANGUAGE_STANDARD]]
+- [[LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY]]
+- [[MODULAR_PACKAGES_STANDARD]]
+- [[MODULE_CATALOG]]
+- [[MODULE_CONSUMERS_MAP]]
+- [[PATRON_DUAL_ENGINE_SANCTUARY]]
+- [[PLUGIN_WRAPPER_DRY_STANDARD]]
+- [[PLUGINVAL_Y_CONVENCIONES_CI]]
+- [[SECURITY_STANDARDS]]
+- [[SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD]]
+
+### `decisions/` — 16 documentos
+- [[ADR-001-2026-arquitectura-modernizacion]]
+- [[ADR-002-2026-dsp-filtros-oversampling]]
+- [[ADR-003-2026-integration-puente-telemetria]]
+- [[ADR-004-2026-specs-cdd-wire-bipolar]]
+- [[ADR-005-2026-ui-ux-design-tokens]]
+- [[ADR-006-2026-ui-ux-critica-auditoria-externa]]
+- [[ADR-007-2026-perfil-lfo-j6-j60]]
+- [[ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva]]
+- [[ADR-009-2026-contrato-modulacion-abdeep]]
+- [[ADR-010-2026-deprecacion-juce-clap-wrapper-choc]]
+- [[ADR-011-2026-bank-manager-unificado-y-workspace-bancos]]
+- [[auditoria-push-directo-2026-10-06]]
+- [[cmake-bankmanager-block]]
+- [[fuentes-sin-consumidor]]
+- [[homonimias-cabeceras]]
+- [[decisions/README|decisions/README]]
+
+### `dsp/` — 10 documentos
+- [[ANALOG_FILTERS_DESIGN_AND_INTEGRATION]]
+- [[ARPEGGIATOR_INTEGRATION_GUIDE]]
+- [[ARPEGGIATORS_GUIDE]]
+- [[CONTROL_SEQUENCER_INTEGRATION_GUIDE]]
+- [[DRIFT_ENGINE_GUIDE]]
+- [[EFECTOS_CATALOGO_EMULACION]]
+- [[ENVELOPE_ANALOG_INTEGRATION_GUIDE]]
+- [[JUNO_HPF_FILTER_GUIDE]]
+- [[LFO_ANALOG_INTEGRATION_GUIDE]]
+- [[SYNTHCORE_TRIAD_GUIDE]]
+
+### `integration/` — 21 documentos
+- [[AUTO_UPDATER_RELEASES]]
+- [[BANK_MANAGER_INTEGRATION]]
+- [[BUILD_AND_PACKAGING_GUIDE]]
+- [[CLEAN_MACHINE_VERIFICATION_CHECKLIST]]
+- [[COVER_POPUP_INTEGRATION]]
+- [[DIAGNOSTIC_PROBE_INTEGRATION_GUIDE]]
+- [[FX_FACEPLATES_AND_MODAL_INTEGRATION]]
+- [[INTEGRACION_PERFORMANCE_DECK]]
+- [[INTEGRATION_GUIDE]]
+- [[KEYBED_WEBVIEW2_INTEGRATION]]
+- [[LINEAR_ARITHMETIC_ENGINE_INTEGRATION]]
+- [[PARAMETER_GESTURES]]
+- [[PIEZAS_ESTANDAR_ABDSHARED]]
+- [[PLUGIN_WRAPPER_INTEGRATION_GUIDE]]
+- [[REGISTRY_CODEGEN]]
+- [[SCOPE_INTEGRATION_GUIDE]]
+- [[SYNTH_ENGINE_INTEGRATION_GUIDE]]
+- [[THREE_TIER_HARDWARE_ARCHITECTURE]]
+- [[WASM_DSP_BUILD_GUIDE]]
+- [[WEBUI_COMPONENT_WRAPPERS]]
+- [[WEBVIEW_BRIDGE_PROTOCOL]]
+
+### `projects/` — 7 documentos
+- [[CZ101_PD_SYSEX_REFERENCE]]
+- [[PLAN_ESTANDARIZACION]]
+- [[ANALOG_MODELING_RESEARCH_KR106]]
+- [[HARDWARE_CALIBRATION_REFERENCE]]
+- [[HEADLESS_CORE_ARCHITECTURE]]
+- [[mz950-reaprovechamiento]]
+- [[projects/README|projects/README]]
+
+### `specs/` — 6 documentos
+- [[ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC]]
+- [[ABDSYNTHS_SYSEX_SPEC]]
+- [[COMMON_DATA_DICTIONARY_AND_INTEGRATION]]
+- [[JUNO-106_SYSEX_SPEC]]
+- [[PRO-800_SYSEX_SPEC]]
+- [[ROLAND_AIRA_MODULAR_SYSEX_SPEC]]
+
+### `status/` — 9 documentos
+- [[CHECKLIST_MAESTRO_ESTANDARES_SUITE]]
+- [[ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE]]
+- [[HOJA_RUTA_CONSOLIDACION_SCOPE]]
+- [[HOJA_RUTA_MIGRACION_EFECTOS_FX]]
+- [[MASTER_EXECUTION_PLAYBOOK_UNITKIT]]
+- [[PLAN_BANK_MANAGER_UNIFICADO]]
+- [[status/README|status/README]]
+- [[ROADMAP_COMPONENTES_TRANSVERSALES]]
+- [[ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS]]
+
+### `ui-ux/` — 18 documentos
+- [[ABOUT_DIALOG]]
+- [[COMPACT_STEREO_VU_INTEGRATION_GUIDE]]
+- [[COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE]]
+- [[CONTROLS_CATALOG_REFERENCE]]
+- [[DESIGN_SYSTEM_GUIDE]]
+- [[GLOBAL_LFO_MODAL_INTEGRATION_GUIDE]]
+- [[ICONS_GUIDE]]
+- [[LCD_GUIDE]]
+- [[LIVE_SYSEX_INSPECTOR]]
+- [[MINI_WAVE_SCOPE]]
+- [[MOD_MATRIX_GUIDE]]
+- [[PIANO_ROLL_INTEGRATION_GUIDE]]
+- [[RECORD_WAV_MODAL_GUIDE]]
+- [[STEP_MATRIX]]
+- [[STYLES_GUIDE]]
+- [[SYNTH_NAVBAR]]
+- [[UNIT_UI_KIT_AND_SHELL_GUIDE]]
+- [[WEB_FRONTEND_FRAMEWORK]]
+<!-- AUTO-INVENTORY:END -->
+
+---
+
+## Mantenimiento automático
+
+Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_docs.py` (Python 3 stdlib):
+
+- Resumen en consola (por defecto): `python ABDShared/Scripts/docs/sync_obsidian_docs.py --report`
+- Regenerar bloques automáticos: `python ABDShared/Scripts/docs/sync_obsidian_docs.py --write`
+- Validación CI (huérfanos, enlaces rotos y `.canvas`): `python ABDShared/Scripts/docs/sync_obsidian_docs.py --check`
+
+<!-- AUTO-RELATIONS:START -->
+## Relaciones detectadas (auto-generado)
+
+| Carpeta | Documentos | Enlaces entrantes |
+|---|---:|---:|
+| `Docs/` | 3 | 7 |
+| `architecture/` | 15 | 81 |
+| `decisions/` | 16 | 69 |
+| `dsp/` | 10 | 26 |
+| `integration/` | 21 | 88 |
+| `projects/` | 7 | 14 |
+| `specs/` | 6 | 17 |
+| `status/` | 9 | 32 |
+| `ui-ux/` | 18 | 111 |
+
+**Top 10 hubs (enlaces entrantes):**
+
+- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (21)
+- `ui-ux/STYLES_GUIDE.md` (17)
+- `ui-ux/WEB_FRONTEND_FRAMEWORK.md` (16)
+- `decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md` (14)
+- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (11)
+- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (10)
+- `decisions/ADR-004-2026-specs-cdd-wire-bipolar.md` (10)
+- `integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md` (10)
+- `status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md` (10)
+- `decisions/ADR-003-2026-integration-puente-telemetria.md` (9)
+<!-- AUTO-RELATIONS:END -->

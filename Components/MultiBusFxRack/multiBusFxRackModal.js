@@ -18,7 +18,8 @@ export class MultiBusFxRackModal {
     this.getRackSlots = options.getRackSlots; this.getSendTargets = options.getSendTargets;
     this.onSendSlotTargetChange = options.onSendSlotTargetChange; this.onOpenFaceplate = options.onOpenFaceplate;
     this.onSidechainChange = options.onSidechainChange; this.onDuckModeChange = options.onDuckModeChange;
-    this.enableSidechainConfig = Boolean(options.enableSidechainConfig);
+    this.inputMode = options.inputMode === 'single' ? 'single' : 'multibus';
+    this.enableSidechainConfig = Boolean(options.enableSidechainConfig) && this.inputMode !== 'single';
     this.partCount = options.partCount || 16;
     this.audioDuckEnabled = options.audioDuckEnabled ?? true; this.midiDuckEnabled = options.midiDuckEnabled ?? true;
     this.sidechainConfig = { ...DEFAULT_SC_CONFIG, ...(options.initialSidechainConfig || {}) };
@@ -53,10 +54,10 @@ export class MultiBusFxRackModal {
     this.shell.setSubbar(buildRackTopologyBarHtml(this.topology, this.locale));
     this.shell.setContent(buildRackModalBodyHtml(
       this.topology, this.bpm, this.tempoSync, this.locale, this.slots, rackSlots, this.sendTargets,
-      { busMutes: this.busMutes, gates: this.gates, limiterEnabled: this.limiterEnabled, limiterCeilingDb: this.limiterCeilingDb, sidechainBarHtml }
+      { busMutes: this.busMutes, gates: this.gates, limiterEnabled: this.limiterEnabled, limiterCeilingDb: this.limiterCeilingDb, sidechainBarHtml, inputMode: this.inputMode }
     ));
     const lcdMount = this.el.querySelector('#fx-lcd-mount-point');
-    this.lcd = new MultiBusFxRackLcd(lcdMount); this.lcd.setTopology(this.topology); this.lcd.setLimiterCeiling?.(this.limiterCeilingDb);
+    this.lcd = new MultiBusFxRackLcd(lcdMount, { inputMode: this.inputMode }); this.lcd.setTopology(this.topology); this.lcd.setLimiterCeiling?.(this.limiterCeilingDb);
     this.bindEvents(); this.syncLcd();
   }
 
@@ -115,6 +116,11 @@ export class MultiBusFxRackModal {
     this.el.querySelectorAll('.fx-rack-bay-select').forEach((sel) => sel.addEventListener('change', (e) => {
       const slot = Number(e.target.dataset.slot), bay = Number(e.target.value);
       this.sendTargets[slot] = bay; this.onSendSlotTargetChange?.(slot, bay); this.render();
+    }));
+    this.el.querySelectorAll('.fx-slot-mix-range').forEach((inp) => inp.addEventListener('input', (e) => {
+      const slot = Number(e.target.dataset.slot), v = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+      const val = this.el.querySelector(`.fx-mix-val[data-slot="${slot}"]`); if (val) val.textContent = `${Math.round(v * 100)}%`;
+      this.bridge?.setSlotParam?.(slot, 'mix', v); this.onMixChange?.(slot, v);
     }));
     this.el.querySelectorAll('.fx-open-faceplate-btn').forEach((btn) => btn.addEventListener('click', () => this.onOpenFaceplate?.(Number(btn.dataset.bay))));
     this.el.querySelectorAll('.fx-bay-thumb-wrap[data-algo-id]').forEach((wrap) => {

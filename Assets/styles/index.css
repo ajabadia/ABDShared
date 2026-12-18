@@ -45,8 +45,12 @@
 @import './themes/virus-snow-dark.css';
 @import './themes/mc303.css';
 @import './themes/mc303-light.css';
+@import './themes/emulator1.css';
+@import './themes/emulator1-light.css';
 @import './themes/dr5.css';
 @import './themes/dr5-light.css';
+@import './themes/pro800.css';
+@import './themes/pro800-light.css';
 @import './components/panels.css';
 @import './components/buttons.css';
 @import './components/controls.css';
@@ -81,12 +85,14 @@
 @import './components/unit-kit-compat.css';      /* UnitKit: rocker, compact segmented & hardware bevel */
 @import './components/unit-kit-tooltip.css';     /* UnitKit: Technical Tooltip & Hardware Toggle */
 @import './components/abyssmind-panel.css';      /* AbyssMind unified responsive 2-row panel */
+@import './components/pro008-panel.css';         /* Pro-800 2x4 hardware faceplate */
 @import './components/mod-matrix.css';           /* ModMatrix v2: 8/32 slots, List + Bezier Graph */
 @import './components/fx-faceplates.css';        /* FxFaceplateModal & 19'' modular FX faceplates */
 @import './components/mpc-pad-modal.css';        /* MpcPadModal: modal flotante de 16 pads MPC */
 @import './components/groove-arpeggiator-modal.css'; /* GrooveArpeggiatorModal: modal flotante de arpegiador */
 @import './components/control-sequencer-modal.css';  /* ControlSequencerModal: secuenciador 32 pasos bipolares */
-@import './components/chord-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
+@import './components/chord-modal.css';
+@import './components/micro-tuning-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
 @import './components/cover-popup.css';          /* CoverPopup: previsualizaciÃ³n hover y visor ampliado de carÃ¡tulas */
 @import './components/notice-service.css';       /* NoticeService: toasts accesibles y log de sesiÃ³n */
 @import './components/compact-stereo-vu.css';    /* CompactStereoVu: indicador L/R compacto y modal VU */

@@ -35,9 +35,22 @@ const EMULATOR1_BLOCK_ROWS = [
     ],
   },
   {
-    row: 'voice-out',
+    row: 'sustain',
     sections: [
+      { id: 'sustainL', title: 'SUSTAIN / FILTER LOWER', titleEs: 'SUSTAIN / FILTRO LOWER' },
+      { id: 'sustainU', title: 'SUSTAIN / FILTER UPPER', titleEs: 'SUSTAIN / FILTRO UPPER' },
+    ],
+  },
+  {
+    row: 'modes-release',
+    sections: [
+      { id: 'modes', title: 'MODES (A1-A3 / B3)', titleEs: 'MODOS (A1-A3 / B3)' },
       { id: 'release', title: 'RELEASE / DOUBLING', titleEs: 'RELEASE / DOUBLING' },
+    ],
+  },
+  {
+    row: 'sys-out',
+    sections: [
       { id: 'system', title: 'VOICE / SYSTEM', titleEs: 'VOZ / SISTEMA' },
       { id: 'output', title: 'OUTPUT', titleEs: 'SALIDA' },
     ],

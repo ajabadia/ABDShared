@@ -1,6 +1,9 @@
 #include "RomplerWavePool.h"
 #include "RomplerVoicePool.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace abd::rompler
 {
 
@@ -47,6 +50,15 @@ WaveHandle RomplerWavePool::registerOrAcquire(WaveAsset&& asset)
     auto entry = std::make_unique<Entry>();
     entry->asset = std::move(asset);
     entry->asset.handle = assigned;
+    if (entry->asset.peakAmplitude <= 0.0f)
+    {
+        float peak = 0.0f;
+        for (const float s : entry->asset.sampleDataL)
+            peak = std::max(peak, std::fabs(s));
+        for (const float s : entry->asset.sampleDataR)
+            peak = std::max(peak, std::fabs(s));
+        entry->asset.peakAmplitude = peak;
+    }
     entry->refCount = 1;
     entries_.emplace(assigned, std::move(entry));
     keyToHandle_.emplace(key, assigned);

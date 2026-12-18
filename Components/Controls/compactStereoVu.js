@@ -7,6 +7,7 @@
  */
 
 import { StereoVuMeter } from '../stereoVuMeter.js';
+import { AnalogStereoVuMeter } from './analogStereoVuMeter.js';
 import { createModalDialog } from '../WebFrame/ModalDialog.js';
 
 export class CompactStereoVu {
@@ -36,6 +37,8 @@ export class CompactStereoVu {
     this.shell = null;
     this.dialog = null;
     this.modalMeter = null;
+    this.analogMeter = null;
+    this.viewMode = options.initialView === 'analog' ? 'analog' : 'led';
     this.peakL = 0;
     this.peakR = 0;
 
@@ -85,15 +88,25 @@ export class CompactStereoVu {
             <span class="abd-compact-vu-pill__val" data-readout="r">-inf dB</span>
           </div>
         </div>
-        <div class="abd-compact-vu-meter-host"></div>
+        <div class="abd-compact-vu-meter-host" data-vu-panel="led"></div>
+        <div class="abd-compact-vu-meter-host" data-vu-panel="analog" hidden></div>
       </div>`,
       onClose: () => this.opts.onClose?.(),
     });
     this.dialog = this.shell.dialog;
+    this.shell.setSubbar(`
+      <div class="abd-compact-vu-switcher" role="tablist" aria-label="VU View">
+        <button type="button" class="abd-compact-vu-switch-btn" data-vu-view="led" aria-selected="true">LED</button>
+        <button type="button" class="abd-compact-vu-switch-btn" data-vu-view="analog" aria-selected="false">VU</button>
+      </div>
+    `);
+    this.dialog.querySelectorAll('[data-vu-view]').forEach((btn) => {
+      btn.addEventListener('click', () => this.setViewMode(btn.dataset.vuView));
+    });
 
-    const host = this.dialog.querySelector('.abd-compact-vu-meter-host');
-    if (host) {
-      this.modalMeter = new StereoVuMeter(host, {
+    const ledHost = this.dialog.querySelector('[data-vu-panel="led"]');
+    if (ledHost) {
+      this.modalMeter = new StereoVuMeter(ledHost, {
         channels: 2,
         segments: this.opts.segments,
         labels: [this.opts.labelL, this.opts.labelR],
@@ -104,6 +117,30 @@ export class CompactStereoVu {
         gap: 2,
       });
     }
+    const analogHost = this.dialog.querySelector('[data-vu-panel="analog"]');
+    if (analogHost) {
+      this.analogMeter = new AnalogStereoVuMeter(analogHost, {
+        channels: 2,
+        labels: [this.opts.labelL, this.opts.labelR],
+      });
+    }
+    this.setViewMode(this.viewMode);
+  }
+
+  setViewMode(mode) {
+    this.viewMode = mode === 'analog' ? 'analog' : 'led';
+    const isAnalog = this.viewMode === 'analog';
+    this.dialog?.classList.toggle('is-analog', isAnalog);
+    const ledHost = this.dialog?.querySelector('[data-vu-panel="led"]');
+    const analogHost = this.dialog?.querySelector('[data-vu-panel="analog"]');
+    if (ledHost) ledHost.hidden = isAnalog;
+    if (analogHost) analogHost.hidden = !isAnalog;
+    this.dialog?.querySelectorAll('[data-vu-view]').forEach((btn) => {
+      const active = btn.dataset.vuView === this.viewMode;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    if (this.isOpen()) this.setLevels(this.peakL, this.peakR);
   }
 
   setLevels(peakL, peakR) {
@@ -116,7 +153,8 @@ export class CompactStereoVu {
     if (ledR) ledR.className = `abd-compact-vu__led ${this.getLedClass(peakR)}`;
 
     if (this.isOpen()) {
-      this.modalMeter?.setLevels(peakL, peakR);
+      if (this.viewMode === 'analog') this.analogMeter?.setLevels(peakL, peakR);
+      else this.modalMeter?.setLevels(peakL, peakR);
       const fmtDb = (v) => (v <= 0.0001 ? '-inf dB' : `${(20 * Math.log10(v)).toFixed(1)} dB`);
       const roL = this.dialog?.querySelector('[data-readout="l"]');
       const roR = this.dialog?.querySelector('[data-readout="r"]');
@@ -151,6 +189,7 @@ export class CompactStereoVu {
 
   destroy() {
     this.modalMeter?.destroy();
+    this.analogMeter?.destroy();
     this.shell?.destroy();
     this.shell = null;
     this.dialog = null;

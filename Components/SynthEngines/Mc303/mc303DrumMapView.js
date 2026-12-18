@@ -10,6 +10,7 @@ import {
 } from '../../UnitKit/index.js';
 import { escHtml } from '../Common/engineUserPresetsStore.js';
 import { buildMc303DrumPadBlock } from './mc303Blocks.js';
+import { bindMc303DrumMapEvents, isMc303PadEdited } from './mc303DrumMapHelpers.js';
 import { MC303_DRUM_PAD_DEFAULTS, MC303_DRUM_QUICK_NOTES } from './mc303ParamSpecs.js';
 
 const QUICK_MAP = new Map(MC303_DRUM_QUICK_NOTES.map((n) => [n.note, n]));
@@ -34,29 +35,30 @@ export class Mc303DrumMapView {
   }
 
   getPopulatedNotes() {
-    return MC303_DRUM_QUICK_NOTES.map((n) => n.note);
+    const dyn = this.bridge?.getDrumKitNotes?.();
+    return Array.isArray(dyn) && dyn.length ? dyn : MC303_DRUM_QUICK_NOTES.map((n) => n.note);
   }
 
   isPadEdited(note) {
-    const st = this.bridge?.getState?.() || {};
-    return PAD_FIELDS.some((f) => {
-      const k = `drum.${note}.${f}`;
-      const raw = st[k] ?? this.bridge?.getParam?.(k);
-      if (raw === undefined || !Number.isFinite(Number(raw))) return false;
-      return Math.abs(Number(raw) - MC303_DRUM_PAD_DEFAULTS[f]) > 0.01;
-    });
+    return isMc303PadEdited(this.bridge, note, PAD_FIELDS);
   }
 
   _buildEntries() {
     const es = this.locale === 'es';
     const empty = es ? 'Sin asignar' : 'Empty';
+    const dynNotes = this.bridge?.getDrumKitNotes?.();
+    const dynSet = Array.isArray(dynNotes) && dynNotes.length ? new Set(dynNotes) : null;
     const mk = (note) => {
+      const dynLabel = this.bridge?.getDrumPadLabel?.(note);
       const q = QUICK_MAP.get(note);
-      return { note, populated: Boolean(q), label: q ? q[this.locale] : empty, edited: this.isPadEdited(note) };
+      const populated = dynSet ? dynSet.has(note) : Boolean(q);
+      const label = dynLabel || (q ? q[this.locale] : empty);
+      return { note, populated, label, edited: this.isPadEdited(note) };
     };
     if (this.padFilter === 'all') return Array.from({ length: 128 }, (_, n) => mk(n));
     if (this.padFilter === 'gm') return Array.from({ length: 47 }, (_, i) => mk(35 + i));
-    return MC303_DRUM_QUICK_NOTES.map((n) => mk(n.note));
+    const kitNotes = dynSet ? dynNotes : MC303_DRUM_QUICK_NOTES.map((n) => n.note);
+    return kitNotes.map((n) => mk(n));
   }
 
   selectNote(note, audition = false) {
@@ -94,14 +96,20 @@ export class Mc303DrumMapView {
     if (!this.paneEl) return;
     const es = this.locale === 'es';
     const pads = this._buildEntries();
-    const padName = QUICK_MAP.get(this.selectedNote)?.[this.locale] || `Pad #${this.selectedNote}`;
+    const kitName = this.bridge?.getActiveDrumKitName?.() || '';
+    const padName = this.bridge?.getDrumPadLabel?.(this.selectedNote)
+      || QUICK_MAP.get(this.selectedNote)?.[this.locale]
+      || `Pad #${this.selectedNote}`;
+    const baseTitle = kitName
+      ? `${es ? 'Matriz' : 'Matrix'} · ${kitName}`
+      : (es ? 'Matriz Drum Kit' : 'Drum Kit Matrix');
 
     this.paneEl.innerHTML = `<div class="abd-kit-pane-body" data-el="mc303-drum-body"></div>`;
     const body = this.paneEl.querySelector('[data-el="mc303-drum-body"]');
 
     const padCard = createKitCard(body, {
       id: 'mc303-drum-pads',
-      title: `${es ? 'Matriz Drum Kit' : 'Drum Kit Matrix'} · #${this.selectedNote} ${padName}`,
+      title: `${baseTitle} · #${this.selectedNote} ${padName}`,
       hasHeaderActions: true,
     });
     padCard.actionsEl.innerHTML = `
@@ -146,29 +154,15 @@ export class Mc303DrumMapView {
     resetBtn.addEventListener('click', () => this.resetPad(this.selectedNote));
     this.inspectorApi.card.actionsEl?.prepend(resetBtn);
 
-    this._bindEvents(padCard.actionsEl, grid);
+    bindMc303DrumMapEvents(this, padCard.actionsEl, grid);
+    this._lastKitSig = this._kitSignature();
     this.scope.syncAll();
   }
 
-  _bindEvents(actionsEl, grid) {
-    actionsEl.querySelectorAll('[data-pad-filter]').forEach((b) => b.addEventListener('click', () => {
-      this.padFilter = b.dataset.padFilter; this.render();
-    }));
-    actionsEl.querySelector('[data-act="midi-auto"]')?.addEventListener('click', (e) => {
-      this.midiAuto = !this.midiAuto; e.currentTarget.setAttribute('aria-pressed', String(this.midiAuto));
-    });
-    actionsEl.querySelector('[data-act="audition-pad"]')?.addEventListener('click', (e) => {
-      this.auditionOnSelect = !this.auditionOnSelect; e.currentTarget.setAttribute('aria-pressed', String(this.auditionOnSelect));
-    });
-    actionsEl.querySelector('[data-act="note-dec"]')?.addEventListener('click', () => this.selectNote(this.selectedNote - 1, false));
-    actionsEl.querySelector('[data-act="note-inc"]')?.addEventListener('click', () => this.selectNote(this.selectedNote + 1, false));
-    actionsEl.querySelector('[data-el="drum-note-jump"]')?.addEventListener('change', (e) => {
-      const n = Number(e.target.value); if (Number.isFinite(n)) this.selectNote(n, false);
-    });
-    grid.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-drum-note]');
-      if (btn) this.selectNote(Number(btn.dataset.drumNote), true);
-    });
+  _kitSignature() {
+    const kitName = this.bridge?.getActiveDrumKitName?.() || '';
+    const notes = this.bridge?.getDrumKitNotes?.() || [];
+    return `${kitName}|${notes.join(',')}`;
   }
 
   _refreshEditedBadge() {
@@ -177,6 +171,15 @@ export class Mc303DrumMapView {
   }
 
   sync() {
+    const sig = this._kitSignature();
+    if (sig !== this._lastKitSig) {
+      const notes = this.bridge?.getDrumKitNotes?.();
+      if (Array.isArray(notes) && notes.length && !notes.includes(this.selectedNote)) {
+        this.selectedNote = notes[0];
+      }
+      this.render();
+      return;
+    }
     this.scope.syncAll();
     this._refreshEditedBadge();
   }

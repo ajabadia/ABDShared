@@ -1,0 +1,117 @@
+/* ══════════════════════════════════════════════════════════════
+   PRESSURE DISPLAY (from ABDEep keyboard_pressure.js)
+   Aftertouch + ModWheel + PitchBend visual on pushed keys
+   ══════════════════════════════════════════════════════════════ */
+
+/* White key: velocity base + AT orange + MW blue */
+.kbd-white-key.active.kbd-pressured {
+  transition: background 0.04s, box-shadow 0.04s, transform 0.04s;
+  background: color-mix(in srgb,
+    color-mix(in srgb,
+      color-mix(in srgb, var(--kbd-velocity-white), var(--kbd-velocity-warm) calc(var(--kbd-velocity, 0.8) * 100%)),
+      var(--kbd-at) calc(var(--kbd-pressure, 0) * 100%)
+    ),
+    var(--kbd-mw) calc(var(--kbd-mw-pressure, 0) * 70%)
+  );
+  box-shadow:
+    inset 0 2px 5px var(--kbd-shadow-20),
+    0 0 calc(6px * var(--kbd-pressure, 0)) color-mix(in srgb, var(--kbd-at) 55%, transparent),
+    0 0 calc(8px * var(--kbd-mw-pressure, 0)) color-mix(in srgb, var(--kbd-mw) 45%, transparent);
+  transform: translateY(calc(3px + 2px * var(--kbd-pressure, 0)));
+}
+
+/* Black key: velocity base + AT deep red + MW blue */
+.kbd-black-key.active.kbd-pressured {
+  transition: background 0.04s, box-shadow 0.04s, transform 0.04s;
+  background: color-mix(in srgb,
+    color-mix(in srgb,
+      color-mix(in srgb, var(--kbd-black-active-base), var(--kbd-black-active-warm) calc(var(--kbd-velocity, 0.8) * 100%)),
+      var(--kbd-at) calc(var(--kbd-pressure, 0) * 100%)
+    ),
+    var(--kbd-mw) calc(var(--kbd-mw-pressure, 0) * 60%)
+  );
+  box-shadow:
+    -1px 0 1px var(--kbd-shadow-50),
+    1px 0 1px var(--kbd-shadow-50),
+    0 4px 4px var(--kbd-shadow-60),
+    0 0 calc(4px * var(--kbd-pressure, 0)) color-mix(in srgb, var(--kbd-at) 50%, transparent),
+    0 0 calc(6px * var(--kbd-mw-pressure, 0)) color-mix(in srgb, var(--kbd-mw) 40%, transparent);
+}
+
+/* ── Pressure release animation ── */
+.kbd-white-key.kbd-pressure-release,
+.kbd-black-key.kbd-pressure-release {
+  transition: background 0.35s ease-out, box-shadow 0.35s ease-out, transform 0.35s ease-out !important;
+}
+.kbd-white-key.kbd-pressure-release {
+  background: var(--kbd-velocity-white);
+  box-shadow: inset 0 2px 5px var(--kbd-shadow-20);
+  transform: translateY(3px);
+}
+.kbd-black-key.kbd-pressure-release {
+  background: var(--kbd-black-active-base);
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PITCH-BEND DISPLACEMENT (from ABDEep)
+   Keys shift horizontally when pitch bending
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key.active.kbd-pitch-bent {
+  transform: translateY(3px) translateX(var(--kbd-pb-offset, 0px));
+}
+.kbd-black-key.active.kbd-pitch-bent {
+  transform: translateY(2px) translateX(var(--kbd-pb-offset, 0px));
+}
+.kbd-white-key.active.kbd-pitch-bent.kbd-pressured {
+  transform: translateY(calc(3px + 2px * var(--kbd-pressure, 0))) translateX(var(--kbd-pb-offset, 0px));
+}
+.kbd-black-key.active.kbd-pitch-bent.kbd-pressured {
+  transform: translateY(2px) translateX(var(--kbd-pb-offset, 0px));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   VINTAGE WEAR STAINS (from ABDCZ101 keyboard.js)
+   Deterministic per-key stains for aged look
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key::after,
+.kbd-black-key::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* Hand oil / yellowing — heavier towards base */
+.kbd-white-key.kbd-stain-yellow::after {
+  opacity: 0.6;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 90%, var(--kbd-stain-yellow-1), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 28% 30%, var(--kbd-stain-yellow-2), transparent 70%);
+}
+
+/* Dark scuff marks from playing */
+.kbd-white-key.kbd-stain-scuff::after {
+  opacity: 0.5;
+  background:
+    radial-gradient(ellipse 32% 22% at 64% 38%, var(--kbd-stain-scuff-1), transparent 70%),
+    radial-gradient(ellipse 24% 16% at 38% 58%, var(--kbd-stain-scuff-2), transparent 70%);
+}
+
+/* Chipped edge ding */
+.kbd-white-key.kbd-stain-ding::after {
+  opacity: 0.55;
+  background:
+    linear-gradient(160deg, transparent 38%, var(--kbd-stain-ding-1) 41%, var(--kbd-stain-ding-2) 44%, transparent 47%),
+    radial-gradient(ellipse 14% 9% at 80% 10%, var(--kbd-stain-ding-2), transparent 70%);
+}
+
+/* Worn black key — dulled sheen */
+.kbd-black-key.kbd-stain-worn::after {
+  opacity: 0.5;
+  background:
+    radial-gradient(ellipse 55% 30% at 32% 58%, var(--kbd-stain-worn-1), transparent 70%),
+    radial-gradient(ellipse 45% 20% at 68% 28%, var(--kbd-stain-worn-2), transparent 70%);
+}

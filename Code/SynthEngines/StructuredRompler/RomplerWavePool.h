@@ -41,6 +41,7 @@ struct WaveAsset
     int loopStart { 0 };
     int loopEnd { 0 };
     int altStartOffset { 0 };
+    float peakAmplitude { 0.0f };
     std::vector<float> sampleDataL {};
     std::vector<float> sampleDataR {};
 

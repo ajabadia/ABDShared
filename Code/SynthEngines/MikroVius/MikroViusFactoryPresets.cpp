@@ -79,7 +79,7 @@ MikroViusPatch getFactoryPreset(int index) noexcept
         b[param::kCutoff1] = 104; b[param::kReso1] = 28; b[param::kFenv1Amt] = 40;
         b[param::kFiltEnvDecay] = 48; b[param::kFiltEnvSustain] = 52;
         b[param::kAmpEnvAttack] = 4; b[param::kAmpEnvRelease] = 28;
-        b[param::kUnison] = 4; b[param::kUnisonDetune] = 68; b[param::kUnisonSpread] = 110;
+        b[param::kUnison] = 3; b[param::kUnisonDetune] = 68; b[param::kUnisonSpread] = 110;
         b[param::kChorusMix] = 58; b[param::kChorusDepth] = 48;
         b[param::kDelayReverbMode] = 2; b[param::kDelayReverbSend] = 42; b[param::kDelayRateOrDecay] = 64;
         break;
@@ -128,7 +128,7 @@ MikroViusPatch getFactoryPreset(int index) noexcept
         b[param::kCutoff1] = 74; b[param::kReso1] = 20;
         b[param::kAmpEnvAttack] = 72; b[param::kAmpEnvSustain] = 112; b[param::kAmpEnvRelease] = 88;
         b[param::kChorusMix] = 48; b[param::kDelayReverbMode] = 4; b[param::kDelayReverbSend] = 84; b[param::kDelayRateOrDecay] = 96;
-        p.shim = { 82, 1, 100, 74, 48, 96, 1, 64 }; // layers >= 1 is the same gain
+        p.shim = { 16, 1, 100, 74, 48, 96, 1, 64 }; // layers >= 1 is the same gain
         break;
     case 7:
         p.setName("SyncBrass");

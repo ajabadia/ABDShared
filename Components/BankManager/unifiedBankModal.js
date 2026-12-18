@@ -10,6 +10,7 @@ import { detectHardwareStatus } from './contractBankHelper.js';
 import { getUnifiedBankLabels } from './unifiedBankI18n.js';
 import { applySidebarLayout, captureSearchFocus, renderUnifiedShellHtml } from './unifiedBankViews.js';
 import { bindUnifiedBankEvents } from './unifiedBankActions.js';
+import { filterUnifiedBanks } from './unifiedBankFilters.js';
 
 export class UnifiedBankView {
   constructor(container, options = {}) {
@@ -26,8 +27,11 @@ export class UnifiedBankView {
       selectedTargetId: options.initialTargetId || options.hardwareTargets?.[0]?.id || '',
       hwStatus: options.hwStatus || { connected: false, deviceName: '' },
       workspaceReady: options.requireWorkspace ? Boolean(options.workspaceReady) : true, showAllModels: false, collapsedBrands: new Set(), collapsedModels: new Set(), sidebarCollapsed: false, sidebarWidth: 0,
+      presetViewMode: (typeof localStorage !== 'undefined' && localStorage.getItem('abd.ubm.presetViewMode') === 'list') ? 'list' : 'grid',
     };
     this.history = createUndoHistory();
+    this._destroyed = false;
+    this._loadSeq = 0;
     this.el = document.createElement('div'); this.container.appendChild(this.el);
     this.history.onChange(() => this.render());
     this.loadSelectedBankPresets(); this.render(); this.bindEvents();
@@ -42,22 +46,8 @@ export class UnifiedBankView {
     return this.state.banks.find((b) => b.relPath === this.state.selectedBankRel) || this.getFilteredBanks()[0] || null;
   }
 
-  getFilteredBanks({ ignoreHierarchy = false } = {}) {
-    const q = this.state.searchQuery.trim().toLowerCase();
-    const brandMap = new Map((this.options.modelCatalog || []).map((m) => [m.modelId, m.brand]));
-    return this.state.banks.filter((b) => {
-      if (this.state.favBanksOnly && !this.state.favorites.has(b.relPath)) return false;
-      if (!ignoreHierarchy && this.state.activeBrand !== 'all' && (b.brand || brandMap.get(b.modelId) || '') !== this.state.activeBrand) return false;
-      if (!ignoreHierarchy && this.state.activeModel !== 'all' && b.modelId !== this.state.activeModel) return false;
-      if (this.state.activeOrigin !== 'all' && (b.origin || 'user') !== this.state.activeOrigin) return false;
-      if (this.state.selectedTags.length) {
-        const bTags = new Set(b.tags || []);
-        if (!this.state.selectedTags.every((t) => bTags.has(t))) return false;
-      }
-      if (!q) return true;
-      const hay = `${b.name || ''} ${b.brand || ''} ${b.modelName || ''} ${b.author || ''} ${b.libraryName || ''} ${(b.tags || []).join(' ')} ${(b.presetNames || []).join(' ')}`.toLowerCase();
-      return hay.includes(q) || ((b.relPath === this.state.selectedBankRel ? this.state.presets : b.presets) || []).some((p) => `${p?.name || ''} ${p?.category || ''}`.toLowerCase().includes(q));
-    });
+  getFilteredBanks(options = {}) {
+    return filterUnifiedBanks(this.state, this.options, options);
   }
 
   async refreshHardwareStatus() {
@@ -68,6 +58,7 @@ export class UnifiedBankView {
       getHardwareStatus: this.options.getHardwareStatus,
       useWebMidiFallback: Boolean(this.options.useWebMidiFallback),
     });
+    if (this._destroyed) return;
     this.setHardwareStatus(status);
   }
 
@@ -85,7 +76,9 @@ export class UnifiedBankView {
     this.state.selectedBankRel = bank.relPath;
     if (Array.isArray(bank.presets)) { this.state.presets = bank.presets; return; }
     if (typeof this.options.getBankPresets === 'function') {
+      const seq = ++this._loadSeq;
       const list = await this.options.getBankPresets(bank);
+      if (this._destroyed || seq !== this._loadSeq) return;
       this.state.presets = Array.isArray(list) ? list : [];
       this.render(); return;
     }
@@ -134,7 +127,7 @@ export class UnifiedBankView {
       presetFavorites: this.state.presetFavorites, favPresetsOnly: this.state.favPresetsOnly, modelCatalog: o.modelCatalog || [],
       activeBrand: this.state.activeBrand, activeModel: this.state.activeModel, modelCoverUrl: o.modelCoverUrl || '',
       requireWorkspace: Boolean(o.requireWorkspace), workspaceReady: this.state.workspaceReady, useTreeView: Boolean(o.useTreeView),
-      showAllModels: this.state.showAllModels, isLightTheme, treeBanks: o.useTreeView ? this.getFilteredBanks({ ignoreHierarchy: true }) : [], collapsedBrands: this.state.collapsedBrands, collapsedModels: this.state.collapsedModels, sidebarCollapsed: this.state.sidebarCollapsed, sidebarWidth: this.state.sidebarWidth, hasSaveBank: typeof o.onSaveBank === 'function',
+      showAllModels: this.state.showAllModels, isLightTheme, treeBanks: o.useTreeView ? this.getFilteredBanks({ ignoreHierarchy: true }) : [], collapsedBrands: this.state.collapsedBrands, collapsedModels: this.state.collapsedModels, sidebarCollapsed: this.state.sidebarCollapsed, sidebarWidth: this.state.sidebarWidth, presetViewMode: this.state.presetViewMode, hasSaveBank: typeof o.onSaveBank === 'function',
       hasLoadBank: typeof o.onLoadBank === 'function', hasLoadSlot: typeof o.onLoadSlot === 'function', capabilities: o.capabilities || [],
       hasSendToHardware: typeof o.onSendToHardware === 'function', hasFetchFromHardware: typeof o.onFetchFromHardware === 'function',
       hasExportBank: typeof o.onExportBank === 'function', hasExportPreset: typeof o.onExportPreset === 'function',
@@ -166,7 +159,12 @@ export class UnifiedBankView {
     this.render();
   }
 
-  destroy() { this._cleanupShortcuts?.(); this.el.remove(); }
+  destroy() {
+    this._destroyed = true;
+    this._cleanupSidebarSplitter?.(); this._cleanupHoverCard?.(); this._cleanupShortcuts?.();
+    this._cleanupSidebarSplitter = null; this._cleanupHoverCard = null; this._cleanupShortcuts = null;
+    this.el.remove();
+  }
 }
 
 export class UnifiedBankModal {

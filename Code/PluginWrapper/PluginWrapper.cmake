@@ -63,12 +63,15 @@ endif()
 # CLAP, VST3 (self-contained clap-wrapper), VST2, and Standalone targets.
 if(NOT TARGET ABDShared_PluginWrapper)
     add_library(ABDShared_PluginWrapper OBJECT
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceSeeder.cpp"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceService.cpp"
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceServiceFs.cpp"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ChocWebViewHost.cpp"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ClapPluginInstance.cpp"
     )
     add_library(ABDShared::PluginWrapper ALIAS ABDShared_PluginWrapper)
     target_sources(ABDShared_PluginWrapper PUBLIC
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceSeeder.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceService.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ParamGrouping.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/SpscQueue.h"

@@ -8,11 +8,13 @@
 #include "DspEffects/profiles/RolandGsMc303FxProfile.h"
 #include "StructuredRompler/RomplerBankIndex.h"
 #include "StructuredRompler/RomplerWavePool.h"
+#include "SynthCore/GrooveArpeggiator.h"
 #include "SynthCore/NrpnCodec.h"
 #include "SynthCore/VoiceAllocator.h"
 #include "SynthEngines/ISoundEngine.h"
 
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -38,12 +40,18 @@ public:
         return { getEngineTypeId(), getEngineDisplayName(), true, true, 16 };
     }
 
-    [[nodiscard]] int getFactoryPresetCount() const noexcept override { return kFactoryVaPresetCount; }
+    [[nodiscard]] int getFactoryPresetCount() const noexcept override
+    {
+        const int bankCount = bankIndex_.isValid() ? (bankIndex_.getToneCount() + bankIndex_.getDrumKitCount()) : 0;
+        return bankCount + kFactoryVaPresetCount;
+    }
     [[nodiscard]] const char* getFactoryPresetName(int index) const noexcept override;
     [[nodiscard]] int getFactoryPresetCategory(int index) const noexcept override;
     [[nodiscard]] bool isFactoryPresetDrumMode(int index) const noexcept override;
     [[nodiscard]] bool isActiveStateDrumMode() const noexcept override { return state_.drumMode; }
     bool loadFactoryPreset(int index) noexcept override;
+    bool loadVaFallbackPresetNoAlloc(int vaIdx) noexcept;
+    [[nodiscard]] int consumePendingProgramChange() noexcept { return pendingProgramChange_.exchange(-1, std::memory_order_acq_rel); }
     [[nodiscard]] const char* getCurrentPresetName() const noexcept override;
 
     bool setParamByKey(std::string_view key, float value) noexcept override;
@@ -55,7 +63,13 @@ public:
         std::size_t& outCount) const noexcept override;
     void setControlInputs(const float* valuesByDestId, std::size_t arraySize) noexcept override;
     void clearControlInputs() noexcept override;
-    void setTransportContext(const abd::engines::EngineTransportContext& ctx) noexcept override { transport_ = ctx; }
+    void setTransportContext(const abd::engines::EngineTransportContext& ctx) noexcept override
+    {
+        transport_ = ctx;
+        if (ctx.bpm > 10.0) arpeggiator_.setTempoBPM(static_cast<float>(ctx.bpm));
+    }
+    abd::synth::GrooveArpeggiator& arpeggiator() noexcept { return arpeggiator_; }
+    [[nodiscard]] const abd::synth::GrooveArpeggiator& arpeggiator() const noexcept { return arpeggiator_; }
 
     void noteOn(int midiNote, float velocity01, float accent01 = 0.0f) noexcept override;
     void noteOff(int midiNote) noexcept override;
@@ -80,8 +94,17 @@ public:
     [[nodiscard]] bool hasCircuitBreakerTripped() const noexcept { return circuitBreakerTripped_; }
     void resetCircuitBreaker() noexcept { circuitBreakerTripped_ = false; }
     [[nodiscard]] const Mc303PatchState& getPatchState() const noexcept { return state_; }
+    [[nodiscard]] const abd::rompler::LoadedDrumKit* getActiveDrumKit() const noexcept
+    {
+        if (!bankIndex_.isValid()) return nullptr;
+        const int tc = bankIndex_.getToneCount();
+        const int kitIdx = currentPresetIndex_ - tc;
+        return (kitIdx >= 0 && kitIdx < bankIndex_.getDrumKitCount()) ? bankIndex_.getDrumKit(kitIdx) : nullptr;
+    }
 
 private:
+    void triggerNoteOnDirect(int midiNote, float velocity01) noexcept;
+    void triggerNoteOffDirect(int midiNote) noexcept;
     bool renderSubBlock(float* outL, float* outR, int numSamples) noexcept;
     [[nodiscard]] const abd::rompler::WaveAsset* resolvePartialWave(
         const Mc303PartialParams& pp, int midiNote, int& outRootKey) const noexcept;
@@ -94,10 +117,12 @@ private:
     int maxBlockSize_ { 256 };
     Mc303PatchState state_ {};
     int currentPresetIndex_ { 0 };
+    std::atomic<int> pendingProgramChange_ { -1 };
 
     std::array<Mc303Voice, kMaxVoices> voices_ {};
     abd::synth::VoiceAllocator<kMaxVoices> allocator_ {};
     abd::synth::NrpnDecoder nrpn_ {};
+    abd::synth::GrooveArpeggiator arpeggiator_ {};
     int nrpnTimeoutSamples_ { 0 };
     abd::engines::EngineTransportContext transport_ {};
     std::array<float, static_cast<std::size_t>(ControlInputId::Count)> modInputs_ {};
@@ -126,6 +151,7 @@ private:
     abd::rompler::RomplerWavePool wavePool_ {};
     std::array<abd::rompler::WaveHandle, 141> melodicHandles_ {};
     std::array<abd::rompler::WaveHandle, 298> drumHandles_ {};
+    bool vaFallbackActive_ { false };
 };
 
 class StandaloneMc303SoundEngine : public Mc303SoundEngine

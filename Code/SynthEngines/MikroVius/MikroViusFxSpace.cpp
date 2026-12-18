@@ -109,11 +109,13 @@ SpaceParams prepareDelayOrReverb(
         const int room = std::clamp(static_cast<int>(b[param::kDelayDepth]), 0, 3);
         fx.reverb.setSizeNorm(tuning::kRoomSizes[room]);
         fx.reverb.setDecayNorm(static_cast<float>(b[param::kDelayRateOrDecay]) / 127.0f);
-        // Damping con la forma de Ostirus: el minimo cae en el byte de fabrica
-        // (64) y el amortiguado sube hacia los dos extremos, mas por la derecha.
-        // La forma (0 a 1) y su justificacion viven en MikroViusTuning.h
-        // (dampingMixNorm); el peso lo pone kDampMixTop en el bucle.
-        fx.reverb.setDampingNorm(tuning::dampingMixNorm(b[param::kDelayColor]));
+        // Damping: el minimo cae en el byte de fabrica (64) y la forma depende
+        // del Decay y del lazo; con el lazo apagado no anade perdida (ver
+        // dampingMixNorm y dampingExtraT60Sec en MikroViusTuning.h). El peso del
+        // amortiguado lo pone kDampMixTop en el bucle.
+        const int dampingLoopByte = (fxMode >= 3) ? b[param::kDelayFeedback] : 0;
+        fx.reverb.setDampingNorm(tuning::dampingMixNorm(b[param::kDelayColor], b[param::kDelayRateOrDecay], dampingLoopByte));
+        fx.reverb.setDampingExtraT60(tuning::dampingExtraT60Sec(b[param::kDelayColor], b[param::kDelayRateOrDecay], dampingLoopByte, room));
         fx.reverb.setMixNorm(1.0f);
         // Lazo de Rev+Fb1 (modo 3) y Rev+Fb2 (modo 4): el byte 115 manda sobre la
         // cola. Por debajo del umbral del 96 la ganancia vale 1 y no cambia nada;

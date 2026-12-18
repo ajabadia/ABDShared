@@ -76,7 +76,7 @@ export class FxFaceplateModal {
       closeLabel: 'Cerrar',
       actions: actionsHtml,
       subbar: subbarHtml,
-      content: '<div class="abd-fx-faceplate-body" id="fx-faceplate-mount"></div>',
+      content: '<div class="abd-fx-faceplate-body"><div id="fx-faceplate-mount"></div><div class="abd-fx-modal-artwork" id="fx-modal-artwork"></div></div>',
       footer: footerHtml,
       onClose: () => this._cleanup(),
     });
@@ -86,12 +86,12 @@ export class FxFaceplateModal {
     this.shell.subEl.classList.add('abd-fx-modal-custom-name');
     this.modalEl.style.setProperty('--fx-base-color', desc.baseColor || 'var(--color-bg-secondary)');
     this.modalEl.style.setProperty('--fx-accent-color', desc.accentColor || 'var(--color-accent)');
-    if (desc.image) this.modalEl.style.setProperty('--fx-bg-artwork', `url("${desc.image}")`);
-    else this.modalEl.style.removeProperty('--fx-bg-artwork');
-
-    this.shell.open();
-    this.bindEvents(desc);
-    this.updateStatusLed(Boolean(bridge?.isBypassed?.()));
+    const artHost = this.modalEl.querySelector('#fx-modal-artwork');
+    const artUrl = desc.image || getFxDescriptor(algoId)?.image || '';
+    if (artHost) {
+      if (artUrl) artHost.innerHTML = `<img src="${artUrl}" alt="" />`;
+      else artHost.hidden = true;
+    }
 
     const mount = this.modalEl.querySelector('#fx-faceplate-mount');
     if (mount) {
@@ -105,6 +105,9 @@ export class FxFaceplateModal {
         ...(this.options?.locale ? { locale: this.options.locale } : {}),
       });
     }
+    this.shell.open();
+    this.bindEvents(desc);
+    this.updateStatusLed(Boolean(bridge?.isBypassed?.()));
   }
 
   bindEvents(desc) {

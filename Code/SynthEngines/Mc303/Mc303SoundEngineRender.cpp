@@ -49,7 +49,7 @@ const abd::rompler::WaveAsset* Mc303SoundEngine::resolvePartialWave(
     const Mc303PartialParams& pp, int midiNote, int& outRootKey) const noexcept
 {
     outRootKey = 60;
-    if (!bankIndex_.isValid()) return nullptr;
+    if (vaFallbackActive_ || !bankIndex_.isValid()) return nullptr;
     std::uint16_t waveIdx = pp.waveIndex;
     const int nSplits = std::min<int>(pp.splitCount, kMaxSplits);
     for (int i = 0; i < nSplits; ++i)
@@ -64,7 +64,7 @@ const abd::rompler::WaveAsset* Mc303SoundEngine::resolvePartialWave(
 
 const abd::rompler::WaveAsset* Mc303SoundEngine::resolveDrumWave(const Mc303DrumPadParams& pad) const noexcept
 {
-    if (!bankIndex_.isValid() || pad.waveIndex >= drumHandles_.size()) return nullptr;
+    if (vaFallbackActive_ || !bankIndex_.isValid() || pad.waveIndex >= drumHandles_.size()) return nullptr;
     const auto h = drumHandles_[pad.waveIndex];
     return (h != abd::rompler::kInvalidWaveHandle) ? wavePool_.get(h) : nullptr;
 }
@@ -74,6 +74,19 @@ void Mc303SoundEngine::noteOn(int midiNote, float velocity01, float /*accent01*/
     const int note = std::clamp(midiNote, 0, 127);
     const float vel = std::clamp(velocity01, 0.0f, 1.0f);
     if (vel <= 0.0f) { noteOff(note); return; }
+    if (arpeggiator_.isEnabled() && !state_.drumMode)
+    {
+        arpeggiator_.noteOn(note, vel);
+        return;
+    }
+    triggerNoteOnDirect(note, vel);
+}
+
+void Mc303SoundEngine::triggerNoteOnDirect(int midiNote, float velocity01) noexcept
+{
+    const int note = std::clamp(midiNote, 0, 127);
+    const float vel = std::clamp(velocity01, 0.0f, 1.0f);
+    if (vel <= 0.0f) { triggerNoteOffDirect(note); return; }
 
     ++triggerCounter_;
     fxTailSilentSamples_ = 0;
@@ -110,6 +123,16 @@ void Mc303SoundEngine::noteOn(int midiNote, float velocity01, float /*accent01*/
 
 void Mc303SoundEngine::noteOff(int midiNote) noexcept {
     const int note = std::clamp(midiNote, 0, 127);
+    if (arpeggiator_.isEnabled() && !state_.drumMode)
+    {
+        arpeggiator_.noteOff(note);
+        return;
+    }
+    triggerNoteOffDirect(note);
+}
+
+void Mc303SoundEngine::triggerNoteOffDirect(int midiNote) noexcept {
+    const int note = std::clamp(midiNote, 0, 127);
     for (int i = 0; i < kMaxVoices; ++i) {
         auto& v = voices_[static_cast<std::size_t>(i)];
         if (!v.isActive() || v.getMidiNote() != note) continue;
@@ -119,6 +142,7 @@ void Mc303SoundEngine::noteOff(int midiNote) noexcept {
 }
 
 void Mc303SoundEngine::allNotesOff() noexcept {
+    arpeggiator_.allNotesOff();
     sustainDown_ = false;
     for (int i = 0; i < kMaxVoices; ++i) { voices_[i].noteOff(state_); voices_[i].setSustained(false); }
     allocator_.allNotesOff();
@@ -167,6 +191,13 @@ bool Mc303SoundEngine::renderBlockWithMidi(float* outL, float* outR, int numSamp
 }
 
 bool Mc303SoundEngine::renderSubBlock(float* outL, float* outR, int numSamples) noexcept {
+    if (arpeggiator_.isEnabled() || arpeggiator_.hasSoundingNotes())
+    {
+        arpeggiator_.generate(numSamples, [&](const abd::synth::GrooveArpeggiator::NoteEvent& ev) noexcept {
+            if (ev.isNoteOn) triggerNoteOnDirect(ev.note, ev.velocity);
+            else triggerNoteOffDirect(ev.note);
+        });
+    }
     nrpnTimeoutSamples_ += numSamples;
     if (nrpnTimeoutSamples_ > static_cast<int>(sampleRate_ * 0.5)) { nrpn_.reset(); nrpnTimeoutSamples_ = 0; }
     const int activeVoices = getActiveVoiceCount();

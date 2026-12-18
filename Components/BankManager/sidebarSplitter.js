@@ -27,6 +27,7 @@ const INDENT_SELECTORS = [
   ['.abd-ubm-tree-brand-btn', 44],
   ['.abd-ubm-tree-item', 58],
   ['.abd-ubm-tree-bank', 64],
+  ['.abd-ubm-bank-row .abd-ubm-card-title', 132],
 ];
 
 export function computeAutoSidebarWidth(rootEl, { min = 210, max = 440 } = {}) {
@@ -78,39 +79,95 @@ export function applySidebarLayout(rootEl, state, focusSnap = null) {
 
 export function bindSidebarSplitter(view) {
   const { el, state } = view;
-  el.addEventListener('mousedown', (e) => {
+  let suppressToggleClick = false;
+  let suppressTimer = null;
+  let activeDragCleanup = null;
+  let lastPointerAt = 0;
+
+  const onClick = (e) => {
+    if (suppressToggleClick && e.target.closest?.('[data-act="toggle-sidebar"]')) {
+      suppressToggleClick = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+  const startDrag = (e, mode) => {
+    if (e.button !== 0) return;
     const splitter = e.target.closest?.('[data-el="splitter"]');
-    if (!splitter || e.target.closest?.('[data-act="toggle-sidebar"]')) return;
-    e.preventDefault();
+    if (!splitter) return;
+    const fromToggle = Boolean(e.target.closest?.('[data-act="toggle-sidebar"]'));
     const split = el.querySelector('.abd-ubm-split');
     const col = el.querySelector('.abd-ubm-banks-col');
     if (!split) return;
-    if (state.sidebarCollapsed) state.sidebarCollapsed = false;
-    split.classList.remove('is-sidebar-collapsed');
-    split.classList.add('is-resizing');
+    if (!fromToggle) e.preventDefault();
+    activeDragCleanup?.();
+    const pointerId = e.pointerId;
     const startX = e.clientX;
     const rectW = col?.getBoundingClientRect?.().width || 0;
     const startW = rectW > 0 ? rectW : (Number(state.sidebarWidth) || computeAutoSidebarWidth(el));
+    const events = mode === 'mouse'
+      ? { move: 'mousemove', up: 'mouseup', cancel: null }
+      : { move: 'pointermove', up: 'pointerup', cancel: 'pointercancel' };
+    let dragging = !fromToggle;
 
+    const beginDrag = () => {
+      dragging = true;
+      if (state.sidebarCollapsed) state.sidebarCollapsed = false;
+      split.classList.remove('is-sidebar-collapsed');
+      split.classList.add('is-resizing');
+      try { splitter.setPointerCapture?.(pointerId); } catch { /* ignore */ }
+    };
     const onMove = (ev) => {
-      const nextW = Math.min(560, Math.max(180, Math.round(startW + (ev.clientX - startX))));
+      const dx = ev.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 4) return;
+        beginDrag();
+        suppressToggleClick = true;
+      }
+      const nextW = Math.min(560, Math.max(180, Math.round(startW + dx)));
       state.sidebarWidth = nextW;
       split.style.setProperty('--ubm-sidebar-w', `${nextW}px`);
     };
-    const onUp = () => {
+    const cleanupDrag = () => {
       split.classList.remove('is-resizing');
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
+      try { if (pointerId != null) splitter.releasePointerCapture?.(pointerId); } catch { /* ignore */ }
+      window.removeEventListener(events.move, onMove);
+      window.removeEventListener(events.up, onUp);
+      if (events.cancel) window.removeEventListener(events.cancel, onUp);
+      if (activeDragCleanup === cleanupDrag) activeDragCleanup = null;
     };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  });
-
-  el.addEventListener('dblclick', (e) => {
+    const onUp = () => {
+      cleanupDrag();
+      if (suppressToggleClick) {
+        if (suppressTimer) clearTimeout(suppressTimer);
+        suppressTimer = setTimeout(() => { suppressToggleClick = false; suppressTimer = null; }, 0);
+      }
+    };
+    if (dragging) beginDrag();
+    activeDragCleanup = cleanupDrag;
+    window.addEventListener(events.move, onMove);
+    window.addEventListener(events.up, onUp);
+    if (events.cancel) window.addEventListener(events.cancel, onUp);
+  };
+  const onPointerDown = (e) => { lastPointerAt = Date.now(); startDrag(e, 'pointer'); };
+  const onMouseDown = (e) => { if (Date.now() - lastPointerAt < 80) return; startDrag(e, 'mouse'); };
+  const onDblClick = (e) => {
     const splitter = e.target.closest?.('[data-el="splitter"]');
     if (!splitter || e.target.closest?.('[data-act="toggle-sidebar"]')) return;
     state.sidebarCollapsed = false;
     state.sidebarWidth = 0;
     applySidebarLayout(el, state);
-  });
+  };
+  el.addEventListener('click', onClick, true);
+  el.addEventListener('pointerdown', onPointerDown);
+  el.addEventListener('mousedown', onMouseDown);
+  el.addEventListener('dblclick', onDblClick);
+  return () => {
+    activeDragCleanup?.();
+    if (suppressTimer) { clearTimeout(suppressTimer); suppressTimer = null; }
+    el.removeEventListener('click', onClick, true);
+    el.removeEventListener('pointerdown', onPointerDown);
+    el.removeEventListener('mousedown', onMouseDown);
+    el.removeEventListener('dblclick', onDblClick);
+  };
 }

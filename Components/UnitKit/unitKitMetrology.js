@@ -10,6 +10,7 @@ import { formatDisplayLines } from '../LcdDisplay/displayStateBus.js';
 export function mountKitVoiceLeds(host, options = {}) {
   const count = Math.max(1, Math.min(32, Number(options.count) || 12));
   const ledClass = options.ledClass || 'abyssmind-voice-led';
+  const onToggle = options.onToggleVoice;
   const wrap = document.createElement('div');
   wrap.className = options.className || 'abyssmind-voice-leds';
   wrap.setAttribute('aria-label', options.ariaLabel || 'Voice activity');
@@ -27,6 +28,10 @@ export function mountKitVoiceLeds(host, options = {}) {
     led.className = ledClass;
     led.dataset.el = `voice-led-${i}`;
     led.textContent = String(i + 1);
+    led.style.cursor = 'pointer';
+    led.setAttribute('role', 'button');
+    led.setAttribute('aria-pressed', 'false');
+    led.addEventListener('click', () => { if (onToggle) onToggle(i); });
     wrap.appendChild(led);
     leds.push(led);
   }
@@ -34,13 +39,21 @@ export function mountKitVoiceLeds(host, options = {}) {
 
   const setStates = (states = []) => {
     for (let i = 0; i < leds.length; i++) {
-      leds[i].classList.toggle('is-active', Boolean(states[i]));
+      const on = Boolean(states[i]);
+      leds[i].classList.toggle('is-active', on);
+      leds[i].classList.toggle('is-killed', !on);
+      leds[i].setAttribute('aria-pressed', String(on));
     }
+  };
+  const setMask = (mask) => {
+    const m = Math.max(0, Math.min(255, Number(mask) || 0));
+    setStates(Array.from({ length: count }, (_, i) => Boolean(m & (1 << i))));
   };
   return {
     el: wrap,
     leds,
     setStates,
+    setMask,
     clear: () => setStates([]),
     destroy: () => wrap.remove(),
   };

@@ -15,6 +15,8 @@ export interface ChordModalState {
   chordEnabled: boolean;
   chordRoot: number;
   chordType: number;
+  intervals: number[];
+  learnMode: boolean;
   polyEnabled: boolean;
   selectedPolyKey: number;
   polyMap: PolyKeyEntry[];
@@ -28,13 +30,25 @@ export interface ChordModalOptions {
   onLoadFromHw?: () => void;
   onSendToHw?: (state: ChordModalState) => void;
   onParamChange?: (key: string, value: any) => void;
+  onIntervalsChange?: (intervals: number[]) => void;
+  onLearnToggle?: (learning: boolean) => void;
   onPolyChange?: (keyIdx: number, entry: PolyKeyEntry) => void;
+  showRootKey?: boolean;
+  showPolyTab?: boolean;
+  showHwButtons?: boolean;
+  showMemoryType?: boolean;
 }
 
 export declare const CHORD_ROOT_KEYS: string[];
 export declare const CHORD_TYPES: ChordTypeSpec[];
 export declare const DEFAULT_CHORD_STATE: ChordModalState;
 export declare function createDefaultPolyMap(): PolyKeyEntry[];
+export declare const EMPTY_INTERVAL: number;
+export declare const MAX_CHORD_INTERVALS: number;
+export declare function createEmptyIntervals(): number[];
+export declare function normalizeIntervals(input: any): number[];
+export declare function intervalsForChord(typeId: number): number[];
+export declare function captureIntervalNote(notes: number[], midiNote: number): { notes: number[]; intervals: number[] };
 
 export declare class ChordModal {
   el: HTMLElement;
@@ -43,6 +57,8 @@ export declare class ChordModal {
   render(): void;
   setMode(mode: 'chord' | 'poly'): void;
   syncState(patch?: Partial<ChordModalState>): void;
+  setIntervals(intervals: number[]): void;
+  captureNote(midiNote: number): boolean;
   open(mode?: 'chord' | 'poly'): void;
   close(): void;
   toggle(mode?: 'chord' | 'poly'): void;

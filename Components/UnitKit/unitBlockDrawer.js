@@ -35,6 +35,7 @@ export function createBlockDrawer({
   getState = null,
   t = null,
   labels = null,
+  surfaceClass = '',
   onParamChange = null,
   onClose = null,
 } = {}) {
@@ -71,6 +72,13 @@ export function createBlockDrawer({
         onClose?.();
       },
     });
+    if (surfaceClass) {
+      const cls = String(surfaceClass).split(/\s+/).filter(Boolean);
+      if (cls.length) {
+        drawer.panel?.classList.add(...cls);
+        drawer.body?.classList.add(...cls);
+      }
+    }
     return drawer;
   };
 

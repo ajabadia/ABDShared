@@ -1,0 +1,105 @@
+/* ══════════════════════════════════════════════════════════════
+   LED SWEEP + PANIC ANIMATIONS
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key.kbd-led-sweep::before,
+.kbd-black-key.kbd-led-sweep::before {
+  background: var(--kbd-sweep-color, var(--kbd-accent)) !important;
+  box-shadow: 0 0 16px 4px var(--kbd-sweep-color, var(--kbd-accent)) !important;
+}
+
+.kbd-white-key.kbd-led-panic::before,
+.kbd-black-key.kbd-led-panic::before {
+  background: var(--kbd-panic-color, var(--kbd-panic)) !important;
+  box-shadow: 0 0 18px 6px var(--kbd-panic-color, var(--kbd-panic)) !important;
+}
+
+.kbd-panic-led.kbd-panic-flash-on {
+  background: var(--kbd-panic);
+  box-shadow: 0 0 8px var(--kbd-panic), 0 0 16px color-mix(in srgb, var(--kbd-panic) 50%, transparent);
+}
+
+.kbd-panic-led.kbd-panic-flash-off {
+  background: var(--kbd-panic-off);
+  box-shadow: inset 0 1px 2px var(--kbd-shadow-60);
+}
+
+@keyframes kbdKeyGlow {
+  0% { opacity: 0; transform: scaleY(0.4); }
+  50% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(0.6); }
+}
+
+/* GPU-accelerated animation layers */
+.kbd-white-key.active::before,
+.kbd-black-key.active::before,
+.kbd-white-key.kbd-led-sweep::before,
+.kbd-black-key.kbd-led-sweep::before,
+.kbd-white-key.kbd-led-panic::before,
+.kbd-black-key.kbd-led-panic::before {
+  will-change: opacity, transform;
+  transform: translateZ(0);
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   SCALE FILTER — dimming for out-of-scale keys
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key.kbd-scale-out,
+.kbd-black-key.kbd-scale-out {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+.kbd-white-key.kbd-scale-in,
+.kbd-black-key.kbd-scale-in {
+  opacity: 1;
+  filter: none;
+  transition: opacity 0.15s ease, filter 0.15s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PLAYABLE NOTES / UNASSIGNED KEY DISABLING (Drums, Maps, Zones)
+   ══════════════════════════════════════════════════════════════ */
+.kbd-white-key.kbd-key-disabled {
+  background: var(--kbd-disabled-white-bg, linear-gradient(180deg, var(--kbd-disabled-white-top) 0%, var(--kbd-disabled-white-bottom) 100%)) !important;
+  color: var(--kbd-disabled-text, var(--color-text-muted));
+  opacity: var(--kbd-disabled-opacity, 0.45);
+  filter: grayscale(0.85);
+  cursor: not-allowed;
+  box-shadow: inset 0 1px 3px var(--kbd-shadow-35);
+}
+.kbd-black-key.kbd-key-disabled {
+  background: var(--kbd-disabled-black-bg, linear-gradient(180deg, var(--kbd-disabled-black-top) 0%, var(--kbd-disabled-black-bottom) 100%)) !important;
+  opacity: var(--kbd-disabled-opacity, 0.35);
+  filter: grayscale(0.85);
+  cursor: not-allowed;
+}
+.kbd-white-key.kbd-key-disabled:hover,
+.kbd-black-key.kbd-key-disabled:hover {
+  filter: grayscale(0.85);
+  transform: none;
+}
+.kbd-white-key.kbd-key-assigned {
+  box-shadow: inset 0 -3px 0 var(--kbd-assigned-color, var(--kbd-accent));
+}
+.kbd-black-key.kbd-key-assigned {
+  box-shadow: inset 0 -2px 0 var(--kbd-assigned-color, var(--kbd-accent));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CHORD MEMORY — visual feedback
+   ══════════════════════════════════════════════════════════════ */
+.kbd-chord-saved {
+  --kbd-led-color: var(--kbd-chord-color, var(--kbd-chord));
+}
+.kbd-chord-saved::before {
+  background: var(--kbd-led-color);
+  opacity: 0.35;
+}
+.kbd-chord-playing {
+  --kbd-led-color: var(--kbd-chord-playing-color, var(--kbd-chord-playing));
+}
+.kbd-chord-playing::before {
+  background: var(--kbd-led-color);
+  opacity: 0.6;
+}

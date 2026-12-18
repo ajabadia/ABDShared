@@ -8,6 +8,7 @@ export { Knob } from './Knob.js';
 export { Slider } from './Slider.js';
 export { Select } from './Select.js';
 export { Segmented } from './Segmented.js';
+export { Bitmask } from './Bitmask.js';
 export { Switch } from './Switch.js';
 export { Toggle } from './Toggle.js';
 export { Wheel } from './Wheel.js';

@@ -12,6 +12,7 @@ import { buildBrandHtml } from '../SynthNavBar/navBarDom.js';
 import { resolveUnitContext } from './unitKitRegistry.js';
 import { UnitBindingScope, runUnitBoundary } from './unitBindingScope.js';
 import { mountKitManifestSections } from './unitKitControls.js';
+import { bindShellTabKeys, buildShellTabs } from './unitEngineShellTabs.js';
 
 let shellUid = 0;
 
@@ -27,18 +28,11 @@ export class UnitEngineShell {
     this.context = config.context || resolveUnitContext(config.unitId || this.engineTypeId, config);
     this.scope = new UnitBindingScope();
 
-    const synthTabs = config.tabs?.length
-      ? config.tabs
-      : [{ id: 'synth', label: config.synthTabLabel || 'Synth', labelEs: config.synthTabLabelEs || 'Síntesis' }];
-    this.tabs = [
-      { id: 'presets', label: config.browseTabLabel || 'Presets', labelEs: config.browseTabLabelEs || 'Presets' },
-      ...synthTabs,
-    ];
-
-    const initTab = config.initialTab;
-    this.activeTabIndex = typeof initTab === 'string'
-      ? Math.max(0, this.tabs.findIndex((t) => t.id === initTab))
-      : Number.isInteger(initTab) ? Math.max(0, Math.min(this.tabs.length - 1, initTab)) : 1;
+    const tabState = buildShellTabs(config);
+    this.tabs = tabState.tabs;
+    this.activeTabIndex = tabState.activeTabIndex;
+    this.presetsIndex = tabState.presetsIndex;
+    this.synthIndex = tabState.synthIndex;
 
     this.sourceLabel = config.sourceLabel || 'Factory';
     this.activeSubBank = '';
@@ -78,12 +72,12 @@ export class UnitEngineShell {
       `<div role="tabpanel" class="abd-kit-pane abd-engine-pane" id="${this.uid}-pane-${i}" data-pane-id="${t.id}" aria-labelledby="${this.uid}-tab-${i}" ${i === this.activeTabIndex ? '' : 'hidden'}><div class="abd-kit-pane-body" data-pane-body="${t.id}"></div></div>`
     )).join('');
 
-    const showHeader = this.config.showHeaderBar !== false;
+    const showHeader = this.config.showHeaderBar !== false, showTabBar = this.config.showTabBar !== false;
     const brandOpt = typeof this.config.brand === 'string' ? { title: this.config.brand } : this.config.brand;
-    const brandHtml = brandOpt && (brandOpt.title || brandOpt.subtitle || brandOpt.logoHtml)
-      ? `<div class="abd-kit-tabs-brand" data-shell="brand">${buildBrandHtml(brandOpt)}</div>`
-      : '';
-    this.el.innerHTML = `<div class="abd-kit-shell abd-engine-shell">${showHeader ? '<div data-shell="header"></div>' : ''}<div class="abd-kit-tabs-bar abd-engine-tabs-bar"><div class="abd-kit-tablist abd-engine-tablist" role="tablist" aria-label="${es ? 'Vistas del motor' : 'Engine views'}">${tabsHtml}</div><div class="abd-kit-tabs-aux" data-shell="aux"></div>${brandHtml}</div><div data-shell="strip" ${this.activeTabIndex === 0 ? 'hidden' : ''}></div>${panesHtml}</div>`;
+    const brandHtml = brandOpt && (brandOpt.title || brandOpt.subtitle || brandOpt.logoHtml) ? `<div class="abd-kit-tabs-brand" data-shell="brand">${buildBrandHtml(brandOpt)}</div>` : '';
+    const tabsBarHtml = showTabBar ? `<div class="abd-kit-tabs-bar abd-engine-tabs-bar"><div class="abd-kit-tablist abd-engine-tablist" role="tablist" aria-label="${es ? 'Vistas del motor' : 'Engine views'}">${tabsHtml}</div><div class="abd-kit-tabs-aux" data-shell="aux"></div>${brandHtml}</div>` : '';
+    const browserTab = this.activeTabIndex === this.presetsIndex;
+    this.el.innerHTML = `<div class="abd-kit-shell abd-engine-shell">${showHeader ? '<div data-shell="header"></div>' : ''}${tabsBarHtml}<div data-shell="strip" ${browserTab ? 'hidden' : ''}></div>${panesHtml}</div>`;
 
     this.auxEl = this.el.querySelector('[data-shell="aux"]');
     this.stripEl = this.el.querySelector('[data-shell="strip"]');
@@ -92,7 +86,7 @@ export class UnitEngineShell {
 
     this.headerBar = showHeader ? new EngineHeaderBar(this.el.querySelector('[data-shell="header"]'), this.bridge, {
       locale: this.locale,
-      onToggleBrowser: () => this.selectTab(this.activeTabIndex === 0 ? 1 : 0, false),
+      onToggleBrowser: () => { if (this.presetsIndex >= 0) this.selectTab(this.activeTabIndex === this.presetsIndex ? this.synthIndex : this.presetsIndex, false); },
       onStepPreset: (d) => void this.browserView?.stepPreset(d),
       onSaved: () => void this.browserView?.refresh(),
       onLoadedInit: (mode) => {
@@ -101,7 +95,7 @@ export class UnitEngineShell {
       },
     }) : null;
 
-    this.browserView = new EnginePresetBrowser(this.panes.get('presets'), this.bridge, {
+    this.browserView = this.presetsIndex >= 0 && this.panes.get('presets') ? new EnginePresetBrowser(this.panes.get('presets'), this.bridge, {
       locale: this.locale,
       onItemsChange: () => this.config.onBrowserChange?.(),
       onSelect: (item, srcLabel, openEditor) => {
@@ -110,21 +104,12 @@ export class UnitEngineShell {
         if (Number.isFinite(item?.categoryId)) this.activeCategoryId = item.categoryId;
         this.activeCoverUrl = item?.coverUrl;
         this.config.onPresetSelect?.(item, srcLabel, openEditor);
-        if (openEditor) this.selectTab(1, false);
+        if (openEditor) this.selectTab(this.synthIndex, false);
         else this.syncFromBridge();
       },
-    });
+    }) : null;
 
-    const tabBtns = [...this.el.querySelectorAll('[role="tab"]')];
-    tabBtns.forEach((btn, idx) => btn.addEventListener('click', () => this.selectTab(idx, false)));
-    this.el.querySelector('[role="tablist"]')?.addEventListener('keydown', (e) => {
-      const cur = tabBtns.indexOf(document.activeElement);
-      if (cur < 0) return;
-      const map = { ArrowRight: (cur + 1) % tabBtns.length, ArrowLeft: (cur - 1 + tabBtns.length) % tabBtns.length, Home: 0, End: tabBtns.length - 1 };
-      if (!(e.key in map)) return;
-      e.preventDefault();
-      this.selectTab(map[e.key], true);
-    });
+    bindShellTabKeys(this.el, (idx, moveFocus) => this.selectTab(idx, moveFocus));
 
     for (const t of this.tabs) {
       if (Array.isArray(t.sections) && t.sections.length > 0) {
@@ -132,18 +117,22 @@ export class UnitEngineShell {
       }
     }
     if (Array.isArray(this.config.sections) && this.config.sections.length > 0) {
-      mountKitManifestSections(this.getPane(1), this.scope, this.bridge, this.config.sections, { locale: this.locale, context: this.context });
+      mountKitManifestSections(this.getPane(this.synthIndex), this.scope, this.bridge, this.config.sections, { locale: this.locale, context: this.context });
     }
-    runUnitBoundary(this.getPane(1) || this.el, this.engineTypeId, 'build', () => this.config.onBuild?.(this));
+    runUnitBoundary(this.getPane(this.synthIndex) || this.el, this.engineTypeId, 'build', () => this.config.onBuild?.(this));
   }
 
   getPane(idOrIndex) {
     return typeof idOrIndex === 'number' ? (this.panes.get(this.tabs[idOrIndex]?.id) || null) : (this.panes.get(idOrIndex) || null);
   }
 
+  getActiveTab() {
+    return this.tabs[this.activeTabIndex]?.id || '';
+  }
+
   selectTab(indexOrId, moveFocus = false) {
     const idx = typeof indexOrId === 'string' ? this.tabs.findIndex((t) => t.id === indexOrId) : indexOrId;
-    this.activeTabIndex = Math.max(0, Math.min(this.tabs.length - 1, idx >= 0 ? idx : 1));
+    this.activeTabIndex = Math.max(0, Math.min(this.tabs.length - 1, idx >= 0 ? idx : this.synthIndex));
     this.el.querySelectorAll('[role="tab"]').forEach((tab, i) => {
       const sel = i === this.activeTabIndex;
       tab.setAttribute('aria-selected', sel ? 'true' : 'false');
@@ -153,8 +142,9 @@ export class UnitEngineShell {
       if (sel) { try { tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest', container: 'nearest' }); } catch { tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); } }
     });
     this.el.querySelectorAll('[role="tabpanel"]').forEach((pane, i) => { pane.hidden = i !== this.activeTabIndex; });
-    if (this.stripEl) this.stripEl.hidden = this.activeTabIndex === 0 || !this.stripEl.hasChildNodes();
-    if (this.activeTabIndex === 0) void this.browserView?.refresh();
+    const browserTab = this.activeTabIndex === this.presetsIndex;
+    if (this.stripEl) this.stripEl.hidden = browserTab || !this.stripEl.hasChildNodes();
+    if (browserTab) void this.browserView?.refresh();
     this.config.onTabChange?.(this.tabs[this.activeTabIndex]?.id, this.activeTabIndex);
     this.syncFromBridge();
   }
@@ -168,10 +158,10 @@ export class UnitEngineShell {
       presetName, sourceLabel: this.sourceLabel, subBank: this.activeSubBank, categoryId,
       playMode: isDrum ? 'drum_map' : 'chromatic',
       coverUrl: this.bridge?.getCoverUrl?.() || this.activeCoverUrl,
-      browserOpen: this.activeTabIndex === 0,
+      browserOpen: this.activeTabIndex === this.presetsIndex,
     });
     this.scope.sync(state, this.bridge);
-    if (this.stripEl) this.stripEl.hidden = this.activeTabIndex === 0 || !this.stripEl.hasChildNodes();
+    if (this.stripEl) this.stripEl.hidden = this.activeTabIndex === this.presetsIndex || !this.stripEl.hasChildNodes();
     runUnitBoundary(this.getPane(this.activeTabIndex), this.engineTypeId, 'sync', () => this.config.onSync?.(state, this));
   }
 

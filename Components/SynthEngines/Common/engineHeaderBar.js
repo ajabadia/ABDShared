@@ -10,6 +10,7 @@ import { attachCoverPopup } from '../../CoverPopup/coverPopup.js';
 import { renderEngineCoverHtml } from '../enginePanelRegistry.js';
 import { escHtml, listHartmannCategories, userPresetsStore } from './engineUserPresetsStore.js';
 import { buildHeaderCoverPopupData, downloadPresetFile } from './enginePresetBrowserOverlays.js';
+import { mountBankSeqControls } from './engineBankSeqControls.js';
 
 let headerUid = 0;
 const CHEV_L = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`;
@@ -22,7 +23,7 @@ export class EngineHeaderBar {
     this.locale = options.locale === 'es' ? 'es' : 'en';
     this.uid = `abd-ehb-${++headerUid}`;
     this.desc = bridge.getDescriptor?.() || { typeId: 'generic', displayName: 'Sound Engine' };
-    this.lastCoverKey = ''; this.lastSubBank = ''; this.lastMeta = {};
+    this.lastCoverKey = ''; this.lastSubBank = ''; this.lastMeta = {}; this.seqCtrl = null;
     this.el = document.createElement('header');
     this.el.className = 'abd-engine-header abd-ehb';
     this.onDocClick = (e) => { if (!this.el.contains(e.target)) this.closePopovers(); };
@@ -95,6 +96,7 @@ export class EngineHeaderBar {
         <button type="button" class="abd-engine-btn" data-act="panic">Panic</button>
       </div>`;
     this.wireEvents();
+    this.seqCtrl = mountBankSeqControls(this.el.querySelector('.abd-ehb-right'), this.bridge, this.locale);
   }
 
   wireEvents() {
@@ -185,9 +187,11 @@ export class EngineHeaderBar {
       const box = this.el.querySelector('[data-el="cover"]');
       if (box) box.innerHTML = renderEngineCoverHtml(this.desc.typeId, coverUrl, this.desc.displayName, 40);
     }
+    this.seqCtrl?.sync();
   }
 
   destroy() {
+    this.seqCtrl?.destroy();
     document.removeEventListener('click', this.onDocClick);
     document.removeEventListener('keydown', this.onDocKey);
   }

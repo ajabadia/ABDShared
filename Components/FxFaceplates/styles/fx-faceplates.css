@@ -1,1 +1,29 @@
 @import '../../../Assets/styles/components/fx-faceplates.css';
+
+.fx-faceplate-modal input[type="range"] {
+  -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-panel-border) 65%, var(--color-bg-base));
+  outline: none; cursor: pointer;
+}
+.fx-faceplate-modal input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
+.fx-faceplate-modal input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
+
+.abd-fx-dialog .abd-fx-slider {
+  -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-panel-border) 65%, var(--color-bg-base));
+  outline: none; cursor: pointer;
+}
+.abd-fx-dialog .abd-fx-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
+.abd-fx-dialog .abd-fx-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}

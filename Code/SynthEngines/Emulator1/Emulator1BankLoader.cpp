@@ -19,6 +19,10 @@ constexpr std::string_view kParamKeys[] = {
     "pitchBendSemitones", "vibratoRateHz", "vibratoDepth", "vibratoLowerEnable", "vibratoUpperEnable",
     "naturalReleaseLower", "naturalReleaseUpper", "releasePedalAssign", "releasePedalDown",
     "doublingMode", "channelMask",
+    "filterOffsetLower", "filterOffsetUpper",
+    "startPointLower", "loopLengthLower", "truncateLower",
+    "startPointUpper", "loopLengthUpper", "truncateUpper",
+    "soundModeLower", "soundModeUpper", "backwardsLower", "backwardsUpper", "swapHalves",
 };
 
 bool fail(Emulator1LoadReport* report, const char* msg) noexcept
@@ -48,6 +52,22 @@ void applyState(const JsonValue& meta, Emulator1SoundEngine& engine) noexcept
         if (params.find(alias.newKey) != nullptr) continue;
         if (const JsonValue* v = params.find(alias.oldKey))
             if (v->isNumber()) (void)engine.setParamByKey(alias.newKey, static_cast<float>(v->numVal));
+    }
+    struct SplitAlias { const char* oldKey; const char* lowKey; const char* upKey; };
+    constexpr SplitAlias kSplitAliases[] = {
+        { "startPointOffset", "startPointLower", "startPointUpper" },
+        { "loopLengthScale", "loopLengthLower", "loopLengthUpper" },
+        { "truncateScale", "truncateLower", "truncateUpper" },
+    };
+    for (const auto& sa : kSplitAliases)
+    {
+        if (const JsonValue* v = params.find(sa.oldKey))
+        {
+            if (!v->isNumber()) continue;
+            const float val = static_cast<float>(v->numVal);
+            if (params.find(sa.lowKey) == nullptr) (void)engine.setParamByKey(sa.lowKey, val);
+            if (params.find(sa.upKey) == nullptr) (void)engine.setParamByKey(sa.upKey, val);
+        }
     }
 }
 

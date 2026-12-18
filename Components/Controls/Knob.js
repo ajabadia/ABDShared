@@ -23,6 +23,7 @@ export class Knob {
       ariaLabel: null,
       skin: 'vector',
       bipolar: false,
+      ticks: false,
       disabled: false,
       step: 0.01,
       format: (v) => `${Math.round(v * 100)}%`,

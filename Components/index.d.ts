@@ -6,6 +6,7 @@
 export * from './sharedControls';
 export * from './uiUtilities';
 export * from './multiBusFxRackModal';
+export * from './MultiBusFxRack/FxRackChassisPanel';
 export * from './globalLfoModal';
 export * from './Pads/MpcPadModal';
 export * from './Arpeggiator/GrooveArpeggiatorModal';
@@ -80,3 +81,6 @@ export interface ThemeFamilySpec {
 export declare const THEME_FAMILIES: readonly ThemeFamilySpec[];
 export declare function getThemeFamily(id: string): ThemeFamilySpec | null;
 export declare function listThemeIds(): string[];
+export declare function parseMidiFileToTracks(bytes: Uint8Array): { bpm: number; tracks: Array<{ id: string; label: string; trackIndex: number; channel: number; bars: number; notes: any[] }> };
+export declare function encodeNotesToMidiBytes(notes: any[], name?: string, bpm?: number, ppq?: number): Uint8Array;
+export declare function openMidiTrackPicker(hostEl: HTMLElement | null, parsed: any, locale: string | undefined, onChoose: (track: any) => void): void;

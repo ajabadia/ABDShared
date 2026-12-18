@@ -1,0 +1,190 @@
+/* ABDShared -- FxRackChassisPanel tokenized 19" rack chassis. No color literals. */
+.abd-fx-rack-chassis {
+  display: flex;
+  flex-direction: column;
+  color: var(--color-text-primary, currentColor);
+  background: var(--color-panel-surface, transparent);
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-md, 6px);
+  box-shadow: var(--shadow-card, none);
+  font-family: var(--font-ui, inherit);
+  min-width: 0;
+}
+
+.abd-fx-rack-chassis.is-horizontal { width: 100%; }
+.abd-fx-rack-chassis.is-vertical { height: 100%; }
+
+.abd-fx-rack-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2, 8px);
+  padding: var(--space-1, 4px) var(--space-2, 8px);
+  background: var(--color-bg-secondary, transparent);
+  border-bottom: 1px solid var(--color-border-subtle, currentColor);
+  min-height: 30px;
+}
+
+.abd-fx-rack-chassis.is-collapsed .abd-fx-rack-head { border-bottom-width: 0; }
+.abd-fx-rack-chassis.is-collapsed .abd-fx-rack-body { display: none; }
+
+.abd-fx-rack-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary, currentColor);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.abd-fx-rack-chevron { color: var(--color-accent, currentColor); font-size: 11px; }
+.abd-fx-rack-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abd-fx-rack-count {
+  font-size: 10px;
+  color: var(--color-text-secondary, currentColor);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.abd-fx-rack-topo,
+.abd-fx-btn,
+.abd-fx-bay-add {
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-tertiary, transparent);
+  color: var(--color-text-primary, currentColor);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.abd-fx-rack-topo:hover,
+.abd-fx-btn:hover,
+.abd-fx-bay-add:hover { border-color: var(--color-accent, currentColor); color: var(--color-accent, currentColor); }
+
+.abd-fx-rack-screw {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong, currentColor);
+  background: var(--color-bg-primary, transparent);
+  flex: 0 0 auto;
+}
+
+.abd-fx-rack-body {
+  display: flex;
+  gap: var(--space-2, 8px);
+  padding: var(--space-2, 8px);
+  overflow: auto;
+}
+
+.abd-fx-rack-chassis.is-horizontal .abd-fx-rack-body {
+  flex-direction: row;
+  align-items: stretch;
+  max-height: 132px;
+}
+
+.abd-fx-rack-chassis.is-vertical .abd-fx-rack-body {
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.abd-fx-bay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-primary, transparent);
+  padding: var(--space-2, 8px);
+  min-width: 0;
+}
+
+.abd-fx-rack-chassis.is-horizontal .abd-fx-bay { flex: 1 1 0; }
+.abd-fx-rack-chassis.is-vertical .abd-fx-bay { flex: 0 0 auto; }
+.abd-fx-bay.is-empty { justify-content: center; }
+.abd-fx-bay.is-bypassed { opacity: 0.62; }
+.abd-fx-bay-add { width: 100%; min-height: 42px; border-style: dashed; }
+
+.abd-fx-bay-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  min-width: 0;
+}
+
+.abd-fx-bay-thumb {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-secondary, transparent);
+  color: var(--color-accent, currentColor);
+  overflow: hidden;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.abd-fx-bay-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.abd-fx-bay-badge { font-size: 9px; font-weight: 700; }
+.abd-fx-bay-meta { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; gap: 2px; }
+.abd-fx-bay-index { font-size: 9px; color: var(--color-text-secondary, currentColor); letter-spacing: 0.08em; }
+.abd-fx-bay-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abd-fx-bay-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.abd-fx-btn-bypass.is-on { border-color: var(--color-warning, currentColor); color: var(--color-warning, currentColor); }
+.abd-fx-btn-remove { padding-inline: 6px; }
+.abd-fx-bay-mix label { display: flex; align-items: center; gap: 6px; font-size: 9px; color: var(--color-text-secondary, currentColor); }
+.abd-fx-bay-mix input { flex: 1; min-width: 0; }
+.abd-fx-bay-mix-range {
+  -webkit-appearance: none; appearance: none; height: 5px; border-radius: 999px;
+  background: color-mix(in srgb, var(--color-panel-border) 65%, var(--color-bg-base));
+  outline: none; cursor: pointer;
+}
+.abd-fx-bay-mix-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-bg-base) 55%, transparent); cursor: pointer;
+}
+.abd-fx-bay-mix-range::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--color-accent); border: 1.5px solid var(--color-bg-base); cursor: pointer;
+}
+.abd-fx-bay-routing { display: flex; align-items: center; justify-content: flex-end; }
+.abd-fx-bay-routing label { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; color: var(--color-text-secondary, currentColor); }
+.abd-fx-bay-target {
+  font: inherit;
+  font-size: 10px;
+  padding: 2px 4px;
+  border: 1px solid var(--color-border-subtle, currentColor);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-secondary, transparent);
+  color: var(--color-text-primary, currentColor);
+}
+
+@media (max-width: 760px) {
+  .abd-fx-rack-chassis.is-horizontal .abd-fx-rack-body { max-height: 118px; }
+  .abd-fx-bay-actions { width: 100%; justify-content: flex-start; }
+}

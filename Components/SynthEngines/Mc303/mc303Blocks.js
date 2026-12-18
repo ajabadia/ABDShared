@@ -21,14 +21,14 @@ export const MC303_MANIFEST = Object.freeze({
 const mkPartialInst = (id, label, defOn, defLevel) => ({
   id, label, labelEs: label,
   basic: [
-    { key: `${id}.wave`, label: 'PCM Wave', labelEs: 'Onda PCM', min: 0, max: 140, intStep: true, defaultValue: 0 },
+    { key: `${id}.pan`, label: 'Pan', labelEs: 'Pan', min: -1, max: 1, bipolar: true, defaultValue: 0 },
     { key: `${id}.coarse`, label: 'Coarse', labelEs: 'Coarse', min: -48, max: 48, intStep: true, bipolar: true, unit: 'st', defaultValue: 0 },
     { key: `${id}.level`, label: 'Level', labelEs: 'Nivel', min: 0, max: 1, defaultValue: defLevel },
   ],
   expanded: [
     { key: `${id}.on`, label: 'Partial On', labelEs: 'Parcial On', kind: 'toggle', defaultValue: defOn },
     { key: `${id}.fine`, label: 'Fine', labelEs: 'Fine', min: -100, max: 100, bipolar: true, unit: 'ct', defaultValue: 0 },
-    { key: `${id}.pan`, label: 'Pan', labelEs: 'Pan', min: -1, max: 1, bipolar: true, defaultValue: 0 },
+    { key: `${id}.wave`, label: 'PCM Wave', labelEs: 'Onda PCM', min: 0, max: 140, intStep: true, defaultValue: 0 },
     { key: `${id}.velLo`, label: 'Vel Lo', labelEs: 'Vel Lo', min: 1, max: 127, intStep: true, defaultValue: 1 },
     { key: `${id}.velHi`, label: 'Vel Hi', labelEs: 'Vel Hi', min: 1, max: 127, intStep: true, defaultValue: 127 },
     { key: `${id}.pitchEnvDepth`, label: 'Pitch Env', labelEs: 'Env Pitch', min: -12, max: 12, bipolar: true, unit: 'st', defaultValue: 0 },
@@ -91,36 +91,32 @@ const TVA_BLOCK = {
   ],
 };
 
-const LFO_VOICE_BLOCK = {
-  id: 'lfo_voice', title: 'Vibrato LFO & Voice', titleEs: 'LFO Vibrato y Voz', graphicType: 'lfo',
-  instances: [
-    {
-      id: 'lfo', label: 'LFO', labelEs: 'LFO',
-      basic: [
-        { key: 'lfo.rate', label: 'Rate', labelEs: 'Rate', min: 0.05, max: 20, log: true, unit: 'Hz', defaultValue: 3.5 },
-        { key: 'lfo.depth', label: 'Depth', labelEs: 'Depth', min: 0, max: 1, defaultValue: 0 },
-        { key: 'lfo.delay', label: 'Delay', labelEs: 'Delay', min: 0, max: 5000, unit: 'ms', defaultValue: 0 },
-      ],
-      expanded: [
-        { key: 'lfo.waveform', label: 'Waveform', labelEs: 'Forma Onda', kind: 'segmented', choices: MC303_LFO_WAVEFORMS, defaultValue: 0 },
-        { key: 'lfo.bpmSync', label: 'BPM Sync', labelEs: 'Sync BPM', kind: 'toggle', defaultValue: 0 },
-        { key: 'lfo.toTvf', label: '-> TVF Depth', labelEs: '-> TVF Depth', min: -1, max: 1, bipolar: true, defaultValue: 0 },
-        { key: 'lfo.toTva', label: '-> TVA Depth', labelEs: '-> TVA Depth', min: -1, max: 1, bipolar: true, defaultValue: 0 },
-      ],
-    },
-    {
-      id: 'voice', label: 'VOICE', labelEs: 'VOICE',
-      basic: [
-        { key: 'voice.mono', label: 'Mono / Solo', labelEs: 'Mono / Solo', kind: 'toggle', defaultValue: 0 },
-        { key: 'voice.portaOn', label: 'Portamento', labelEs: 'Portamento', kind: 'toggle', defaultValue: 0 },
-        { key: 'voice.portaTime', label: 'Porta Time', labelEs: 'Tiempo Porta', min: 0, max: 5000, unit: 'ms', defaultValue: 0 },
-      ],
-      expanded: [
-        { key: 'voice.legato', label: 'Legato Only', labelEs: 'Solo Legato', kind: 'toggle', defaultValue: 0 },
-        { key: 'voice.bendRange', label: 'Bend Range', labelEs: 'Rango Bend', min: 0, max: 24, intStep: true, unit: 'st', defaultValue: 2 },
-        { key: 'voice.octaveShift', label: 'Octave Shift', labelEs: 'Octava', min: -3, max: 3, intStep: true, bipolar: true, defaultValue: 0 },
-      ],
-    },
+const LFO_BLOCK = {
+  id: 'lfo', title: 'LFO / Vibrato', titleEs: 'LFO / Vibrato', graphicType: 'lfo',
+  basic: [
+    { key: 'lfo.rate', label: 'Rate', labelEs: 'Rate', min: 0.05, max: 20, log: true, unit: 'Hz', defaultValue: 3.5 },
+    { key: 'lfo.depth', label: 'Depth', labelEs: 'Depth', min: 0, max: 1, defaultValue: 0 },
+    { key: 'lfo.delay', label: 'Delay', labelEs: 'Delay', min: 0, max: 5000, unit: 'ms', defaultValue: 0 },
+  ],
+  expanded: [
+    { key: 'lfo.waveform', label: 'Waveform', labelEs: 'Forma Onda', kind: 'segmented', choices: MC303_LFO_WAVEFORMS, defaultValue: 0 },
+    { key: 'lfo.bpmSync', label: 'BPM Sync', labelEs: 'Sync BPM', kind: 'toggle', defaultValue: 0 },
+    { key: 'lfo.toTvf', label: '-> TVF Depth', labelEs: '-> TVF Depth', min: -1, max: 1, bipolar: true, defaultValue: 0 },
+    { key: 'lfo.toTva', label: '-> TVA Depth', labelEs: '-> TVA Depth', min: -1, max: 1, bipolar: true, defaultValue: 0 },
+  ],
+};
+
+const VOICE_BLOCK = {
+  id: 'voice', title: 'Voice', titleEs: 'Voz',
+  basic: [
+    { key: 'voice.portaTime', label: 'Porta Time', labelEs: 'Tiempo Porta', min: 0, max: 5000, unit: 'ms', defaultValue: 0 },
+    { key: 'voice.mono', label: 'Mono / Solo', labelEs: 'Mono / Solo', kind: 'toggle', defaultValue: 0 },
+    { key: 'voice.portaOn', label: 'Portamento', labelEs: 'Portamento', kind: 'toggle', defaultValue: 0 },
+  ],
+  expanded: [
+    { key: 'voice.legato', label: 'Legato Only', labelEs: 'Solo Legato', kind: 'toggle', defaultValue: 0 },
+    { key: 'voice.bendRange', label: 'Bend Range', labelEs: 'Rango Bend', min: 0, max: 24, intStep: true, unit: 'st', defaultValue: 2 },
+    { key: 'voice.octaveShift', label: 'Octave Shift', labelEs: 'Octava', min: -3, max: 3, intStep: true, bipolar: true, defaultValue: 0 },
   ],
 };
 
@@ -142,8 +138,8 @@ const FX_BLOCK = {
 };
 
 export const MC303_TONE_BLOCK_ROWS = Object.freeze([
-  Object.freeze({ row: 'top', tab: 'tone', sections: [PARTIALS_BLOCK, TVF_BLOCK, LFO_VOICE_BLOCK] }),
-  Object.freeze({ row: 'bottom', tab: 'tone', sections: [TVA_BLOCK, FX_BLOCK] }),
+  Object.freeze({ row: 'top', tab: 'tone', sections: [PARTIALS_BLOCK, TVF_BLOCK, LFO_BLOCK] }),
+  Object.freeze({ row: 'bottom', tab: 'tone', sections: [TVA_BLOCK, FX_BLOCK, VOICE_BLOCK] }),
 ]);
 
 export function buildMc303DrumPadBlock(note, title = `Pad #${note}`) {

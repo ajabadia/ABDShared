@@ -19,8 +19,10 @@ Los tres motores residen en `ABDShared/Code/SynthCore/` sin dependencias de JUCE
 ## 2. Arquitectura y Leyes Matemáticas de `GrooveArpeggiator`
 
 ### 2.1 Reloj y Swing Bipolar Invariante
-Con tempo `bpm` ($\in [20, 300]$) y divisor de reloj `syncResolutionIdx` ($0 \dots 15$, ver tabla `kResolutionStepsPerBeat`):
+Con tempo `bpm` ($\in [20, 300]$) y divisor de reloj `syncResolutionIdx` ($0 \dots 15$, ver tabla `kResolutionStepsPerBeat`) o duración directa en pulsos `setStepBeats(beats)` (para hardware con divisiones propias como el Pro-800; `setStepRateHz(hz)` sigue teniendo prioridad si $> 0$):
 $$\text{samplesPerStep} = \frac{60.0}{\text{bpm} \cdot \text{stepsPerBeat}} \cdot F_s$$
+
+Además, `hasSoundingNotes()` y `getLastSoundingNote()` permiten al host drenar `generate()` cuando el arpegiador queda sin notas retenidas o al pasar de `Latch`/`Hold` a `Off` sin dejar notas colgadas.
 
 Sobre cada paso disparado (`totalStepsExecuted_`), el swing bipolar `swingPercent` ($\in [-100\%, +100\%]$) alarga los pasos pares y acorta los impares en proporción exactamente simétrica:
 $$\text{stepDuration} = \text{samplesPerStep} \cdot \left(1 + 0{,}5 \cdot \frac{\text{swingPercent}}{100} \cdot s\right), \quad s = \begin{cases} +1 & \text{paso par} \\ -1 & \text{paso impar} \end{cases}$$

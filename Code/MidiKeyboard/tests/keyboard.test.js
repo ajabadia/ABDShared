@@ -936,11 +936,12 @@ describe('Ivory Texture', () => {
     });
 
     const whiteKey = document.querySelector('[data-note="60"]');
-    // Note 60: seed=(60*12345)%100=0, hue=37, sat=18, light=90
-    expect(whiteKey.style.getPropertyValue('--kbd-ivory-base')).toContain('hsl(');
-    expect(whiteKey.style.getPropertyValue('--kbd-ivory-top')).toContain('hsl(');
-    expect(whiteKey.style.getPropertyValue('--kbd-ivory-bottom')).toContain('hsl(');
-    expect(whiteKey.style.getPropertyValue('--kbd-dirt-color')).toContain('rgba(');
+    // Note 60: seed=(60*12345)%100=0
+    expect(whiteKey.style.getPropertyValue('--kbd-ivory-base')).toContain('color-mix(');
+    expect(whiteKey.style.getPropertyValue('--kbd-ivory-top')).toContain('color-mix(');
+    expect(whiteKey.style.getPropertyValue('--kbd-ivory-bottom')).toContain('color-mix(');
+    expect(whiteKey.style.getPropertyValue('--kbd-ivory-base')).toContain('var(--color-led-core)');
+    expect(whiteKey.style.getPropertyValue('--kbd-dirt-color')).toContain('color-mix(');
     expect(whiteKey.style.getPropertyValue('--kbd-dirt-start')).toMatch(/\d+%/);
   });
 
@@ -978,7 +979,7 @@ describe('Ivory Texture', () => {
     expect(whiteKey.style.getPropertyValue('--kbd-ivory-bottom')).toBe('');
   });
 
-  it('produces different HSL values for different notes (deterministic per-key)', () => {
+  it('produces different tokenized values for different notes (deterministic per-key)', () => {
     kbd = createKeyboard({
       config: {
         numOctaves: 2,
@@ -998,11 +999,11 @@ describe('Ivory Texture', () => {
     const base60 = key60.style.getPropertyValue('--kbd-ivory-base');
     const base65 = key65.style.getPropertyValue('--kbd-ivory-base');
 
-    // They should be different HSL strings (different seed → different hue/sat)
+    // They should differ because the seed changes the token mix.
     expect(base60).not.toBe(base65);
   });
 
-  it('ivory top is lighter than ivory base (top > base lightness)', () => {
+  it('ivory top is lighter than ivory base (top > base core percentage)', () => {
     kbd = createKeyboard({
       config: {
         numOctaves: 1,
@@ -1018,9 +1019,9 @@ describe('Ivory Texture', () => {
     const top = key.style.getPropertyValue('--kbd-ivory-top');
     const bottom = key.style.getPropertyValue('--kbd-ivory-bottom');
 
-    // Extract lightness values: hsl(hue, sat%, light%)
-    const extractLight = (hsl) => {
-      const match = hsl.match(/hsl\([^,]+,\s*[^,]+%,\s*(\d+(\.\d+)?)%\)/);
+    // Extract the --color-led-core percentage from the token color-mix.
+    const extractLight = (value) => {
+      const match = value.match(/var\(--color-led-core\)\s+(\d+)%/);
       return match ? parseFloat(match[1]) : -1;
     };
 

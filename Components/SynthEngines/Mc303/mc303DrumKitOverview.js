@@ -42,9 +42,13 @@ export class Mc303DrumKitOverview {
   render() {
     if (!this.paneEl) return;
     const es = this.locale === 'es';
+    const kitName = this.bridge?.getActiveDrumKitName?.() || '';
+    const title = kitName
+      ? `${es ? 'Resumen Mezcla Kit' : 'Kit Mixer Overview'} · ${kitName}`
+      : (es ? 'Resumen Mezcla Kit' : 'Kit Mixer Overview');
     const card = createKitCard(null, {
       id: 'mc303-kit-overview',
-      title: es ? 'Resumen Mezcla Kit' : 'Kit Mixer Overview',
+      title,
       hasHeaderActions: true,
     });
     this.paneEl.replaceChildren(card.cardEl);
@@ -56,7 +60,14 @@ export class Mc303DrumKitOverview {
       <button type="button" class="btn btn-xs btn-outline" data-act="toggle-edited-only" aria-pressed="${this.editedOnly}">${escHtml(toggleLbl)}</button>
       <button type="button" class="btn btn-xs btn-outline" data-act="reset-kit">Reset Kit</button>`;
 
-    const rows = MC303_DRUM_QUICK_NOTES
+    const dynNotes = this.bridge?.getDrumKitNotes?.();
+    const baseList = Array.isArray(dynNotes) && dynNotes.length
+      ? dynNotes.map((note) => {
+          const lbl = this.bridge?.getDrumPadLabel?.(note) || `#${note}`;
+          return { note, en: lbl, es: lbl };
+        })
+      : MC303_DRUM_QUICK_NOTES;
+    const rows = baseList
       .map((item) => ({ ...item, vals: this._readPad(item.note) }))
       .filter((r) => !this.editedOnly || r.vals.edited);
 

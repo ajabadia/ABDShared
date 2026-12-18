@@ -14,7 +14,8 @@ export function renderTopologySvg(topo, options = {}) {
   const labels = options.labels ?? ['1', '2', '3', '4'];
   const limiterCeilingDb = options.limiterCeilingDb ?? -0.3;
   const showLimiter = options.showLimiter ?? true;
-  const paths = buildTopologyPaths(Number(topo), act, chains, labels);
+  const inputMode = options.inputMode === 'single' ? 'single' : 'multibus';
+  const paths = buildTopologyPaths(Number(topo), act, chains, labels, inputMode);
 
   const limiterSvg = showLimiter ? `
     <circle cx="452" cy="70" r="11" fill="var(--color-panel-surface, var(--bg-surface, #0f151e))" stroke="var(--color-accent, var(--accent-blue, #00d2ff))" stroke-width="1.5"/>
@@ -26,10 +27,11 @@ export function renderTopologySvg(topo, options = {}) {
     <path d="M 533 70 L 539 70" fill="none" stroke="var(--color-accent, var(--accent-blue, #00d2ff))" stroke-width="1.5"/>
   ` : '';
 
-  const vbWidth = showLimiter ? 292 : 205;
+  const vbX = inputMode === 'single' ? 210 : 250;
+  const vbWidth = (showLimiter ? 292 : 205) + (250 - vbX);
 
   return `
-    <svg class="fx-topology-svg" viewBox="250 15 ${vbWidth} 125" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">
+    <svg class="fx-topology-svg" viewBox="${vbX} 15 ${vbWidth} 125" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto">
           <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--color-accent, var(--accent-blue, #00d2ff))"/>
@@ -52,6 +54,7 @@ export class FxTopologyDiagram {
     this.labels = options.labels ?? ['1', '2', '3', '4'];
     this.limiterCeilingDb = options.limiterCeilingDb ?? -0.3;
     this.showLimiter = options.showLimiter ?? true;
+    this.inputMode = options.inputMode === 'single' ? 'single' : 'multibus';
     this.showCardHeader = options.showCardHeader ?? true;
     this.render();
   }
@@ -86,6 +89,7 @@ export class FxTopologyDiagram {
             labels: this.labels,
             limiterCeilingDb: this.limiterCeilingDb,
             showLimiter: this.showLimiter,
+            inputMode: this.inputMode,
           })}
         </div>
       </div>

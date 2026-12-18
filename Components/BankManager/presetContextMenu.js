@@ -83,14 +83,34 @@ export function openPresetMenu({
   menu.innerHTML = items.map((it) => `<button type="button" class="abd-ubm-menu-item" data-menu-act="${escAttr(it.id)}">${escHtml(it.label)}</button>`).join('');
   host.appendChild(menu);
 
-  const rect = anchorEl?.getBoundingClientRect?.() || { right: 200, bottom: 200 };
-  const hostRect = host === document.body ? { left: 0, top: 0 } : host.getBoundingClientRect();
-  menu.style.left = `${Math.max(8, rect.right - hostRect.left - menu.offsetWidth)}px`;
-  menu.style.top = `${Math.max(8, rect.bottom - hostRect.top + 4)}px`;
+  let usedPopover = false;
+  if (typeof menu.showPopover === 'function') {
+    try { menu.setAttribute('popover', 'manual'); menu.showPopover(); usedPopover = true; } catch { usedPopover = false; }
+  }
+  const rect = anchorEl?.getBoundingClientRect?.() || { right: 200, bottom: 200, left: 160, top: 180 };
+  const hostRect = (usedPopover || host === document.body)
+    ? { left: 0, top: 0, width: window.innerWidth || 1024, height: window.innerHeight || 768 }
+    : host.getBoundingClientRect();
+  const maxX = Math.max(8, (hostRect.width || window.innerWidth || 1024) - (menu.offsetWidth || 170) - 8);
+  const maxY = Math.max(8, (hostRect.height || window.innerHeight || 768) - (menu.offsetHeight || 160) - 8);
+  menu.style.left = `${Math.max(8, Math.min(maxX, rect.right - hostRect.left - (menu.offsetWidth || 170)))}px`;
+  menu.style.top = `${Math.max(8, Math.min(maxY, rect.bottom - hostRect.top + 4))}px`;
 
-  const close = () => { menu.remove(); document.removeEventListener('mousedown', onOutside, true); };
+  let outsideTimer = null;
+  let outsideAttached = false;
+  const close = () => {
+    if (outsideTimer) { clearTimeout(outsideTimer); outsideTimer = null; }
+    if (outsideAttached) { document.removeEventListener('mousedown', onOutside, true); outsideAttached = false; }
+    try { if (typeof menu.hidePopover === 'function') menu.hidePopover(); } catch { /* ignore */ }
+    menu.remove();
+  };
   const onOutside = (ev) => { if (!menu.contains(ev.target)) close(); };
-  setTimeout(() => document.addEventListener('mousedown', onOutside, true), 0);
+  outsideTimer = setTimeout(() => {
+    outsideTimer = null;
+    if (!menu.isConnected) return;
+    outsideAttached = true;
+    document.addEventListener('mousedown', onOutside, true);
+  }, 0);
 
   menu.addEventListener('click', async (ev) => {
     const act = ev.target.closest?.('[data-menu-act]')?.dataset.menuAct;

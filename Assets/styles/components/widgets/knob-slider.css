@@ -29,16 +29,14 @@
     width: var(--abd-knob-size, 64px);
     height: var(--abd-knob-size, 64px);
     border-radius: 50%;
-    border: 1px solid var(--color-panel-border);
+    border: 1px solid var(--color-knob-rim-stroke, var(--color-panel-border));
     background: radial-gradient(
-      circle at 35% 28%,
-      var(--color-panel-surface-elevated) 0%,
-      color-mix(in srgb, var(--color-panel-surface) 82%, var(--color-bg-base)) 68%,
-      color-mix(in srgb, var(--color-bg-base) 76%, var(--color-text-main)) 100%
+      circle at 32% 26%,
+      var(--color-knob-cap-top, var(--color-panel-surface-elevated)) 0%,
+      var(--color-knob-cap-bottom, var(--color-bg-base)) 72%,
+      var(--color-knob-rim, var(--color-bg-base)) 100%
     );
-    box-shadow:
-      0 2px 5px color-mix(in srgb, var(--color-text-main) 20%, transparent),
-      inset 0 1px 1px color-mix(in srgb, var(--color-panel-surface-elevated) 85%, transparent);
+    box-shadow: var(--shadow-knob, 0 3px 7px rgba(var(--color-scrim-rgb), 0.5));
     transition: border-color 0.12s ease, box-shadow 0.12s ease;
     cursor: grab;
     touch-action: none;   /* pointer events own the gesture */
@@ -94,7 +92,7 @@
 .abd-knob__mod-ring { stroke-width: 3; }
 
 .abd-knob__pointer {
-    stroke: var(--color-text-main);
+    stroke: var(--color-knob-tick, var(--color-text-main));
     stroke-width: 4;
     stroke-linecap: round;
 }
@@ -125,9 +123,11 @@
 .abd-slider__track {
     position: relative;
     width: var(--abd-slider-length, 160px);
-    height: 14px;
-    background: var(--color-panel-surface-elevated);
-    border-radius: 7px;
+    height: 8px;
+    background: var(--color-slider-slot, var(--color-bg-base));
+    border: 1px solid var(--color-panel-border);
+    border-radius: 3px;
+    box-shadow: inset 0 2px 4px rgba(var(--color-scrim-rgb), 0.65);
     cursor: pointer;
     touch-action: none;
     outline: none;
@@ -139,9 +139,9 @@
 
 .abd-slider--vertical { flex-direction: column; }
 .abd-slider--vertical .abd-slider__track {
-    width: 14px;
+    width: 8px;
     height: var(--abd-slider-length, 160px);
-    border-radius: 7px;
+    border-radius: 3px;
 }
 
 .abd-slider__fill {
@@ -155,21 +155,28 @@
     position: absolute;
     top: 50%;
     left: 0;
-    width: 16px;
-    height: 16px;
+    width: 13px;
+    height: 22px;
     transform: translate(-50%, -50%);
-    background: var(--color-text-main);
-    border: 2px solid var(--color-accent);
-    border-radius: 50%;
+    background:
+      linear-gradient(90deg, transparent 41%, var(--color-knob-tick, var(--color-text-main)) 41%, var(--color-knob-tick, var(--color-text-main)) 59%, transparent 59%),
+      linear-gradient(180deg, var(--color-knob-cap-top, var(--color-panel-surface-elevated)) 0%, var(--color-knob-cap-bottom, var(--color-panel-surface)) 100%);
+    border: 1px solid var(--color-knob-cap-stroke, var(--color-panel-border-strong));
+    border-radius: 2px;
     pointer-events: none;   /* the track handles the pointer */
-    box-shadow: 0 1px 4px rgba(var(--color-scrim-rgb), 0.5);
+    box-shadow: 0 2px 5px rgba(var(--color-scrim-rgb), 0.65);
 }
 
 .abd-slider--vertical .abd-slider__thumb {
+    width: 22px;
+    height: 13px;
     left: 50%;
     top: auto;
     bottom: 0;
     transform: translate(-50%, 50%);
+    background:
+      linear-gradient(180deg, transparent 41%, var(--color-knob-tick, var(--color-text-main)) 41%, var(--color-knob-tick, var(--color-text-main)) 59%, transparent 59%),
+      linear-gradient(90deg, var(--color-knob-cap-top, var(--color-panel-surface-elevated)) 0%, var(--color-knob-cap-bottom, var(--color-panel-surface)) 100%);
 }
 
 .abd-slider__value {

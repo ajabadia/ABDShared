@@ -28,16 +28,18 @@ export function getFxStrings(locale = 'es') {
   return String(locale).startsWith('es') ? FX_STRINGS.es : FX_STRINGS.en;
 }
 
-export function renderSlotCardHtml(slotIdx, state, muteTip, rackSlots, targetBay = -1, isMuted = false) {
+export function renderSlotCardHtml(slotIdx, state, muteTip, rackSlots, targetBay = -1, isMuted = false, inputMode = 'multibus') {
   const letters = ['A', 'B', 'C', 'D'];
+  const single = inputMode === 'single';
   if (Array.isArray(rackSlots)) {
     const active = rackSlots.filter((b) => b && b.engine !== 0);
     const cur = (targetBay >= 0 && rackSlots[targetBay] && rackSlots[targetBay].engine !== 0) ? rackSlots[targetBay] : null;
     const def = cur ? findAlgorithmById(cur.algoId || cur.name) : null;
-    const title = cur ? `ENVÍO ${letters[slotIdx]}: ${(cur.name || cur.algoId).toUpperCase()}` : `ENVÍO ${letters[slotIdx]}: (DESCONECTADO)`;
+    const head = single ? `FX ${slotIdx + 1}` : `ENVÍO ${letters[slotIdx]}`;
+    const title = cur ? `${head}: ${(cur.name || cur.algoId).toUpperCase()}` : `${head}: (${single ? 'SIN EFECTO' : 'DESCONECTADO'})`;
     const badge = cur ? `B${targetBay + 1}` : 'OFF';
     const opts = [
-      `<option value="-1"${targetBay === -1 ? ' selected' : ''}>-- DESCONECTADO (MUTE) --</option>`,
+      `<option value="-1"${targetBay === -1 ? ' selected' : ''}>-- ${single ? 'SIN EFECTO (BYPASS)' : 'DESCONECTADO (MUTE)'} --</option>`,
       ...active.map((b) => {
         const idx = rackSlots.indexOf(b);
         return `<option value="${idx}"${idx === targetBay ? ' selected' : ''}>BAHÍA ${idx + 1}: ${b.name || b.algoId}</option>`;
@@ -69,6 +71,7 @@ export function renderSlotCardHtml(slotIdx, state, muteTip, rackSlots, targetBay
           <div class="fx-select-tier-row" style="margin-top:6px;">
             <select class="fx-rack-bay-select fx-bay-picker-select" data-slot="${slotIdx}" aria-label="Efecto de Bahía">${opts}</select>
           </div>
+          ${single ? renderSlotMixHtml(slotIdx, cur) : ''}
         </div>
       </div>`;
   }
@@ -104,6 +107,11 @@ export function renderSlotCardHtml(slotIdx, state, muteTip, rackSlots, targetBay
       </div>
     </div>
   `;
+}
+
+export function renderSlotMixHtml(slotIdx, cur) {
+  const pct = Math.round(Math.max(0, Math.min(1, Number(cur?.mix ?? 1))) * 100);
+  return `<div class="fx-slot-mix-row"><span class="fx-mix-lbl">MIX</span><input type="range" class="fx-slot-mix-range" data-slot="${slotIdx}" min="0" max="100" step="1" value="${pct}" aria-label="Mix / Nivel" /><span class="fx-mix-val" data-slot="${slotIdx}">${pct}%</span></div>`;
 }
 
 export function renderSyncModBusHtml(bpm = 120, tempoSync = true, str = FX_STRINGS.es, gates = [0, 0, 0, 0]) {
@@ -158,10 +166,7 @@ export function buildRackModalBodyHtml(activeTopo, bpm, tempoSync, locale, slotS
 
       <!-- 4 Polymorphic Slots Grid -->
       <div class="fx-slots-grid">
-        ${renderSlotCardHtml(0, slotStates[0], str.slotMuteTitle, rackSlots, sendTargets?.[0], ui.busMutes?.[0])}
-        ${renderSlotCardHtml(1, slotStates[1], str.slotMuteTitle, rackSlots, sendTargets?.[1], ui.busMutes?.[1])}
-        ${renderSlotCardHtml(2, slotStates[2], str.slotMuteTitle, rackSlots, sendTargets?.[2], ui.busMutes?.[2])}
-        ${renderSlotCardHtml(3, slotStates[3], str.slotMuteTitle, rackSlots, sendTargets?.[3], ui.busMutes?.[3])}
+        ${[0, 1, 2, 3].map((i) => renderSlotCardHtml(i, slotStates[i], str.slotMuteTitle, rackSlots, sendTargets?.[i], ui.busMutes?.[i], ui.inputMode)).join('')}
       </div>
 
       <!-- Bottom Bar: Sync / Mod Bay + Master Limiter -->

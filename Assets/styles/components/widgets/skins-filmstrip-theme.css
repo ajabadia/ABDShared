@@ -14,28 +14,28 @@
 .abd-toggle--junio[data-color="yellow"][aria-pressed="true"] { background-image: url('../../../assets/junio/button_yellow_on.png'); }
 
 /* ── Slider skin: ms2000 (filmstrip faders from ST_Fader sprites) ──────────── */
-.abd-slider--ms2000 .abd-slider__track {
+.abd-slider--ms2000:has(.abd-slider__thumb[data-frames]) .abd-slider__track {
     background: transparent;
     border: none;
     box-shadow: none;
 }
 
-.abd-slider--ms2000 .abd-slider__fill {
+.abd-slider--ms2000:has(.abd-slider__thumb[data-frames]) .abd-slider__fill {
     display: none;
 }
 
-.abd-slider--ms2000 .abd-slider__track:focus-visible {
+.abd-slider--ms2000:has(.abd-slider__thumb[data-frames]) .abd-slider__track:focus-visible {
     box-shadow: none;
 }
 
-.abd-slider--ms2000 .abd-slider__thumb {
+.abd-slider--ms2000 .abd-slider__thumb[data-frames] {
     border: none;
     background: transparent;
     box-shadow: none;
     transform: translate(-50%, -50%);
 }
 
-.abd-slider--ms2000 .abd-slider--vertical .abd-slider__thumb {
+.abd-slider--ms2000 .abd-slider--vertical .abd-slider__thumb[data-frames] {
     transform: translate(-50%, 50%);
 }
 

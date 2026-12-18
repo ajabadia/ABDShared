@@ -40,6 +40,7 @@ export * from './EmuDiskFormat.ts';
 export * from './EmuEmulator1BankParse.ts';
 export * from './EmuEmulator1Hfe.ts';
 export * from './EmuEmulator1Format.ts';
+export * from './EmuEmulator1Seq.ts';
 export * from './E3BankParser.ts';
 export * from './RolandDiskFormat.ts';
 export * from './EnsoniqDiskFormat.ts';

@@ -1,0 +1,77 @@
+/* Behringer Pro-800 / Prophet-600 -- Brushed Studio Silver-Graphite & Amber-Bronze (Light Theme) */
+[data-theme="pro800-light"], body.skin-pro800-light, body.theme-pro800-light {
+  --abd-bg-tint:                  #d2d6dc;
+  --abd-bg-blend:                 soft-light;
+
+  --color-bg-base:                #d2d6dc;
+  --color-bg-base-rgb:            210, 214, 220;
+  --color-panel-bg:               #dfe3e8;
+  --color-panel-surface:          #eceff3;
+  --color-panel-surface-elevated: #f6f8fa;
+  --color-bg-elev:                #f6f8fa;
+  --color-border:                 #9aa2af;
+  --color-scrim-rgb:              16, 18, 22;
+  --navbar-bg:                    rgba(196, 201, 209, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(16, 18, 22, 0.16);
+  --color-panel-border:           rgba(20, 22, 26, 0.24);
+  --color-panel-border-strong:    rgba(20, 22, 26, 0.50);
+  --color-panel-border-dim:       rgba(20, 22, 26, 0.10);
+  --shadow-card:                  0 3px 12px rgba(16, 18, 22, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(16, 18, 22, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(16, 18, 22, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(16, 18, 22, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(16, 18, 22, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.72);
+  --color-led-active:             #e02424;
+  --color-led-glow:               rgba(224, 36, 36, 0.48);
+
+  /* Accessible Amber-Bronze Accent on Silver Faceplate */
+  --color-accent:                 #b45309;
+  --color-accent-rgb:             180, 83, 9;
+  --color-accent-hover:           #92400e;
+  --color-accent-active:          #78350f;
+  --color-accent-dim:             rgba(180, 83, 9, 0.14);
+  --color-on-accent:              #ffffff;
+
+  /* Matte-Black Fluted Knobs Preserved on Silver Faceplate */
+  --color-knob-rim:               #12151a;
+  --color-knob-cap-top:           #3a404c;
+  --color-knob-cap-bottom:        #191c22;
+  --color-knob-tick:              #f4f6f9;
+  --color-ctrl-led:               #e02424;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+
+  /* Charcoal Silkscreen Typography */
+  --color-text-main:              #14161a;
+  --color-text-main-rgb:          20, 22, 26;
+  --color-text-muted:             #3d434d;
+  --color-text-dim:               #68707d;
+
+  /* Jet-Black 7-Segment LED Display */
+  --color-lcd-bg:                 #0a0a0c;
+  --color-lcd-text:               #ff3b30;
+  --color-lcd-border:             rgba(20, 22, 26, 0.65);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #9ea5b0;
+  --color-scrollbar-thumb-hover:  #828a96;
+  --color-scrollbar-thumb-active: #b45309;
+  --color-scrollbar-track:        #cfd3d9;
+
+  /* Vector / Stick Pad */
+  --color-stick-pad-bg:           #c6cbd2;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eceff3 0%, #bcc2ca 100%);
+  --color-stick-pad-border:       rgba(20, 22, 26, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(16, 18, 22, 0.18);
+  --color-stick-crosshair:        rgba(180, 83, 9, 0.30);
+  --color-stick-ring:             rgba(180, 83, 9, 0.24);
+  --color-stick-pole-text:        #3d434d;
+}

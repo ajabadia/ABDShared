@@ -177,9 +177,28 @@ int GrooveArpeggiator::selectStepNotes(int* outNotes, int maxNotes) noexcept
             break;
 
         case GrooveArpMotif::AsPlayed:
-            chosen = (playCount_ > 0) ? playOrder_[step % playCount_].note
-                                      : pool_[step % poolCount_].note;
+        {
+            if (playCount_ > 0)
+            {
+                int playPool[kMaxPool];
+                int nPlay = 0;
+                for (int oct = 0; oct < octaveRange_; ++oct)
+                {
+                    for (int i = 0; i < playCount_ && nPlay < kMaxPool; ++i)
+                    {
+                        const int n = playOrder_[i].note + oct * 12;
+                        if (n <= 127)
+                            playPool[nPlay++] = n;
+                    }
+                }
+                chosen = (nPlay > 0) ? playPool[step % nPlay] : pool_[step % poolCount_].note;
+            }
+            else
+            {
+                chosen = pool_[step % poolCount_].note;
+            }
             break;
+        }
 
         case GrooveArpMotif::UpDownInv:
         {

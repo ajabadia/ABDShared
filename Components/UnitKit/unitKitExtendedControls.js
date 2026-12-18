@@ -10,22 +10,37 @@ import {
   kitSpecToNorm, resolveSpecKey, resolveSpecLabel, safeSetBridgeParam,
 } from './unitKitParamMath.js';
 
-function createExtCell(host, spec, labelText, variantClass = '') {
+function createExtCell(host, spec, labelText, variantClass = '', blankLabel = false) {
   const key = resolveSpecKey(spec);
   const cell = document.createElement('div');
   cell.className = `abd-kit-cell${variantClass ? ` ${variantClass}` : ''}${spec.disabled ? ' is-disabled' : ''}`;
   if (key && cell.dataset) cell.dataset.paramId = key;
   if (spec.id && spec.id !== key && cell.dataset) cell.dataset.cddId = spec.id;
   if (spec.disabled) cell.setAttribute('aria-disabled', 'true');
-  if (labelText) {
+  if (labelText || blankLabel) {
     const lbl = document.createElement('span');
-    lbl.className = 'abd-kit-label';
-    lbl.textContent = labelText;
-    lbl.title = labelText;
+    lbl.className = `abd-kit-label${labelText ? '' : ' abd-kit-label--blank'}`;
+    if (labelText) { lbl.textContent = labelText; lbl.title = labelText; }
+    else { lbl.textContent = '\u00A0'; lbl.setAttribute('aria-hidden', 'true'); }
     cell.appendChild(lbl);
   }
   if (host) host.appendChild(cell);
   return cell;
+}
+
+function createExtSlot(cell, extraClass = '') {
+  const slot = document.createElement('div');
+  slot.className = `abd-kit-ctrl-slot${extraClass ? ` ${extraClass}` : ''}`;
+  cell.appendChild(slot);
+  return slot;
+}
+
+function appendExtSpacer(cell) {
+  const sp = document.createElement('span');
+  sp.className = 'abd-kit-val-spacer';
+  sp.setAttribute('aria-hidden', 'true');
+  sp.textContent = '\u00A0';
+  cell.appendChild(sp);
 }
 
 export function mountKitFader(host, scope, bridge, spec, options = {}) {
@@ -42,10 +57,9 @@ export function mountKitFader(host, scope, bridge, spec, options = {}) {
   const valEl = document.createElement('span');
   valEl.className = 'abd-kit-val';
   valEl.textContent = formatKitValue(spec, defRaw, locale);
-  const sliderHost = document.createElement('div');
-  sliderHost.className = 'abd-kit-fader-host';
-  if (showVal) cell.append(sliderHost, valEl);
-  else cell.append(sliderHost);
+  const sliderHost = createExtSlot(cell, 'abd-kit-fader-host');
+  if (showVal) cell.appendChild(valEl);
+  else appendExtSpacer(cell);
 
   const orientation = options.orientation || spec.orientation || 'vertical';
   const length = ctx.resolveFaderSize(options.size ?? spec.size ?? 'md');
@@ -88,16 +102,17 @@ export function mountKitNumberBox(host, scope, bridge, spec, options = {}) {
   const ctx = options.context || resolveUnitContext(options.unitId, options);
   const key = resolveSpecKey(spec);
   const labelText = resolveSpecLabel(spec, locale, options.t);
-  const cell = createExtCell(host, spec, '', 'abd-kit-cell--wide');
+  const cell = createExtCell(host, spec, labelText, 'abd-kit-cell--wide');
+  const ctrlSlot = createExtSlot(cell);
   const NumberBoxCtor = ctx.resolveComponent('numberbox');
   const defRaw = getSpecDefault(spec);
   const toEng = typeof spec.wireToEngine === 'function' ? spec.wireToEngine : (x) => x;
   const fromEng = typeof spec.engineToWire === 'function' ? spec.engineToWire : (x) => x;
   const integer = Boolean(spec.intStep || (Number.isFinite(spec.step) && spec.step >= 1));
 
-  const box = new NumberBoxCtor(cell, {
+  const box = new NumberBoxCtor(ctrlSlot, {
     id: spec.domId,
-    label: labelText,
+    label: '',
     value: defRaw,
     min: spec.min ?? 0,
     max: spec.max ?? 127,
@@ -113,6 +128,8 @@ export function mountKitNumberBox(host, scope, bridge, spec, options = {}) {
       options.onParamInput?.(key, val, spec);
     },
   });
+  if (labelText) box.field?.setAttribute?.('aria-label', labelText);
+  appendExtSpacer(cell);
 
   scope?.register(key, box, (ev) => box.setValue?.(fromEng(ev)));
   return { cell, control: box };
@@ -127,7 +144,8 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
   const toEng = typeof spec.wireToEngine === 'function' ? spec.wireToEngine : (x) => x;
   const fromEng = typeof spec.engineToWire === 'function' ? spec.engineToWire : (x) => x;
   const useLed = spec.kind === 'led-button' || options.variant === 'led-button' || spec.variant === 'led-button';
-  const cell = createExtCell(host, spec, useLed ? labelText : '', 'abd-kit-cell--wide');
+  const cell = createExtCell(host, spec, useLed ? labelText : '', 'abd-kit-cell--wide', !useLed);
+  const ctrlSlot = createExtSlot(cell);
 
   const emitChange = (on) => {
     if (spec.disabled) return;
@@ -138,7 +156,7 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
 
   if (useLed) {
     const LedCtor = ctx.resolveComponent('ledButton');
-    const led = new LedCtor(cell, {
+    const led = new LedCtor(ctrlSlot, {
       color: options.color || spec.color || 'orange',
       size: options.size || spec.size || 'normal',
       momentary: Boolean(spec.momentary),
@@ -146,6 +164,7 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
       value: defRaw >= 0.5,
       onChange: emitChange,
     });
+    appendExtSpacer(cell);
     // EffectLEDButton.setValue fires onChange, so use setValueSilent during bridge sync.
     scope?.register(key, led, (ev) => {
       const next = fromEng(ev) >= 0.5;
@@ -157,7 +176,7 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
 
   const SwitchCtor = ctx.resolveComponent('hwSwitch');
   const sizeVal = options.size ?? spec.size;
-  const sw = new SwitchCtor(cell, {
+  const sw = new SwitchCtor(ctrlSlot, {
     label: labelText,
     activeLabel: spec.activeLabel,
     inactiveLabel: spec.inactiveLabel,
@@ -169,6 +188,7 @@ export function mountKitHardwareSwitch(host, scope, bridge, spec, options = {}) 
       options.onParamTouch?.(labelText, valText, key);
     },
   });
+  appendExtSpacer(cell);
   scope?.register(key, sw, (ev) => {
     const next = fromEng(ev) >= 0.5;
     if (typeof sw.setValueSilent === 'function') sw.setValueSilent(next);

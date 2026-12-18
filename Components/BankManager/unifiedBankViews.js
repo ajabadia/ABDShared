@@ -11,6 +11,7 @@ import { renderTreeSidebarHtml, renderStandaloneCanvasHtml } from './unifiedBank
 
 export { renderPresetsPane, applySidebarLayout, captureSearchFocus };
 const SPLIT_CHEVRON = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+const PROPS_ICON_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>';
 
 const CAP_LABEL_MAP = { 'tape-fsk-import': 'capTapeImport', 'tape-fsk-export': 'capTapeExport', 'hardware-syx': 'capHardwareSyx' };
 
@@ -97,7 +98,7 @@ export function renderBanksList({ banks = [], selectedBankRel = '', searchQuery 
       : `<div class="abd-ubm-thumb-icon">${BANK_ICONS.database}</div>`;
     const isSel = b.relPath === selectedBankRel;
     const isFav = favorites.has(b.relPath);
-    const propsBtn = b.isBuiltIn ? '' : `<button type="button" class="abd-ubm-mini-btn" data-act="props" data-rel="${escAttr(b.relPath)}">${escHtml(L.editProps)}</button>`;
+    const propsBtn = b.isBuiltIn ? '' : `<button type="button" class="abd-ubm-mini-btn abd-ubm-icon-btn" data-act="props" data-rel="${escAttr(b.relPath)}" title="${escAttr(L.editProps)}" aria-label="${escAttr(L.editProps)}">${PROPS_ICON_SVG}</button>`;
     const sub = [b.brand || brandByModel.get(b.modelId), b.modelName || nameByModel.get(b.modelId), b.libraryName || b.author || b.origin].filter(Boolean).slice(0, 3).join(' · ') || b.modelId;
     return `
       <div class="abd-ubm-bank-row${isSel ? ' is-selected' : ''}" data-rel="${escAttr(b.relPath)}" tabindex="0">
@@ -120,7 +121,7 @@ export function renderUnifiedShellHtml({
   searchQuery = '', presetSearchQuery = '', favorites = new Set(), favBanksOnly = false, presetFavorites = new Set(), favPresetsOnly = false,
   modelCatalog = [], activeBrand = 'all', activeModel = 'all', modelCoverUrl = '', bankSlotLimit = 0, capabilities = [],
   hardwareContracts = [], requireWorkspace = false, workspaceReady = true, useTreeView = false, showAllModels = false, isLightTheme = false,
-  treeBanks = [], collapsedBrands = new Set(), collapsedModels = new Set(), sidebarCollapsed = false, sidebarWidth = 0,
+  treeBanks = [], collapsedBrands = new Set(), collapsedModels = new Set(), sidebarCollapsed = false, sidebarWidth = 0, presetViewMode = 'grid',
   hasSaveBank = false, hasLoadBank = true, hasLoadSlot = true, hasSendToHardware = false, hasFetchFromHardware = false,
   hasExportBank = false, hasExportPreset = false, hasEditPreset = false, hasReorderPreset = false, hasNewBank = false,
   hasDeleteBank = false, hasEditCatalog = false, hasBackup = false, confirmDeleteRel = '', canUndo = false, canRedo = false, hardwareTargets = [], compareSlotA = null,
@@ -171,7 +172,7 @@ export function renderUnifiedShellHtml({
     : renderPresetsPane({
         selectedBank, presets, selectedPresetIndex, searchQuery, presetSearchQuery, activeCategory, presetFavorites, isBankFavorite, favPresetsOnly,
         modelCoverUrl: selectedModelCover, bankSlotLimit, compatibleNames, compareSlotA, hasSendToHardware, hasFetchFromHardware, hasExportBank, hasExportPreset,
-        hasLoadBank, hasLoadSlot, hasEditPreset, hasReorderPreset, hasDeleteBank, confirmDeleteRel, hwStatus, selectedTarget, L,
+        hasLoadBank, hasLoadSlot, hasEditPreset, hasReorderPreset, hasDeleteBank, confirmDeleteRel, hwStatus, selectedTarget, presetViewMode, L,
       });
 
   const splitCls = `abd-ubm-split${sidebarCollapsed ? ' is-sidebar-collapsed' : ''}`;

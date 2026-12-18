@@ -1,0 +1,68 @@
+import { TRANSPOSE_ANCHOR_NOTE, createKeyboardLiveTranspose } from './liveTranspose.js';
+
+export function createKeyboardEnv(opts, cfg, container) {
+  const liveTranspose = createKeyboardLiveTranspose({
+    buttonEl: opts.transposeBtnId ? document.getElementById(opts.transposeBtnId) : null,
+    valEl: opts.transposeValId ? document.getElementById(opts.transposeValId) : null,
+    ledEl: opts.transposeLedId ? document.getElementById(opts.transposeLedId) : null,
+    anchorNote: cfg.transposeAnchorNote ?? TRANSPOSE_ANCHOR_NOTE,
+    onTransposeChange: opts.onTransposeChange,
+    onArmChange: opts.onTransposeArmChange,
+    onNotice: opts.onTransposeNotice,
+  });
+
+  return {
+    ...opts,
+    cfg,
+    container,
+    liveTranspose,
+    state: {
+      octaveShift: 0,
+      sustainOn: false,
+      holdOn: false,
+      retrigOn: false,
+      retrigIntervalMs: Math.max(100, Number(cfg.retrigIntervalMs) || 800),
+      retrigGateRatio: Math.max(0.1, Math.min(0.95, Number(cfg.retrigGateRatio) || 0.6)),
+      retrigTimerId: null,
+      retrigGateOffTimeoutId: null,
+      panicFlashIntervalId: null,
+      retrigGateOffState: false,
+      showQwertyLabels: !!cfg.showQwertyLabels,
+      channelAftertouch: 0,
+      destroyed: false,
+      pressureRafId: null,
+      focusedKeyIndex: -1,
+      liveRegion: null,
+      collapsed: false,
+      resizeObserver: null,
+      sostenutoOn: false,
+      softPedalOn: false,
+      suppressWheelCallbacks: false,
+      scaleType: cfg.scaleType,
+      scaleRoot: cfg.scaleRoot,
+      scaleSnapMode: cfg.scaleSnapMode,
+      scaleEnabled: cfg.enableScaleFilter,
+      playableNotes: Array.isArray(cfg.playableNotes) || cfg.playableNotes instanceof Set
+        ? new Set(Array.from(cfg.playableNotes, Number).filter((n) => Number.isFinite(n)))
+        : null,
+      zones: Array.isArray(cfg.zones) ? [...cfg.zones] : [],
+      activeZoneIndex: cfg.activeZoneIndex ?? 0,
+      keysWrapper: null,
+      wheels: [],
+      pitchWheel: null,
+      modWheel: null,
+      prevAT: 0,
+      prevMW: 0,
+      prevPB: 0,
+    },
+    timeoutIds: new Set(),
+    activeKeys: new Map(),
+    latchedNotes: new Set(),
+    qwertyActive: new Set(),
+    activePointers: new Map(),
+    suppressedPointerUp: new Set(),
+    sostenutoCaptured: new Set(),
+    chords: new Array(cfg.maxChordSlots).fill(null),
+    handlers: {},
+  };
+}

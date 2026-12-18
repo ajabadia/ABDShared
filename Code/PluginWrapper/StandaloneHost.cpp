@@ -104,6 +104,25 @@ struct StandaloneState
 
 #if defined(_WIN32)
 void applyWin32TitleBarTheme(HWND hwnd, bool isDark, std::uint32_t rgb);
+void applyWin32WindowIcon(HWND hwnd) noexcept
+{
+    if (hwnd == nullptr) return;
+    struct FindCtx { HICON bigIcon { nullptr }; HICON smallIcon { nullptr }; } ctx {};
+    EnumResourceNamesW(GetModuleHandleW(nullptr), RT_GROUP_ICON,
+        [](HMODULE hMod, LPCWSTR, LPWSTR lpName, LONG_PTR lParam) -> BOOL {
+            auto* c = reinterpret_cast<FindCtx*>(lParam);
+            c->bigIcon = static_cast<HICON>(LoadImageW(hMod, lpName, IMAGE_ICON,
+                GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR | LR_SHARED));
+            c->smallIcon = static_cast<HICON>(LoadImageW(hMod, lpName, IMAGE_ICON,
+                GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR | LR_SHARED));
+            return FALSE;
+        },
+        reinterpret_cast<LONG_PTR>(&ctx));
+    if (ctx.bigIcon != nullptr)
+        SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(ctx.bigIcon));
+    if (ctx.smallIcon != nullptr)
+        SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(ctx.smallIcon));
+}
 #endif
 
 void audioDataCallback(ma_device* pDevice, void* pOutput, const void* /*pInput*/, ma_uint32 frameCount)
@@ -224,9 +243,10 @@ bool startAudioDevice(StandaloneState& st)
     st.clap->stop_processing(st.clap);
     st.clap->deactivate(st.clap);
 
-    st.outL.assign(std::max<std::size_t>(st.bufferSize, 2048), 0.0f);
-    st.outR.assign(std::max<std::size_t>(st.bufferSize, 2048), 0.0f);
-    st.clap->activate(st.clap, static_cast<double>(st.sampleRate), 1, st.bufferSize);
+    const std::uint32_t maxFrames = std::max<std::uint32_t>(st.bufferSize, 4096u);
+    st.outL.assign(maxFrames, 0.0f);
+    st.outR.assign(maxFrames, 0.0f);
+    st.clap->activate(st.clap, static_cast<double>(st.sampleRate), 1, maxFrames);
     st.clap->start_processing(st.clap);
 
     ma_device_config devConfig = ma_device_config_init(ma_device_type_playback);
@@ -431,6 +451,7 @@ int runStandalone()
 
 #if defined(_WIN32)
     HWND mainHwnd = static_cast<HWND>(window.getWindowHandle());
+    applyWin32WindowIcon(mainHwnd);
     applyWin32TitleBarTheme(mainHwnd, true, 0x14161Cu);
     abd::plugin::getStandaloneAudioMidiHooks().setWindowTheme = [mainHwnd](bool isDark, std::uint32_t rgb)
     {
@@ -463,6 +484,17 @@ int runStandalone()
             st.gui->show(st.clap);
 
             window.windowResized = [&]() {
+#if defined(_WIN32)
+                RECT rc {};
+                if (GetClientRect(mainHwnd, &rc))
+                {
+                    const int w = rc.right - rc.left;
+                    const int h = rc.bottom - rc.top;
+                    if (w > 0 && h > 0)
+                        st.gui->set_size(st.clap, static_cast<uint32_t>(w), static_cast<uint32_t>(h));
+                    return;
+                }
+#endif
                 const auto b = window.getBounds();
                 if (b.width > 0 && b.height > 0)
                     st.gui->set_size(st.clap, static_cast<uint32_t>(b.width), static_cast<uint32_t>(b.height));

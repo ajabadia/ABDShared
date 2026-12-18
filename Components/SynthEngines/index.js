@@ -137,3 +137,12 @@ export { MC303_PARAMETER_SPEC, MC303_FACTORY_PRESETS, MC303_DRUM_QUICK_NOTES } f
 export { Mc303DrumMapView } from './Mc303/mc303DrumMapView.js';
 export { Mc303DrumKitOverview } from './Mc303/mc303DrumKitOverview.js';
 export { MC303_UNIFIED_BINDINGS, MC303_DRAWER_CAPABILITIES } from './Mc303/mc303UnifiedBindings.js';
+export { Pro008EnginePanel, createPro008EnginePanel, PRO008_MANIFEST } from './Pro008/Pro008EnginePanel.js';
+export { PRO008_BLOCK_ROWS, buildPro008Blocks } from './Pro008/pro008Blocks.js';
+export { PRO008_PARAM_SPECS, PRO008_PARAM_LOOKUP, PRO008_FACTORY_PRESETS } from './Pro008/pro008ParamSpecs.js';
+export { parsePro008Syx, buildPro008Syx } from './Pro008/pro008SysexCodec.js';
+export {
+  createPro008BrowserBridge, createPro008BankManagerHostBridge,
+  registerImportedPro008Bank, listImportedPro008Banks, clearImportedPro008Banks,
+} from './Pro008/pro008SysexBankStore.js';
+export { PRO008_UNIFIED_BINDINGS, PRO008_DRAWER_CAPABILITIES } from './Pro008/pro008UnifiedBindings.js';

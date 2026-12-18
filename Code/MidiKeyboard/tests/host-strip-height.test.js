@@ -102,6 +102,18 @@ const HOSTS = [
     stripHeightPx: 155,
   },
   {
+    project: 'ABDEMLTR-I',
+    stripSelector: '.e1-keyboard-footer',
+    cssFiles: ['ABDEMLTR-I/WebUI/src/styles/emulator1-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDPro008',
+    stripSelector: '.keyboard-container.pro008-keyboard-footer',
+    cssFiles: ['ABDPro008/WebUI/src/styles/pro008-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
     project: 'ABDModular',
     stripSelector: '.abdm-kbd-host',
     cssFiles: ['ABDModular/WebUI/src/preview/preview.css'],

@@ -82,11 +82,24 @@
 .kbd-piano-keys.kbd-collapsed .kbd-hold-btn,
 .kbd-piano-keys.kbd-collapsed .kbd-retrig-btn,
 .kbd-piano-keys.kbd-collapsed .kbd-sostenuto-btn,
-.kbd-piano-keys.kbd-collapsed .kbd-soft-btn,
+.kbd-piano-keys.kbd-collapsed .kbd-soft-btn {
+  opacity: 1;
+  flex-direction: row;
+  width: auto;
+  padding: 0 7px;
+  gap: 4px;
+  min-height: 24px;
+  height: 24px;
+  align-self: center;
+  border-radius: var(--radius-sm);
+  border-top: 1px solid var(--color-kbd-border);
+}
+.kbd-piano-keys.kbd-collapsed .kbd-panic-label br { display: none; }
 .kbd-piano-keys.kbd-collapsed .kbd-collapse-btn {
   opacity: 1;
-  min-height: 28px;
-  height: 28px;
+  min-height: 24px;
+  height: 24px;
+  align-self: center;
 }
 
 .kbd-hold-btn:focus-visible,

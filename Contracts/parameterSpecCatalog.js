@@ -12,6 +12,7 @@ import abdmcs48 from './abdmcs48_parameter_spec.json' with { type: 'json' };
 import abdmcx0x from './abdmcx0x_parameter_spec.json' with { type: 'json' };
 import neuronik from './neuronik_parameter_spec.json' with { type: 'json' };
 import deepmind12 from './behringer_deepmind12_parameter_spec.json' with { type: 'json' };
+import pro800 from './behringer_pro800_parameter_spec.json' with { type: 'json' };
 import deepmind6 from './behringer_deepmind6_parameter_spec.json' with { type: 'json' };
 import cz101 from './casio_cz101_parameter_spec.json' with { type: 'json' };
 import emax2 from './emu_emax2_parameter_spec.json' with { type: 'json' };
@@ -33,7 +34,7 @@ import accessVirusBc from './access_virus_bc_parameter_spec.json' with { type: '
 import rolandMc303 from './roland_mc303_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
-  akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6,
+  akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6, pro800,
   cz101, emax2, emulator1, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
   moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303,
 ];
@@ -89,6 +90,7 @@ const ENGINE_ALIASES = {
   tr_digital_synth: 'roland_tr_digital', tr_digital: 'roland_tr_digital',
   mikrovius_synth: 'access_virus_bc', mikrovius: 'access_virus_bc', virus_b: 'access_virus_bc', virus_c: 'access_virus_bc', access_virus_b: 'access_virus_bc', access_virus_c: 'access_virus_bc',
   mc303_synth: 'roland_mc303', mc303: 'roland_mc303', roland_mc303: 'roland_mc303', abdrmc303: 'roland_mc303',
+  pro800_synth: 'behringer_pro800', pro800: 'behringer_pro800', pro008: 'behringer_pro800', abdpro008: 'behringer_pro800',
 };
 
 export function resolveCanonicalSpecId(engineIdOrAlias) {

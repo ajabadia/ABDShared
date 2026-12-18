@@ -86,3 +86,15 @@
   --abd-bg-lighting: var(--bg-tint-overlay, radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.06) 0%, transparent 68%));
 }
 
+/* Variante METALIZADO (reutilizable por cualquier synthe):
+   sigue el --abd-bg-tint (--color-bg-base) del tema activo con el grano
+   lossless bg_tile512.webp + iluminacion superior neutra de estudio. */
+.abd-theme-bg--metallic {
+  background-color: var(--abd-bg-tint);
+  background-image: var(--abd-bg-lighting, radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.18) 100%)), var(--abd-bg-image);
+  background-blend-mode: normal, var(--abd-bg-blend, soft-light);
+  background-size: 100% 100%, 512px 512px;
+  background-position: center top, top left;
+  background-repeat: no-repeat, repeat;
+}
+

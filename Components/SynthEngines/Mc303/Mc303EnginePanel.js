@@ -6,12 +6,13 @@
 
 import {
   UnitEngineShell, createDisplayStateBus, createKitStatusPill,
-  mountKitBlockGroup, mountKitVoiceLeds, mountUniversalLcd, safeSetBridgeParam,
+  mountKitBlockGroup, mountKitVoiceLeds, mountUniversalLcd,
 } from '../../UnitKit/index.js';
 import { registerEngineDefinition } from '../enginePanelRegistry.js';
 import { MC303_ALL_PARAM_SPECS, MC303_MANIFEST, MC303_TONE_BLOCK_ROWS } from './mc303Blocks.js';
 import { Mc303DrumKitOverview } from './mc303DrumKitOverview.js';
 import { Mc303DrumMapView } from './mc303DrumMapView.js';
+import { createMc303Compare } from './mc303Compare.js';
 
 export { MC303_MANIFEST };
 
@@ -25,13 +26,13 @@ export class Mc303EnginePanel {
     this.blockGroups = [];
     this.drumView = null; this.overviewView = null; this.lcdMount = null;
     this.voiceLedsApi = null; this.gatePill = null; this.compareBtn = null;
-    this.compareBase = null; this.compareOther = null; this.comparePresetName = null;
     this.lastDrumMode = null;
 
     this.displayBus = options.displayBus || createDisplayStateBus({
       idleTitle: this.bridge?.getPresetName?.() || MC303_MANIFEST.defaultPresetName,
     });
 
+    this.compare = createMc303Compare({ bridge: this.bridge, displayBus: this.displayBus, specs: MC303_ALL_PARAM_SPECS });
     this.shell = new UnitEngineShell(container, this.bridge, {
       engineTypeId: 'mc303_synth',
       ...(options.unitId ? { unitId: options.unitId } : {}),
@@ -40,8 +41,9 @@ export class Mc303EnginePanel {
       ...(options.onBrowserChange ? { onBrowserChange: options.onBrowserChange } : {}),
       initialTab: options.initialTab || 'tone',
       showHeaderBar: options.showHeaderBar,
-      ...(options.skin ? { skin: options.skin } : {}),
-      panelClass: 'mc303-panel',
+      showPresetsTab: options.showPresetsTab !== false,
+      skin: options.skin || 'mc303',
+      panelClass: 'mc303-panel abd-kit-surface--framed',
       defaultPresetName: MC303_MANIFEST.defaultPresetName,
       defaultCategoryId: MC303_MANIFEST.defaultCategoryId,
       browseTabLabel: 'Presets / SysEx',
@@ -56,6 +58,7 @@ export class Mc303EnginePanel {
       onDestroyChildren: () => this._destroyChildren(),
     });
     this.el = this.shell.el;
+    this.compare.setShell(this.shell);
     this.shell.syncFromBridge();
   }
 
@@ -96,7 +99,8 @@ export class Mc303EnginePanel {
     this.compareBtn.type = 'button'; this.compareBtn.className = 'abd-engine-btn';
     this.compareBtn.dataset.el = 'compare-btn'; this.compareBtn.setAttribute('aria-pressed', 'false');
     this.compareBtn.textContent = 'Compare';
-    this.compareBtn.addEventListener('click', () => this._toggleCompare());
+    this.compare.setButton(this.compareBtn);
+    this.compareBtn.addEventListener('click', () => this.compare.toggle());
     if (this.externalTelemetry || !hostEl) return;
 
     const row = document.createElement('div'); row.className = 'abd-kit-row';
@@ -106,60 +110,34 @@ export class Mc303EnginePanel {
     hostEl.appendChild(row);
   }
 
-  _getSnapshot() {
-    const st = this.bridge?.getState?.() || {}, out = {};
-    for (const sp of MC303_ALL_PARAM_SPECS) {
-      const v = st[sp.key] ?? this.bridge?.getParam?.(sp.key) ?? sp.defaultValue ?? 0;
-      out[sp.key] = Number.isFinite(Number(v)) ? Number(v) : (sp.defaultValue ?? 0);
-    }
-    return out;
-  }
-
-  _applyPatch(patch = {}) {
-    for (const [k, v] of Object.entries(patch)) {
-      if (!Number.isFinite(Number(v))) continue;
-      safeSetBridgeParam(this.bridge, k, Number(v));
-      this.shell.setParamVisual(k, Number(v));
-    }
-    this.shell.syncFromBridge();
-  }
-
-  _toggleCompare() {
-    if (!this.compareBtn) return;
-    if (!this.compareBase) this.compareBase = this._getSnapshot();
-    const active = this.compareBtn.getAttribute('aria-pressed') === 'true';
-    if (!active) {
-      this.compareOther = this._getSnapshot();
-      this._applyPatch(this.compareBase);
-      this.compareBtn.setAttribute('aria-pressed', 'true');
-      this.displayBus?.showClipboard('COMPARE', 'A');
-      return;
-    }
-    this._applyPatch(this.compareOther || this.compareBase);
-    this.compareBtn.setAttribute('aria-pressed', 'false');
-    this.displayBus?.showClipboard('COMPARE', 'B');
-  }
-
   _syncState(state = {}) {
     const lit = (state.gate ?? 0) >= 0.5 || (state.sounding ?? 0) >= 0.5;
     this.gatePill?.setLit(lit);
     if (Array.isArray(state?.voices)) this.voiceLedsApi?.setStates?.(state.voices);
     const presetName = this.bridge?.getPresetName?.() || state?.presetName;
-    if (presetName) this.displayBus?.setIdle(presetName);
-    if (presetName && presetName !== this.comparePresetName) {
-      this.comparePresetName = presetName;
-      this.compareBase = this._getSnapshot();
-      this.compareOther = null;
-      this.compareBtn?.setAttribute('aria-pressed', 'false');
-    }
+    if (presetName) { this.displayBus?.setIdle(presetName); this.compare.syncPreset(presetName); }
     const isDrum = (state['mode.drum'] ?? this.bridge?.getParam?.('mode.drum') ?? 0) >= 0.5;
+    if (this.el) {
+      const tTone = this.el.querySelector('.abd-kit-tab[data-tab-id="tone"]');
+      const tDrum = this.el.querySelector('.abd-kit-tab[data-tab-id="drum"]');
+      const tOver = this.el.querySelector('.abd-kit-tab[data-tab-id="overview"]');
+      if (tTone) tTone.hidden = isDrum;
+      if (tDrum) tDrum.hidden = !isDrum;
+      if (tOver) tOver.hidden = !isDrum;
+    }
+    const activeTab = this.shell.getActiveTab?.();
     if (isDrum !== this.lastDrumMode) {
       this.lastDrumMode = isDrum;
-      if (this.shell.getActiveTab?.() !== 'presets') this.shell.selectTab(isDrum ? 'drum' : 'tone');
+      if (activeTab !== 'presets') this.shell.selectTab(isDrum ? 'drum' : 'tone');
       this.onPlayableNotesChange?.(isDrum ? (this.drumView?.getPopulatedNotes() ?? null) : null);
+    } else if (isDrum && activeTab === 'tone') {
+      this.shell.selectTab('drum');
+    } else if (!isDrum && (activeTab === 'drum' || activeTab === 'overview')) {
+      this.shell.selectTab('tone');
     }
     this.drumView?.sync(state);
     this.overviewView?.sync(state);
+    if (isDrum) this.onPlayableNotesChange?.(this.drumView?.getPopulatedNotes() ?? null);
     for (const g of this.blockGroups) g.evaluateConditions(state);
   }
 
@@ -170,7 +148,7 @@ export class Mc303EnginePanel {
     this.overviewView?.destroy(); this.overviewView = null;
     this.lcdMount?.destroy(); this.lcdMount = null;
     this.voiceLedsApi?.destroy(); this.voiceLedsApi = null;
-    this.gatePill = null; this.compareBtn = null;
+    this.gatePill = null; this.compareBtn = null; this.compare.setButton(null);
   }
 
   handleMidiNote(note) { this.drumView?.handleMidiNote(note); }

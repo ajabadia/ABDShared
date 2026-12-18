@@ -4,7 +4,7 @@
   "id": "emu_emulator1",
   "displayName": "E-mu Emulator I (1981) functional parameter spec (clean-room)",
   "topology": "hierarchical_sampler",
-  "totalParameters": 16,
+  "totalParameters": 29,
   "engineId": "emulator1_synth",
   "legacyIds": ["emulator1_synth", "emu_emulator1", "emulator_i", "emu_e1"],
   "cleanRoom": {
@@ -66,6 +66,19 @@
     { "id": "releasePedalAssign", "hostKey": "releasePedalAssign", "name": "Release Pedal Assign", "shortName": "Pedal Asgn", "group": "Release/Doubling", "type": "int", "min": 0, "max": 2, "default": 2, "unit": "enum", "wire": "None", "measured": false, "measuredHardware": false },
     { "id": "releasePedalDown", "hostKey": "releasePedalDown", "name": "Release Pedal", "shortName": "Pedal Down", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
     { "id": "doublingMode", "hostKey": "doublingMode", "name": "Doubling Mode", "shortName": "Doubling", "group": "Release/Doubling", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
-    { "id": "channelMask", "hostKey": "channelMask", "name": "Channel Mask", "shortName": "Chan Mask", "group": "Voice/System", "type": "int", "min": 0, "max": 255, "default": 255, "unit": "mask", "wire": "None", "measured": false, "measuredHardware": false }
+    { "id": "channelMask", "hostKey": "channelMask", "name": "Channel Mask", "shortName": "Chan Mask", "group": "Voice/System", "type": "int", "min": 0, "max": 255, "default": 255, "unit": "mask", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "filterOffsetLower", "hostKey": "filterOffsetLower", "name": "Lower Filter Offset", "shortName": "Filt L", "group": "Sustain/Filter Lower", "type": "int", "min": 0, "max": 7, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "filterOffsetUpper", "hostKey": "filterOffsetUpper", "name": "Upper Filter Offset", "shortName": "Filt U", "group": "Sustain/Filter Upper", "type": "int", "min": 0, "max": 7, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "startPointLower", "hostKey": "startPointLower", "name": "Lower Start Point", "shortName": "Start L", "group": "Sustain/Filter Lower", "type": "float", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "loopLengthLower", "hostKey": "loopLengthLower", "name": "Lower Loop Length", "shortName": "Loop L", "group": "Sustain/Filter Lower", "type": "float", "min": 0, "max": 1, "default": 1, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "truncateLower", "hostKey": "truncateLower", "name": "Lower Truncate", "shortName": "Trunc L", "group": "Sustain/Filter Lower", "type": "float", "min": 0, "max": 1, "default": 1, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "startPointUpper", "hostKey": "startPointUpper", "name": "Upper Start Point", "shortName": "Start U", "group": "Sustain/Filter Upper", "type": "float", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "loopLengthUpper", "hostKey": "loopLengthUpper", "name": "Upper Loop Length", "shortName": "Loop U", "group": "Sustain/Filter Upper", "type": "float", "min": 0, "max": 1, "default": 1, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "truncateUpper", "hostKey": "truncateUpper", "name": "Upper Truncate", "shortName": "Trunc U", "group": "Sustain/Filter Upper", "type": "float", "min": 0, "max": 1, "default": 1, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "soundModeLower", "hostKey": "soundModeLower", "name": "Lower Mode", "shortName": "Mode L", "group": "Modes (A/B)", "type": "int", "min": 0, "max": 2, "default": 0, "unit": "enum", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "soundModeUpper", "hostKey": "soundModeUpper", "name": "Upper Mode", "shortName": "Mode U", "group": "Modes (A/B)", "type": "int", "min": 0, "max": 2, "default": 0, "unit": "enum", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "backwardsLower", "hostKey": "backwardsLower", "name": "Lower Backwards", "shortName": "Rev L", "group": "Modes (A/B)", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "backwardsUpper", "hostKey": "backwardsUpper", "name": "Upper Backwards", "shortName": "Rev U", "group": "Modes (A/B)", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false },
+    { "id": "swapHalves", "hostKey": "swapHalves", "name": "Swap Lower/Upper", "shortName": "Swap", "group": "Modes (A/B)", "type": "bool", "min": 0, "max": 1, "default": 0, "unit": "", "wire": "None", "measured": false, "measuredHardware": false }
   ]
 }

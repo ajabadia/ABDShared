@@ -1,0 +1,78 @@
+/* E-mu Emulator I (1981) -- Brushed Studio Grey, Cobalt Blue & Red LED (Light Theme) */
+[data-theme="emulator1-light"], body.skin-emulator1-light, body.theme-emulator1-light {
+  --abd-bg-tint:                  #d4d9e0;
+  --abd-bg-blend:                 soft-light;
+
+  --color-bg-base:                #cbd3de;
+  --color-bg-base-rgb:            203, 211, 222;
+  --color-panel-bg:               #dce4ef;
+  --color-panel-surface:          #e7eef7;
+  --color-panel-surface-elevated: #f3f7fc;
+  --color-bg-elev:                #f3f7fc;
+  --color-border:                 #98a5b8;
+  --color-scrim-rgb:              15, 20, 28;
+  --navbar-bg:                    rgba(202, 210, 220, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(15, 20, 28, 0.16);
+  --color-panel-border:           rgba(10, 79, 148, 0.34);
+  --color-panel-border-strong:    rgba(10, 79, 148, 0.74);
+  --color-panel-border-dim:       rgba(15, 20, 28, 0.10);
+  --shadow-card:                  0 3px 12px rgba(15, 20, 28, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(15, 20, 28, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(15, 20, 28, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(15, 20, 28, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(15, 20, 28, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.72);
+  --color-led-active:             #ff3b30;
+  --color-led-glow:               rgba(255, 59, 48, 0.48);
+
+  /* E-mu Emulator I Cobalt Blue Accent */
+  --color-accent:                 #0b56a2;
+  --color-accent-rgb:             11, 86, 162;
+  --color-accent-hover:           #0d66bf;
+  --color-accent-active:          #08417c;
+  --color-accent-dim:             rgba(11, 86, 162, 0.14);
+  --color-on-accent:              #ffffff;
+
+  /* Matte-Black 3D Hardware Knobs & Charcoal Pushbuttons preserved in Light Theme */
+  --color-knob-rim:               #12161d;
+  --color-knob-rim-stroke:        rgba(15, 20, 28, 0.65);
+  --color-knob-cap-top:           #3c4452;
+  --color-knob-cap-bottom:        #181c24;
+  --color-knob-cap-stroke:        rgba(255, 255, 255, 0.26);
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #748296;
+  --color-ctrl-bg:                #222833;
+  --color-ctrl-bg-hover:          #2d3543;
+  --color-ctrl-bg-active:         #161a22;
+  --color-ctrl-text:              #f1f5f9;
+  --color-ctrl-border:            rgba(15, 20, 28, 0.55);
+  --color-ctrl-led:               #ff3b30;
+  --color-slider-slot:            #131820;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #c62828;
+  --color-danger-rgb:             198, 40, 40;
+  --color-info:                   #1f5fa3;
+  --color-info-rgb:               31, 95, 163;
+
+  --color-text-main:              #141820;
+  --color-text-main-rgb:          20, 24, 32;
+  --color-text-muted:             #3d4756;
+  --color-text-dim:               #687487;
+
+  --color-lcd-bg:                 #0a0c10;
+  --color-lcd-text:               #ff3b3b;
+  --color-lcd-border:             rgba(20, 24, 32, 0.65);
+
+  --color-scrollbar-thumb:        #98a5b8;
+  --color-scrollbar-thumb-hover:  #7e8ca0;
+  --color-scrollbar-thumb-active: #1f5fa3;
+  --color-scrollbar-track:        #cfd5de;
+
+  --color-stick-pad-bg:           #dfe4ec;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eef2f7 0%, #cfd6e0 100%);
+  --color-stick-pad-border:       rgba(31, 95, 163, 0.30);
+}

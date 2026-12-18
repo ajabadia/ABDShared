@@ -178,7 +178,14 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
     if (ev.isNoteOn())  { noteOn(ev.getNoteNumber(), ev.getFloatVelocity(), 0.0f); return; }
     if (ev.isNoteOff()) { noteOff(ev.getNoteNumber()); return; }
     if (ev.isPitchWheel()) { transport_.pitchBendSemitones = ((static_cast<float>(ev.getPitchWheelValue()) - 8192.0f) / 8192.0f) * static_cast<float>(state_.voiceBendRange); return; }
-    if (ev.size >= 2 && (ev.data[0] & 0xF0u) == 0xC0u) { nrpn_.reset(); (void)loadFactoryPreset(ev.data[1] % kFactoryVaPresetCount); return; }
+    if (ev.size >= 2 && (ev.data[0] & 0xF0u) == 0xC0u)
+    {
+        nrpn_.reset();
+        const int pc = static_cast<int>(ev.data[1] & 0x7Fu);
+        if (!bankIndex_.isValid()) (void)loadVaFallbackPresetNoAlloc(pc % kFactoryVaPresetCount);
+        else pendingProgramChange_.store(pc, std::memory_order_release);
+        return;
+    }
     if (!ev.isController()) return;
     const int cc = ev.getControllerNumber(), val = ev.getControllerValue();
     const float v01 = static_cast<float>(val) / 127.0f;

@@ -21,7 +21,7 @@
 2. **Modal Flotante de Medición de Estudio (*Modeless Dialog*):**
    - Al pulsar sobre la pastilla compacta o presionar `Enter`/`Espacio`, se despliega una ventana flotante sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`).
    - Lecturas numéricas True Peak en dBFS por canal (`-inf dB` a `+0.0 dB`).
-   - Medidor de alta resolución `StereoVuMeter` de 24 segmentos con escala calibrada de decibelios (`CLIP`, `0 dB`, `-3`, `-6`, `-12`, `-18`, `-24`, `-36`, `-48`, `-inf`).
+   - Medidor de alta resolución `StereoVuMeter` de 24 segmentos con escala calibrada de decibelios (`CLIP`, `0 dB`, `-3`, `-6`, `-12`, `-18`, `-24`, `-36`, `-48`, `-inf`) como vista por defecto (`LED`), con selector en la subbarra (`LED` / `VU`) para cambiar a la segunda vista analógica `AnalogStereoVuMeter` (4 capas WebP registradas en `Assets/assets/vumeter/` con balística de aguja calibrada).
 
 ---
 

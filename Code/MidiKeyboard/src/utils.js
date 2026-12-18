@@ -112,13 +112,17 @@ export function applyIvoryTexture(key, midiNote) {
   const seed = (midiNote * 12345) % 100;
   const hue = 40 + (seed % 6 - 3);
   const sat = 18 + (seed % 6);
-  const light = 90 - (seed % 5);
+  const warmPct = Math.max(6, Math.min(30, sat + (hue - 40) * 2));
+  const basePct = Math.max(60, 96 - warmPct - (seed % 5));
+  const topPct = Math.min(98, basePct + 6);
+  const bottomPct = Math.max(45, basePct - 5);
   const dirtStart = 85 + (seed % 10);
   const dirtOpacity = 0.05 + (seed % 12) / 100.0;
-  key.style.setProperty('--kbd-ivory-base', `hsl(${hue}, ${sat}%, ${light}%)`);
-  key.style.setProperty('--kbd-ivory-top', `hsl(${hue}, ${sat}%, ${light + 6}%)`);
-  key.style.setProperty('--kbd-ivory-bottom', `hsl(${hue}, ${sat}%, ${light - 5}%)`);
-  key.style.setProperty('--kbd-dirt-color', `rgba(105, 90, 75, ${dirtOpacity})`);
+  const ivory = (pct) => `color-mix(in srgb, var(--color-led-core) ${pct}%, var(--color-kbd-led-amber))`;
+  key.style.setProperty('--kbd-ivory-base', ivory(basePct));
+  key.style.setProperty('--kbd-ivory-top', ivory(topPct));
+  key.style.setProperty('--kbd-ivory-bottom', ivory(bottomPct));
+  key.style.setProperty('--kbd-dirt-color', `color-mix(in srgb, var(--color-metal-mid) ${Math.round(dirtOpacity * 100)}%, transparent)`);
   key.style.setProperty('--kbd-dirt-start', `${dirtStart}%`);
 }
 

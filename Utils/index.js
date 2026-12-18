@@ -56,3 +56,4 @@ export { normalizeWavFilename, downloadWavBuffer, createLiveRecordingSession } f
 export { encodeMidiFileType1 } from './MidiExporter.js';
 export { PATCH_NAME_DICTIONARIES, generateRandomPatchName } from './PatchNameDictionaries.js';
 export { createFileDropRouter } from './FileDropRouter.js';
+export { createPatchHistory } from './patchHistory.js';

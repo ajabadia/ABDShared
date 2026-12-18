@@ -167,7 +167,7 @@ constexpr const char* kBridgeInitScript = R"JS(
         if (document.body) obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme', 'style'] });
       }
 
-      if (document.getElementById('abd-standalone-am-btn')) return;
+      if (document.getElementById('abd-standalone-am-btn') || document.querySelector('[data-el="audio-midi-btn"]')) return;
       const nav = document.querySelector('.nav-menu-bar, .synth-navbar, .top-bar');
       const btn = document.createElement('button');
       btn.id = 'abd-standalone-am-btn';

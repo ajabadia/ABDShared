@@ -26,6 +26,7 @@ public:
         abd::rompler::RomplerFilterBank filter {};
         const abd::rompler::WaveAsset* pcm { nullptr };
         int rootKey { 60 };
+        float pcmGain { 1.0f };
         std::uint32_t rng { 0x12345678u };
     };
 
@@ -52,6 +53,7 @@ public:
             partials_[i].filter.reset();
             partials_[i].pcm = nullptr;
             partials_[i].rootKey = 60;
+            partials_[i].pcmGain = 1.0f;
             partials_[i].rng = 0x13579BDFu + static_cast<std::uint32_t>(i) * 0x9E3779B9u;
         }
         tvaEnv_.reset(); tvfEnv_.reset(); for (auto& pe : pitchEnv_) pe.reset();
@@ -86,7 +88,9 @@ public:
             }
         }
         partials_[0].pcm = p1Wave; partials_[0].rootKey = p1Root;
+        partials_[0].pcmGain = computePcmMakeupGain(p1Wave, 0.85f, 24.0f);
         partials_[1].pcm = p2Wave; partials_[1].rootKey = p2Root;
+        partials_[1].pcmGain = computePcmMakeupGain(p2Wave, 0.85f, 24.0f);
         glide_.setGlideTime(std::clamp(patch.voicePortaTimeMs / 2500.0f, 0.0f, 1.0f));
         glide_.setTargetNote(static_cast<float>(midiNote_), portaOn);
     }
@@ -102,7 +106,9 @@ public:
         stealFadeGain_ = wasActive ? 0.0f : 1.0f;
         stealFadeInc_ = wasActive ? (1.0f / std::max(1.0f, static_cast<float>(sampleRate_) * (kStealFadeMs * 0.001f))) : 0.0f;
         partials_[0].phase = 0.0; partials_[0].filter.reset(); partials_[0].pcm = wave; partials_[0].rootKey = pad.rootKey;
+        partials_[0].pcmGain = computePcmMakeupGain(wave, 0.85f, 16.0f);
         partials_[1].pcm = nullptr;
+        partials_[1].pcmGain = 1.0f;
         tvaEnv_.reset(); tvfEnv_.reset(); for (auto& pe : pitchEnv_) pe.reset();
         const float relMs = (pad.triggerMode == 0) ? pad.decayMs : 25.0f;
         const float susLvl = (pad.triggerMode == 0) ? 0.0f : 0.85f;
@@ -191,6 +197,13 @@ public:
     [[nodiscard]] std::uint32_t getTriggerStamp() const noexcept { return triggerStamp_; }
 
 private:
+    static float computePcmMakeupGain(const abd::rompler::WaveAsset* wave, float targetPeak, float maxGain) noexcept
+    {
+        if (wave == nullptr || wave->peakAmplitude < 1e-4f || wave->peakAmplitude >= targetPeak)
+            return 1.0f;
+        return std::min(targetPeak / wave->peakAmplitude, maxGain);
+    }
+
     float renderPartialOsc(PartialState& ps, std::uint8_t vaWave, float note) noexcept
     {
         if (ps.pcm != nullptr && ps.pcm->frameCount() > 1 && ps.pcm->dataL() != nullptr)
@@ -208,7 +221,7 @@ private:
             const float frac = static_cast<float>(ps.phase - static_cast<double>(idx0));
             const float* d = ps.pcm->dataL();
             ps.phase += inc;
-            return d[idx0] + (d[idx0 + 1] - d[idx0]) * frac;
+            return (d[idx0] + (d[idx0 + 1] - d[idx0]) * frac) * ps.pcmGain;
         }
         const float hz = std::clamp(midiNoteToHzFast(note), 10.0f, static_cast<float>(sampleRate_ * 0.45));
         const float dt = hz / static_cast<float>(sampleRate_), ph = static_cast<float>(ps.phase);

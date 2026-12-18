@@ -11,6 +11,7 @@ import {
   EMULATOR1_F_HFVCO, EMULATOR1_NOMINAL_SR, parseEmulator1Bank,
   type Emulator1BankData, type Emulator1PitchWord, type Emulator1ZoneData,
 } from './EmuEmulator1BankParse.ts';
+import { encodeEmulator1BinToAbdSeq, encodeEmulator1BinToMidi, parseEmulator1Track34 } from './EmuEmulator1Seq.ts';
 import type { ArchiveSamplerProgramInfo, ParsedImportRegion, ParsedSamplerPreset } from './rawSamplerParsers.ts';
 
 const Z80_BASE = 0x2000;
@@ -27,7 +28,14 @@ export interface Emulator1ZoneMeta {
 }
 
 export type Emulator1ImportRegion = ParsedImportRegion & { emulator1Zone?: Emulator1ZoneMeta };
-export type Emulator1Preset = ParsedSamplerPreset & { emulator1?: { banks: unknown; zones: Emulator1ZoneMeta[] } };
+export interface Emulator1BankSequence {
+  id: string; name: string; bpm: number; ppq: number; bars: number;
+  partKind: 'chromatic'; notes: unknown[]; midiBytes: Uint8Array;
+}
+export type Emulator1Preset = ParsedSamplerPreset & {
+  emulator1?: { banks: unknown; zones: Emulator1ZoneMeta[] };
+  bankSequences?: Emulator1BankSequence[];
+};
 
 export function decodeDac76ToFloat32(src: Uint8Array): Float32Array {
   const out = new Float32Array(src.length);
@@ -136,11 +144,24 @@ export function parseEmulator1DiskProgram(bytes: Uint8Array, targetProgramId = '
     soundType: b.soundType, naturalRelease: b.naturalRelease, keysPerZone: b.keysPerZone, maxZones: 32,
   });
   const zones = regions.map((r) => r.emulator1Zone).filter((z): z is Emulator1ZoneMeta => Boolean(z));
+  const t34 = parseEmulator1Track34(disk.paramTrack);
+  const bankSequences: Emulator1BankSequence[] = t34.bins
+    .filter((b) => b.notes.length > 0)
+    .map((b) => {
+      const title = `${presetName} (Seq #${b.binIndex})`.slice(0, 64);
+      const seq = encodeEmulator1BinToAbdSeq(b, title, t34.derivedBpm);
+      return {
+        id: `seq_bin${b.binIndex}`, name: String(seq.name), bpm: Number(seq.bpm),
+        ppq: Number(seq.ppq), bars: Number(seq.bars), partKind: 'chromatic' as const,
+        notes: b.notes, midiBytes: encodeEmulator1BinToMidi(b, title, t34.derivedBpm),
+      };
+    });
   const preset: Emulator1Preset = {
     format: 'emu_disk', formatLabel: 'E-mu Emulator I Floppy Image (HFE)', presetName, modelName: 'E-mu Emulator I',
     detectedCategory: cls.category, suggestedParameterSet: cls.parameterSet, regions, audioBuffers,
     sampleRate: NOMINAL_SR, polyphony: 8, sourceFormat: 'emu_disk',
     emulator1: { banks: { lower: summary(lowerBank), upper: summary(upperBank) }, zones },
-  } as Emulator1Preset;
+    ...(bankSequences.length > 0 ? { bankSequences } : {}),
+  };
   return preset;
 }

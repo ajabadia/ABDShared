@@ -9,6 +9,7 @@ import neuronik from './neuronik.json' with { type: 'json' };
 import hartmannNeuron from './hartmann_neuron.json' with { type: 'json' };
 import accessVirusBc from './access_virus_bc.json' with { type: 'json' };
 import deepmind12 from './behringer_deepmind12.json' with { type: 'json' };
+import pro800 from './behringer_pro800.json' with { type: 'json' };
 import deepmind12d from './behringer_deepmind12d.json' with { type: 'json' };
 import deepmind6 from './behringer_deepmind6.json' with { type: 'json' };
 import jt4000 from './behringer_jt4000.json' with { type: 'json' };
@@ -46,7 +47,7 @@ import dx7ii from './yamaha_dx7ii.json' with { type: 'json' };
 import { createHardwareIdentityMatcher, hexBytes } from './hardwareIdentityMatcher.js';
 
 const CONTRACTS = [
-  abdMcx0x, abdMcs48, abdSm002, neuronik, hartmannNeuron, accessVirusBc, deepmind12, deepmind12d, deepmind6, jt4000, modular140, provsMini,
+  abdMcx0x, abdMcs48, abdSm002, neuronik, hartmannNeuron, accessVirusBc, deepmind12, deepmind12d, deepmind6, pro800, jt4000, modular140, provsMini,
   bossDr5, casioCz1, casioCz1000, casioCz101, casioCz5000, emuEmax2,
   microkorg, ms2000, prophecy, moogMinimoog, airaBitrazer, airaDemora, airaPatchSpec,
   airaScooper, airaTorcido, rolandD2, rolandD50, rolandHs60, juno106,

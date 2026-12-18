@@ -1,0 +1,176 @@
+/* Right cheek utility controls (Sustain & Panic) */
+.kbd-utility-controls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 5px;
+  padding: 6px;
+  box-shadow: inset 0 2px 5px var(--kbd-utility-shadow), 0 2px 4px var(--kbd-shadow-40);
+  flex-shrink: 0;
+}
+
+.kbd-utility-btn {
+  min-width: 44px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UX2.4 — QWERTY KEY LABELS, LATCHED / SUSTAINED / RETRIG VISUALS
+   ══════════════════════════════════════════════════════════════ */
+
+.kbd-qwerty-label {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--kbd-font, 'Share Tech Mono', monospace);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  pointer-events: none;
+  user-select: none;
+  padding: 1px 3px;
+  border-radius: 2px;
+  opacity: 0.52;
+  transition: opacity 0.15s ease, color 0.15s ease;
+  z-index: 20;
+}
+
+.kbd-white-key > .kbd-qwerty-label {
+  color: var(--kbd-qwerty-white);
+  background: var(--kbd-qwerty-white-bg);
+}
+
+.kbd-black-key > .kbd-qwerty-label {
+  bottom: 4px;
+  font-size: 8px;
+  color: var(--kbd-qwerty-black);
+  background: var(--kbd-qwerty-black-bg);
+  z-index: 36;
+}
+
+.kbd-white-key:hover > .kbd-qwerty-label,
+.kbd-black-key:hover > .kbd-qwerty-label,
+.kbd-white-key.active > .kbd-qwerty-label,
+.kbd-black-key.active > .kbd-qwerty-label {
+  opacity: 0.88;
+}
+
+.kbd-hide-qwerty-labels .kbd-qwerty-label,
+.kbd-piano-keys.kbd-collapsed .kbd-qwerty-label {
+  display: none !important;
+}
+
+/* Latched key (HOLD mode or Shift+Click / Right-Click) */
+.kbd-white-key.kbd-latched::before,
+.kbd-black-key.kbd-latched::before {
+  background: var(--kbd-latch-color, var(--kbd-latch)) !important;
+  box-shadow: 0 0 14px 4px var(--kbd-latch-color, var(--kbd-latch)), 0 0 4px 1px var(--color-led-core) !important;
+  height: 5px;
+}
+
+.kbd-white-key.kbd-latched {
+  box-shadow:
+    inset 0 2px 6px var(--kbd-zone-tint),
+    inset 0 -2px 0 var(--kbd-latch-color, var(--kbd-latch));
+}
+
+.kbd-black-key.kbd-latched {
+  border-bottom: 2px solid var(--kbd-latch-color, var(--kbd-latch));
+}
+
+/* Sustained key (held by CC#64 after physical release) */
+.kbd-white-key.kbd-sustained::before,
+.kbd-black-key.kbd-sustained::before {
+  background: var(--kbd-sustain-color, var(--kbd-sustain)) !important;
+  box-shadow: 0 0 12px 3px var(--kbd-sustain-color, var(--kbd-sustain)) !important;
+}
+
+/* Retrig gate-off phase: briefly dim key depression between attacks */
+.kbd-white-key.kbd-retrig-gate-off {
+  transform: translateY(1px);
+  opacity: 0.86;
+}
+
+.kbd-black-key.kbd-retrig-gate-off {
+  transform: translateY(0px);
+  opacity: 0.86;
+}
+
+.kbd-white-key.kbd-retrig-gate-off::before,
+.kbd-black-key.kbd-retrig-gate-off::before {
+  opacity: 0.25;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MULTIZONE SUPPORT (Sample / Synth Mapping)
+   ══════════════════════════════════════════════════════════════ */
+
+/* In-zone key subtle tint */
+.kbd-white-key.kbd-in-zone {
+  background: linear-gradient(180deg, var(--kbd-white-tint-top) 0%, var(--kbd-white-tint-bottom) 100%);
+}
+
+.kbd-black-key.kbd-in-zone {
+  background: linear-gradient(180deg, var(--kbd-black-zone-top) 0%, var(--kbd-black-zone-bottom) 100%);
+}
+
+/* Active zone highlight: illuminated accent line & soft tint */
+.kbd-white-key.kbd-in-active-zone {
+  background: linear-gradient(180deg, var(--kbd-white-zone-top) 0%, var(--kbd-white-zone-bottom) 100%) !important;
+  box-shadow: inset 0 -3px 0 var(--kbd-zone-color, var(--kbd-zone));
+}
+
+.kbd-black-key.kbd-in-active-zone {
+  background: linear-gradient(180deg, var(--kbd-black-zone-active-top) 0%, var(--kbd-black-zone-active-bottom) 100%) !important;
+  box-shadow: inset 0 -3px 0 var(--kbd-zone-color, var(--kbd-zone));
+}
+
+/* Zone boundaries */
+.kbd-white-key.kbd-zone-boundary-low,
+.kbd-black-key.kbd-zone-boundary-low {
+  border-left: 2px solid var(--kbd-zone-color, var(--kbd-zone)) !important;
+}
+
+.kbd-white-key.kbd-zone-boundary-high,
+.kbd-black-key.kbd-zone-boundary-high {
+  border-right: 2px solid var(--kbd-zone-color, var(--kbd-zone)) !important;
+}
+
+/* Root key marker: illuminated dot at bottom of key */
+.kbd-zone-root {
+  position: relative;
+}
+
+.kbd-white-key.kbd-zone-root::after {
+  content: '';
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kbd-zone-color, var(--kbd-zone));
+  box-shadow: 0 0 8px var(--kbd-zone-color, var(--kbd-zone)), 0 0 2px var(--color-led-core);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.kbd-black-key.kbd-zone-root::after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--kbd-zone-color, var(--kbd-zone));
+  box-shadow: 0 0 8px var(--kbd-zone-color, var(--kbd-zone)), 0 0 2px var(--color-led-core);
+  pointer-events: none;
+  z-index: 5;
+}

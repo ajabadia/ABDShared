@@ -52,8 +52,8 @@ export function createIndexedDbDriver(options = {}) {
   return {
     kind: 'indexeddb',
     supportsNativeFs: false,
-    getConfig: async () => ({ banksRootDir: 'indexeddb://abdsynths-banks', defaultDir: '', exists: true }),
-    pickBanksRootDir: async () => ({ banksRootDir: 'indexeddb://abdsynths-banks', defaultDir: '', exists: true }),
+    getConfig: async () => ({ banksRootDir: 'indexeddb://abdsynths-banks', defaultDir: '', configured: true, exists: true }),
+    pickBanksRootDir: async () => ({ banksRootDir: 'indexeddb://abdsynths-banks', defaultDir: '', exists: true, configured: true }),
     async listTree(opts = {}) {
       const all = await getAllEntries();
       const scopes = Array.isArray(opts.scopeModels) ? opts.scopeModels : [];

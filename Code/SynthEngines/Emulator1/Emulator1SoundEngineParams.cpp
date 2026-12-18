@@ -25,6 +25,10 @@ constexpr std::string_view kStateKeys[] = {
     "pitchBendSemitones", "vibratoRateHz", "vibratoDepth", "vibratoLowerEnable", "vibratoUpperEnable",
     "naturalReleaseLower", "naturalReleaseUpper", "releasePedalAssign", "releasePedalDown",
     "doublingMode", "channelMask",
+    "filterOffsetLower", "filterOffsetUpper",
+    "startPointLower", "loopLengthLower", "truncateLower",
+    "startPointUpper", "loopLengthUpper", "truncateUpper",
+    "soundModeLower", "soundModeUpper", "backwardsLower", "backwardsUpper", "swapHalves",
 };
 } // namespace
 
@@ -85,6 +89,19 @@ bool Emulator1SoundEngine::setParamByKey(std::string_view key, float value) noex
     if (key == "releasePedalDown") { params_.releasePedalDown = value >= 0.5f; return true; }
     if (key == "doublingMode") { params_.doublingMode = value >= 0.5f; return true; }
     if (key == "channelMask") { params_.channelMask = std::clamp(static_cast<int>(std::lround(value)), 0, 255); return true; }
+    if (key == "filterOffsetLower") { params_.filterOffsetLower = std::clamp(static_cast<int>(std::lround(value)), 0, 7); return true; }
+    if (key == "filterOffsetUpper") { params_.filterOffsetUpper = std::clamp(static_cast<int>(std::lround(value)), 0, 7); return true; }
+    if (key == "startPointLower") { params_.startPointLower = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "loopLengthLower") { params_.loopLengthLower = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "truncateLower") { params_.truncateLower = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "startPointUpper") { params_.startPointUpper = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "loopLengthUpper") { params_.loopLengthUpper = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "truncateUpper") { params_.truncateUpper = std::clamp(value, 0.0f, 1.0f); return true; }
+    if (key == "soundModeLower") { params_.soundModeLower = std::clamp(static_cast<int>(std::lround(value)), 0, 2); return true; }
+    if (key == "soundModeUpper") { params_.soundModeUpper = std::clamp(static_cast<int>(std::lround(value)), 0, 2); return true; }
+    if (key == "backwardsLower") { params_.backwardsLower = value >= 0.5f; return true; }
+    if (key == "backwardsUpper") { params_.backwardsUpper = value >= 0.5f; return true; }
+    if (key == "swapHalves") { params_.swapHalves = value >= 0.5f; return true; }
     return false;
 }
 
@@ -106,6 +123,19 @@ bool Emulator1SoundEngine::getParamByKey(std::string_view key, float& outValue) 
     if (key == "releasePedalDown") { outValue = params_.releasePedalDown ? 1.0f : 0.0f; return true; }
     if (key == "doublingMode") { outValue = params_.doublingMode ? 1.0f : 0.0f; return true; }
     if (key == "channelMask") { outValue = static_cast<float>(params_.channelMask); return true; }
+    if (key == "filterOffsetLower") { outValue = static_cast<float>(params_.filterOffsetLower); return true; }
+    if (key == "filterOffsetUpper") { outValue = static_cast<float>(params_.filterOffsetUpper); return true; }
+    if (key == "startPointLower") { outValue = params_.startPointLower; return true; }
+    if (key == "loopLengthLower") { outValue = params_.loopLengthLower; return true; }
+    if (key == "truncateLower") { outValue = params_.truncateLower; return true; }
+    if (key == "startPointUpper") { outValue = params_.startPointUpper; return true; }
+    if (key == "loopLengthUpper") { outValue = params_.loopLengthUpper; return true; }
+    if (key == "truncateUpper") { outValue = params_.truncateUpper; return true; }
+    if (key == "soundModeLower") { outValue = static_cast<float>(params_.soundModeLower); return true; }
+    if (key == "soundModeUpper") { outValue = static_cast<float>(params_.soundModeUpper); return true; }
+    if (key == "backwardsLower") { outValue = params_.backwardsLower ? 1.0f : 0.0f; return true; }
+    if (key == "backwardsUpper") { outValue = params_.backwardsUpper ? 1.0f : 0.0f; return true; }
+    if (key == "swapHalves") { outValue = params_.swapHalves ? 1.0f : 0.0f; return true; }
     return false;
 }
 
@@ -161,6 +191,21 @@ bool Emulator1SoundEngine::deserializeStateJson(std::string_view jsonText)
         if (kv.first == "voiceLevelDb") { (void)setParamByKey("mixLevelDb", std::clamp(v, -60.0f, 0.0f)); continue; }
         if (kv.first == "lfoRateHz") { (void)setParamByKey("vibratoRateHz", std::clamp(v, 0.5f, 12.0f)); continue; }
         if (kv.first == "lfoPitchDepth") { (void)setParamByKey("vibratoDepth", std::clamp(v, 0.0f, 1.0f)); continue; }
+        if (kv.first == "startPointOffset") {
+            if (root.find("startPointLower") == nullptr) (void)setParamByKey("startPointLower", v);
+            if (root.find("startPointUpper") == nullptr) (void)setParamByKey("startPointUpper", v);
+            continue;
+        }
+        if (kv.first == "loopLengthScale") {
+            if (root.find("loopLengthLower") == nullptr) (void)setParamByKey("loopLengthLower", v);
+            if (root.find("loopLengthUpper") == nullptr) (void)setParamByKey("loopLengthUpper", v);
+            continue;
+        }
+        if (kv.first == "truncateScale") {
+            if (root.find("truncateLower") == nullptr) (void)setParamByKey("truncateLower", v);
+            if (root.find("truncateUpper") == nullptr) (void)setParamByKey("truncateUpper", v);
+            continue;
+        }
         (void)setParamByKey(kv.first, v);
     }
     return true;

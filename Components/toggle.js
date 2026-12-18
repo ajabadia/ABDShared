@@ -53,6 +53,8 @@ export class Toggle
 
         this.options = {
             label: '',
+            glyph: '',
+            iconOnly: false,
             value: false,
             color: 'var(--color-accent, #00c3ff)',
             skin: null,
@@ -79,13 +81,28 @@ export class Toggle
     {
         this.button = document.createElement('button');
         this.button.type = 'button';
-        this.button.className = 'abd-toggle';
-        this.button.textContent = this.options.label;
+        this.button.className = this.options.iconOnly ? 'abd-toggle abd-toggle--icon' : 'abd-toggle';
+        if (this.options.glyph) {
+            const g = document.createElement('span');
+            g.className = 'abd-toggle__glyph';
+            g.setAttribute('aria-hidden', 'true');
+            g.innerHTML = this.options.glyph;
+            this.button.appendChild(g);
+            if (!this.options.iconOnly && this.options.label) {
+                const t = document.createElement('span');
+                t.className = 'abd-toggle__text';
+                t.textContent = this.options.label;
+                this.button.appendChild(t);
+            }
+        } else {
+            this.button.textContent = this.options.label;
+        }
 
-        // Accessible name: without it an unlabeled toggle is announced only by
-        // state ("toggle button, pressed") — meaningless out of context.
-        if (this.options.ariaLabel)
-            this.button.setAttribute('aria-label', this.options.ariaLabel);
+        const ariaLabel = this.options.ariaLabel || (this.options.iconOnly ? this.options.label : '');
+        if (ariaLabel) {
+            this.button.setAttribute('aria-label', ariaLabel);
+            this.button.title = ariaLabel;
+        }
         this.button.style.setProperty('--abd-toggle-color', this.options.color);
 
         if (this.options.colorName)

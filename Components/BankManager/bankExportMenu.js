@@ -51,9 +51,20 @@ export function openBankExportMenu({
   menu.style.left = `${Math.max(8, rect.left - hostRect.left)}px`;
   menu.style.top = `${Math.max(8, rect.bottom - hostRect.top + 4)}px`;
 
-  const close = () => { menu.remove(); document.removeEventListener('mousedown', onOutside, true); };
+  let outsideTimer = null;
+  let outsideAttached = false;
+  const close = () => {
+    if (outsideTimer) { clearTimeout(outsideTimer); outsideTimer = null; }
+    if (outsideAttached) { document.removeEventListener('mousedown', onOutside, true); outsideAttached = false; }
+    menu.remove();
+  };
   const onOutside = (ev) => { if (!menu.contains(ev.target)) close(); };
-  setTimeout(() => document.addEventListener('mousedown', onOutside, true), 0);
+  outsideTimer = setTimeout(() => {
+    outsideTimer = null;
+    if (!menu.isConnected) return;
+    outsideAttached = true;
+    document.addEventListener('mousedown', onOutside, true);
+  }, 0);
 
   menu.addEventListener('click', async (ev) => {
     const id = ev.target.closest?.('[data-bank-exp]')?.dataset.bankExp;

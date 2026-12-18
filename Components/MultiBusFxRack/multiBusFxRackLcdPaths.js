@@ -28,10 +28,25 @@ function conn(d, active = true, arrow = true) {
   return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${active ? '1.4' : '1'}" opacity="${active ? '1' : '0.35'}"${mark}/>`;
 }
 
-export function buildTopologyPaths(topo, act = [true, true, true, true], chains = [], labels = ['A', 'B', 'C', 'D']) {
+const SINGLE_ENTRY = [
+  [[265, 60]], [[265, 40], [265, 85]], [[285, 30], [285, 55], [355, 75], [355, 100]], [[300, 26], [300, 56], [300, 86], [300, 116]],
+  [[275, 40], [275, 85]], [[265, 60]], [[270, 40], [270, 85]], [[265, 42], [310, 92]], [[265, 40], [265, 85]], [[265, 60]],
+];
+function singleInputSvg(topo) {
+  const boxes = SINGLE_ENTRY[topo] || SINGLE_ENTRY[1];
+  let s = '<g class="fx-lcd-single-input"><rect x="224" y="50" width="34" height="40" rx="3" fill="var(--color-panel-surface)" stroke="var(--color-accent)" stroke-width="1.2"/>'
+    + '<text x="241" y="64" fill="var(--color-accent)" font-size="6" font-weight="bold" font-family="var(--font-mono)" text-anchor="middle">SYNTH</text>'
+    + '<text x="241" y="77" fill="var(--color-accent)" font-size="6.5" font-weight="bold" font-family="var(--font-mono)" text-anchor="middle">IN</text>'
+    + conn('M 258 70 L 262 70', true, false);
+  for (const [x, y] of boxes) s += conn(`M 262 70 L 262 ${y + 10} L ${x} ${y + 10}`, true);
+  return s + '</g>';
+}
+
+export function buildTopologyPaths(topo, act = [true, true, true, true], chains = [], labels = ['A', 'B', 'C', 'D'], inputMode = 'multibus') {
   const [a, b, c, d] = act.map(Boolean);
   const [lA, lB, lC, lD] = [labels[0] || 'A', labels[1] || 'B', labels[2] || 'C', labels[3] || 'D'];
   let svg = '<g class="fx-lcd-topo-diagram">';
+  if (inputMode === 'single') svg += singleInputSvg(Number(topo));
 
   // Draw clean, visual mini-stage topology diagrams
   switch (Number(topo)) {

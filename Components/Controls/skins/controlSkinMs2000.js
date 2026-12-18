@@ -3,6 +3,8 @@
  * token variants for toggle/select/segmented, and optional filmstrip slider).
  */
 
+let knobGradUid = 0;
+
 export const ms2000Skin = {
     knob (host, control)
     {
@@ -10,20 +12,28 @@ export const ms2000Skin = {
         root.className = 'abd-skin abd-skin--ms2000';
 
         const size = control.options?.size ?? 64;
+        const gradId = `abd-kcap-${++knobGradUid}`;
 
         root.innerHTML = `
             <svg viewBox="0 0 50 50" class="abd-ms2000-knob" width="${size}" height="${size}"
                  aria-hidden="true">
-                <circle cx="25" cy="25" r="23" class="abd-ms2000-knob__rim"/>
-                <circle cx="25" cy="25" r="19" class="abd-ms2000-knob__cap"/>
+                <defs>
+                    <linearGradient id="${gradId}" x1="0.22" y1="0.12" x2="0.82" y2="0.88">
+                        <stop offset="0%" class="abd-ms2000-knob__cap-stop-top"/>
+                        <stop offset="100%" class="abd-ms2000-knob__cap-stop-bot"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="25" cy="25" r="23.2" class="abd-ms2000-knob__rim"/>
+                <circle cx="25" cy="25" r="21.0" class="abd-ms2000-knob__knurl"/>
+                <circle cx="25" cy="25" r="18.2" class="abd-ms2000-knob__cap" fill="url(#${gradId})"/>
                 <circle cx="25" cy="25" r="21.5" class="abd-ms2000-knob__mod-halo"
                         transform="rotate(135 25 25)"/>
                 <circle cx="25" cy="25" r="21.5" class="abd-ms2000-knob__mod-ring"
                         transform="rotate(135 25 25)"/>
                 <g class="abd-ms2000-knob__indicator-group">
-                    <rect x="24" y="8" width="2" height="9" rx="1"
+                    <rect x="23.8" y="7.5" width="2.4" height="10.5" rx="1.1"
                           class="abd-ms2000-knob__tick"/>
-                    <circle cx="25" cy="25" r="2.5" class="abd-ms2000-knob__dot"/>
+                    <circle cx="25" cy="25" r="2.2" class="abd-ms2000-knob__dot"/>
                 </g>
             </svg>`;
 

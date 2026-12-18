@@ -4,6 +4,8 @@
 #include "SynthCore/MiniJsonParser.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -11,22 +13,58 @@
 #include <string>
 #include <string_view>
 
+#if defined(_WIN32)
+    #include <process.h>
+#else
+    #include <unistd.h>
+#endif
+
 namespace abd::plugin::detail
 {
 
-inline std::string getEnvStr(const char* name)
+inline std::filesystem::path getEnvPath(const char* name)
 {
 #if defined(_WIN32)
-    char* buf = nullptr;
+    if (!name || !*name) return {};
+    std::wstring wname;
+    for (const char* p = name; *p; ++p) wname.push_back(static_cast<wchar_t>(static_cast<unsigned char>(*p)));
+    wchar_t* buf = nullptr;
     size_t len = 0;
-    if (_dupenv_s(&buf, &len, name) != 0 || buf == nullptr) return {};
-    std::string out(buf);
+    if (_wdupenv_s(&buf, &len, wname.c_str()) != 0 || buf == nullptr) return {};
+    std::filesystem::path out(buf);
     std::free(buf);
     return out;
 #else
     const char* v = std::getenv(name);
-    return v ? std::string(v) : std::string{};
+    return v ? std::filesystem::path(v) : std::filesystem::path{};
 #endif
+}
+
+inline bool isSafeSingleSegment(std::string_view seg) noexcept
+{
+    if (seg.empty() || seg == "." || seg == "..") return false;
+    for (const char c : seg)
+    {
+        if (c == '\0' || c == '/' || c == '\\' || c == ':') return false;
+    }
+    return true;
+}
+
+inline std::filesystem::path makeUniqueTempPath(const std::filesystem::path& target)
+{
+    static std::atomic<std::uint64_t> sCounter { 0 };
+#if defined(_WIN32)
+    const auto pid = static_cast<std::uint64_t>(_getpid());
+#else
+    const auto pid = static_cast<std::uint64_t>(getpid());
+#endif
+    const auto id = sCounter.fetch_add(1u, std::memory_order_relaxed);
+    auto tmp = target;
+    tmp += ".tmp.";
+    tmp += std::to_string(pid);
+    tmp += ".";
+    tmp += std::to_string(id);
+    return tmp;
 }
 
 inline abd::synth::json::JsonValue parseJson(std::string_view src)

@@ -12,6 +12,7 @@ import {
 import {
   hasAnyPadWavePeaks, resolvePadWavePeaks, buildPadWaveSvg, countPadBanks, sliceDrumKitForBank, renderMpcMatrixHtml,
 } from './mpcPadWaveHelper.js';
+import { bindMpcPadEvents } from './mpcPadMatrixEvents.js';
 
 export { SCALE_DEGREES, NOTE_NAMES, DEFAULT_DRUM_KIT };
 
@@ -20,6 +21,7 @@ export class MpcPadMatrix {
     this.el = typeof container === 'string' ? document.querySelector(container) : container;
     if (!this.el) throw new Error('MpcPadMatrix: invalid container');
     this.mode = options.mode || 'drum'; // 'drum' | 'chromatic' | 'chords' | '16_levels'
+    this.allowedModes = Array.isArray(options.allowedModes) && options.allowedModes.length ? [...options.allowedModes] : null;
     this.scale = options.scale || 'MinorNatural';
     this.rootNote = options.rootNote ?? 0;
     this.baseOctave = options.baseOctave ?? 2;
@@ -35,6 +37,7 @@ export class MpcPadMatrix {
     this.onPadRelease = options.onPadRelease || null;
     this.onLevel16TypeChange = options.onLevel16TypeChange || null;
     this.padData = [];
+    this._cleanupEvents = null;
     this.render(); this.bindEvents(); this.refresh();
   }
 
@@ -54,7 +57,12 @@ export class MpcPadMatrix {
   }
 
   refresh() {
-    this.el.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === this.mode));
+    if (this.allowedModes?.length && !this.allowedModes.includes(this.mode)) this.mode = this.allowedModes[0];
+    this.el.querySelectorAll('[data-mode]').forEach((b) => {
+      const allowed = !this.allowedModes || this.allowedModes.includes(b.dataset.mode);
+      b.style.display = allowed ? 'inline-flex' : 'none';
+      b.classList.toggle('is-active', b.dataset.mode === this.mode);
+    });
     const bankCount = this.mode === 'drum' ? countPadBanks(this.drumKit.length) : 1;
     if (this.padBank >= bankCount) this.padBank = 0;
     const bankGroup = this.el.querySelector('#mpc-bank-group');
@@ -80,6 +88,11 @@ export class MpcPadMatrix {
       lvl16Btn.classList.toggle('is-active', this.mode === '16_levels');
     }
     this.el.querySelector('#mpc-full-btn')?.classList.toggle('is-active', this.fullLevel);
+    const showOct = this.mode === 'chromatic' || this.mode === 'chords';
+    ['#mpc-oct-down', '#mpc-oct-val', '#mpc-oct-up'].forEach((s) => {
+      const el = this.el.querySelector(s);
+      if (el) el.style.display = showOct ? 'inline-flex' : 'none';
+    });
     const octVal = this.el.querySelector('#mpc-oct-val');
     if (octVal) octVal.textContent = `OCT ${this.baseOctave}`;
     this.computePads();
@@ -109,7 +122,9 @@ export class MpcPadMatrix {
         note: item.note, name: item.name, choke: item.choke, isRoot: false,
       }));
     } else if (this.mode === '16_levels') {
-      const src = this.drumKit[this.selectedPad] || { note: 36, name: 'Sound' };
+      const isDrumAllowed = !this.allowedModes || this.allowedModes.includes('drum');
+      const chromNote = (this.baseOctave + 1) * 12 + this.rootNote;
+      const src = isDrumAllowed ? (this.drumKit[this.selectedPad] || { note: 36, name: 'Sound' }) : { note: chromNote, name: `${NOTE_NAMES[this.rootNote]}${this.baseOctave}` };
       this.padData = build16LevelTable({ src, type: this.level16Type });
     } else if (this.mode === 'chords') {
       this.padData = buildScaleChordPads({ scale: this.scale, rootNote: this.rootNote, baseOctave: this.baseOctave });
@@ -127,42 +142,8 @@ export class MpcPadMatrix {
   }
 
   bindEvents() {
-    this.el.addEventListener('click', (ev) => {
-      const btn = ev.target.closest('button');
-      if (!btn) return;
-      if (btn.dataset.mode) { this.mode = btn.dataset.mode; this.refresh(); }
-      else if (btn.dataset.padBank !== undefined) this.setPadBank(parseInt(btn.dataset.padBank, 10));
-      else if (btn.id === 'mpc-wave-btn') this.setShowWaveforms(!this.showWaveforms);
-      else if (btn.id === 'mpc-lvl16-type') { this.level16Type = LEVEL16_TYPES[(LEVEL16_TYPES.indexOf(this.level16Type) + 1) % LEVEL16_TYPES.length]; this.onLevel16TypeChange?.(this.level16Type); this.refresh(); }
-      else if (btn.id === 'mpc-inkey-btn') { this.inKey = !this.inKey; this.refresh(); }
-      else if (btn.id === 'mpc-full-btn') { this.fullLevel = !this.fullLevel; this.refresh(); }
-      else if (btn.id === 'mpc-oct-up') { this.baseOctave = Math.min(8, this.baseOctave + 1); this.refresh(); }
-      else if (btn.id === 'mpc-oct-down') { this.baseOctave = Math.max(0, this.baseOctave - 1); this.refresh(); }
-    });
-    this.el.querySelector('#mpc-root-sel')?.addEventListener('change', (e) => { this.rootNote = parseInt(e.target.value, 10); this.refresh(); });
-    this.el.querySelector('#mpc-scale-sel')?.addEventListener('change', (e) => { this.scale = e.target.value; this.refresh(); });
-
-    const grid = this.el.querySelector('.abd-mpc-grid');
-    const triggerPad = (padEl, clientY) => {
-      const idx = parseInt(padEl.dataset.padIndex, 10), d = this.padData[idx];
-      if (!d) return;
-      this.selectedPad = this.mode === 'drum' ? this.padBank * 16 + idx : idx;
-      padEl.classList.add('is-active'); padEl.setAttribute('aria-pressed', 'true');
-      const rect = padEl.getBoundingClientRect();
-      const vel = d.vel || (this.fullLevel || clientY === null ? 127 : Math.round(30 + Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height)) * 97));
-      for (const n of (d.notes || [d.note])) this.onPadTrigger?.(idx, n, vel, d);
-    };
-    const releasePad = (padEl) => {
-      if (!padEl) return;
-      const idx = parseInt(padEl.dataset.padIndex, 10), d = this.padData[idx];
-      padEl.classList.remove('is-active'); padEl.setAttribute('aria-pressed', 'false');
-      if (d) for (const n of (d.notes || [d.note])) this.onPadRelease?.(idx, n, d);
-    };
-    grid.addEventListener('pointerdown', (ev) => { const p = ev.target.closest('.abd-mpc-pad'); if (p) triggerPad(p, ev.clientY); });
-    const release = (ev) => releasePad(ev.target.closest('.abd-mpc-pad'));
-    grid.addEventListener('pointerup', release); grid.addEventListener('pointercancel', release);
-    grid.addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && !ev.repeat) { const p = ev.target.closest('.abd-mpc-pad'); if (p) { ev.preventDefault(); triggerPad(p, null); } } });
-    grid.addEventListener('keyup', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') releasePad(ev.target.closest('.abd-mpc-pad')); });
+    this._cleanupEvents?.();
+    this._cleanupEvents = bindMpcPadEvents(this);
   }
 
   hasWavePeaks() { return hasAnyPadWavePeaks(this.wavePeaks); }
@@ -171,7 +152,12 @@ export class MpcPadMatrix {
   setPadBank(bankIdx) { this.padBank = Math.max(0, Math.min(3, Number(bankIdx) || 0)); this.refresh(); }
   highlightPad(idx, active) { const el = this.el.querySelector(`[data-pad-index="${idx}"]`); if (el) { el.classList.toggle('is-active', Boolean(active)); el.setAttribute('aria-pressed', active ? 'true' : 'false'); } }
   setDrumKit(kit) { this.drumKit = [...kit]; if (this.drumKit.length <= 16) this.padBank = 0; this.refresh(); }
+  setAllowedModes(modes) { this.allowedModes = Array.isArray(modes) && modes.length ? [...modes] : null; this.refresh(); }
   setMode(mode) { this.mode = mode; this.refresh(); }
   setLevel16Type(t) { this.level16Type = LEVEL16_TYPES.includes(t) ? t : 'velocity'; this.onLevel16TypeChange?.(this.level16Type); this.refresh(); }
-  destroy() { this.el.innerHTML = ''; }
+  destroy() {
+    this._cleanupEvents?.();
+    this._cleanupEvents = null;
+    this.el.innerHTML = '';
+  }
 }

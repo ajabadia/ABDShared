@@ -5,7 +5,11 @@
 
 const P = { mixLevelDb: 0, outputRouting: 0, dynamicAllocation: 0, tuneLowerCents: 0, tuneUpperCents: 0,
   pitchBendSemitones: 0, vibratoRateHz: 5, vibratoDepth: 0, vibratoLowerEnable: 0, vibratoUpperEnable: 0,
-  naturalReleaseLower: 0, naturalReleaseUpper: 0, releasePedalAssign: 2, releasePedalDown: 0, doublingMode: 0, channelMask: 255 };
+  naturalReleaseLower: 0, naturalReleaseUpper: 0, releasePedalAssign: 2, releasePedalDown: 0, doublingMode: 0, channelMask: 255,
+  filterOffsetLower: 0, filterOffsetUpper: 0,
+  startPointLower: 0, loopLengthLower: 1, truncateLower: 1,
+  startPointUpper: 0, loopLengthUpper: 1, truncateUpper: 1,
+  soundModeLower: 0, soundModeUpper: 0, backwardsLower: 0, backwardsUpper: 0, swapHalves: 0 };
 
 export const EMULATOR1_FACTORY_PRESETS = [
   { name: 'E1 Warm Organ (Init)', ...P },
@@ -33,4 +37,17 @@ export const EMULATOR1_PARAM_SPECS = [
   { id: 'releasePedalAssign', key: 'releasePedalAssign', label: 'Pedal Assign', labelEs: 'Asign. Pedal', section: 'release', kind: 'segmented', min: 0, max: 2, step: 1, defaultValue: 2, choices: ['Lower', 'Upper', 'Both'] },
   { id: 'releasePedalDown', key: 'releasePedalDown', label: 'Pedal Down', labelEs: 'Pedal Pisado', section: 'release', kind: 'toggle', isSwitch: true, min: 0, max: 1, step: 1, defaultValue: 0 },
   { id: 'doublingMode', key: 'doublingMode', label: 'Doubling', labelEs: 'Duplicar', section: 'release', kind: 'toggle', isSwitch: true, min: 0, max: 1, step: 1, defaultValue: 0 },
+  { id: 'startPointLower', key: 'startPointLower', label: 'Start L', labelEs: 'Inicio L', section: 'sustainL', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 0 },
+  { id: 'loopLengthLower', key: 'loopLengthLower', label: 'Loop L', labelEs: 'Bucle L', section: 'sustainL', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 1 },
+  { id: 'truncateLower', key: 'truncateLower', label: 'Trunc L', labelEs: 'Trunc L', section: 'sustainL', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 1 },
+  { id: 'filterOffsetLower', key: 'filterOffsetLower', label: 'Filter L', labelEs: 'Filtro L', section: 'sustainL', kind: 'knob', min: 0, max: 7, step: 1, defaultValue: 0 },
+  { id: 'startPointUpper', key: 'startPointUpper', label: 'Start U', labelEs: 'Inicio U', section: 'sustainU', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 0 },
+  { id: 'loopLengthUpper', key: 'loopLengthUpper', label: 'Loop U', labelEs: 'Bucle U', section: 'sustainU', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 1 },
+  { id: 'truncateUpper', key: 'truncateUpper', label: 'Trunc U', labelEs: 'Trunc U', section: 'sustainU', kind: 'slider', min: 0, max: 1, step: 0.01, defaultValue: 1 },
+  { id: 'filterOffsetUpper', key: 'filterOffsetUpper', label: 'Filter U', labelEs: 'Filtro U', section: 'sustainU', kind: 'knob', min: 0, max: 7, step: 1, defaultValue: 0 },
+  { id: 'soundModeLower', key: 'soundModeLower', label: 'Mode L', labelEs: 'Modo Lower', section: 'modes', kind: 'segmented', min: 0, max: 2, step: 1, defaultValue: 0, choices: ['Normal', 'Solo', 'No-Tr'] },
+  { id: 'soundModeUpper', key: 'soundModeUpper', label: 'Mode U', labelEs: 'Modo Upper', section: 'modes', kind: 'segmented', min: 0, max: 2, step: 1, defaultValue: 0, choices: ['Normal', 'Solo', 'No-Tr'] },
+  { id: 'backwardsLower', key: 'backwardsLower', label: 'Rev L (B3)', labelEs: 'Reversa L', section: 'modes', kind: 'toggle', isSwitch: true, min: 0, max: 1, step: 1, defaultValue: 0 },
+  { id: 'backwardsUpper', key: 'backwardsUpper', label: 'Rev U (B3)', labelEs: 'Reversa U', section: 'modes', kind: 'toggle', isSwitch: true, min: 0, max: 1, step: 1, defaultValue: 0 },
+  { id: 'swapHalves', key: 'swapHalves', label: 'Swap L/U', labelEs: 'Swap L/U', section: 'modes', kind: 'toggle', isSwitch: true, min: 0, max: 1, step: 1, defaultValue: 0 },
 ];

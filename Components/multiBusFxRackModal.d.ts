@@ -38,6 +38,7 @@ export interface MultiBusFxRackModalOptions {
   initialTopology?: number;
   bpm?: number;
   locale?: string;
+  inputMode?: 'single' | 'multibus';
   enableSidechainConfig?: boolean;
   partCount?: number;
   audioDuckEnabled?: boolean;
@@ -54,7 +55,8 @@ export interface MultiBusFxRackModalOptions {
 }
 
 export declare class MultiBusFxRackLcd {
-  constructor(container: HTMLElement | string);
+  constructor(container: HTMLElement | string, options?: { inputMode?: 'single' | 'multibus' });
+  setInputMode(mode: 'single' | 'multibus'): void;
   setTopology(t: number): void;
   setInjections(choToRev: number, delToRev: number): void;
   setLabels(labels: Partial<{ sendA: string; sendB: string; sendC: string; sendD: string }>): void;

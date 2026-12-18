@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 // Numeros afinados contra Osirus/Ostirus con renders medidos. Viven aqui para
 // que la prueba MikroViusTuningTest los fije: si alguien cambia uno, el
 // static_assert del test falla al compilar y no se mueve en silencio.
@@ -65,60 +67,220 @@ inline constexpr float kDecayTopRate = 0.145f;
 inline constexpr int kDecayTop2KneeByte = 120;
 inline constexpr float kDecayTop2Gain = 150.0f;
 inline constexpr float kDecayTop2Rate = 0.5f;
-// Quitado el corte por Decay del amortiguado y del paso alto del bucle: con el,
-// el timbre de la cola cambiaba con el mando de Decay (desde el byte 112 el
-// amortiguado se quedaba en el 5% y el paso alto bajaba a 3 Hz) y eso las
-// referencias no lo hacen. Ahora los dos son fijos y el Decay solo manda en el
-// T60. La perdida que acortaba la cola arriba se corrige donde toca: el paso
-// alto es bajo y fijo (kReverbHpHz) y el amortiguado lleva su propio peso
-// (kDampDepth), medido contra la caida de 4-12 kHz de las referencias.
+// El paso alto del bucle es fijo y bajo (kReverbHpHz): antes bajaba con el Decay
+// y quitaba grave a la cola. El filtro del amortiguado y su peso tambien son
+// fijos (kDampLp y kDampMixTop, medidos contra la caida de 4-12 kHz de las
+// referencias); solo la forma del byte 119 y su perdida extra dependen del Decay
+// y del lazo (ver mas abajo).
 
-// Reverb: damping por el byte 119, con la forma de Ostirus: el mando de fabrica
-// (64) amortigua MENOS (0) y la cola se acorta hacia los dos extremos. En el
-// 127 el amortiguado es el mayor (0.15) y la cola la mas corta; en el 0 queda en
-// 0.015. El peso baja respecto a 0.25/0.05 porque en Decay 112 los extremos se
-// comian 1.2 y 3.2 s (Ostirus pierde 0.04 y 1.6). Antes el amortiguado subia con
-// el byte de forma monótona, asi que la cola solo podia acortarse a la derecha.
+// Reverb: damping por el byte 119. El mando de fabrica (64) no amortigua y el
+// amortiguado sube hacia los dos lados, pero la ley depende del Decay: a Decay
+// 96 el 0 es mas corto que el 127 y a Decay 127 el 0 es el mas largo.
 inline constexpr int kDampingPeakByte = 64;
-// El byte 119 ya no lleva una escala absoluta: da una FORMA de 0 a 1 con el
-// minimo en el byte de fabrica (64) y el peso lo pone kDampMixTop. Antes el
-// amortiguado era un efecto de segundo orden (peso 0.28 sobre una forma de 0 a
-// 0.15) y por eso el 3-12 kHz de la cola decaia en 163 s donde Osirus y Ostirus
-// tardan 4 s. Medido con el byte 119 = 39, modo 3, Decay 96, byte 115 = 127:
-//   banda        MV (antes)   Osirus   Ostirus
-//   30-120 Hz       298 s     140 s    144 s
-//   120-600 Hz      212 s      95 s     94 s
-//   600-3 kHz       181 s      30 s     20 s
-//   3-12 kHz        163 s       4 s      4 s
-// La forma: el lado alto va cubico (Ostirus mantiene la cola larga en el 96 y
-// solo amortigua del todo en el 127) y el lado bajo sube en seguida al salir del
-// 64, porque en el 39 las dos referencias ya estan casi tan amortiguadas como en
-// el 127.
-// Forma del byte 119, de 0 (byte 64, sin amortiguar) a 1 (extremos). Lado alto
-// cubico y lado bajo en cuarto grado al reves: 1 - (c/64)^4, que en el 39 vale
-// 0.86, o sea que al salir del 64 el amortiguado sube en seguida.
-inline constexpr float dampingMixNorm(int byte) noexcept
+// El byte 119 da una FORMA (norma) con el minimo en el 64 y el peso lo pone
+// kDampMixTop en el bucle. La forma depende del Decay y del lazo (byte 115):
+//   0 en el 64 (sin amortiguar) y 0.8621 fijo en el 39 (calibracion de las
+//   tablas de wet y de la sala 2).
+//   Lado alto cubico: el tope cae de 1 a kDampingHighAt127 con w_high.
+//   Lado bajo: el extremo es kDampingZeroAt96 * (1 - w_low); con el lazo
+//   apagado (byte 115 <= 96) el extremo es kDampingZeroOpen y la forma base no
+//   depende del Decay; el acortamiento fuerte del 0 solo sale con el lazo activo.
+//   w_low = sqrt(c) y w_high = c^0.29, con c = (Decay - 96) / 31 en [0, 1].
+// Medido en el byte 115 = 127, sala 3, modo 3 y 4, byte 119 = 0 / 64 / 127:
+//   Decay 96:  referencias 5-7 / 129-139 / 45-75 s; MV 6.2 / 219.5 / 59.7 s
+//              (el 0 y el 127 usan ademas dampingExtraT60Sec).
+//   Decay 127: referencias 0 el mas largo y 127 el mas corto; MV 2398 / 2398 /
+//              1196 s (el 0 empata con el 64 y el 127 usa kDampingHighAt127).
+// Con el lazo apagado (byte 115 = 0, Decay 96, modo 3): MV 5.18 / 5.46 / 5.07 s.
+inline constexpr float kDampingHighAt127 = 0.05f;
+inline constexpr float kDampingZeroAt96 = 1.47f;
+inline constexpr float kDampingZeroOpen = 0.1f;
+inline constexpr float kDampingMid39 = 0.8621f;
+inline constexpr int kDampingLowFullByte = 39;
+// Umbral del lazo (byte 115) compartido por la reverb y el damping.
+inline constexpr float kReverbLoopNodeByte = 96.0f;
+inline int dampingClampByte(int v) noexcept
 {
-    const int c = (byte < 0) ? 0 : ((byte > 127) ? 127 : byte);
+    return (v < 0) ? 0 : ((v > 127) ? 127 : v);
+}
+inline float dampingClamp01(float v) noexcept
+{
+    return (v < 0.0f) ? 0.0f : ((v > 1.0f) ? 1.0f : v);
+}
+inline float dampingProgress96(float decayByte) noexcept
+{
+    return dampingClamp01((decayByte - 96.0f) / 31.0f);
+}
+inline float smoothingStep(float t) noexcept
+{
+    return t * t * (3.0f - 2.0f * t);
+}
+// Peso del lazo para el byte 119: 0 en el umbral del byte 115 (96) y 1 en el
+// 127. El acortamiento fuerte del 0 a Decay 96 solo aparece con el lazo activo.
+inline float dampingLoopWeight(int loopByte) noexcept
+{
+    const float u = (static_cast<float>(dampingClampByte(loopByte)) - kReverbLoopNodeByte) /
+                    (127.0f - kReverbLoopNodeByte);
+    return dampingClamp01(u);
+}
+// T60 extra del lazo a Decay 96: acorta la cola mas de lo que da el amortiguado
+// solo (Osirus/Ostirus 5-7 y 45-73 s). Se expresa como TASA de perdida (1/T60
+// extra) para que un T60 extra grande signifique poca perdida y la tasa tienda
+// a 0 en los bytes donde no hace falta. Se apaga con el Decay alto y con el lazo
+// apagado; con fade 0 no se aplica.
+// Base sin perdida extra medida a Decay 96, byte 115 = 127, sala 3, modo 3,
+// 240 s (bytes 16/32/39/48/96/112): 80.78 / 87.55 / 88.81 / 94.75 / 133.24 /
+// 106.81 s; en el 64 da 162.92 y en el 127 85.70 s.
+// Lado bajo: la tasa vale (1/6.75) * (1 - (b/39)^4)^5. Da T60 extra 7.80 s en
+// el 16 (MV 7.1 s contra 7.77/6.69 de refs), 138.1 s en el 32 (MV 53.6 contra
+// 55.27/53.92) y 0 en el 39 (MV 88.81 contra 84.81/93.84). Con la formula
+// anterior (6.75*(1-b/39)^2) el 32 daba 0.22 s y se hundia.
+// Lado alto: tabla de tasas en 64/96/112/127 = 0 / 1/436.9 / 1/118.6 / 1/146.1 s.
+// Sale de la base de arriba y de las refs medias: 96 -> 102.1 s, 112 -> 56.2 s;
+// el 127 sale de la base 85.70 s y de la medida de 180 s (54.01 s contra
+// 45.20/72.91): T60 extra 146.1 s. Antes el cubo daba
+// T60 extra 21.3 s en el 96 (MV 17.4 contra 109.08/95.16) y 0.0006 s justo
+// encima del 64.
+inline constexpr float kDampingExtraT60ZeroAt96 = 6.75f;
+inline constexpr int kDampingExtraTopCount = 4;
+inline constexpr float kDampingExtraTopBytes[kDampingExtraTopCount] = {
+    64.0f, 96.0f, 112.0f, 127.0f
+};
+inline constexpr float kDampingExtraTopRates[kDampingExtraTopCount] = {
+    0.0f, 0.002289f, 0.008432f, 1.0f / 146.06f
+};
+static_assert(kDampingExtraT60ZeroAt96 > 0.0f, "damping: T60 extra del 0");
+static_assert(kDampingExtraTopRates[0] == 0.0f && kDampingExtraTopRates[3] > 0.0068f &&
+              kDampingExtraTopRates[3] < 0.0069f,
+              "damping: tasas extra del lado alto en los extremos");
+// Correccion propia de la sala 2 a Decay 96 con el lazo activo: con techo 1.4
+// MV da 253.0 s en el 64 y 94.1 s en el 127 (referencias 305/290 y 71.6/116.5).
+// Es perdida plana: no toca el timbre.
+inline constexpr float kRoom2DampExtraT60Mid = 720.0f;
+inline constexpr float kRoom2DampExtraT60Top = 416.5f;
+inline float room2DampingExtraT60Sec(int byte, int decayByte, int loopByte) noexcept
+{
+    const int c = dampingClampByte(byte);
+    const float fade = (1.0f - dampingProgress96(static_cast<float>(decayByte))) *
+                       dampingLoopWeight(loopByte);
+    if (fade <= 0.0f)
+        return 0.0f;
+    if (c < kDampingPeakByte)
+    {
+        const float t = (c <= kDampingLowFullByte)
+            ? static_cast<float>(c) / static_cast<float>(kDampingLowFullByte)
+            : static_cast<float>(kDampingPeakByte - c) /
+              static_cast<float>(kDampingPeakByte - kDampingLowFullByte);
+        return fade * smoothingStep(t) * kRoom2DampExtraT60Mid;
+    }
+    const float u = static_cast<float>(c - kDampingPeakByte) / 63.0f;
+    return fade * u * u * u * kRoom2DampExtraT60Top;
+}
+// Peso de Decay para el damping: en el 112 no vale igual en los dos lados.
+// Medido en sala 3, byte 115 = 120, Decay 112: el 0 baja de 8.2 a 10.08 s y el
+// 127 de 14.5 a 8.88 s, sin mover los extremos de Decay 96 y 127.
+inline float dampingDecayWeightLow(int decayByte) noexcept
+{
+    return std::sqrt(dampingProgress96(static_cast<float>(decayByte)));
+}
+inline float dampingDecayWeightHigh(int decayByte) noexcept
+{
+    return std::pow(dampingProgress96(static_cast<float>(decayByte)), 0.29f);
+}
+inline float dampingMixNorm(int byte, int decayByte = 96, int loopByte = 127) noexcept
+{
+    const int c = dampingClampByte(byte);
+    const float L = dampingLoopWeight(loopByte);
     if (c >= kDampingPeakByte)
     {
         const float u = static_cast<float>(c - kDampingPeakByte) / 63.0f;
-        return u * u * u;
+        const float top = 1.0f - L * dampingDecayWeightHigh(decayByte) *
+                                   (1.0f - kDampingHighAt127);
+        return u * u * u * top;
+    }
+    const float zero = kDampingZeroOpen +
+                       L * (kDampingZeroAt96 * (1.0f - dampingDecayWeightLow(decayByte)) -
+                            kDampingZeroOpen);
+    if (c <= kDampingLowFullByte)
+    {
+        const float t = static_cast<float>(c) / static_cast<float>(kDampingLowFullByte);
+        return zero + (kDampingMid39 - zero) * smoothingStep(t);
     }
     const float t = static_cast<float>(c) / static_cast<float>(kDampingPeakByte);
     const float t2 = t * t;
     return 1.0f - t2 * t2;
 }
-// Perdida de agudos por pasada en el tope del mando. En el byte 39 la forma vale
-// 0.86, asi que la perdida ahi es 0.152 por pasada: con kDampLp = 0.671 eso deja
-// 15 dB/s en 12 kHz (T60 4 s) y 2.5 dB/s en 3 kHz, que es la inclinacion medida
-// en las dos referencias.
+
+// T60 extra del lazo por el byte 119, en segundos (0 = sin perdida extra).
+// Solo actua con el lazo activo y se apaga de Decay 96 a 127.
+// Tasa de perdida extra del lado alto (1/T60 extra) en el byte dado, con el
+// lazo activo a Decay 96 (fade = 1). Interpola en recta entre nodos.
+inline float dampingExtraTopRate(int byte) noexcept
+{
+    const float x = static_cast<float>(byte);
+    if (x <= kDampingExtraTopBytes[0])
+        return 0.0f;
+    for (int i = 1; i < kDampingExtraTopCount; ++i)
+    {
+        if (x <= kDampingExtraTopBytes[i])
+        {
+            const float b0 = kDampingExtraTopBytes[i - 1];
+            const float b1 = kDampingExtraTopBytes[i];
+            const float u = (x - b0) / (b1 - b0);
+            return kDampingExtraTopRates[i - 1] +
+                   u * (kDampingExtraTopRates[i] - kDampingExtraTopRates[i - 1]);
+        }
+    }
+    return kDampingExtraTopRates[kDampingExtraTopCount - 1];
+}
+inline float dampingExtraT60Sec(int byte, int decayByte = 96, int loopByte = 127,
+                                int room = 3) noexcept
+{
+    const int c = dampingClampByte(byte);
+    const float L = dampingLoopWeight(loopByte);
+    float extra = 0.0f;
+    if (c <= kDampingLowFullByte)
+    {
+        const float fade = (1.0f - dampingDecayWeightLow(decayByte)) * L;
+        if (fade > 0.0f)
+        {
+            const float x = static_cast<float>(c) / static_cast<float>(kDampingLowFullByte);
+            const float x2 = x * x;
+            const float k = 1.0f - x2 * x2;
+            const float shape = k * k * k * k * k;
+            if (shape > 0.0f)
+                extra = kDampingExtraT60ZeroAt96 / (fade * shape);
+        }
+    }
+    else if (c > kDampingPeakByte)
+    {
+        const float fade = (1.0f - dampingDecayWeightHigh(decayByte)) * L;
+        if (fade > 0.0f)
+        {
+            const float rate = dampingExtraTopRate(c);
+            if (rate > 0.0f)
+                extra = fade / rate;
+        }
+    }
+    if (room == 2)
+    {
+        const float r2 = room2DampingExtraT60Sec(byte, decayByte, loopByte);
+        if (r2 > 0.0f)
+        {
+            const float rate = ((extra > 0.0f) ? (1.0f / extra) : 0.0f) + (1.0f / r2);
+            extra = 1.0f / rate;
+        }
+    }
+    return extra;
+}
+// Perdida de agudos por pasada en el tope del mando (norma 1): mezcla de 0.68
+// con el paso bajo de dos poleas. En el byte 39 la forma vale 0.8621, asi que la
+// mezcla ahi es 0.586 y kDampLp = 0.70 deja la caida medida de 12 kHz y 3 kHz.
 inline constexpr float kDampMixTop = 0.68f;
 // Corte del filtro de agudos que hace el amortiguado (coeficiente del paso bajo
-// de una polea; el amortiguado lleva dos en cascada): 0.70 son ~9.2 kHz. Con 0.15
-// el corte caia en ~1.2 kHz y la perdida llegaba al medio, que las referencias
-// conservan (en ellas el 120-600 Hz decae casi como el 600-3 kHz). Con 0.671 la
-// perdida se quedaba tan arriba que el 12 kHz apenas bajaba.
+// de una polea; el amortiguado lleva dos en cascada): 0.70 son ~9.2 kHz. Un corte
+// mas bajo llegaba al medio, que las referencias conservan (en ellas el 120-600
+// Hz decae casi como el 600-3 kHz).
 inline constexpr float kDampLp = 0.70f;
 
 // Reverb: red de dos grupos (cuatro lineas rapidas, cuatro lentas). Los dos
@@ -467,8 +629,6 @@ inline constexpr float chorusExtraDb(int byte, int delayByte, int depthByte) noe
 //   ratio     1.00  1.07  1.45  3.20     -
 // El 127 no va en la tabla: lo fija kReverbLoopT60AtMaxSec (techo de 238 s), y
 // del 120 al 127 se mezcla la pendiente 1/T hacia el.
-// Nodo del byte 115: por debajo, ratio 1 y la cola no se toca.
-inline constexpr float kReverbLoopNodeByte = 96.0f;
 // Nodos de la tabla de ratios de T60 (byte 115), en orden creciente.
 inline constexpr float kReverbLoopRatioBytes[] = { 96.0f, 104.0f, 112.0f, 120.0f };
 // Ratio de T60 en cada nodo, sobre la cola base del lazo abierto.
@@ -481,10 +641,14 @@ inline constexpr float kReverbLoopRampByte = 120.0f;
 // (Decay 96, envio 127): en la sala 3 las dos referencias dan 15.2 s y en las
 // salas 0, 1 y 2 dan 31-38 s, o sea unas 2.2 veces mas. El ratio se aplica sobre
 // el exceso sobre 1, con una escala por sala: 2.2 abajo y 1 en la sala 3.
-// Medido en el byte 120 (modo 3, Decay 96): Osirus/Ostirus dan 34.6/31.2 en la
-// sala 0, 37.5/37.9 en la 1, 36.9/38.5 en la 2 y 15.2/15.1 en la 3. Con estas
-// escalas MV da 32.6, 37.5, 38.3 y 15.2.
-inline constexpr float kReverbLoopRoomScale[4] = { 3.7f, 2.9f, 7.0f, 1.0f };
+// Medido en el byte 120 (modo 3, Decay 96, amortiguado 39): Osirus/Ostirus dan
+// 34.6/31.2 en la sala 0, 37.5/37.9 en la 1, 37.1/38.2 en la 2 y 15.2/15.1 en
+// la 3. Con estas escalas MV da 32.98, 37.79, 38.02 y 14.68 s. Las salas 0 y 1
+// bajaron de 3.7 y 2.9 (daban 39.27 y 42.21 s) a 2.95 y 2.55. La sala 2 con
+// la escala 7.0 anterior daba 91.89 s; 2.6 daba 44.28 s y 2.0 daba 34.64 s.
+// El byte 115 = 127 no depende de esta escala (lo fija el techo): con
+// amortiguado 39 dan 216.92 / 234.40 / 213.61 s en las salas 0 / 1 / 2.
+inline constexpr float kReverbLoopRoomScale[4] = { 2.95f, 2.55f, 2.18f, 1.0f };
 
 // Ratio de T60 que pide el byte 115. Por debajo del primer nodo vale 1; entre
 // nodos interpola en recta; por encima del ultimo nodo se queda en el ultimo
@@ -515,12 +679,19 @@ inline float reverbLoopT60Scale(float fbByte, int room) noexcept
     const float base = reverbLoopT60Scale(fbByte);
     return 1.0f + (base - 1.0f) * kReverbLoopRoomScale[r];
 }
-// Objetivo interno de T60 con el byte 115 al maximo. No es el T60 medido: con
-// el lazo casi cerrado la cola se mide en la salida y ahi pesan tambien el
-// amortiguado y las cuatro lineas rapidas, que anaden ~0.0063 s^-1 a la
-// pendiente. Con 95 s de objetivo el T60 medido salia 59.3 s, asi que el
-// objetivo es 1/(1/95 - 0.0063) = 238 s, que deja la cola medida en los 95 s de
-// Osirus (95.8) y Ostirus (93.0) en el modo 3.
+// Base de T60 del Decay 96 (con el recorte del byte 96) sobre la que se mide el
+// exceso del lazo. El exceso se apaga de Decay 96 a 127: a Decay 112 con byte
+// 115 = 120 el lazo daba 36,4 s frente a ~17 s de las referencias.
+inline constexpr float kReverbLoopExcessRefT60Sec = 5.17f;
+inline float reverbLoopDecayFade(float decayByte) noexcept
+{
+    return 1.0f - dampingProgress96(decayByte);
+}
+// Techo interno base de T60 con el byte 115 al maximo, antes de la escala por
+// sala. No es el T60 medido: en la salida pesan tambien el amortiguado y las
+// cuatro lineas rapidas. Con el amortiguado 39 a Decay 96, la sala 3 necesita
+// 0.72 de esta base para medir ~89 s (referencias 84.8 y 93.8 de Osirus y
+// Ostirus).
 inline constexpr float kReverbLoopT60AtMaxSec = 238.0f;
 // El techo tambien escala con la cola base del Decay: con 238 s fijos, en Decay
 // 127 el byte 115 daba 96 s contra ~1900 s de las referencias. El techo se
@@ -540,18 +711,23 @@ inline constexpr float kReverbLoopCeilDecayRefSec = 22.5f;
 // le afecta.
 inline constexpr float kReverbLoopCeilDecayMaxScale = 40.0f;
 // El techo no vale igual en todas las salas: con el mismo objetivo interno la
-// sala pequena mide mas cola que la grande. Medido en el byte 115 = 127, Decay 96
-// y envio 127, con 238 s internos: sala 3 da 96 s (Osirus 95.8, Ostirus 93.0) y
-// sala 0 da 101 s. La cola medida no crece recta con el techo interno, asi que la
-// escala va por sala y no interpolada por tamano: con la interpolacion entre la 0
-// y la 3, la sala 1 daba 204 s (referencias 227-254) y la sala 2 62 s (219-254).
-// Medido el byte 127 con cada escala (Decay 96): sala 0 4.12 -> 222.6 s (refs
-// 224/218), sala 1 4.6 -> 226.9 (227/254), sala 3 1.00 -> 96.3 (96/93).
-// Sala 2: no la arregla el techo. Con 8.0 da 72.9 s y con 30.0 solo sube a 76.9
-// contra 219/254 de las referencias: sus lineas son las mas cortas y la perdida
-// de cada pasada la satura en ~77 s. Para igualarla hay que quitarle amortiguado
-// a esa sala, y eso cambia el timbre de la cola; no se hace.
-inline constexpr float kReverbLoopCeilRoomScale[4] = { 4.12f, 4.6f, 8.0f, 1.0f };
+// sala pequena mide mas cola que la grande. Medido en el byte 115 = 127, Decay
+// 96, envio 127, modo 3 y amortiguado 39 (nota 60, note-off 1.5 s):
+//   sala 0: referencias 228.1/205.1 s; escala 2.92 -> 216.9 s
+//   sala 1: referencias 260.4/219.5 s; escala 1.4  -> 234.4 s
+//   sala 3: referencias 84.8/93.8 s;  escala 0.72 -> 88.9 s
+// La sala 1 con la escala 4.6 anterior daba 376.96 s. La cola medida no crece
+// recta con el techo interno, asi que la escala va por sala y no interpolada
+// por tamano.
+// Sala 2: el techo no se toca. Con el paso alto fijo de 5 Hz el techo ya manda.
+// Medido en el byte 115 = 127, Decay 96, modo 3: con escala 8.0 daba 555.8 s
+// contra 218.8/244.0 de Osirus/Ostirus con amortiguado 39; con escala 1.01
+// quedaba en 231.6 s a 39 pero 197.9 s a 64. Escala 1.75 con la perdida plana
+// de sala 2: 296.2 s a 64 y 98.0 s a 127. Escala actual 1.4: 253.0 s a 64 y
+// 94.1 s a 127 (modos 3/4). El byte 115 = 120 usa la escala de lazo
+// kReverbLoopRoomScale[2] (ver arriba): con 119=39 da 38.02 s; el wet aislado
+// de la calibracion del techo cambia <= 0.06 dB. No toca el timbre.
+inline constexpr float kReverbLoopCeilRoomScale[4] = { 2.92f, 1.4f, 1.4f, 0.72f };
 
 // Techo del lazo para la sala dada, en segundos internos de T60.
 inline float reverbLoopT60CeilSec(int room) noexcept

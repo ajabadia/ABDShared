@@ -9,6 +9,7 @@ import { MIKROVIUS_UNIFIED_BINDINGS } from './mikroViusUnifiedBindings.js';
 import { MC303_UNIFIED_BINDINGS } from '../Mc303/mc303UnifiedBindings.js';
 import { TR_DRUM_UNIFIED_BINDINGS } from './trDrumsUnifiedBindings.js';
 import { EMULATOR1_UNIFIED_BINDINGS } from '../Emulator1/emulator1UnifiedBindings.js';
+import { PRO008_UNIFIED_BINDINGS } from '../Pro008/pro008UnifiedBindings.js';
 export { ENGINE_DRAWER_CAPABILITIES, getEngineDrawerCapabilities } from './unifiedEngineCapabilities.js';
 export const UNIFIED_COMMON_SPECS = Object.freeze([
   { id: 'coarse', section: 'osc', semanticRole: 'OscCoarseTune', label: 'Coarse', labelEs: 'Semitonos', min: -48, max: 48, defaultValue: 0, bipolar: true, intStep: true },
@@ -150,7 +151,7 @@ export const ENGINE_BINDINGS = {
     level: { key: 'masterLevel', label: 'Level', labelEs: 'Nivel', min: 0, max: 127, defaultValue: 100 }, pan: { key: 'masterPan', label: 'Pan', labelEs: 'Panorama', min: 0, max: 127, defaultValue: 64, bipolar: false },
   },
   akai_z48_synth: AKAI_Z48_UNIFIED_BINDINGS,
-  mikrovius_synth: MIKROVIUS_UNIFIED_BINDINGS, mc303_synth: MC303_UNIFIED_BINDINGS, emulator1_synth: EMULATOR1_UNIFIED_BINDINGS,
+  mikrovius_synth: MIKROVIUS_UNIFIED_BINDINGS, mc303_synth: MC303_UNIFIED_BINDINGS, emulator1_synth: EMULATOR1_UNIFIED_BINDINGS, pro800_synth: PRO008_UNIFIED_BINDINGS,
   external_midi: {
     cutoffHz: {}, resonance: {}, attack: {}, decay: {}, release: {}, lfoDepth: {}, chorusSend: {}, level: {}, pan: {},
   },

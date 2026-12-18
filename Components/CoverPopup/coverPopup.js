@@ -103,6 +103,28 @@ function buildSecondaryCardHtml(card) {
   return `<div class="abd-cover-secondary-card mcx-tcp-eng-row">${art}<div class="abd-cover-secondary-copy mcx-tcp-eng-copy"><strong>${escText(card.title)}</strong>${card.subtitle ? `<span>${escText(card.subtitle)}</span>` : ''}</div></div>`;
 }
 
+function makeCoverDraggable(panel, handle) {
+  if (!panel || !handle || typeof window === 'undefined') return;
+  let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+  const onMove = (e) => {
+    if (!dragging) return;
+    panel.style.left = `${Math.max(0, Math.min(window.innerWidth - 80, ox + (e.clientX - sx)))}px`;
+    panel.style.top = `${Math.max(0, Math.min(window.innerHeight - 40, oy + (e.clientY - sy)))}px`;
+  };
+  const onUp = () => {
+    if (!dragging) return;
+    dragging = false;
+    ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => window.removeEventListener(t, i ? onUp : onMove));
+  };
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest?.('button')) return;
+    const r = panel.getBoundingClientRect();
+    dragging = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => window.addEventListener(t, i ? onUp : onMove));
+    e.preventDefault();
+  });
+}
+
 export function openCoverModal(data) {
   closeAllCoverPopups();
   if (!data || typeof document === 'undefined') return null;
@@ -118,10 +140,12 @@ export function openCoverModal(data) {
     ? `<div class="abd-cover-meta-grid abd-epb-meta-grid mcx-tcp-meta-grid">${rows.map((r) => `<div class="abd-cover-meta-cell abd-epb-meta-cell mcx-tcp-meta-cell"><span>${escText(r.k)}</span><strong>${escText(r.v)}</strong></div>`).join('')}</div>`
     : '';
   const actHtml = data.primaryAction?.label ? `<div class="abd-cover-modal-foot"><button type="button" class="abd-cover-primary-btn" data-act="cover-primary-act">${escText(data.primaryAction.label)}</button></div>` : '';
-  const bg = document.createElement('div');
-  bg.className = ['abd-cover-backdrop', data.backdropClass || ''].filter(Boolean).join(' ');
-  bg.innerHTML = `
-    <div class="${['abd-cover-modal', data.modalClass || ''].filter(Boolean).join(' ')}" role="dialog" aria-modal="true" aria-label="${escAttr(title)}">
+  const panel = document.createElement('div');
+  panel.className = ['abd-cover-modal', 'is-floating', data.modalClass || ''].filter(Boolean).join(' ');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-modal', 'false');
+  panel.setAttribute('aria-label', title);
+  panel.innerHTML = `
       <div class="abd-cover-modal-head abd-epb-cover-modal-head mcx-tcp-modal-head">
         <strong>${escText(title)}</strong>
         <button type="button" class="abd-cover-close-btn abd-epb-act mcx-popover-close" data-act="${escAttr(closeAct)}" data-cover-close="true" aria-label="${escAttr(closeLabel)}">${BANK_ICONS.close}</button>
@@ -131,19 +155,24 @@ export function openCoverModal(data) {
       ${buildSecondaryCardHtml(data.secondaryCard)}
       ${data.description ? `<p class="abd-cover-pop-desc abd-epb-pop-desc mcx-tcp-desc">${escText(data.description)}</p>` : ''}
       ${data.extraDescription ? `<p class="abd-cover-pop-desc abd-epb-pop-desc mcx-tcp-desc">${escText(data.extraDescription)}</p>` : ''}
-      ${gridHtml}${actHtml}
-    </div>`;
-  bg.addEventListener('click', (e) => {
+      ${gridHtml}${actHtml}`;
+  panel.addEventListener('click', (e) => {
     if (data.primaryAction?.onClick && e.target.closest?.('[data-act="cover-primary-act"]')) { closeCoverModal(); data.primaryAction.onClick(); return; }
-    if (e.target === bg || e.target.closest?.('[data-cover-close="true"]') || e.target.closest?.(`[data-act="${closeAct}"]`)) closeCoverModal();
+    if (e.target.closest?.('[data-cover-close="true"]') || e.target.closest?.(`[data-act="${closeAct}"]`)) closeCoverModal();
   });
   _modalEscHandler = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeCoverModal(); } };
   window.addEventListener('keydown', _modalEscHandler, true);
-  document.body.appendChild(bg);
-  _modalBackdropEl = bg;
-  promoteTopLayer(bg);
-  bg.querySelector('[data-cover-close="true"]')?.focus();
-  return bg;
+  const openDialogs = typeof document.querySelectorAll === 'function' ? [...document.querySelectorAll('dialog[open]')] : [];
+  const host = openDialogs.length ? openDialogs[openDialogs.length - 1] : document.body;
+  host.appendChild(panel);
+  _modalBackdropEl = panel;
+  promoteTopLayer(panel);
+  const w = panel.offsetWidth || 460, h = panel.offsetHeight || 420;
+  panel.style.left = `${Math.max(12, Math.round((window.innerWidth - w) / 2))}px`;
+  panel.style.top = `${Math.max(12, Math.round((window.innerHeight - h) / 2))}px`;
+  makeCoverDraggable(panel, panel.querySelector('.abd-cover-modal-head'));
+  panel.querySelector('[data-cover-close="true"]')?.focus();
+  return panel;
 }
 
 export function attachCoverPopup(el, getDataFn, options = {}) {

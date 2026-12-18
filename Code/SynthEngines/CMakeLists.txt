@@ -723,6 +723,41 @@ target_link_libraries(ABDShared_Mc303Synth PUBLIC
 )
 
 # ==============================================================================
+# Pro-800 — Behringer Pro-800 / Prophet-600 8-Voice Analog Polysynth (pro800_synth)
+# Direct link to ABDPro008/Source/Dsp (Model A - 100% DRY)
+# ==============================================================================
+set(ABDPRO008_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../ABDPro008" CACHE PATH "Root path to ABDPro008 repository")
+if(EXISTS "${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008Engine.cpp")
+    add_library(ABDShared_Pro008Synth STATIC
+        Pro008/Pro008SoundEngine.cpp
+        Pro008/Pro008SoundEngineParams.cpp
+        ${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008Voice.cpp
+        ${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008Engine.cpp
+        ${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008EngineMidi.cpp
+        ${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008SysExCodec.cpp
+    )
+    add_library(ABDShared::Pro008Synth ALIAS ABDShared_Pro008Synth)
+    add_library(abd_pro008_synth ALIAS ABDShared_Pro008Synth)
+
+    target_sources(ABDShared_Pro008Synth PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/Pro008/Pro008SoundEngine.h
+    )
+    target_include_directories(ABDShared_Pro008Synth PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Pro008"
+        "${CMAKE_CURRENT_SOURCE_DIR}/.."
+        "${ABDPRO008_ROOT_DIR}/Source"
+        "${ABDPRO008_ROOT_DIR}/Source/Dsp"
+    )
+    target_compile_features(ABDShared_Pro008Synth PUBLIC cxx_std_20)
+    target_link_libraries(ABDShared_Pro008Synth PUBLIC
+        ABDShared::SynthEngines
+        ABDShared::SynthCore
+        ABDShared::DspCore
+    )
+endif()
+
+# ==============================================================================
 # Standalone Tests
 # ==============================================================================
 option(ABDSHARED_BUILD_SYNTHENGINES_TESTS "Build SynthEngines standalone tests" OFF)

@@ -22,7 +22,8 @@ public:
 
     void setSizeNorm(float norm) noexcept;
     void setDecayNorm(float norm) noexcept { decayNorm_ = norm < 0.0f ? 0.0f : (norm > 1.0f ? 1.0f : norm); }
-    void setDampingNorm(float norm) noexcept { dampNorm_ = norm < 0.0f ? 0.0f : (norm > 1.0f ? 1.0f : norm); }
+    void setDampingNorm(float norm) noexcept { dampNorm_ = norm < 0.0f ? 0.0f : (norm > 2.0f ? 2.0f : norm); }
+    void setDampingExtraT60(float sec) noexcept { dampExtraT60Sec_ = sec > 0.0f ? sec : 0.0f; }
     void setMixNorm(float norm) noexcept { mix_ = norm < 0.0f ? 0.0f : (norm > 1.0f ? 1.0f : norm); }
     // Lazo de Rev+Fb (modos 3 y 4). Recibe el byte 115 normalizado (0..1): por
     // debajo del umbral la ganancia del lazo vale 1 y la cola no cambia; por
@@ -44,6 +45,7 @@ private:
     float sizeNorm_ { 0.5f };
     float decayNorm_ { 0.5f };
     float dampNorm_ { 0.5f };
+    float dampExtraT60Sec_ { 0.0f };
     float mix_ { 1.0f };
 
     int lineCap_ { 0 };

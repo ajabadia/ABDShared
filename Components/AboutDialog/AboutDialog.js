@@ -15,6 +15,37 @@ import {
   paintAboutUpdateError, paintAboutUpdateResult,
 } from './aboutDialogTemplates.js';
 
+const MODEL_ARTWORK_MAP = [
+  [/mc-?303|abdrmc303/i, 'roland-mc303.webp'],
+  [/pro-?008|pro-?800/i, 'abd-pro008.webp'],
+  [/emltr|emulator\s*1|emulator\s*i\b/i, 'emu-emulator1.webp'],
+  [/junio|juno-?60/i, 'roland-juno-60.webp'],
+  [/juno-?106/i, 'roland-juno-106.webp'],
+  [/ms-?2000/i, 'korg-ms2000.webp'],
+  [/cz-?101/i, 'casio-cz101.webp'],
+  [/mikrovius/i, 'mikrovius.webp'],
+  [/abyssmind/i, 'abyssmind.webp'],
+  [/dx-?7|abdx7/i, 'yamaha-dx7.webp'],
+  [/la-?50|d-?50/i, 'roland-d50.webp'],
+  [/tb-?303/i, 'roland-tb303.webp'],
+  [/tr-?808/i, 'roland-tr808.webp'],
+  [/tr-?909/i, 'roland-tr909.webp'],
+  [/minimoog|minmg/i, 'minimoog.webp'],
+  [/s-?7xx/i, 'roland-s7xx.webp'],
+];
+
+const MODEL_WEBP_LOADERS = typeof import.meta?.glob === 'function'
+  ? import.meta.glob('../../Assets/models/*.webp', { query: '?url', import: 'default' })
+  : {};
+
+function resolveDefaultAboutArtwork(options = {}) {
+  if (options.imageSrc) return options.imageSrc;
+  if (options.faceplateSrc) return options.faceplateSrc;
+  const hay = `${options.modelId || ''} ${options.repo || ''} ${options.appName || options.name || ''}`;
+  const hit = MODEL_ARTWORK_MAP.find(([re]) => re.test(hay));
+  return hit ? `../../Assets/models/${hit[1]}` : '';
+}
+
 export class AboutDialog {
   constructor(options = {}) {
     this.options = {
@@ -32,7 +63,7 @@ export class AboutDialog {
       buildNumber: options.buildNumber ?? options.build ?? '',
       buildDate: '',
       buildInfo: '',
-      imageSrc: '',
+      imageSrc: resolveDefaultAboutArtwork(options),
       statusText: '',
       repo: '',
       manifestUrl: '',
@@ -50,6 +81,15 @@ export class AboutDialog {
     this._boundOnLocaleChange = (e) => this.setLocale(e?.detail?.locale);
 
     this._mount();
+    const rawImgKey = this.options.imageSrc;
+    if (rawImgKey && MODEL_WEBP_LOADERS[rawImgKey]) {
+      void MODEL_WEBP_LOADERS[rawImgKey]().then((url) => {
+        if (!url) return;
+        this.options.imageSrc = url;
+        const img = this.rootEl?.querySelector('.abd-about-img');
+        if (img) img.src = url;
+      }).catch(() => {});
+    }
     this._unbindListeners = bindAboutDialogListeners(this);
     if (typeof window !== 'undefined') window.addEventListener('abd:locale-change', this._boundOnLocaleChange);
     if (typeof this.options.themeManager?.onChange === 'function') {

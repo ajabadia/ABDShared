@@ -64,6 +64,35 @@ describe('CompactStereoVu Component', () => {
     vu.destroy();
   });
 
+  it('switches between default LED view and analog VU meter view', () => {
+    const vu = new CompactStereoVu(container, { dialogTitle: 'TEST METER' });
+    vu.open();
+    const dlg = document.querySelector('.abd-compact-vu-dialog');
+    const ledHost = dlg.querySelector('[data-vu-panel="led"]');
+    const analogHost = dlg.querySelector('[data-vu-panel="analog"]');
+    expect(dlg.classList.contains('is-analog')).toBe(false);
+    expect(ledHost.hidden).toBe(false);
+    expect(analogHost.hidden).toBe(true);
+
+    dlg.querySelector('[data-vu-view="analog"]').click();
+    expect(dlg.classList.contains('is-analog')).toBe(true);
+    expect(ledHost.hidden).toBe(true);
+    expect(analogHost.hidden).toBe(false);
+    expect(analogHost.querySelectorAll('.abd-analog-vu__dial').length).toBe(2);
+    expect(analogHost.querySelectorAll('.abd-analog-vu__layer').length).toBe(8);
+
+    vu.setLevels(0.5, 0.95);
+    const needles = analogHost.querySelectorAll('.abd-analog-vu__needle');
+    expect(needles[0].style.transform).toContain('rotate(');
+    expect(needles[1].style.transform).not.toBe('rotate(0.00deg)');
+
+    dlg.querySelector('[data-vu-view="led"]').click();
+    expect(dlg.classList.contains('is-analog')).toBe(false);
+    expect(ledHost.hidden).toBe(false);
+    expect(analogHost.hidden).toBe(true);
+    vu.destroy();
+  });
+
   it('cleans up elements on destroy', () => {
     const vu = new CompactStereoVu(container);
     expect(container.innerHTML).not.toBe('');

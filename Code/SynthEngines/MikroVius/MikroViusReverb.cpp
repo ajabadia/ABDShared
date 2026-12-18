@@ -108,8 +108,9 @@ void MikroViusReverb::process(const float* inL, const float* inR,
     if (trimDb != 0.0f)
         t60 *= std::pow(10.0f, trimDb / 20.0f);
     // Modos 3 y 4 (Rev+Fb1 y Rev+Fb2): lazo con umbral en el byte 115. Por debajo
-    // del nodo el ratio de T60 vale 1 y la cola no se toca. Por encima el T60 se
-    // multiplica por el ratio de la tabla (nodos 96/104/112/120); del byte 120 al
+    // del nodo el ratio de T60 vale 1 y la cola no se toca. Por encima se suma el
+    // exceso de la tabla (nodos 96/104/112/120) sobre la base de Decay 96, y ese
+    // exceso se apaga de Decay 96 a 127 (ver reverbLoopDecayFade); del byte 120 al
     // 127 la pendiente se mezcla hacia el techo de 238 s. La forma esta medida
     // contra las dos referencias en MikroViusTuning.h. La pendiente se acota al
     // techo, asi que fb sigue < 1.
@@ -118,8 +119,10 @@ void MikroViusReverb::process(const float* inL, const float* inR,
         const float fbBytes = loopNorm_ * 127.0f;
         if (fbBytes > tuning::kReverbLoopNodeByte)
         {
-            const float scaled = t60 * tuning::reverbLoopT60Scale(fbBytes, loopRoom_);
-            // El techo depende de la sala (ver kReverbLoopCeilSizeLo) y de la cola
+            const float loopScale = tuning::reverbLoopT60Scale(fbBytes, loopRoom_);
+            const float scaled = t60 + (loopScale - 1.0f) *
+                tuning::kReverbLoopExcessRefT60Sec * tuning::reverbLoopDecayFade(bytes);
+            // El techo depende de la sala (ver kReverbLoopCeilRoomScale) y de la cola
             // base que pide el Decay (ver kReverbLoopCeilDecayRefSec). Aqui t60 es
             // todavia esa cola base: el lazo se aplica despues. Por debajo de la
             // cola del Decay 96 el factor vale 1.
@@ -142,13 +145,10 @@ void MikroViusReverb::process(const float* inL, const float* inR,
     // El amortiguado es una inclinacion de agudos por pasada, no un paso bajo
     // en la cola: el paso bajo por pasada mataba todo lo que hubiera por encima
     // de ~2 kHz (la cola quedaba 50 dB mas oscura que la de referencia).
-    // El amortiguado NO depende del Decay: antes se recortaba desde el byte 112
-    // y el timbre de la cola cambiaba con el mando de Decay, que las referencias
-    // no hacen. El peso sale de la caida de 4-12 kHz medida (kDampDepth).
-    // La perdida tampoco se quita por el lazo: con el byte 115 al maximo y Decay
-    // 96 la cola subia de 96 a 222 s, pero el timbre cambiaba (el grave caia
-    // 7.8 dB y el agudo 2.1 dB respecto al medio).
-    const float dampMix = dampNorm_ * tuning::kDampMixTop;
+    // El filtro y el peso son fijos; la forma del byte 119 y su perdida extra
+    // dependen del Decay y del byte 115 (ver dampingMixNorm y dampingExtraT60Sec
+    // en MikroViusTuning.h).
+    const float dampMix = std::min(1.0f, dampNorm_ * tuning::kDampMixTop);
     // El amortiguado es de dos poleas (hp2 en el bucle): una sola no separa la
     // perdida de 3 kHz de la de 12 kHz como las referencias.
     const float dampLp = tuning::kDampLp;
@@ -185,6 +185,10 @@ void MikroViusReverb::process(const float* inL, const float* inR,
         const bool fast = (i < 4);
         const float t60Line = t60 * (fast ? tuning::kFastT60 : tuning::kSlowT60);
         fb[i] = std::pow(10.0f, -3.0f * seconds / t60Line);
+        // Perdida extra del byte 119 (dampingExtraT60Sec): va en la misma unidad
+        // que fb, dB por pasada sobre los segundos de cada linea.
+        if (dampExtraT60Sec_ > 0.0f)
+            fb[i] *= std::pow(10.0f, -3.0f * seconds / dampExtraT60Sec_);
         inj[i] = tuning::kInjBase * injRef * (fast ? tuning::kFastInj : tuning::kSlowInj);
     }
 

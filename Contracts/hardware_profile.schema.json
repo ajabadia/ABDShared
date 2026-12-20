@@ -505,6 +505,30 @@
               "items": {
                 "type": "string"
               }
+            },
+            "addressBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4,
+              "description": "Number of 7-bit address bytes following dumpCommandHex (0 for unaddressed single-frame dumps; 3 or 4 for addressed memory-mapped SysEx)."
+            },
+            "bankBaseAddressHex": {
+              "type": "string",
+              "description": "Hex byte sequence of internal bank memory start address (e.g. '02 00 00' or '08 00 00')."
+            },
+            "editBufferAddressHex": {
+              "type": "string",
+              "description": "Hex byte sequence of temporary edit buffer start address for live patch auditioning (e.g. '00 00 00' or '04 00 00')."
+            },
+            "patchStrideBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Address stride in bytes between consecutive patches in bank memory (defaults to patchDataSize)."
+            },
+            "maxPayloadChunkBytes": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Maximum data payload bytes per addressed SysEx packet before splitting into consecutive addressed frames."
             }
           },
           "additionalProperties": false

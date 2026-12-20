@@ -119,6 +119,12 @@ const HOSTS = [
     cssFiles: ['ABDModular/WebUI/src/preview/preview.css'],
     stripHeightPx: 96,
   },
+  {
+    project: 'ABDRD50',
+    stripSelector: '.keyboard-container.d50-keyboard-footer',
+    cssFiles: ['ABDRD50/WebUI/src/styles/d50-standalone.css'],
+    stripHeightPx: 155,
+  },
 ];
 
 /** Specimen de montaje real: import del specifier + llamada al factory. */

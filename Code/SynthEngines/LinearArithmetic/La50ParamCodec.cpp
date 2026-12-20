@@ -80,8 +80,8 @@ constexpr std::array<ToneU8Field, 11> kToneU8Fields {{
 
 bool accessToneParam(La50ToneParams& t, std::string_view sub, float& val, bool write, LaModelProfile prof) noexcept
 {
-    if (sub.rfind("p1.", 0) == 0) return accessPartialParam(t.partials[0], sub.substr(3), val, write, prof);
-    if (sub.rfind("p2.", 0) == 0) return accessPartialParam(t.partials[1], sub.substr(3), val, write, prof);
+    if (sub.rfind("p1.", 0) == 0) { const bool ok = accessPartialParam(t.partials[0], sub.substr(3), val, write, prof); if (ok && write && sub == "p1.enabled") t.partialMute = static_cast<std::uint8_t>((t.partials[0].enabled ? 1u : 0u) | (t.partials[1].enabled ? 2u : 0u)); return ok; }
+    if (sub.rfind("p2.", 0) == 0) { const bool ok = accessPartialParam(t.partials[1], sub.substr(3), val, write, prof); if (ok && write && sub == "p2.enabled") t.partialMute = static_cast<std::uint8_t>((t.partials[0].enabled ? 1u : 0u) | (t.partials[1].enabled ? 2u : 0u)); return ok; }
     if (sub == "structure")
     {
         if (!write) { val = static_cast<float>(t.structure); return true; }
@@ -96,7 +96,7 @@ bool accessToneParam(La50ToneParams& t, std::string_view sub, float& val, bool w
     if (sub == "lowEqGain")    { if (write) t.lowEqGain = static_cast<std::int8_t>(clampInt(val, -12, 12)); else val = static_cast<float>(t.lowEqGain); return true; }
     if (sub == "highEqGain")   { if (write) t.highEqGain = static_cast<std::int8_t>(clampInt(val, -12, 12)); else val = static_cast<float>(t.highEqGain); return true; }
     for (const auto& f : kToneU8Fields)
-        if (sub == f.name) { auto& r = t.*(f.mem); if (write) r = static_cast<std::uint8_t>(clampInt(val, 0, f.hi)); else val = static_cast<float>(r); return true; }
+        if (sub == f.name) { auto& r = t.*(f.mem); if (write) r = static_cast<std::uint8_t>(clampInt(val, 0, f.hi)); else val = static_cast<float>(r); if (write && sub == "partialMute") { t.partials[0].enabled = (t.partialMute & 1u) != 0; t.partials[1].enabled = (t.partialMute & 2u) != 0; } return true; }
     if (sub.rfind("lfo", 0) == 0 && sub.size() >= 6 && sub[3] >= '0' && sub[3] <= '2' && sub[4] == '.')
     {
         auto& l = t.lfos[static_cast<std::size_t>(sub[3] - '0')];
@@ -159,16 +159,31 @@ bool accessPatchParam(La50Patch& patch, std::string_view key, float& val, bool w
     if (key == "holdMode")      { if (write) patch.holdMode = static_cast<std::uint8_t>(clampInt(val, 0, 2)); else val = static_cast<float>(patch.holdMode); return true; }
     if (key == "bendRange")     { if (write) patch.bendRange = static_cast<std::uint8_t>(clampInt(val, 0, 12)); else val = static_cast<float>(patch.bendRange); return true; }
     if (key == "afterBend")     { if (write) patch.afterBend = static_cast<std::int8_t>(clampInt(val, -12, 12)); else val = static_cast<float>(patch.afterBend); return true; }
+    if (key == "chaseSwitch")   { if (write) patch.chaseSwitch = (val >= 0.5f); else val = patch.chaseSwitch ? 1.0f : 0.0f; return true; }
     if (key == "chaseMode")     { if (write) patch.chaseMode = static_cast<std::uint8_t>(clampInt(val, 0, 2)); else val = static_cast<float>(patch.chaseMode); return true; }
     if (key == "chaseLevel")    { if (write) patch.chaseLevel = static_cast<std::uint8_t>(clampInt(val, 0, 100)); else val = static_cast<float>(patch.chaseLevel); return true; }
     if (key == "chaseTime")     { if (write) patch.chaseTime = static_cast<std::uint8_t>(clampInt(val, 0, 100)); else val = static_cast<float>(patch.chaseTime); return true; }
     return false;
 }
 
+void copyAsciiName(const std::string& src, char* dst, std::size_t maxChars) noexcept
+{
+    std::size_t n = std::min(src.size(), maxChars);
+    for (std::size_t i = 0; i < n; ++i) dst[i] = src[i];
+    dst[n] = '\0';
+}
+
+std::string_view normalizeLa50Key(std::string_view key, char (&buf)[48]) noexcept
+{
+    if (key.size() >= 48 || (key.rfind("u_", 0) != 0 && key.rfind("l_", 0) != 0)) return key;
+    for (std::size_t i = 0; i < key.size(); ++i) buf[i] = (key[i] == '_') ? '.' : key[i];
+    return { buf, key.size() };
+}
+
 } // namespace
 
-bool setLa50ParamByKey(La50Patch& patch, std::string_view key, float value) noexcept { return accessPatchParam(patch, key, value, true); }
-bool getLa50ParamByKey(const La50Patch& patch, std::string_view key, float& outValue) noexcept { return accessPatchParam(const_cast<La50Patch&>(patch), key, outValue, false); }
+bool setLa50ParamByKey(La50Patch& patch, std::string_view key, float value) noexcept { char buf[48]; return accessPatchParam(patch, normalizeLa50Key(key, buf), value, true); }
+bool getLa50ParamByKey(const La50Patch& patch, std::string_view key, float& outValue) noexcept { char buf[48]; return accessPatchParam(const_cast<La50Patch&>(patch), normalizeLa50Key(key, buf), outValue, false); }
 
 std::string serializeLa50StateJson(const La50Patch& patch, const char* presetName)
 {
@@ -229,6 +244,12 @@ bool deserializeLa50StateJson(std::string_view jsonText, La50Patch& patch, std::
     if (const auto* v = root.find("reverbType"); v && v->isNumber()) setLa50ParamByKey(patch, "reverbType", static_cast<float>(v->numVal));
     if (const auto* v = root.find("reverbBalance"); v && v->isNumber()) setLa50ParamByKey(patch, "reverbBalance", static_cast<float>(v->numVal));
     if (const auto* v = root.find("totalVolume"); v && v->isNumber()) setLa50ParamByKey(patch, "totalVolume", static_cast<float>(v->numVal));
+    if (const auto* po = root.find("params"); po && po->isObject())
+        for (const auto& [k, v] : po->objVal)
+            if (v.isNumber()) setLa50ParamByKey(patch, k, static_cast<float>(v.numVal));
+    if (const std::string pn = root.getString("patchName"); !pn.empty()) copyAsciiName(pn, patch.name.data(), 18);
+    if (const std::string un = root.getString("u.toneName"); !un.empty()) copyAsciiName(un, patch.upper.name.data(), 10);
+    if (const std::string ln = root.getString("l.toneName"); !ln.empty()) copyAsciiName(ln, patch.lower.name.data(), 10);
     const std::string pname = root.getString("presetName");
     if (!pname.empty()) outPresetName = pname;
     return true;

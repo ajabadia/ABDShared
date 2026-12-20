@@ -39,7 +39,6 @@ function encodeD50Char(ch) {
 }
 
 function unpackPartial(b, off, pre, out) {
-  out[`${pre}.enabled`] = 1;
   for (const [k, idx, mx] of PARTIAL_MAP) out[`${pre}.${k}`] = Math.min(b[off + idx] || 0, mx);
   out[`${pre}.waveform`] = b[off + 6] ? 1 : 0;
   out[`${pre}.tvfEnv.end`] = b[off + 31] ? 1 : 0;
@@ -67,7 +66,11 @@ function unpackToneCommon(b, off, tp, out) {
   }
   out[`${tp}.lowEqGain`] = clampInt((b[off + 38] ?? 12) - 12, -12, 12);
   out[`${tp}.highEqGain`] = clampInt((b[off + 41] ?? 12) - 12, -12, 12);
-  out[`${tp}.partialMute`] = (b[off + 46] || 0) & 3;
+  const pm = (b[off + 46] ?? 3) & 3;
+  out[`${tp}.partialMute`] = pm;
+  out[`${tp}.p1.enabled`] = pm & 1 ? 1 : 0;
+  out[`${tp}.p2.enabled`] = pm & 2 ? 1 : 0;
+  out[`${tp}.toneName`] = decodeD50String(b, off, 10);
 }
 
 export function unpackLa50Patch448ToFlatParams(b, out = {}) {
@@ -89,6 +92,7 @@ export function unpackLa50Patch448ToFlatParams(b, out = {}) {
   out.reverbType = u8(30, 31); out.reverbBalance = u8(31, 100);
   out.totalVolume = u8(32, 100, 90); out.upperBalance = u8(33, 100, 50);
   out.chaseMode = u8(34, 2); out.chaseLevel = u8(35, 100); out.chaseTime = u8(36, 100);
+  out.patchName = decodeD50String(b, 384, 18);
   out.portaSwitch = b[pb + 41] ? 1 : 0;
   return out;
 }

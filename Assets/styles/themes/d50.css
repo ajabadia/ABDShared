@@ -1,0 +1,82 @@
+/* Roland D-50 / D-550 Linear Synthesizer -- Anthracite Chassis, PG-1000 Cyan-Blue & Turquoise Backlit LCD (Dark Theme) */
+[data-theme="d50"], [data-theme="d50-dark"], body.skin-d50, body.skin-d50-dark, body.theme-d50 {
+  --abd-bg-tint:                  #2e333b;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 95% 65% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.32) 100%);
+
+  --color-bg-base:                #2e333b;
+  --color-bg-base-rgb:            46, 51, 59;
+  --color-panel-bg:               rgba(28, 32, 38, 0.92);
+  --color-panel-surface:          rgba(37, 42, 50, 0.94);
+  --color-panel-surface-elevated: rgba(48, 54, 64, 0.97);
+  --color-bg-elev:                #252a32;
+  --color-border:                 #404957;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(19, 22, 27, 0.96);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.54);
+  --color-panel-border:           rgba(132, 166, 198, 0.24);
+  --color-panel-border-strong:    rgba(132, 166, 198, 0.46);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.08);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.44);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.60);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.48);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.66);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.84);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --color-led-active:             #e54848;
+  --color-led-glow:               rgba(229, 72, 72, 0.62);
+
+  /* Roland D-50 / PG-1000 Desaturated Steel-Cerulean Silkscreen Accent */
+  --color-accent:                 #5c8ab5;
+  --color-accent-rgb:             92, 138, 181;
+  --color-accent-hover:           #729ec7;
+  --color-accent-active:          #477299;
+  --color-accent-dim:             rgba(92, 138, 181, 0.20);
+  --color-on-accent:              #f1f5f9;
+  --abd-frame-bg:                 rgba(27, 31, 37, 0.88);
+  --abd-frame-border:             rgba(132, 166, 198, 0.44);
+  --abd-frame-head-bg:            #395066;
+  --abd-frame-head-text:          #e6eef6;
+
+  /* Matte Roland Fader Caps & Knobs */
+  --color-knob-rim:               #0b0d10;
+  --color-knob-cap-top:           #3c424d;
+  --color-knob-cap-bottom:        #15181e;
+  --color-knob-tick:              #e2e8f0;
+  --color-ctrl-led:               #e54848;
+
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  /* Crisp Silkscreen Typography */
+  --color-text-main:              #f1f5f9;
+  --color-text-main-rgb:          241, 245, 249;
+  --color-text-muted:             #9fb0c4;
+  --color-text-dim:               #6b7a8f;
+
+  /* Roland D-50 Backlit Emerald-Green LCD */
+  --color-lcd-bg:                 #0b1914;
+  --color-lcd-text:               #68e3a3;
+  --color-lcd-border:             rgba(104, 227, 163, 0.34);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #3a424e;
+  --color-scrollbar-thumb-hover:  #4c5666;
+  --color-scrollbar-thumb-active: #5c8ab5;
+  --color-scrollbar-track:        #14181e;
+
+  /* Vector / Nuke Joystick Pad */
+  --color-stick-pad-bg:           #11151b;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #232a35 0%, #0e1116 100%);
+  --color-stick-pad-border:       rgba(92, 138, 181, 0.34);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.72);
+  --color-stick-crosshair:        rgba(92, 138, 181, 0.32);
+  --color-stick-ring:             rgba(92, 138, 181, 0.24);
+  --color-stick-pole-text:        #a8b6c8;
+}

@@ -51,6 +51,7 @@ public:
     [[nodiscard]] bool isActiveStateDrumMode() const noexcept override { return state_.drumMode; }
     bool loadFactoryPreset(int index) noexcept override;
     bool loadVaFallbackPresetNoAlloc(int vaIdx) noexcept;
+    void releaseAllWaveHandles() noexcept;
     [[nodiscard]] int consumePendingProgramChange() noexcept { return pendingProgramChange_.exchange(-1, std::memory_order_acq_rel); }
     [[nodiscard]] const char* getCurrentPresetName() const noexcept override;
 
@@ -130,6 +131,7 @@ private:
     bool sustainDown_ { false };
     float expression01_ { 1.0f };
     float modWheel01_ { 0.0f };
+    float midiPitchBendSt_ { 0.0f };
     int lastNote_ { 60 };
     std::uint32_t triggerCounter_ { 0 };
     bool circuitBreakerTripped_ { false };

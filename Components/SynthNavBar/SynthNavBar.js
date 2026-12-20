@@ -15,6 +15,7 @@ import {
   buildMenusHeaderHtml,
   closeNavDropdown,
   findShortcutMatch,
+  handleDropdownKeyDown,
   isInputTarget,
   mountNavBarDom,
   openNavDropdown,
@@ -108,10 +109,12 @@ export class SynthNavBar {
       }
       const sub = e.target.closest('.nav-has-sub');
       if (sub) {
+        if (sub.getAttribute('aria-disabled') === 'true') return;
         e.stopPropagation();
         const open = !sub.classList.contains('is-sub-open');
-        this.dropdownEl.querySelectorAll('.nav-has-sub.is-sub-open').forEach((el) => el.classList.remove('is-sub-open'));
+        this.dropdownEl.querySelectorAll('.nav-has-sub.is-sub-open').forEach((el) => { el.classList.remove('is-sub-open'); el.setAttribute('aria-expanded', 'false'); });
         sub.classList.toggle('is-sub-open', open);
+        sub.setAttribute('aria-expanded', String(open));
       }
     });
     document.addEventListener('click', this._boundOnClickOutside);
@@ -120,9 +123,10 @@ export class SynthNavBar {
 
   _onKeyDown(e) {
     if (e.key === 'Escape') {
-      if (this.isMenuOpen) { e.preventDefault(); this.closeDropdown(); }
+      if (this.isMenuOpen) { e.preventDefault(); this.closeDropdown(true); }
       return;
     }
+    if (this.isMenuOpen && handleDropdownKeyDown(this, e)) return;
     if (this.options.enableGlobalShortcuts && !isInputTarget(e.target)) {
       const matched = findShortcutMatch(this.options.menus, e);
       if (matched) {
@@ -136,8 +140,8 @@ export class SynthNavBar {
     openNavDropdown(this, menuName, triggerEl);
   }
 
-  closeDropdown() {
-    closeNavDropdown(this);
+  closeDropdown(restoreFocus = false) {
+    closeNavDropdown(this, restoreFocus);
   }
 
   triggerAction(action, value = undefined, event = null, triggerEl = null) {

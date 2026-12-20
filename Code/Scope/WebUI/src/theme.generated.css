@@ -294,6 +294,174 @@
   --color-scrollbar-track:        #121214;
 }
 
+/* ── theme: d50-light ── */
+/* canonical: ABDSharedAssets/styles/themes/d50-light.css */
+/* Roland D-50 / D-550 -- Studio Titanium Silver & Cobalt PG-1000 (Light Theme) */
+[data-theme="d50-light"], body.skin-d50-light, body.theme-d50-light {
+  --abd-bg-tint:                  #d4dae2;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(0, 0, 0, 0.08) 100%);
+
+  --color-bg-base:                #d4dae2;
+  --color-bg-base-rgb:            212, 218, 226;
+  --color-panel-bg:               #e1e6ec;
+  --color-panel-surface:          #edf1f5;
+  --color-panel-surface-elevated: #f7f9fb;
+  --color-bg-elev:                #f7f9fb;
+  --color-border:                 #94a0b0;
+  --color-scrim-rgb:              15, 23, 42;
+  --navbar-bg:                    rgba(198, 206, 216, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(15, 23, 42, 0.16);
+  --color-panel-border:           rgba(15, 23, 42, 0.22);
+  --color-panel-border-strong:    rgba(15, 23, 42, 0.48);
+  --color-panel-border-dim:       rgba(15, 23, 42, 0.10);
+  --shadow-card:                  0 3px 12px rgba(15, 23, 42, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(15, 23, 42, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(15, 23, 42, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(15, 23, 42, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(15, 23, 42, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.72);
+  --color-led-active:             #dc2626;
+  --color-led-glow:               rgba(220, 38, 38, 0.48);
+
+  /* Accessible Steel-Cobalt Accent on Titanium Faceplate */
+  --color-accent:                 #2c5f8a;
+  --color-accent-rgb:             44, 95, 138;
+  --color-accent-hover:           #1e496d;
+  --color-accent-active:          #153652;
+  --color-accent-dim:             rgba(44, 95, 138, 0.14);
+  --color-on-accent:              #ffffff;
+  --abd-frame-head-bg:            #395066;
+  --abd-frame-head-text:          #f1f5f9;
+
+  /* Matte-Black Knobs Preserved on Titanium Faceplate */
+  --color-knob-rim:               #12161c;
+  --color-knob-cap-top:           #3a4250;
+  --color-knob-cap-bottom:        #191e26;
+  --color-knob-tick:              #f1f5f9;
+  --color-ctrl-led:               #dc2626;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+
+  /* Charcoal Silkscreen Typography */
+  --color-text-main:              #0f172a;
+  --color-text-main-rgb:          15, 23, 42;
+  --color-text-muted:             #334155;
+  --color-text-dim:               #64748b;
+
+  /* Roland D-50 Backlit Emerald-Green LCD */
+  --color-lcd-bg:                 #0b1914;
+  --color-lcd-text:               #68e3a3;
+  --color-lcd-border:             rgba(15, 23, 42, 0.65);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #94a0b0;
+  --color-scrollbar-thumb-hover:  #788596;
+  --color-scrollbar-thumb-active: #0277bd;
+  --color-scrollbar-track:        #cfd6df;
+
+  /* Vector / Nuke Joystick Pad */
+  --color-stick-pad-bg:           #c6ced8;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #edf1f5 0%, #bac3cf 100%);
+  --color-stick-pad-border:       rgba(15, 23, 42, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(15, 23, 42, 0.18);
+  --color-stick-crosshair:        rgba(2, 119, 189, 0.30);
+  --color-stick-ring:             rgba(2, 119, 189, 0.24);
+  --color-stick-pole-text:        #334155;
+}
+
+/* ── theme: d50 ── */
+/* canonical: ABDSharedAssets/styles/themes/d50.css */
+/* Roland D-50 / D-550 Linear Synthesizer -- Anthracite Chassis, PG-1000 Cyan-Blue & Turquoise Backlit LCD (Dark Theme) */
+[data-theme="d50"], [data-theme="d50-dark"], body.skin-d50, body.skin-d50-dark, body.theme-d50 {
+  --abd-bg-tint:                  #2e333b;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 95% 65% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.32) 100%);
+
+  --color-bg-base:                #2e333b;
+  --color-bg-base-rgb:            46, 51, 59;
+  --color-panel-bg:               rgba(28, 32, 38, 0.92);
+  --color-panel-surface:          rgba(37, 42, 50, 0.94);
+  --color-panel-surface-elevated: rgba(48, 54, 64, 0.97);
+  --color-bg-elev:                #252a32;
+  --color-border:                 #404957;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(19, 22, 27, 0.96);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.54);
+  --color-panel-border:           rgba(132, 166, 198, 0.24);
+  --color-panel-border-strong:    rgba(132, 166, 198, 0.46);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.08);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.44);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.60);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.48);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.66);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.84);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --color-led-active:             #e54848;
+  --color-led-glow:               rgba(229, 72, 72, 0.62);
+
+  /* Roland D-50 / PG-1000 Desaturated Steel-Cerulean Silkscreen Accent */
+  --color-accent:                 #5c8ab5;
+  --color-accent-rgb:             92, 138, 181;
+  --color-accent-hover:           #729ec7;
+  --color-accent-active:          #477299;
+  --color-accent-dim:             rgba(92, 138, 181, 0.20);
+  --color-on-accent:              #f1f5f9;
+  --abd-frame-bg:                 rgba(27, 31, 37, 0.88);
+  --abd-frame-border:             rgba(132, 166, 198, 0.44);
+  --abd-frame-head-bg:            #395066;
+  --abd-frame-head-text:          #e6eef6;
+
+  /* Matte Roland Fader Caps & Knobs */
+  --color-knob-rim:               #0b0d10;
+  --color-knob-cap-top:           #3c424d;
+  --color-knob-cap-bottom:        #15181e;
+  --color-knob-tick:              #e2e8f0;
+  --color-ctrl-led:               #e54848;
+
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  /* Crisp Silkscreen Typography */
+  --color-text-main:              #f1f5f9;
+  --color-text-main-rgb:          241, 245, 249;
+  --color-text-muted:             #9fb0c4;
+  --color-text-dim:               #6b7a8f;
+
+  /* Roland D-50 Backlit Emerald-Green LCD */
+  --color-lcd-bg:                 #0b1914;
+  --color-lcd-text:               #68e3a3;
+  --color-lcd-border:             rgba(104, 227, 163, 0.34);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #3a424e;
+  --color-scrollbar-thumb-hover:  #4c5666;
+  --color-scrollbar-thumb-active: #5c8ab5;
+  --color-scrollbar-track:        #14181e;
+
+  /* Vector / Nuke Joystick Pad */
+  --color-stick-pad-bg:           #11151b;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #232a35 0%, #0e1116 100%);
+  --color-stick-pad-border:       rgba(92, 138, 181, 0.34);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.72);
+  --color-stick-crosshair:        rgba(92, 138, 181, 0.32);
+  --color-stick-ring:             rgba(92, 138, 181, 0.24);
+  --color-stick-pole-text:        #a8b6c8;
+}
+
 /* ── theme: deepmind-light ── */
 /* canonical: ABDSharedAssets/styles/themes/deepmind-light.css */
 /* Behringer DeepMind 12 -- Warm Studio Silver & Deep Amber (Light Theme) */
@@ -540,6 +708,175 @@
   --color-stick-pole-text:        #94a3b8;
 }
 
+/* ── theme: emulator1-light ── */
+/* canonical: ABDSharedAssets/styles/themes/emulator1-light.css */
+/* E-mu Emulator I (1981) -- Brushed Studio Grey, Cobalt Blue & Red LED (Light Theme) */
+[data-theme="emulator1-light"], body.skin-emulator1-light, body.theme-emulator1-light {
+  --abd-bg-tint:                  #d4d9e0;
+  --abd-bg-blend:                 soft-light;
+
+  --color-bg-base:                #cbd3de;
+  --color-bg-base-rgb:            203, 211, 222;
+  --color-panel-bg:               #dce4ef;
+  --color-panel-surface:          #e7eef7;
+  --color-panel-surface-elevated: #f3f7fc;
+  --color-bg-elev:                #f3f7fc;
+  --color-border:                 #98a5b8;
+  --color-scrim-rgb:              15, 20, 28;
+  --navbar-bg:                    rgba(202, 210, 220, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(15, 20, 28, 0.16);
+  --color-panel-border:           rgba(10, 79, 148, 0.34);
+  --color-panel-border-strong:    rgba(10, 79, 148, 0.74);
+  --color-panel-border-dim:       rgba(15, 20, 28, 0.10);
+  --shadow-card:                  0 3px 12px rgba(15, 20, 28, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(15, 20, 28, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(15, 20, 28, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(15, 20, 28, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(15, 20, 28, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.72);
+  --color-led-active:             #ff3b30;
+  --color-led-glow:               rgba(255, 59, 48, 0.48);
+
+  /* E-mu Emulator I Cobalt Blue Accent */
+  --color-accent:                 #0b56a2;
+  --color-accent-rgb:             11, 86, 162;
+  --color-accent-hover:           #0d66bf;
+  --color-accent-active:          #08417c;
+  --color-accent-dim:             rgba(11, 86, 162, 0.14);
+  --color-on-accent:              #ffffff;
+
+  /* Matte-Black 3D Hardware Knobs & Charcoal Pushbuttons preserved in Light Theme */
+  --color-knob-rim:               #12161d;
+  --color-knob-rim-stroke:        rgba(15, 20, 28, 0.65);
+  --color-knob-cap-top:           #3c4452;
+  --color-knob-cap-bottom:        #181c24;
+  --color-knob-cap-stroke:        rgba(255, 255, 255, 0.26);
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #748296;
+  --color-ctrl-bg:                #222833;
+  --color-ctrl-bg-hover:          #2d3543;
+  --color-ctrl-bg-active:         #161a22;
+  --color-ctrl-text:              #f1f5f9;
+  --color-ctrl-border:            rgba(15, 20, 28, 0.55);
+  --color-ctrl-led:               #ff3b30;
+  --color-slider-slot:            #131820;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #c62828;
+  --color-danger-rgb:             198, 40, 40;
+  --color-info:                   #1f5fa3;
+  --color-info-rgb:               31, 95, 163;
+
+  --color-text-main:              #141820;
+  --color-text-main-rgb:          20, 24, 32;
+  --color-text-muted:             #3d4756;
+  --color-text-dim:               #687487;
+
+  --color-lcd-bg:                 #0a0c10;
+  --color-lcd-text:               #ff3b3b;
+  --color-lcd-border:             rgba(20, 24, 32, 0.65);
+
+  --color-scrollbar-thumb:        #98a5b8;
+  --color-scrollbar-thumb-hover:  #7e8ca0;
+  --color-scrollbar-thumb-active: #1f5fa3;
+  --color-scrollbar-track:        #cfd5de;
+
+  --color-stick-pad-bg:           #dfe4ec;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eef2f7 0%, #cfd6e0 100%);
+  --color-stick-pad-border:       rgba(31, 95, 163, 0.30);
+}
+
+/* ── theme: emulator1 ── */
+/* canonical: ABDSharedAssets/styles/themes/emulator1.css */
+/* E-mu Emulator I (1981) -- Iconic Cobalt Blue Front Panel, Slate Grey Chassis, Matte Black Controls & Red LEDs */
+[data-theme="emulator1"], [data-theme="emulator1-dark"], body.skin-emulator1, body.skin-emulator1-dark, body.theme-emulator1 {
+  --abd-bg-tint:                  #2d333e;
+  --abd-bg-blend:                 soft-light;
+
+  /* Slate Grey Outer Chassis */
+  --color-bg-base:                #323844;
+  --color-bg-base-rgb:            50, 56, 68;
+  /* Iconic E-mu Cobalt Blue Control Panel */
+  --color-panel-bg:               #0a4f94;
+  --color-panel-surface:          #0c5aa8;
+  --color-panel-surface-elevated: #1168bf;
+  --color-bg-elev:                #232832;
+  --color-border:                 rgba(255, 255, 255, 0.42);
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(31, 36, 44, 0.98);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.48);
+  /* Crisp White Silkscreen Section Borders */
+  --color-panel-border:           rgba(255, 255, 255, 0.42);
+  --color-panel-border-strong:    rgba(255, 255, 255, 0.85);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.16);
+  --shadow-card:                  0 4px 14px rgba(0, 0, 0, 0.40);
+  --shadow-card-hover:            0 6px 18px rgba(0, 0, 0, 0.55);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.42);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.58);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.76);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.16);
+  --color-led-active:             #ff3b30;
+  --color-led-glow:               rgba(255, 59, 48, 0.68);
+
+  /* E-mu Crimson Red Active Accents (contrast against Cobalt Blue faceplate) */
+  --color-accent:                 #d93832;
+  --color-accent-rgb:             217, 56, 50;
+  --color-accent-hover:           #ef4444;
+  --color-accent-active:          #b91c1c;
+  --color-accent-dim:             rgba(217, 56, 50, 0.22);
+  --color-on-accent:              #ffffff;
+
+  /* Matte-Black 3D Knobs & Charcoal Pushbuttons */
+  --color-knob-rim:               #0c0f14;
+  --color-knob-rim-stroke:        rgba(0, 0, 0, 0.85);
+  --color-knob-cap-top:           #3a414e;
+  --color-knob-cap-bottom:        #14181f;
+  --color-knob-cap-stroke:        rgba(255, 255, 255, 0.25);
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #6b7688;
+  --shadow-knob:                  0 5px 10px rgba(0, 0, 0, 0.62), 0 2px 3px rgba(0, 0, 0, 0.82), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+  --color-ctrl-bg:                #1e232c;
+  --color-ctrl-bg-hover:          #29303c;
+  --color-ctrl-bg-active:         #12161c;
+  --color-ctrl-text:              #f1f5f9;
+  --color-ctrl-border:            rgba(0, 0, 0, 0.72);
+  --color-ctrl-led:               #ff3b30;
+  --color-slider-slot:            #080b10;
+
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #e53935;
+  --color-danger-rgb:             229, 57, 53;
+  --color-info:                   #74c0fc;
+  --color-info-rgb:               116, 192, 252;
+
+  /* Crisp White Silkscreen Typography */
+  --color-text-main:              #ffffff;
+  --color-text-main-rgb:          255, 255, 255;
+  --color-text-muted:             #d6e6f7;
+  --color-text-dim:               #a5c4e8;
+
+  /* Jet-Black LED Window & Red Digits */
+  --color-lcd-bg:                 #080a0d;
+  --color-lcd-text:               #ff4242;
+  --color-lcd-border:             rgba(255, 255, 255, 0.45);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        rgba(255, 255, 255, 0.30);
+  --color-scrollbar-thumb-hover:  rgba(255, 255, 255, 0.50);
+  --color-scrollbar-thumb-active: #ffffff;
+  --color-scrollbar-track:        #1d222b;
+
+  --color-stick-pad-bg:           #101319;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #222935 0%, #0e1116 100%);
+  --color-stick-pad-border:       rgba(74, 144, 217, 0.34);
+}
+
 /* ── theme: juno-light ── */
 /* canonical: ABDSharedAssets/styles/themes/juno-light.css */
 /* Roland Juno-106 -- Brushed Steel & Crimson Stripes (Light Theme) */
@@ -645,11 +982,12 @@
 /* Roland MC-303 Groovebox -- Brushed Silver Alloy, Black Silk-Screen & Crimson LED (Light Theme) */
 /* Authentic 1996 Roland MC-303 silver faceplate with slate buttons, black LED window & red 7-seg digits */
 [data-theme="mc303-light"], body.skin-mc303-light, body.theme-mc303-light {
-  --abd-bg-tint:                  #cdd1d7;
+  --abd-bg-tint:                  #bcbec2;
   --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(0, 0, 0, 0.08) 100%);
 
-  --color-bg-base:                #cdd1d7;
-  --color-bg-base-rgb:            205, 209, 215;
+  --color-bg-base:                #bcbec2;
+  --color-bg-base-rgb:            188, 190, 194;
   --color-panel-bg:               rgba(216, 220, 226, 0.88);
   --color-panel-surface:          rgba(228, 231, 236, 0.92);
   --color-panel-surface-elevated: rgba(238, 240, 244, 0.96);
@@ -669,6 +1007,19 @@
   --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.70);
   --color-led-active:             #e02424;
   --color-led-glow:               rgba(224, 36, 36, 0.48);
+  --color-on-accent:              #ffffff;
+
+  /* Roland MC-303 Dark Rubberized Knobs & Tactile Controls (preserved on silver faceplate) */
+  --color-knob-rim:               #12151a;
+  --color-knob-cap-top:           #3a404c;
+  --color-knob-cap-bottom:        #191c22;
+  --color-knob-tick:              #f4f6f9;
+  --color-knob-body-top:          #2b3038;
+  --color-knob-body-bot:          #0e1014;
+  --color-knob-center-top:        #f7f6f0;
+  --color-knob-center-bot:        #dcdad0;
+  --color-knob-pointer:           #ffffff;
+  --color-ctrl-led:               #e02424;
 
   /* Industrial Slate-Graphite Accent (red reserved for LEDs & 7-seg display) */
   --color-accent:                 #3b424d;
@@ -718,11 +1069,12 @@
 /* Roland MC-303 Groovebox -- Brushed Graphite Steel & Crimson LED (Dark Theme) */
 /* Authentic 1996 Groovebox hardware dark mode: cold graphite steel, slate keys, black LED window & crimson-red LEDs */
 [data-theme="mc303"], [data-theme="mc303-dark"], body.skin-mc303, body.skin-mc303-dark, body.theme-mc303 {
-  --abd-bg-tint:                  #16181c;
+  --abd-bg-tint:                  #2b2d30;
   --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(0, 0, 0, 0.24) 100%);
 
-  --color-bg-base:                #16181c;
-  --color-bg-base-rgb:            22, 24, 28;
+  --color-bg-base:                #2b2d30;
+  --color-bg-base-rgb:            43, 45, 48;
   --color-panel-bg:               rgba(26, 29, 34, 0.88);
   --color-panel-surface:          rgba(35, 39, 46, 0.92);
   --color-panel-surface-elevated: rgba(46, 51, 60, 0.95);
@@ -742,6 +1094,19 @@
   --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
   --color-led-active:             #ff2e2e;
   --color-led-glow:               rgba(255, 46, 46, 0.62);
+
+  /* Roland MC-303 Dark Rubberized Knobs & Tactile Controls */
+  --color-knob-rim:               #12151a;
+  --color-knob-cap-top:           #3a404c;
+  --color-knob-cap-bottom:        #191c22;
+  --color-knob-tick:              #f4f6f9;
+  --color-knob-body-top:          #2b3038;
+  --color-knob-body-bot:          #0e1014;
+  --color-knob-center-top:        #f7f6f0;
+  --color-knob-center-bot:        #dcdad0;
+  --color-knob-pointer:           #ffffff;
+  --color-on-accent:              #14161a;
+  --color-ctrl-led:               #ff2e2e;
 
   /* Roland MC-303 Brushed Silver-Slate Accent (red reserved for LEDs & display) */
   --color-accent:                 #9aa4b4;
@@ -1102,6 +1467,166 @@
   --color-stick-pole-text:        #44403c;
 }
 
+/* ── theme: pro800-light ── */
+/* canonical: ABDSharedAssets/styles/themes/pro800-light.css */
+/* Behringer Pro-800 / Prophet-600 -- Brushed Studio Silver-Graphite & Amber-Bronze (Light Theme) */
+[data-theme="pro800-light"], body.skin-pro800-light, body.theme-pro800-light {
+  --abd-bg-tint:                  #d2d6dc;
+  --abd-bg-blend:                 soft-light;
+
+  --color-bg-base:                #d2d6dc;
+  --color-bg-base-rgb:            210, 214, 220;
+  --color-panel-bg:               #dfe3e8;
+  --color-panel-surface:          #eceff3;
+  --color-panel-surface-elevated: #f6f8fa;
+  --color-bg-elev:                #f6f8fa;
+  --color-border:                 #9aa2af;
+  --color-scrim-rgb:              16, 18, 22;
+  --navbar-bg:                    rgba(196, 201, 209, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(16, 18, 22, 0.16);
+  --color-panel-border:           rgba(20, 22, 26, 0.24);
+  --color-panel-border-strong:    rgba(20, 22, 26, 0.50);
+  --color-panel-border-dim:       rgba(20, 22, 26, 0.10);
+  --shadow-card:                  0 3px 12px rgba(16, 18, 22, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(16, 18, 22, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(16, 18, 22, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(16, 18, 22, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(16, 18, 22, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.72);
+  --color-led-active:             #e02424;
+  --color-led-glow:               rgba(224, 36, 36, 0.48);
+
+  /* Accessible Amber-Bronze Accent on Silver Faceplate */
+  --color-accent:                 #b45309;
+  --color-accent-rgb:             180, 83, 9;
+  --color-accent-hover:           #92400e;
+  --color-accent-active:          #78350f;
+  --color-accent-dim:             rgba(180, 83, 9, 0.14);
+  --color-on-accent:              #ffffff;
+
+  /* Matte-Black Fluted Knobs Preserved on Silver Faceplate */
+  --color-knob-rim:               #12151a;
+  --color-knob-cap-top:           #3a404c;
+  --color-knob-cap-bottom:        #191c22;
+  --color-knob-tick:              #f4f6f9;
+  --color-ctrl-led:               #e02424;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0284c7;
+  --color-info-rgb:               2, 132, 199;
+
+  /* Charcoal Silkscreen Typography */
+  --color-text-main:              #14161a;
+  --color-text-main-rgb:          20, 22, 26;
+  --color-text-muted:             #3d434d;
+  --color-text-dim:               #68707d;
+
+  /* Jet-Black 7-Segment LED Display */
+  --color-lcd-bg:                 #0a0a0c;
+  --color-lcd-text:               #ff3b30;
+  --color-lcd-border:             rgba(20, 22, 26, 0.65);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #9ea5b0;
+  --color-scrollbar-thumb-hover:  #828a96;
+  --color-scrollbar-thumb-active: #b45309;
+  --color-scrollbar-track:        #cfd3d9;
+
+  /* Vector / Stick Pad */
+  --color-stick-pad-bg:           #c6cbd2;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eceff3 0%, #bcc2ca 100%);
+  --color-stick-pad-border:       rgba(20, 22, 26, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(16, 18, 22, 0.18);
+  --color-stick-crosshair:        rgba(180, 83, 9, 0.30);
+  --color-stick-ring:             rgba(180, 83, 9, 0.24);
+  --color-stick-pole-text:        #3d434d;
+}
+
+/* ── theme: pro800 ── */
+/* canonical: ABDSharedAssets/styles/themes/pro800.css */
+/* Behringer Pro-800 / Prophet-600 -- Matte Black Steel, Sequential Amber-Gold & Crimson LED (Dark Theme) */
+[data-theme="pro800"], [data-theme="pro800-dark"], body.skin-pro800, body.skin-pro800-dark, body.theme-pro800 {
+  --abd-bg-tint:                  #111317;
+  --abd-bg-blend:                 soft-light;
+
+  --color-bg-base:                #111317;
+  --color-bg-base-rgb:            17, 19, 23;
+  --color-panel-bg:               rgba(22, 25, 31, 0.94);
+  --color-panel-surface:          rgba(30, 34, 42, 0.95);
+  --color-panel-surface-elevated: rgba(40, 45, 55, 0.97);
+  --color-bg-elev:                #1e222a;
+  --color-border:                 #3a404b;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(16, 18, 23, 0.96);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.54);
+  --color-panel-border:           rgba(226, 232, 240, 0.24);
+  --color-panel-border-strong:    rgba(240, 244, 248, 0.52);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.09);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.44);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.60);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.48);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.66);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.84);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --color-led-active:             #ff332b;
+  --color-led-glow:               rgba(255, 51, 43, 0.65);
+
+  /* Sequential / Pro-800 Amber-Gold Accent */
+  --color-accent:                 #e59a38;
+  --color-accent-rgb:             229, 154, 56;
+  --color-accent-hover:           #f4b054;
+  --color-accent-active:          #c87f22;
+  --color-accent-dim:             rgba(229, 154, 56, 0.18);
+  --color-on-accent:              #111317;
+
+  /* Matte-Black Fluted Prophet Knobs */
+  --color-knob-rim:               #0c0e12;
+  --color-knob-cap-top:           #343944;
+  --color-knob-cap-bottom:        #14171d;
+  --color-knob-tick:              #ffffff;
+  --color-ctrl-led:               #ff332b;
+
+  --color-success:                #22c55e;
+  --color-success-rgb:            34, 197, 94;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  /* Crisp Silkscreen Typography */
+  --color-text-main:              #f2f4f7;
+  --color-text-main-rgb:          242, 244, 247;
+  --color-text-muted:             #a6aebc;
+  --color-text-dim:               #707887;
+
+  /* Jet-Black 7-Segment LED Display */
+  --color-lcd-bg:                 #090809;
+  --color-lcd-text:               #ff3b30;
+  --color-lcd-border:             rgba(255, 59, 48, 0.36);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #343944;
+  --color-scrollbar-thumb-hover:  #49505e;
+  --color-scrollbar-thumb-active: #e59a38;
+  --color-scrollbar-track:        #101216;
+
+  /* Vector / Stick Pad */
+  --color-stick-pad-bg:           #101216;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #232832 0%, #0e1014 100%);
+  --color-stick-pad-border:       rgba(229, 154, 56, 0.28);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.72);
+  --color-stick-crosshair:        rgba(229, 154, 56, 0.30);
+  --color-stick-ring:             rgba(229, 154, 56, 0.24);
+  --color-stick-pole-text:        #a6aebc;
+}
+
 /* ── theme: virus-snow-dark ── */
 /* canonical: ABDSharedAssets/styles/themes/virus-snow-dark.css */
 /* Access Virus TI Desktop -- Gunmetal Faceplate, Jet-Black Modules & Crimson Red (Dark Theme) */
@@ -1131,6 +1656,20 @@
   --color-on-accent:              #ffffff;
   --color-mod-ring:               #ff4248;
   --color-border-subtle:          rgba(218, 226, 236, 0.12);
+
+  /* Virus TI Desktop 3D Slate Knobs & Tactile Buttons */
+  --color-knob-rim:               #232830;
+  --color-knob-rim-stroke:        #14171c;
+  --color-knob-cap-top:           #565e6a;
+  --color-knob-cap-bottom:        #383e47;
+  --color-knob-cap-stroke:        #666f7b;
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #7c8591;
+  --color-ctrl-bg:                #20252c;
+  --color-ctrl-bg-hover:          #2a303a;
+  --color-ctrl-bg-active:         #2c323b;
+  --color-ctrl-text:              #c8d0da;
+  --color-ctrl-border:            rgba(218, 226, 236, 0.18);
 
   --color-success:                #22c55e;
   --color-success-rgb:            34, 197, 94;
@@ -1178,38 +1717,20 @@
   --kbd-wheel-value-color:        #f4f6f9;
 }
 
-/* Virus TI Desktop hardware surface details (darker slate SVG knob cap, white pointer, crimson tabs, LCD, mahogany cheeks) */
+/* Virus TI Desktop hardware surface details (crimson tabs, LCD, mahogany cheeks) */
 html[data-theme="virus-snow-dark"] .abd-standalone-stage {
   box-shadow: inset 6px 0 0 #5b1815, inset -6px 0 0 #5b1815;
 }
-html[data-theme="virus-snow-dark"] .abd-ms2000-knob__rim {
-  fill: #232830;
-  stroke: #14171c;
-}
-html[data-theme="virus-snow-dark"] .abd-ms2000-knob__cap,
-html[data-theme="virus-snow-dark"] .abd-knob__track {
-  fill: #4a515b;
-  stroke: #666f7b;
-}
-html[data-theme="virus-snow-dark"] .abd-ms2000-knob__tick { fill: #ffffff; }
-html[data-theme="virus-snow-dark"] .abd-ms2000-knob__dot { fill: #7c8591; }
-html[data-theme="virus-snow-dark"] .abd-knob__pointer {
-  stroke: #ffffff;
-  stroke-width: 4.5;
-}
 html[data-theme="virus-snow-dark"] .abd-kit-card-title { color: #f4f6f9; }
 html[data-theme="virus-snow-dark"] .abd-kit-inst-btn,
-html[data-theme="virus-snow-dark"] .abd-kit-subtab,
-html[data-theme="virus-snow-dark"] .abd-segmented__segment {
+html[data-theme="virus-snow-dark"] .abd-kit-subtab {
   background: #20252c;
   color: #c8d0da;
   border-color: rgba(218, 226, 236, 0.18);
 }
 html[data-theme="virus-snow-dark"] .abd-kit-inst-btn[aria-selected="true"],
 html[data-theme="virus-snow-dark"] .abd-kit-inst-btn.is-active,
-html[data-theme="virus-snow-dark"] .abd-kit-subtab[aria-selected="true"],
-html[data-theme="virus-snow-dark"] .abd-segmented__segment[aria-checked="true"],
-html[data-theme="virus-snow-dark"] .abd-segmented__segment.is-active {
+html[data-theme="virus-snow-dark"] .abd-kit-subtab[aria-selected="true"] {
   color: #ffffff;
   background: #2c323b;
   border-color: #e62429;
@@ -1249,6 +1770,20 @@ html[data-theme="virus-snow-dark"] .abd-lcd-panel__screen .abd-lcd {
   --color-on-accent:              #ffffff;
   --color-mod-ring:               #525b66;
   --color-border-subtle:          rgba(28, 36, 46, 0.09);
+
+  /* Virus TI Polar 3D Slate Knobs & Tactile Buttons */
+  --color-knob-rim:               #2b313a;
+  --color-knob-rim-stroke:        #9ca5b2;
+  --color-knob-cap-top:           #565e6a;
+  --color-knob-cap-bottom:        #383e47;
+  --color-knob-cap-stroke:        #666f7b;
+  --color-knob-tick:              #ffffff;
+  --color-knob-dot:               #7c8591;
+  --color-ctrl-bg:                #f4f6f9;
+  --color-ctrl-bg-hover:          #e8ecf2;
+  --color-ctrl-bg-active:         #dce2ea;
+  --color-ctrl-text:              #475361;
+  --color-ctrl-border:            rgba(28, 36, 46, 0.16);
 
   --color-success:                #059669;
   --color-success-rgb:            5, 150, 105;
@@ -1296,40 +1831,17 @@ html[data-theme="virus-snow-dark"] .abd-lcd-panel__screen .abd-lcd {
   --kbd-wheel-value-color:        #1c2229;
 }
 
-/* Virus TI Polar hardware surface details (identical darker grey SVG knob cap + white pointer, charcoal tabs, white LCD, silver cheeks) */
+/* Virus TI Polar hardware surface details (silver cheeks, charcoal tabs, LCD) */
 html[data-theme="virus-snow"] .abd-standalone-stage,
 html[data-theme="virus-snow-light"] .abd-standalone-stage {
   box-shadow: inset 6px 0 0 #cfd5dd, inset -6px 0 0 #cfd5dd;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__rim,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__rim {
-  fill: #2b313a;
-  stroke: #9ca5b2;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__cap,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__cap,
-html[data-theme="virus-snow"] .abd-knob__track,
-html[data-theme="virus-snow-light"] .abd-knob__track {
-  fill: #4a515b;
-  stroke: #666f7b;
-}
-html[data-theme="virus-snow"] .abd-ms2000-knob__tick,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__tick { fill: #ffffff; }
-html[data-theme="virus-snow"] .abd-ms2000-knob__dot,
-html[data-theme="virus-snow-light"] .abd-ms2000-knob__dot { fill: #7c8591; }
-html[data-theme="virus-snow"] .abd-knob__pointer,
-html[data-theme="virus-snow-light"] .abd-knob__pointer {
-  stroke: #ffffff;
-  stroke-width: 4.5;
 }
 html[data-theme="virus-snow"] .abd-kit-card-title,
 html[data-theme="virus-snow-light"] .abd-kit-card-title { color: #1c2229; }
 html[data-theme="virus-snow"] .abd-kit-inst-btn,
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn,
 html[data-theme="virus-snow"] .abd-kit-subtab,
-html[data-theme="virus-snow-light"] .abd-kit-subtab,
-html[data-theme="virus-snow"] .abd-segmented__segment,
-html[data-theme="virus-snow-light"] .abd-segmented__segment {
+html[data-theme="virus-snow-light"] .abd-kit-subtab {
   background: #f4f6f9;
   color: #475361;
   border-color: rgba(28, 36, 46, 0.16);
@@ -1339,11 +1851,7 @@ html[data-theme="virus-snow"] .abd-kit-inst-btn.is-active,
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn[aria-selected="true"],
 html[data-theme="virus-snow-light"] .abd-kit-inst-btn.is-active,
 html[data-theme="virus-snow"] .abd-kit-subtab[aria-selected="true"],
-html[data-theme="virus-snow-light"] .abd-kit-subtab[aria-selected="true"],
-html[data-theme="virus-snow"] .abd-segmented__segment[aria-checked="true"],
-html[data-theme="virus-snow"] .abd-segmented__segment.is-active,
-html[data-theme="virus-snow-light"] .abd-segmented__segment[aria-checked="true"],
-html[data-theme="virus-snow-light"] .abd-segmented__segment.is-active {
+html[data-theme="virus-snow-light"] .abd-kit-subtab[aria-selected="true"] {
   color: #ffffff;
   background: #3d444e;
   border-color: #262b33;

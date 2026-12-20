@@ -135,8 +135,9 @@ export function renderMenuItemHtml(item, activeValues, locale) {
 
   if (item.submenu && Array.isArray(item.submenu)) {
     const subHtml = item.submenu.map((sub) => renderMenuItemHtml(sub, activeValues, locale)).join('');
+    const subDisabledAttr = item.disabled ? ' aria-disabled="true" tabindex="-1"' : ' aria-expanded="false" tabindex="0"';
     return `
-      <div class="nav-item nav-has-sub" role="menuitem" aria-haspopup="true">
+      <div class="nav-item nav-has-sub" role="menuitem" aria-haspopup="true"${subDisabledAttr}>
         <span class="nav-item-content">${checkMark}${iconHtml}${escapeHtml(resolvedLabel)}</span>
         <span class="nav-arrow" aria-hidden="true">${ARROW_SVG}</span>
         <div class="nav-submenu" role="menu">${subHtml}</div>
@@ -146,9 +147,12 @@ export function renderMenuItemHtml(item, activeValues, locale) {
 
   const kbd = item.shortcut ? `<kbd class="nav-kbd">${escapeHtml(item.shortcut)}</kbd>` : '';
   const valAttr = item.value !== undefined ? ` data-value="${escapeHtml(String(item.value))}"` : '';
-  const disabledAttr = item.disabled ? ' disabled' : '';
+  const disabledAttr = item.disabled ? ' disabled aria-disabled="true"' : '';
+  const isCheckable = item.value !== undefined || item.checked !== undefined;
+  const roleAttr = isCheckable ? 'menuitemcheckbox' : 'menuitem';
+  const checkedAttr = isCheckable ? ` aria-checked="${checked ? 'true' : 'false'}"` : '';
   return `
-    <button type="button" class="nav-item" role="menuitem" data-action="${escapeHtml(item.action || '')}"${valAttr}${disabledAttr}>
+    <button type="button" class="nav-item" role="${roleAttr}"${checkedAttr} data-action="${escapeHtml(item.action || '')}"${valAttr}${disabledAttr}>
       <span class="nav-item-content">${checkMark}${iconHtml}${escapeHtml(resolvedLabel)}</span>
       ${kbd}
     </button>

@@ -157,4 +157,12 @@ ABD_WASM_EXPORT int abd_wasm_set_state_json(void* handle, const char* json)
     return inst->engine->deserializeStateJson(json) ? 1 : 0;
 }
 
+ABD_WASM_EXPORT int abd_wasm_mount_bank(void* handle, const std::uint8_t* data, std::uint32_t size)
+{
+    auto* inst = asInstance(handle);
+    if (!inst || !inst->engine || !data || size == 0u)
+        return 0;
+    return inst->engine->mountBankMemory(data, static_cast<std::size_t>(size)) ? 1 : 0;
+}
+
 } // extern "C"

@@ -2821,9 +2821,10 @@ describe('fixed layout (config.fixedOctaves)', () => {
 
   it('sin fixedOctaves el ancho decide octavas y nota inicial', () => {
     const { container, kbd } = mountWithWidth(950, { numOctaves: 4, startNote: 36 });
-    // 950px / 36 teclas blancas = 26,4px por tecla → candidato de 5 octavas (61 teclas).
-    expect(container.querySelectorAll('.kbd-white-key')).toHaveLength(36);
-    expect(Number(container.querySelector('.kbd-white-key').dataset.note)).toBe(24);
+    // 950px / 29 teclas blancas = 32,8px por tecla → 4 octavas desde C2 (49 teclas),
+    // el candidato más cercano a targetKeyWidth 34px (5 octavas da 26,4px, peor).
+    expect(container.querySelectorAll('.kbd-white-key')).toHaveLength(29);
+    expect(Number(container.querySelector('.kbd-white-key').dataset.note)).toBe(36);
     kbd.destroy();
   });
 

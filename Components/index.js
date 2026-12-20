@@ -119,6 +119,11 @@ export {
   renderMenuItemHtml,
   attachNavRightOverflow,
   SysExIcon,
+  NAV_UNDO_SVG,
+  NAV_REDO_SVG,
+  buildStandardViewMenu,
+  buildStandardHelpMenu,
+  buildStandardHardwareSubmenu,
 } from './synthNavBar.js';
 export { HistoryManager, createHistoryManager } from '../Utils/HistoryManager.js';
 
@@ -180,6 +185,7 @@ export { GlobalLfoModal, GLOBAL_LFO_WAVES, LFO_SYNC_DIVISIONS, GLOBAL_LFO1_TARGE
 export { PianoRollModal } from './PianoRoll/pianoRollModal.js';
 export { MpcPadModal } from './Pads/MpcPadModal.js';
 export { GrooveArpeggiatorModal } from './Arpeggiator/GrooveArpeggiatorModal.js';
+export { createStandaloneArpRunner } from './Arpeggiator/StandaloneArpRunner.js';
 export { ARP_MOTIFS, ARP_RATES, ARP_SYNC_RATES_16, ARP_CLOCK_DIVIDERS, ARP_VEL_GATE_MODES, ARP_PATTERNS, ARP_VIRUS_PATTERNS, ARP_LATCH_MODES, DEFAULT_ARP_STATE, createDefaultArpSteps } from './Arpeggiator/grooveArpeggiatorContract.js';
 export * from './ControlSequencer/index.js';
 export * from './ChordMemory/index.js';

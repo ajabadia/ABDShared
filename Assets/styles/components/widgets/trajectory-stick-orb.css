@@ -5,6 +5,7 @@
 
 .is-nuke-orb .stick-outer-ring {
   position: relative;
+  margin-inline: 28px;
 }
 
 .is-nuke-orb .stick-orb-bezel-svg {
@@ -84,5 +85,5 @@
 
 .is-nuke-orb .pole-n { top: 0; }
 .is-nuke-orb .pole-s { bottom: 0; }
-.is-nuke-orb .pole-w { left: 0; }
-.is-nuke-orb .pole-e { right: 0; }
+.is-nuke-orb .pole-w { left: 0; transform: translate(-100%, -50%); padding-inline-end: 4px; }
+.is-nuke-orb .pole-e { right: 0; transform: translate(100%, -50%); padding-inline-start: 4px; }

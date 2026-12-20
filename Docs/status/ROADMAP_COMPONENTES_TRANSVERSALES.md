@@ -23,6 +23,7 @@
    - [AboutDialog (Diálogo Universal "About..." con AutoUpdater)](#componente-3-aboutdialog-diálogo-universal-about-con-autoupdater)
    - [LcdDisplay (Pantalla Virtual de Hardware)](#componente-4-lcddisplay-pantalla-virtual-de-hardware)
    - [ModMatrixGrid (Matriz de Modulación Visual)](#componente-5-modmatrixgrid-matriz-de-modulación-visual)
+   - [MidiMonitor (Monitor MIDI en Tiempo Real — Planificado)](#componente-6-midimonitor-monitor-midi-en-tiempo-real--planificado)
 5. [Matriz de Adopción por Sintetizador](#5-matriz-de-adopción-por-sintetizador)
 6. [Siguientes Pasos de Implementación](#6-siguientes-pasos-de-implementación)
 
@@ -162,6 +163,16 @@ Es fundamental no confundir dos herramientas con objetivos y momentos de uso rad
 * **Responsabilidad:**
   - Cuadrícula modular para sintetizadores con matriz de ruteo libre (ABDEep 8 slots, MS2000 Advanced 8 slots, CZ-101 Modern 8 slots, ABDNeural).
   - Selector desplegable de fuentes y destinos con control de profundidad bipolar (-100% a +100%) y visualización de modulación en vivo.
+
+### Componente 6: `MidiMonitor` (Monitor MIDI en Tiempo Real — Planificado)
+* **Ubicación objetivo:** `ABDShared/Components/MidiMonitor/` (y ring-buffer lock-free SPSC en `ABDShared/Code/SynthCore/` para captura desde el hilo de audio sin bloqueos ni asignaciones)
+* **Estado:** 📋 Planificado en `ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md` (Fase 0).
+* **Antecedente evaluado (`ABDModular`):** `ABDModular` ya dispone del módulo `midi_monitor` (`Source/DSP/Modules/Wave2Modules.h:99`, `IoUtilityModules.cpp:417`, `moduleCatalog.gen.ts:4162`), orientado a telemetría Eurorack mínima (`IN→THRU`, `last_note`, LED `activity`). El componente transversal en `ABDShared` generaliza el caso de uso a toda la suite.
+* **Responsabilidad y alcance:**
+  - Ventana flotante arrastrable (patrón `WebFrame v2` / `LiveSysExInspector` / `DiagnosticProbe`, accesible desde `SynthNavBar` y atajo configurable) con registro en tiempo real de mensajes MIDI `IN` y `OUT` (host DAW, teclado virtual `@abdsynths/midi-keyb`, WebMIDI y hardware `libremidi`).
+  - Decodificación completa: `Note On/Off`, `Poly/Channel Aftertouch`, `CC` (7-bit y pares `NRPN`/`RPN` 14-bit), `Program Change`, `Pitch Bend`, `MIDI Clock/Transport` y cabeceras/tramas `SysEx`.
+  - **Resolución semántica aséptica:** al pasar un contrato de `ABDShared/Contracts/<id>_parameter_spec.json`, traduce automáticamente números de CC, NRPN y offsets SysEx al nombre de parámetro y valor de dominio del sintetizador sin acoplar lógica por modelo.
+  - Filtros por dirección (`IN`/`OUT`), canal (`1..16`), tipo de mensaje, botón de pausa/limpieza, contador de tasa de eventos y exportación de captura (`.txt`/`.json`). Complementa a `LiveSysExInspector` (que muestra el snapshot hexadecimal del *Edit Buffer*, mientras `MidiMonitor` muestra el flujo cronológico de eventos MIDI).
 
 ---
 

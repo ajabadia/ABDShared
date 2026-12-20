@@ -9,6 +9,7 @@ export {
   mountEnginePanel, EnginePanelHost, DEFAULT_ENGINE_METADATA,
   registerEngineMetadata, getEngineMetadata, renderEngineCoverHtml,
   registerEngineDefinition, getEngineFactoryPresets, isRegisteredAlgorithmicEngine,
+  resolveEngineThemeId,
 } from './enginePanelRegistry.js';
 
 export { GenericEnginePanel, createGenericEnginePanel } from './genericEnginePanel.js';
@@ -25,7 +26,10 @@ export { Mcs48EnginePanel, createMcs48EnginePanel } from './Mcs48/Mcs48EnginePan
 export { MCS48_PARAMETERS_SPEC, MCS48_PARAM_LOOKUP, MCS48_VOICE_PARAMS, MCS48_TELEMETRY_KEYS } from './Mcs48/mcs48ParamSpecs.js';
 
 export { La50EnginePanel, createLa50EnginePanel } from './LinearArithmetic/La50EnginePanel.js';
-export { registerImportedD50Bank } from './LinearArithmetic/la50SysexBankStore.js';
+export { LA50_PARAM_SPECS, LA50_I18N, LA50_TONES, LA50_KEY_MODES, LA50_PROFILES, LA50_FACTORY_NAMES } from './LinearArithmetic/la50ParamSpecs.js';
+export { D50_NAME_CHARS, parseD50SyxBuffer, encodeD50HexToDt1Syx, unpackLa50SyxHexToFlatParams } from './LinearArithmetic/la50SysexCodec.js';
+export { mountLa50HeaderControls } from './LinearArithmetic/la50HeaderControls.js';
+export { registerImportedD50Bank, triggerD50SyxDownload } from './LinearArithmetic/la50SysexBankStore.js';
 
 export { Tb303EnginePanel, createTb303EnginePanel } from './Tb303/Tb303EnginePanel.js';
 export {

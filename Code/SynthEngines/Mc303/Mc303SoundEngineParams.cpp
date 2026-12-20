@@ -50,7 +50,7 @@ const std::array<EngineControlInputDescriptor, 11> kControlDescriptors {{
     if (field == "reverb" || field == "padReverb")      { if (write) pad.reverbSend = std::clamp(val, 0.0f, 1.0f); else val = pad.reverbSend; return true; }
     if (field == "chorus" || field == "padChorus")      { if (write) pad.chorusSend = std::clamp(val, 0.0f, 1.0f); else val = pad.chorusSend; return true; }
     if (field == "muteGroup" || field == "padMuteGroup"){ if (write) pad.muteGroup = static_cast<std::uint8_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 4)); else val = static_cast<float>(pad.muteGroup); return true; }
-    if (field == "wave" || field == "padWave")          { if (write) pad.waveIndex = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 297)); else val = static_cast<float>(pad.waveIndex); return true; }
+    if (field == "wave" || field == "padWave")          { if (write) pad.waveIndex = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 127)); else val = static_cast<float>(pad.waveIndex); return true; }
     if (field == "trigger" || field == "padTrigger")    { if (write) pad.triggerMode = static_cast<std::uint8_t>(val >= 0.5f ? 1 : 0); else val = static_cast<float>(pad.triggerMode); return true; }
     if (field == "cutoff" || field == "padCutoff")      { if (write) pad.cutoffHz = std::clamp(val, 20.0f, 20000.0f); else val = pad.cutoffHz; return true; }
     if (field == "resonance" || field == "padResonance"){ if (write) pad.resonance = std::clamp(val, 0.0f, 0.98f); else val = pad.resonance; return true; }
@@ -177,7 +177,7 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
 {
     if (ev.isNoteOn())  { noteOn(ev.getNoteNumber(), ev.getFloatVelocity(), 0.0f); return; }
     if (ev.isNoteOff()) { noteOff(ev.getNoteNumber()); return; }
-    if (ev.isPitchWheel()) { transport_.pitchBendSemitones = ((static_cast<float>(ev.getPitchWheelValue()) - 8192.0f) / 8192.0f) * static_cast<float>(state_.voiceBendRange); return; }
+    if (ev.isPitchWheel()) { midiPitchBendSt_ = ((static_cast<float>(ev.getPitchWheelValue()) - 8192.0f) / 8192.0f) * static_cast<float>(state_.voiceBendRange); return; }
     if (ev.size >= 2 && (ev.data[0] & 0xF0u) == 0xC0u)
     {
         nrpn_.reset();
@@ -212,7 +212,7 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
     else if (cc == 93) state_.fxChorusSend = v01;
     else if (cc == 94) state_.fxDelaySend = v01;
     else if (cc == 120 || cc == 123) { nrpn_.reset(); allNotesOff(); }
-    else if (cc == 121) { nrpn_.reset(); modWheel01_ = 0.0f; expression01_ = 1.0f; setSustainPedal(false); }
+    else if (cc == 121) { nrpn_.reset(); modWheel01_ = 0.0f; midiPitchBendSt_ = 0.0f; expression01_ = 1.0f; setSustainPedal(false); }
 }
 
 bool Mc303SoundEngine::processSysEx(const std::uint8_t* data, std::size_t size) noexcept

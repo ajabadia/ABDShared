@@ -2,7 +2,7 @@
  * ABDShared — Components/UnitKit/unitBlockDrawer.js
  * Cajon lateral reutilizable (UnitKit v2) que monta simultaneamente controles
  * principales (basic), ajuste fino (expanded) y compartidos en sincronia con DSP.
- * Strictly < 150 lines. 0 #hex/rgb literals.
+ * Strictly < 200 lines. 0 #hex/rgb literals.
  */
 
 import { createDrawer } from '../Drawer/Drawer.js';
@@ -27,17 +27,9 @@ function resolveLabel(key, loc, labels, t) {
 }
 
 export function createBlockDrawer({
-  id = 'abd-block-drawer',
-  unitId = 'standalone_synth',
-  side = 'right',
-  bridge = null,
-  getLocale = () => 'en',
-  getState = null,
-  t = null,
-  labels = null,
-  surfaceClass = '',
-  onParamChange = null,
-  onClose = null,
+  id = 'abd-block-drawer', unitId = 'standalone_synth', side = 'right',
+  bridge = null, getLocale = () => 'en', getState = null, t = null,
+  labels = null, surfaceClass = '', onParamChange = null, onClose = null,
 } = {}) {
   const scope = new UnitBindingScope();
   let drawer = null;
@@ -74,10 +66,7 @@ export function createBlockDrawer({
     });
     if (surfaceClass) {
       const cls = String(surfaceClass).split(/\s+/).filter(Boolean);
-      if (cls.length) {
-        drawer.panel?.classList.add(...cls);
-        drawer.body?.classList.add(...cls);
-      }
+      if (cls.length) { drawer.panel?.classList.add(...cls); drawer.body?.classList.add(...cls); }
     }
     return drawer;
   };
@@ -94,15 +83,25 @@ export function createBlockDrawer({
     grid.className = 'abd-kit-controls';
     sec.append(h, grid);
     parent.appendChild(sec);
-    for (const spec of specs) {
+    const zone = kind === 'primary' ? 'basic' : 'expanded';
+    const faderMode = ctx.controlMap?.continuous === 'fader';
+    const isBtn = (s) => !['fader', 'knob', 'slider'].includes(ctx.resolveControlKind(s, zone));
+    const sliders = faderMode ? specs.filter((s) => !isBtn(s)) : specs;
+    const buttons = faderMode ? specs.filter(isBtn) : [];
+    const mountOne = (spec) => {
       const res = mountKitSpecCell(grid, scope, bridge, spec, {
-        locale: loc,
-        context: ctx,
-        zone: kind === 'primary' ? 'basic' : 'expanded',
+        locale: loc, context: ctx, zone,
         onParamInput: (k, v, s) => { evalConditions(); onParamChange?.(k, v, s); },
       });
       if (spec.when && res?.cell) cells.push({ spec, cell: res.cell, key: resolveSpecKey(spec) });
+    };
+    sliders.forEach(mountOne);
+    if (sliders.length && buttons.length) {
+      const br = document.createElement('span');
+      br.className = 'abd-kit-row-break'; br.setAttribute('aria-hidden', 'true');
+      grid.appendChild(br);
     }
+    buttons.forEach(mountOne);
   };
 
   function openBlock(blockSpec = {}, blockApiOrOpts = null, activeInstArg = null) {
@@ -127,8 +126,7 @@ export function createBlockDrawer({
     const hasShared = Boolean(activeInstance && (blockSpec.sharedBasic?.length || blockSpec.sharedExpanded?.length));
     const primarySpecs = hasShared ? [...(activeInstance.basic || [])] : [...(activeInstance?.basic || blockSpec.basic || blockSpec.params || [])];
     const expandedSpecs = hasShared ? [...(activeInstance.expanded || [])] : [...(activeInstance?.expanded || blockSpec.expanded || [])];
-    const sharedSpecs = hasShared ? [...(blockSpec.sharedBasic || []), ...(blockSpec.sharedExpanded || [])] : [...(blockSpec.sharedBasic || []), ...(blockSpec.sharedExpanded || [])];
-    const dedupShared = hasShared ? sharedSpecs : [];
+    const dedupShared = hasShared ? [...(blockSpec.sharedBasic || []), ...(blockSpec.sharedExpanded || [])] : [];
 
     if (!primarySpecs.length && !expandedSpecs.length && !dedupShared.length) {
       const empty = document.createElement('p');
@@ -179,14 +177,8 @@ export function createBlockDrawer({
   }
 
   return {
-    openBlock,
-    sync,
-    refresh: sync,
-    setLocale,
-    close: () => drawer?.close?.(),
-    isOpen: () => Boolean(drawer?.isOpen?.()),
-    getCurrentBlock: () => activeBlock,
-    getDrawer: () => drawer,
-    destroy,
+    openBlock, sync, refresh: sync, setLocale, destroy,
+    close: () => drawer?.close?.(), isOpen: () => Boolean(drawer?.isOpen?.()),
+    getCurrentBlock: () => activeBlock, getDrawer: () => drawer,
   };
 }

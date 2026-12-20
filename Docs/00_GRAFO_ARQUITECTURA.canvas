@@ -2,10 +2,10 @@
 	"nodes":[
 		{"id":"grp-arch","type":"group","x":-340,"y":-440,"width":600,"height":540,"color":"2","label":"Arquitectura y Estándares"},
 		{"id":"grp-adr","type":"group","x":-960,"y":-440,"width":520,"height":540,"color":"1","label":"ADRs / Decisiones"},
-		{"id":"grp-int","type":"group","x":360,"y":-40,"width":560,"height":420,"color":"5","label":"Integración y Puente"},
+		{"id":"grp-int","type":"group","x":360,"y":-40,"width":560,"height":570,"color":"5","label":"Integración y Puente"},
 		{"id":"grp-ui","type":"group","x":-340,"y":180,"width":600,"height":360,"color":"6","label":"UI / UX / UnitKit v2"},
 		{"id":"grp-stat","type":"group","x":1000,"y":-200,"width":440,"height":460,"color":"5","label":"Estado y Checklists"},
-		{"id":"grp-dsp","type":"group","x":360,"y":-440,"width":560,"height":340,"color":"4","label":"DSP y Efectos"},
+		{"id":"grp-dsp","type":"group","x":360,"y":-440,"width":560,"height":380,"color":"4","label":"DSP y Efectos"},
 		{"id":"grp-spec","type":"group","x":-960,"y":180,"width":520,"height":360,"color":"3","label":"Contratos y Specs"},
 		{"id":"adr08","type":"file","file":"decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md","x":-920,"y":-260,"width":440,"height":90},
 		{"id":"adr11","type":"file","file":"decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md","x":-920,"y":-140,"width":440,"height":90},
@@ -23,6 +23,7 @@
 		{"id":"tokens","type":"file","file":"ui-ux/DESIGN_SYSTEM_GUIDE.md","x":-300,"y":440,"width":520,"height":80},
 		{"id":"dsptriad","type":"file","file":"dsp/SYNTHCORE_TRIAD_GUIDE.md","x":400,"y":-275,"width":480,"height":80},
 		{"id":"dspfx","type":"file","file":"dsp/EFECTOS_CATALOGO_EMULACION.md","x":400,"y":-180,"width":480,"height":65},
+		{"id":"midifxdsp","type":"file","file":"dsp/MIDI_EFFECTS_GUIDE.md","x":400,"y":-110,"width":480,"height":45},
 		{"id":"piezas","type":"file","file":"integration/PIEZAS_ESTANDAR_ABDSHARED.md","x":400,"y":20,"width":480,"height":90},
 		{"id":"pwint","type":"file","file":"integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md","x":400,"y":130,"width":480,"height":80},
 		{"id":"bmint","type":"file","file":"integration/BANK_MANAGER_INTEGRATION.md","x":400,"y":225,"width":480,"height":70},
@@ -30,6 +31,8 @@
 		{"id":"road","type":"file","file":"status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md","x":1030,"y":0,"width":380,"height":110},
 		{"id":"moc","type":"file","file":"00_MAPA_DOCUMENTACION_OBSIDIAN.md","x":1030,"y":140,"width":380,"height":95},
 		{"id":"wasm","type":"file","file":"integration/WASM_DSP_BUILD_GUIDE.md","x":400,"y":305,"width":480,"height":65},
+		{"id":"midifxint","type":"file","file":"integration/MIDI_EFFECTS_CREATION_AND_INTEGRATION.md","x":400,"y":380,"width":480,"height":65},
+		{"id":"audiolabcli","type":"file","file":"integration/ABDAUDIOLAB_CLI_GUIDE.md","x":400,"y":455,"width":480,"height":65},
 		{"id":"wsstd","type":"file","file":"WORKSPACE_DISK_FIRST_STANDARD.md","x":-300,"y":95,"width":520,"height":75},
 		{"id":"adr10","type":"file","file":"decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md","x":-920,"y":-385,"width":440,"height":90}
 	],
@@ -49,6 +52,11 @@
 		{"id":"e13","fromNode":"road","fromSide":"left","toNode":"guia","toSide":"right"},
 		{"id":"e14","fromNode":"sysex","fromSide":"bottom","toNode":"pro8","toSide":"top"},
 		{"id":"e15","fromNode":"adr11","fromSide":"right","toNode":"wsstd","toSide":"left"},
-		{"id":"e16","fromNode":"wsstd","fromSide":"right","toNode":"bmint","toSide":"left"}
+		{"id":"e16","fromNode":"wsstd","fromSide":"right","toNode":"bmint","toSide":"left"},
+		{"id":"e17","fromNode":"midifxdsp","fromSide":"bottom","toNode":"midifxint","toSide":"top"},
+		{"id":"e18","fromNode":"uikit","fromSide":"right","toNode":"midifxint","toSide":"left"},
+		{"id":"e19","fromNode":"midifxint","fromSide":"right","toNode":"chk","toSide":"left"},
+		{"id":"e20","fromNode":"cdd","fromSide":"right","toNode":"audiolabcli","toSide":"left"},
+		{"id":"e21","fromNode":"audiolabcli","fromSide":"right","toNode":"chk","toSide":"left"}
 	]
 }

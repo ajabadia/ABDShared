@@ -248,3 +248,8 @@ arpeggiator.setStepRateHz(rateHz);
 
 ## 8. Verificación y Reglas de Calidad
 > **SSOT:** invariantes RT-safety, `/W4` / `-Wall` C++20, determinismo y prueba de `allNotesOff()` en [`ARPEGGIATORS_GUIDE.md`](ARPEGGIATORS_GUIDE.md) §4, [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §1.1 y [`SYNTHCORE_TRIAD_GUIDE.md`](SYNTHCORE_TRIAD_GUIDE.md) §7.
+
+## 9. Runner WebUI Standalone (`createStandaloneArpRunner`)
+Para sintetizadores standalone que integran `GrooveArpeggiatorModal` sobre un puente `bridge.noteOn/noteOff` sin reloj C++ propio en la UI, usar `createStandaloneArpRunner(bridge, { bpm })` de `@abdsynths/shared/components` (`ABDShared/Components/Arpeggiator/StandaloneArpRunner.js`):
+- Conectar `onParamChange: (k, v) => arp.setParam(k, v)` y `onStepChange: (i, st) => arp.setStep(i, st)` en `GrooveArpeggiatorModal`.
+- Interceptar las notas del teclado virtual en `onNoteOn`/`onNoteOff` con `arp.handleNote(note, isDown)` (si devuelve `true`, el arpegiador consume la pulsación y dispara las notas arpegiadas).

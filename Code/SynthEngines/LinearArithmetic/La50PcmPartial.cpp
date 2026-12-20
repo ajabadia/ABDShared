@@ -45,9 +45,11 @@ void La50PcmPartial::noteOn(LaModelProfile profile,
     }
 
     const int vel127 = static_cast<int>(std::clamp(velocity01, 0.0f, 1.0f) * 127.0f + 0.5f);
-    const int midiKey = static_cast<int>(std::clamp(midiNote + 0.5f, 0.0f, 127.0f));
+    const int midiKey = std::clamp(60 + keyRel60, 0, 127);
+    const float tvaGain = computePartialTvaGain(p, true, midiKey, vel127, profile);
+    if (tvaGain <= 0.0f) { active_ = false; return; }
     La50EnvSpec envSpec {};
-    buildTvaEnv(p.tvaEnv, keyRel60, vel127, computePartialTvaGain(p, true, midiKey, vel127, profile), envSpec, profile);
+    buildTvaEnv(p.tvaEnv, keyRel60, vel127, tvaGain, envSpec, profile);
     env_.start(envSpec, sr_);
 }
 

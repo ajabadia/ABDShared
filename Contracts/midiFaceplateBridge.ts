@@ -4,13 +4,24 @@
  * Strict line limit: < 200 lines.
  */
 
-export type MidiFxAlgorithmId = 'arp' | 'pads' | 'chords' | 'groove';
+export type MidiFxAlgorithmId =
+  | 'arp'
+  | 'pads'
+  | 'chords'
+  | 'groove'
+  | 'chase'
+  | 'strummer'
+  | 'humanizer'
+  | 'velocity'
+  | 'scale_harm'
+  | 'note_repeat';
 
 export interface MidiFaceplateDescriptor {
   id: MidiFxAlgorithmId;
   name: string;
   badge: string;
-  category: 'performance' | 'arpeggio' | 'harmony' | 'groove';
+  category: 'performance' | 'arpeggio' | 'harmony' | 'groove' | 'echo' | 'fx_chain';
+  switchKey?: string;
   baseColor: string;
   accentColor: string;
   description: string;

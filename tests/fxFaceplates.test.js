@@ -115,6 +115,7 @@ describe('FxFaceplates & FxFaceplateModal', () => {
     expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
     fp9.destroy();
 
+    const pg1000Ids = new Set(['roland_boss_reverb', 'roland_mt32_reverb', 'roland_multi_chorus', 'roland_tone_eq']);
     for (const [id, cls] of [
       ['roland_boss_reverb', '.abd-roland-boss-reverb-faceplate'],
       ['roland_mt32_reverb', '.abd-roland-mt32-reverb-faceplate'],
@@ -138,7 +139,7 @@ describe('FxFaceplates & FxFaceplateModal', () => {
       expect(fp).toBeInstanceOf(RolandLa50FxFaceplate);
       expect(container.querySelector(cls)).toBeTruthy();
       expect(container.querySelector('.abd-kit-surface')).toBeTruthy();
-      expect(container.querySelector('.abd-skin--ms2000')).toBeTruthy();
+      expect(container.querySelector(pg1000Ids.has(id) ? '.abd-skin--pg1000' : '.abd-skin--ms2000')).toBeTruthy();
       fp.destroy();
     }
 

@@ -1,5 +1,6 @@
 @layer abd.kit.controls {
   .abd-kit-controls { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: var(--space-4) var(--space-4); inline-size: 100%; }
+  .abd-kit-row-break { flex: 0 0 100%; inline-size: 100%; block-size: 0; pointer-events: none; }
   .abd-kit-cell {
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     gap: var(--space-1); inline-size: var(--abd-kit-cell-w); min-inline-size: 52px; text-align: center;

@@ -50,7 +50,7 @@ flowchart LR
 - [[DSP_MODULE_PROMOTION_WORKFLOW|Workflow de Promoción DSP]] · [[PATRON_DUAL_ENGINE_SANCTUARY|Patrón Dual Engine Sanctuary]] · [[LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY|Lecciones DSP & Thread-Safety]]
 - [[SYNTHCORE_TRIAD_GUIDE|SynthCore Triad]] · [[ANALOG_FILTERS_DESIGN_AND_INTEGRATION|Filtros Analógicos]] · [[JUNO_HPF_FILTER_GUIDE|Juno HPF]]
 - [[ENVELOPE_ANALOG_INTEGRATION_GUIDE|Envolventes Analógicas]] · [[LFO_ANALOG_INTEGRATION_GUIDE|LFO Analógico]] · [[DRIFT_ENGINE_GUIDE|Drift Engine]]
-- [[ARPEGGIATOR_INTEGRATION_GUIDE|Integración Arpegiador]] · [[ARPEGGIATORS_GUIDE|Guía de Arpegiadores]] · [[CONTROL_SEQUENCER_INTEGRATION_GUIDE|Control Sequencer]]
+- [[ARPEGGIATOR_INTEGRATION_GUIDE|Integración Arpegiador]] · [[ARPEGGIATORS_GUIDE|Guía de Arpegiadores]] · [[CONTROL_SEQUENCER_INTEGRATION_GUIDE|Control Sequencer]] · [[MIDI_EFFECTS_GUIDE|Efectos MIDI (SynthCore)]]
 
 ### 3. Sistema de Diseño, `UnitKit v2`, Controles e `I18n`
 - [[ADR-005-2026-ui-ux-design-tokens|ADR-005: Design Tokens]] · [[ADR-006-2026-ui-ux-critica-auditoria-externa|ADR-006: Crítica UI/UX]] · [[ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva|ADR-008: UnitKit Shells]]
@@ -63,7 +63,7 @@ flowchart LR
 
 ### 4. Efectos (`DspEffects`), Faceplates y Rack Multi-Bus
 - [[EFECTOS_CATALOGO_EMULACION|Catálogo de 56 Efectos]] · [[HOJA_RUTA_MIGRACION_EFECTOS_FX|Hoja de Ruta Migración FX]]
-- [[FX_FACEPLATES_AND_MODAL_INTEGRATION|Faceplates 19'' y Modales FX]] · [[COVER_POPUP_INTEGRATION|Cover Popup]]
+- [[FX_FACEPLATES_AND_MODAL_INTEGRATION|Faceplates 19'' y Modales FX]] · [[MIDI_EFFECTS_CREATION_AND_INTEGRATION|Efectos MIDI (MidiFaceplates & Dual-Host)]] · [[COVER_POPUP_INTEGRATION|Cover Popup]]
 
 ### 5. Contratos, Parámetros, Bancos y SysEx
 - [[ADR-003-2026-integration-puente-telemetria|ADR-003: Puente y Telemetría]] · [[ADR-004-2026-specs-cdd-wire-bipolar|ADR-004: CDD Wire Bipolar]] · [[ADR-009-2026-contrato-modulacion-abdeep|ADR-009: Contrato Modulación]] · [[ADR-011-2026-bank-manager-unificado-y-workspace-bancos|ADR-011: BankManager Unificado]]
@@ -76,7 +76,7 @@ flowchart LR
 ### 6. Build, WASM, Seguridad, Diagnóstico y Calidad
 - [[BUILD_AND_PACKAGING_GUIDE|Build & Packaging]] · [[WASM_DSP_BUILD_GUIDE|WASM DSP Build]] · [[WEBVIEW_BRIDGE_PROTOCOL|WebView Bridge Protocol]]
 - [[CALIDAD_Y_ESTANDARES_VST3|Calidad VST3]] · [[COMPATIBILIDAD_LEGACY_VST2_VMACHINE|Compatibilidad VST2 / V-Machine]] · [[PLUGINVAL_Y_CONVENCIONES_CI|Pluginval & CI]]
-- [[DIAGNOSTIC_PROBE_INTEGRATION_GUIDE|Diagnostic Probe]] · [[SECURITY_STANDARDS|Estándares de Seguridad]] · [[AUTO_UPDATER_RELEASES|Auto-Updater]] · [[CLEAN_MACHINE_VERIFICATION_CHECKLIST|Checklist Máquina Limpia]]
+- [[DIAGNOSTIC_PROBE_INTEGRATION_GUIDE|Diagnostic Probe]] · [[ABDAUDIOLAB_CLI_GUIDE|Guía ABDAudioLab CLI]] · [[SECURITY_STANDARDS|Estándares de Seguridad]] · [[AUTO_UPDATER_RELEASES|Auto-Updater]] · [[CLEAN_MACHINE_VERIFICATION_CHECKLIST|Checklist Máquina Limpia]]
 
 ---
 
@@ -124,7 +124,7 @@ flowchart LR
 - [[homonimias-cabeceras]]
 - [[decisions/README|decisions/README]]
 
-### `dsp/` — 10 documentos
+### `dsp/` — 11 documentos
 - [[ANALOG_FILTERS_DESIGN_AND_INTEGRATION]]
 - [[ARPEGGIATOR_INTEGRATION_GUIDE]]
 - [[ARPEGGIATORS_GUIDE]]
@@ -134,9 +134,11 @@ flowchart LR
 - [[ENVELOPE_ANALOG_INTEGRATION_GUIDE]]
 - [[JUNO_HPF_FILTER_GUIDE]]
 - [[LFO_ANALOG_INTEGRATION_GUIDE]]
+- [[MIDI_EFFECTS_GUIDE]]
 - [[SYNTHCORE_TRIAD_GUIDE]]
 
-### `integration/` — 21 documentos
+### `integration/` — 23 documentos
+- [[ABDAUDIOLAB_CLI_GUIDE]]
 - [[AUTO_UPDATER_RELEASES]]
 - [[BANK_MANAGER_INTEGRATION]]
 - [[BUILD_AND_PACKAGING_GUIDE]]
@@ -148,6 +150,7 @@ flowchart LR
 - [[INTEGRATION_GUIDE]]
 - [[KEYBED_WEBVIEW2_INTEGRATION]]
 - [[LINEAR_ARITHMETIC_ENGINE_INTEGRATION]]
+- [[MIDI_EFFECTS_CREATION_AND_INTEGRATION]]
 - [[PARAMETER_GESTURES]]
 - [[PIEZAS_ESTANDAR_ABDSHARED]]
 - [[PLUGIN_WRAPPER_INTEGRATION_GUIDE]]
@@ -223,26 +226,26 @@ Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_doc
 
 | Carpeta | Documentos | Enlaces entrantes |
 |---|---:|---:|
-| `Docs/` | 3 | 7 |
-| `architecture/` | 15 | 81 |
-| `decisions/` | 16 | 69 |
-| `dsp/` | 10 | 26 |
-| `integration/` | 21 | 88 |
+| `Docs/` | 4 | 8 |
+| `architecture/` | 15 | 86 |
+| `decisions/` | 16 | 70 |
+| `dsp/` | 11 | 32 |
+| `integration/` | 23 | 96 |
 | `projects/` | 7 | 14 |
-| `specs/` | 6 | 17 |
-| `status/` | 9 | 32 |
-| `ui-ux/` | 18 | 111 |
+| `specs/` | 6 | 19 |
+| `status/` | 9 | 35 |
+| `ui-ux/` | 18 | 112 |
 
 **Top 10 hubs (enlaces entrantes):**
 
-- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (21)
+- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (22)
 - `ui-ux/STYLES_GUIDE.md` (17)
 - `ui-ux/WEB_FRONTEND_FRAMEWORK.md` (16)
 - `decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md` (14)
-- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (11)
-- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (10)
+- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (12)
+- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (12)
 - `decisions/ADR-004-2026-specs-cdd-wire-bipolar.md` (10)
 - `integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md` (10)
 - `status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md` (10)
-- `decisions/ADR-003-2026-integration-puente-telemetria.md` (9)
+- `architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md` (9)
 <!-- AUTO-RELATIONS:END -->

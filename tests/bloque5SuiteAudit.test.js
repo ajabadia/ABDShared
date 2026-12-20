@@ -72,8 +72,8 @@ describe('T5.7 — Auditoria final de cierre del Bloque 5', () => {
     const themesDir = join(rootDir, 'Assets/styles/themes');
     const combined = readdirSync(themesDir).filter((f) => f.endsWith('.css'))
       .map((f) => readFileSync(join(themesDir, f), 'utf8')).join('\n');
-    expect(THEME_FAMILIES).toHaveLength(11);
-    expect(listThemeIds()).toHaveLength(22);
+    expect(THEME_FAMILIES).toHaveLength(14);
+    expect(listThemeIds()).toHaveLength(28);
     for (const fam of THEME_FAMILIES) {
       expect(combined).toContain(`[data-theme="${fam.darkId}"]`);
       expect(combined).toContain(`[data-theme="${fam.lightId}"]`);

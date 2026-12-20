@@ -58,7 +58,8 @@
   outline: none;
 }
 
-.nav-item:disabled {
+.nav-item:disabled,
+.nav-item[aria-disabled="true"] {
   opacity: 0.35;
   cursor: not-allowed;
   pointer-events: none;
@@ -113,7 +114,8 @@
 }
 
 .nav-has-sub:hover > .nav-submenu,
-.nav-has-sub:focus-within > .nav-submenu {
+.nav-has-sub:focus-within > .nav-submenu,
+.nav-has-sub.is-sub-open > .nav-submenu {
   display: block;
 }
 

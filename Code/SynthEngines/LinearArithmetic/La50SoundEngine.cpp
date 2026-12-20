@@ -9,7 +9,6 @@
 namespace abd::engines {
 
 namespace {
-
 float softSaturate(float x) noexcept
 {
     constexpr float kKnee = 0.7f; const float a = std::abs(x);
@@ -25,25 +24,17 @@ void La50SoundEngine::ensureKernel() noexcept
 {
     if (!kernel_) kernel_ = std::make_unique<Kernel>();
     const double sr = sampleRate_ > 100.0 ? sampleRate_ : 44100.0;
-    kernel_->upperTone.prepare(sr);
-    kernel_->lowerTone.prepare(sr);
-    kernel_->reverb.prepare(sr);
+    kernel_->upperTone.prepare(sr); kernel_->lowerTone.prepare(sr); kernel_->reverb.prepare(sr); kernel_->chase.prepare(sr); kernel_->dacLpf.prepare(sr);
     const std::size_t lagLen = std::max<std::size_t>(16u, static_cast<std::size_t>(sr * 0.004) + 1u);
-    kernel_->lagL.assign(lagLen, 0.0f);
-    kernel_->lagR.assign(lagLen, 0.0f);
-    kernel_->lagWritePos = 0;
-    applyPatchToKernel();
+    kernel_->lagL.assign(lagLen, 0.0f); kernel_->lagR.assign(lagLen, 0.0f);
+    kernel_->lagWritePos = 0; applyPatchToKernel();
 }
 
 void La50SoundEngine::attachWavePool(const abd::rompler::RomplerWavePool* sharedWavePool) noexcept { wavePool_ = sharedWavePool; }
 void La50SoundEngine::setPreferredBankId(std::string_view bankId) noexcept { if (!bankId.empty()) preferredBankId_.assign(bankId.data(), bankId.size()); }
 
 void La50SoundEngine::setModelProfile(la50::LaModelProfile profile) noexcept
-{
-    patch_.profile = profile;
-    preferredBankId_ = la50::getPreferredBankIdForProfile(profile);
-    applyPatchToKernel();
-}
+{ patch_.profile = profile; preferredBankId_ = la50::getPreferredBankIdForProfile(profile); applyPatchToKernel(); }
 
 la50::La50PcmSampleView La50SoundEngine::lookupWaveCallback(void* ctx, int pcmIndex) noexcept { return ctx ? static_cast<const La50SoundEngine*>(ctx)->resolveWave(pcmIndex) : la50::La50PcmSampleView {}; }
 
@@ -81,6 +72,10 @@ void La50SoundEngine::applyPatchToKernel() noexcept
     const int revType = ((patch_.profile == la50::LaModelProfile::kRa50 || la50::isD110WaveProfile(patch_.profile)) && patch_.reverbType < 8)
         ? kRa50RevProg[patch_.reverbType] : static_cast<int>(patch_.reverbType);
     kernel_->reverb.setParameters(revType, 100, revBal);
+    kernel_->chase.setParameters(patch_.chaseSwitch, static_cast<abd::midi_fx::MidiChaseDelay::Mode>(patch_.chaseMode), 20.0f + static_cast<float>(patch_.chaseTime) * 9.8f, static_cast<float>(patch_.chaseLevel) * 0.01f);
+    const float bend = effectiveBendSemis();
+    kernel_->upperTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
+    kernel_->lowerTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
 }
 
 void La50SoundEngine::prepare(double sampleRate, int maxBlockSize) noexcept
@@ -96,9 +91,8 @@ void La50SoundEngine::reset() noexcept
 {
     sustainDown_ = false; reverbTailCounter_ = 0; controlInputs_.fill(0.0f);
     if (!kernel_) return;
-    kernel_->upperTone.reset(); kernel_->lowerTone.reset(); kernel_->reverb.reset();
-    std::fill(kernel_->lagL.begin(), kernel_->lagL.end(), 0.0f);
-    std::fill(kernel_->lagR.begin(), kernel_->lagR.end(), 0.0f);
+    kernel_->upperTone.reset(); kernel_->lowerTone.reset(); kernel_->reverb.reset(); kernel_->chase.reset(); kernel_->dacLpf.reset();
+    std::fill(kernel_->lagL.begin(), kernel_->lagL.end(), 0.0f); std::fill(kernel_->lagR.begin(), kernel_->lagR.end(), 0.0f);
     kernel_->lagWritePos = 0; kernel_->lpfPrevL = kernel_->lpfPrevR = 0.0f;
 }
 
@@ -125,7 +119,7 @@ bool La50SoundEngine::loadFactoryPreset(int index) noexcept
 bool La50SoundEngine::loadSysexBytes(const std::uint8_t* data, std::size_t size, int patchIndex) noexcept
 {
     std::vector<la50::La50Patch> parsed;
-    if ((!la50::parseD50SyxStream(data, size, parsed) && !la50::parseMt32SyxStream(data, size, parsed)) || parsed.empty()) return false;
+    if ((!la50::parseD50SyxStream(data, size, parsed, &patch_) && !la50::parseMt32SyxStream(data, size, parsed)) || parsed.empty()) return false;
     patch_ = parsed[static_cast<std::size_t>(std::clamp(patchIndex, 0, static_cast<int>(parsed.size()) - 1))];
     setCurrentPresetName(patch_.name.data());
     if (prepared_ && !kernel_) ensureKernel();
@@ -155,11 +149,7 @@ bool La50SoundEngine::loadMt32Timbre246(const std::uint8_t* bytes246) noexcept
 }
 
 void La50SoundEngine::setCurrentPresetName(const char* name) noexcept
-{
-    currentPresetName_.fill('\0');
-    if (!name) return;
-    for (std::size_t i = 0; i + 1 < currentPresetName_.size() && name[i] != '\0'; ++i) currentPresetName_[i] = name[i];
-}
+{ currentPresetName_.fill('\0'); if (!name) return; for (std::size_t i = 0; i + 1 < currentPresetName_.size() && name[i] != '\0'; ++i) currentPresetName_[i] = name[i]; }
 
 bool La50SoundEngine::setParamByKey(std::string_view key, float value) noexcept { if (!la50::setLa50ParamByKey(patch_, key, value)) return false; if (key == "modelProfile") setModelProfile(patch_.profile); else applyPatchToKernel(); return true; }
 bool La50SoundEngine::getParamByKey(std::string_view key, float& outValue) const noexcept { return la50::getLa50ParamByKey(patch_, key, outValue); }
@@ -175,10 +165,7 @@ bool La50SoundEngine::deserializeStateJson(std::string_view jsonText)
     return true;
 }
 
-const EngineControlInputDescriptor* La50SoundEngine::getControlInputDescriptors(std::size_t& outCount) const noexcept
-{
-    return la50::getLa50ControlDescriptors(outCount);
-}
+const EngineControlInputDescriptor* La50SoundEngine::getControlInputDescriptors(std::size_t& outCount) const noexcept { return la50::getLa50ControlDescriptors(outCount); }
 
 void La50SoundEngine::setControlInputs(const float* valuesByDestId, std::size_t arraySize) noexcept
 {
@@ -196,26 +183,32 @@ void La50SoundEngine::setControlInputs(const float* valuesByDestId, std::size_t 
 
 void La50SoundEngine::clearControlInputs() noexcept { controlInputs_.fill(0.0f); applyPatchToKernel(); }
 float La50SoundEngine::controlOffset(ControlInputId id) const noexcept { const auto i = static_cast<std::size_t>(id); return (i < kNumControlInputs) ? controlInputs_[i] : 0.0f; }
-
+float La50SoundEngine::effectiveBendSemis() const noexcept
+{
+    const float ctl = std::clamp(transport_.pitchBendSemitones + static_cast<float>(patch_.afterBend) * transport_.aftertouch01 * (127.0f / 128.0f), -12.0f, 12.0f);
+    return ctl + controlOffset(ControlInputId::PitchOffset) * 12.0f;
+}
 void La50SoundEngine::setTransportContext(const EngineTransportContext& ctx) noexcept
 {
     transport_ = ctx;
     if (!kernel_) return;
-    kernel_->upperTone.updateLiveControls(transport_.pitchBendSemitones, transport_.modWheel01, transport_.aftertouch01);
-    kernel_->lowerTone.updateLiveControls(transport_.pitchBendSemitones, transport_.modWheel01, transport_.aftertouch01);
+    const float bend = effectiveBendSemis();
+    kernel_->upperTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
+    kernel_->lowerTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
 }
 
 void La50SoundEngine::noteOn(int midiNote, float velocity01, float) noexcept
 {
     if (!kernel_) return;
     const int note = std::clamp(midiNote, 0, 127);
-    const float bend = transport_.pitchBendSemitones + controlOffset(ControlInputId::PitchOffset) * 12.0f;
+    const float bend = effectiveBendSemis();
     const bool playLower = (patch_.keyMode == la50::KeyMode::kDual) || (patch_.keyMode == la50::KeyMode::kSplit && note < static_cast<int>(patch_.splitPoint));
     const bool playUpper = (patch_.keyMode != la50::KeyMode::kSplit) || !playLower;
     if (playUpper)
         kernel_->upperTone.noteOn(note, velocity01, patch_.solo || patch_.soloUpper, bend, transport_.modWheel01, transport_.aftertouch01, patch_.portaSwitch && patch_.portaMode != 1, patch_.portaTime, &lookupWaveCallback, this);
     if (playLower)
         kernel_->lowerTone.noteOn(note, velocity01, patch_.solo || patch_.soloLower, bend, transport_.modWheel01, transport_.aftertouch01, patch_.portaSwitch && patch_.portaMode != 0, patch_.portaTime, &lookupWaveCallback, this);
+    kernel_->chase.noteOn(note, velocity01);
     reverbTailCounter_ = static_cast<int>(sampleRate_ * 2.5);
     kernel_->reverb.noteActivity();
 }
@@ -224,27 +217,23 @@ void La50SoundEngine::noteOff(int midiNote) noexcept
 {
     if (!kernel_) return;
     const int n = std::clamp(midiNote, 0, 127);
-    kernel_->upperTone.noteOff(n, sustainDown_); kernel_->lowerTone.noteOff(n, sustainDown_);
+    kernel_->upperTone.noteOff(n, sustainDown_ && patch_.holdMode != 1); kernel_->lowerTone.noteOff(n, sustainDown_ && patch_.holdMode != 0); kernel_->chase.noteOff(n);
 }
-
 void La50SoundEngine::allNotesOff() noexcept
-{
-    sustainDown_ = false;
-    if (kernel_) { kernel_->upperTone.allNotesOff(); kernel_->lowerTone.allNotesOff(); }
-}
+{ sustainDown_ = false; if (kernel_) { kernel_->upperTone.allNotesOff(); kernel_->lowerTone.allNotesOff(); kernel_->chase.reset(); } }
 
 void La50SoundEngine::setSustainPedal(bool down) noexcept
-{
-    sustainDown_ = down;
-    if (!down && kernel_) { kernel_->upperTone.releaseSustained(); kernel_->lowerTone.releaseSustained(); }
-}
+{ sustainDown_ = down; if (!down && kernel_) { kernel_->upperTone.releaseSustained(); kernel_->lowerTone.releaseSustained(); } }
 
 bool La50SoundEngine::renderBlock(float* outL, float* outR, int numSamples) noexcept
 {
     if (!outL || !outR || numSamples <= 0) return false;
-    if (!kernel_ || (!(kernel_->upperTone.anySounding() || kernel_->lowerTone.anySounding()) && reverbTailCounter_ <= 0))
-    { std::fill_n(outL, static_cast<std::size_t>(numSamples), 0.0f); std::fill_n(outR, static_cast<std::size_t>(numSamples), 0.0f); return false; }
-    if (!(kernel_->upperTone.anySounding() || kernel_->lowerTone.anySounding()))
+    if (!kernel_ || (!(kernel_->upperTone.anySounding() || kernel_->lowerTone.anySounding() || kernel_->chase.hasPending()) && reverbTailCounter_ <= 0))
+    {
+        if (kernel_) { kernel_->upperTone.advanceCommonLfos(numSamples); if (patch_.keyMode != la50::KeyMode::kWhole) kernel_->lowerTone.advanceCommonLfos(numSamples); }
+        std::fill_n(outL, static_cast<std::size_t>(numSamples), 0.0f); std::fill_n(outR, static_cast<std::size_t>(numSamples), 0.0f); return false;
+    }
+    if (!(kernel_->upperTone.anySounding() || kernel_->lowerTone.anySounding() || kernel_->chase.hasPending()))
         reverbTailCounter_ = std::max(0, reverbTailCounter_ - numSamples);
 
     const float uBal = static_cast<float>(patch_.upperBalance) * 0.01f;
@@ -257,8 +246,14 @@ bool La50SoundEngine::renderBlock(float* outL, float* outR, int numSamples) noex
     for (int offset = 0; offset < numSamples;)
     {
         const int chunk = std::min(numSamples - offset, 512);
+        const float bend = effectiveBendSemis();
+        kernel_->chase.process(chunk, [&](const abd::midi_fx::MidiChaseDelay::Event& ev) {
+            auto& tone = (ev.layer == abd::midi_fx::MidiChaseDelay::TargetLayer::kLower) ? kernel_->lowerTone : kernel_->upperTone;
+            if (ev.isNoteOn) tone.noteOn(ev.note, ev.velocity01, patch_.solo, bend, transport_.modWheel01, transport_.aftertouch01, false, patch_.portaTime, &lookupWaveCallback, this);
+            else tone.noteOff(ev.note, sustainDown_);
+        });
         kernel_->upperTone.renderBlock(kernel_->upperL.data(), kernel_->upperR.data(), chunk);
-        if (patch_.keyMode != la50::KeyMode::kWhole) kernel_->lowerTone.renderBlock(kernel_->lowerL.data(), kernel_->lowerR.data(), chunk);
+        if (patch_.keyMode != la50::KeyMode::kWhole || kernel_->lowerTone.anySounding()) kernel_->lowerTone.renderBlock(kernel_->lowerL.data(), kernel_->lowerR.data(), chunk);
         else { std::fill_n(kernel_->lowerL.data(), static_cast<std::size_t>(chunk), 0.0f); std::fill_n(kernel_->lowerR.data(), static_cast<std::size_t>(chunk), 0.0f); }
 
         const std::size_t lagLen = kernel_->lagL.size();
@@ -285,7 +280,9 @@ bool La50SoundEngine::renderBlock(float* outL, float* outR, int numSamples) noex
                 revR = (1.0f - lpfTap) * inR + lpfTap * kernel_->lpfPrevR;
                 kernel_->lpfPrevL = inL; kernel_->lpfPrevR = inR;
             }
-            outL[offset + i] = softSaturate(revL * vol); outR[offset + i] = softSaturate(revR * vol);
+            float sL = softSaturate(revL * vol), sR = softSaturate(revR * vol);
+            if (!isLa32) { kernel_->dacLpf.processFrame(sL, sR); sL *= 1.4f; sR *= 1.4f; }
+            outL[offset + i] = sL; outR[offset + i] = sR;
         }
         offset += chunk;
     }

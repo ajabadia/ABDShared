@@ -31,12 +31,23 @@ Comportamiento:
   - **4 slots (`slotCount: 4`)**: `orientation: 'horizontal'`, `collapsible: true`, montado **encima del teclado**.
   - **Hasta 8 slots (`slotCount: 8`)**: `orientation: 'vertical'`, montado **a la derecha** del panel principal (como en `ABDMCX0X`).
 
+## Dos Modelos de Integración FX (Canónicos Internos vs. Rack Añadido / Multi-Bus)
+1. **Efectos Canónicos Internos (`ABDRMC303`, `ABDRD50`):**
+   - `orientation: 'horizontal'`, `slotCount: 3`, `lockedSlots: true`, `showTopology: false`.
+   - Los efectos son parte fija del motor DSP interno del hardware original: no se añaden ni quitan algoritmos y su enrutamiento propio (p. ej. `Output Mode` 0..3 del D-50) vive en el faceplate del efecto y en el bloque maestro del synth, no en `MultiBusFxRackModal`.
+   - **Sin pestaña FX redundante:** los controles rápidos van en los bloques de la pestaña principal (`Síntesis LA` / `Tone`) y los controles completos en los faceplates del Rack FX (usando `skin: 'pg1000'` con faders verticales cuando corresponda a la estética hardware, como en las 4 faceplates Roland LA-50).
+   - **Embebido en `ABDMCX0X`:** los efectos internos del motor corren **por libre dentro de la pista** antes de entrar al mezclador y a los envíos del Rack 19'' global de `ABDMCX0X`; por ello `ABDMCX0X` no monta el rack inferior del sinte.
+2. **Rack Añadido / Multi-Bus Libre (`ABDPro008`, `ABDMCX0X`):**
+   - `lockedSlots: false`, `showTopology: true`, `onOpenTopology` -> `MultiBusFxRackModal`, bahías libres con `FxPickerModal` (para sintes sin FX hardware propios o envíos globales de mesa).
+
 ## Integración por producto
-- **ABDPro008**: `orientation: 'horizontal'`, `slotCount: 4`, `collapsible: true`, `initialCollapsed: true`, montado encima del teclado. Menú **Herramientas**:
+- **ABDPro008**: `orientation: 'horizontal'`, `slotCount: 4`, `collapsible: true`, `initialCollapsed: true`, `lockedSlots: false`, `showTopology: true`, montado encima del teclado. Menú **Herramientas**:
   1. `Mostrar / Ocultar Rack de Efectos (19'')` / `Show / Hide Effects Rack (19'')` (acción `toggleFxRack`; el botón LCD `FX` hace lo mismo).
   2. `Topología y Enrutado FX...` / `FX Topology & Routing...` (acción `openFxTopology`).
+- **ABDRMC303**: `orientation: 'horizontal'`, `slotCount: 3`, `collapsible: true`, `initialCollapsed: true`, `lockedSlots: true`, `showTopology: false` (`roland_jv_reverb`, `roland_jv_chorus`, `roland_gs_delay`), sin pestaña FX aparte.
+- **ABDRD50**: `orientation: 'horizontal'`, `slotCount: 3`, `collapsible: true`, `initialCollapsed: true`, `lockedSlots: true`, `showTopology: true` con `onOpenTopology` -> `MultiBusFxRackModal` (`inputMode: 'single'`, `enableSidechainConfig: false`) sincronizado con `outputMode`, faceplates con `skin: 'pg1000'` (`roland_tone_eq`, `roland_multi_chorus`, `roland_boss_reverb` / `roland_mt32_reverb`), botón LCD `FX` alterna el rack y sin pestaña FX redundante.
 - **ABDMCX0X**: el chasis C++ `McxRackChassis` es un alias de `PolymorphicFxChassis` (8 bahías). Su WebUI conserva `McxRackColumn` como adaptador limpio (vertical, 8 bahías, mismos motores y faceplates compartidos) y ofrece `McxRackChassisPanelAdapter.ts` para montar el panel compartido vertical.
-- Cuando un sinte corre embebido en `ABDMCX0X`, no monta ni activa su propio rack: los efectos pertenecen a `ABDMCX0X`.
+- Cuando un sinte corre embebido en `ABDMCX0X`, no monta ni activa su propio rack: los envíos pertenecen a `ABDMCX0X` y los FX internos del sinte (si los tiene) se editan en sus bloques/drawer.
 
 ## Límites
 Cada archivo C++ `< 300` líneas; JS/TS/CSS `< 200` líneas; `main.js` de ABDPro008 `< 150` líneas; sin literales de color en CSS; sin JUCE en `ABDShared/Code/` ni en `ABDPro008/{dry,Source}/`.

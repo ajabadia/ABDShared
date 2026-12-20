@@ -44,6 +44,9 @@ void MikroViusSoundEngine::prepare(double sampleRate, int maxBlockSize) noexcept
 void MikroViusSoundEngine::reset() noexcept
 {
     core_.reset();
+    midiPitchBendSt_ = 0.0f;
+    midiModWheel01_ = 0.0f;
+    midiAftertouch01_ = 0.0f;
     clearControlInputs();
     syncControls();
 }
@@ -128,17 +131,7 @@ void MikroViusSoundEngine::clearControlInputs() noexcept
 
 void MikroViusSoundEngine::setTransportContext(const EngineTransportContext& ctx) noexcept
 {
-    // El contexto del host solo trae tempo y posicion. El bend, la rueda de
-    // modulacion y el aftertouch llegan por MIDI, y el envoltorio llama aqui en
-    // cada bloque con un contexto nuevo: si se copia tal cual, el bend se borra
-    // en el bloque siguiente y el plugin nunca lo ve.
-    const float bend = transport_.pitchBendSemitones;
-    const float modWheel = transport_.modWheel01;
-    const float aftertouch = transport_.aftertouch01;
     transport_ = ctx;
-    transport_.pitchBendSemitones = bend;
-    transport_.modWheel01 = modWheel;
-    transport_.aftertouch01 = aftertouch;
     syncControls();
 }
 
@@ -160,7 +153,19 @@ void MikroViusSoundEngine::allNotesOff() noexcept
 
 void MikroViusSoundEngine::setPitchBendSemitones(float semitones) noexcept
 {
-    transport_.pitchBendSemitones = semitones;
+    midiPitchBendSt_ = semitones;
+    syncControls();
+}
+
+void MikroViusSoundEngine::setModWheel01(float value01) noexcept
+{
+    midiModWheel01_ = std::clamp(value01, 0.0f, 1.0f);
+    syncControls();
+}
+
+void MikroViusSoundEngine::setAftertouch01(float value01) noexcept
+{
+    midiAftertouch01_ = std::clamp(value01, 0.0f, 1.0f);
     syncControls();
 }
 
@@ -204,9 +209,9 @@ void MikroViusSoundEngine::syncControls() noexcept
     c.volume = modOf(Id::VolumeOffset);
     c.pan = modOf(Id::PanOffset);
     c.glide = modOf(Id::GlideOffset);
-    c.pitchBend = std::clamp(transport_.pitchBendSemitones / 2.0f, -1.0f, 1.0f);
-    c.modWheel = std::clamp(transport_.modWheel01 + modOf(Id::ModWheelOffset), 0.0f, 1.0f);
-    c.aftertouch = std::clamp(transport_.aftertouch01, 0.0f, 1.0f);
+    c.pitchBend = std::clamp((transport_.pitchBendSemitones + midiPitchBendSt_) / 2.0f, -1.0f, 1.0f);
+    c.modWheel = std::clamp(transport_.modWheel01 + midiModWheel01_ + modOf(Id::ModWheelOffset), 0.0f, 1.0f);
+    c.aftertouch = std::clamp(transport_.aftertouch01 + midiAftertouch01_, 0.0f, 1.0f);
     c.bpm = (transport_.bpm > 20.0) ? transport_.bpm : 120.0;
 }
 

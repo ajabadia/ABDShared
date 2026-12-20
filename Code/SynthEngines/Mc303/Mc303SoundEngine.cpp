@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cerrno>
+#include <charconv>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -131,6 +133,7 @@ void Mc303SoundEngine::reset() noexcept
     sustainDown_ = false;
     expression01_ = 1.0f;
     modWheel01_ = 0.0f;
+    midiPitchBendSt_ = 0.0f;
     lastNote_ = 60;
     triggerCounter_ = 0;
     circuitBreakerTripped_ = false;
@@ -198,12 +201,27 @@ const char* Mc303SoundEngine::getCurrentPresetName() const noexcept
     return getFactoryPresetName(currentPresetIndex_);
 }
 
+void Mc303SoundEngine::releaseAllWaveHandles() noexcept
+{
+    for (auto& h : melodicHandles_)
+    {
+        if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
+        h = abd::rompler::kInvalidWaveHandle;
+    }
+    for (auto& h : drumHandles_)
+    {
+        if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
+        h = abd::rompler::kInvalidWaveHandle;
+    }
+}
+
 bool Mc303SoundEngine::loadVaFallbackPresetNoAlloc(int vaIdx) noexcept
 {
     if (vaIdx < 0 || vaIdx >= kFactoryVaPresetCount) return false;
     const int bankOffset = bankIndex_.isValid() ? (bankIndex_.getToneCount() + bankIndex_.getDrumKitCount()) : 0;
     currentPresetIndex_ = bankOffset + vaIdx;
     vaFallbackActive_ = true;
+    releaseAllWaveHandles();
     const auto& p = kVaPresets[static_cast<std::size_t>(vaIdx)];
 
     state_ = Mc303PatchState {};
@@ -250,11 +268,7 @@ bool Mc303SoundEngine::loadFactoryPreset(int index) noexcept
                 state_.tvfEnvDepth = 0.12f;
                 state_.tvaEnv = abd::rompler::makeEnv4T4L(0.0f, 0.0f, 2.0f, 80.0f, 220.0f, 180.0f, 1.0f, 0.95f, 0.85f, 0.0f);
                 state_.tvfEnv = abd::rompler::makeEnv4T4L(0.0f, 0.0f, 2.0f, 100.0f, 240.0f, 180.0f, 1.0f, 0.85f, 0.70f, 0.0f);
-                for (auto& h : melodicHandles_)
-                {
-                    if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
-                    h = abd::rompler::kInvalidWaveHandle;
-                }
+                releaseAllWaveHandles();
                 std::uint16_t nextSlot = 0;
 
             for (std::size_t pIdx = 0; pIdx < 2; ++pIdx)
@@ -329,11 +343,7 @@ bool Mc303SoundEngine::loadFactoryPreset(int index) noexcept
                 vaFallbackActive_ = false;
                 state_ = Mc303PatchState {};
                 state_.drumMode = true;
-                for (auto& h : drumHandles_)
-                {
-                    if (h != abd::rompler::kInvalidWaveHandle) wavePool_.release(h);
-                    h = abd::rompler::kInvalidWaveHandle;
-                }
+                releaseAllWaveHandles();
                 populateFallbackDrumPads(state_, false);
                 for (int n = 0; n < 128; ++n)
                 {
@@ -382,8 +392,9 @@ bool Mc303SoundEngine::mountBankFromMemory(const void* data, std::size_t sizeByt
 
 void Mc303SoundEngine::unmountBank() noexcept
 {
-    melodicHandles_.fill(abd::rompler::kInvalidWaveHandle);
-    drumHandles_.fill(abd::rompler::kInvalidWaveHandle);
+    releaseAllWaveHandles();
+    for (auto& v : voices_)
+        v.reset();
     bankIndex_.clear();
     wavePool_.clear();
 }
@@ -402,7 +413,6 @@ std::string Mc303SoundEngine::serializeStateJson() const
             json += buf;
         }
     }
-    if (state_.drumMode)
     {
         static constexpr const char* kDrumFields[] = {
             "pitch", "level", "pan", "reverb", "chorus", "muteGroup",
@@ -441,8 +451,11 @@ bool Mc303SoundEngine::deserializeStateJson(std::string_view jsonText)
     const auto presetPos = jsonText.find("\"preset\":");
     if (presetPos != std::string_view::npos)
     {
-        const int idx = std::atoi(jsonText.data() + presetPos + 9);
-        if (idx >= 0 && idx < getFactoryPresetCount())
+        std::size_t p = presetPos + 9;
+        while (p < jsonText.size() && (jsonText[p] == ' ' || jsonText[p] == '\t')) ++p;
+        int idx = -1;
+        const auto res = std::from_chars(jsonText.data() + p, jsonText.data() + jsonText.size(), idx);
+        if (res.ec == std::errc {} && idx >= 0 && idx < getFactoryPresetCount())
             applied = loadFactoryPreset(idx) || applied;
     }
     std::size_t i = 0;
@@ -466,9 +479,8 @@ bool Mc303SoundEngine::deserializeStateJson(std::string_view jsonText)
         else if (jsonText.substr(i, 5) == "false") { val = 0.0f; ok = true; i += 5; }
         else
         {
-            char* endPtr = nullptr;
-            val = std::strtof(jsonText.data() + i, &endPtr);
-            if (endPtr > jsonText.data() + i && std::isfinite(val)) { ok = true; i = static_cast<std::size_t>(endPtr - jsonText.data()); }
+            const auto res = std::from_chars(jsonText.data() + i, jsonText.data() + n, val);
+            if (res.ec == std::errc {} && std::isfinite(val)) { ok = true; i = static_cast<std::size_t>(res.ptr - jsonText.data()); }
         }
         if (ok) applied = setParamByKey(key, val) || applied;
     }

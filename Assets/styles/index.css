@@ -51,6 +51,8 @@
 @import './themes/dr5-light.css';
 @import './themes/pro800.css';
 @import './themes/pro800-light.css';
+@import './themes/d50.css';
+@import './themes/d50-light.css';
 @import './components/panels.css';
 @import './components/buttons.css';
 @import './components/controls.css';

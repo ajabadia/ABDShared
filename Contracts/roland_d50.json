@@ -6,7 +6,9 @@
     "d50",
     "roland-d550",
     "d550",
-    "abd-la50"
+    "abd-la50",
+    "abdrd50",
+    "abd-rd50"
   ],
   "displayName": "Roland D-50 / D-550 Linear Synthesizer",
   "description": "8-voice bitimbral Linear Arithmetic synthesizer (LA32 / MB87136A, Model ID 14h, DT1 F0 41 dev 14 12).",
@@ -15,6 +17,7 @@
   "brand": "Roland",
   "brandLogo": "brands/roland-logo.svg",
   "modelImage": "models/roland-d50.webp",
+  "theme": "d50",
   "midiIdentification": {
     "manufacturer": "Roland",
     "manufacturerIdHex": "41",
@@ -33,6 +36,41 @@
   },
   "functions": [
     {
+      "id": "la50_wg",
+      "name": "LA32 Wave Generator & Structure",
+      "blockType": "WaveShaper",
+      "suggestedStimulus": "GATE_PULSE",
+      "controls": [
+        { "index": 1, "name": "Upper Structure", "semanticRole": "Osc1Waveform", "type": "Selector", "controlMethod": "SYSEX", "sysexAddress": "00 01 0A", "minVal": 0, "maxVal": 6, "defaultVal": 0, "unit": "enum" },
+        { "index": 2, "name": "U-P1 Coarse", "semanticRole": "Osc1CoarseTune", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 00 00", "minVal": 0, "maxVal": 72, "defaultVal": 36, "unit": "st" },
+        { "index": 3, "name": "U-P1 Fine", "semanticRole": "Osc1FineTune", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 00 01", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "cents" },
+        { "index": 4, "name": "U-P1 PCM Wave", "semanticRole": "Osc1WaveIndex", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 00 07", "minVal": 0, "maxVal": 99, "defaultVal": 0, "unit": "enum" },
+        { "index": 5, "name": "U-P1 Pulse Width", "semanticRole": "Osc1PulseWidth", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 00 08", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "%" }
+      ]
+    },
+    {
+      "id": "la50_pitch_env",
+      "name": "LA32 Pitch Envelope & Mod",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "GATE_PULSE",
+      "controls": [
+        { "index": 1, "name": "Pitch Env T1", "semanticRole": "PitchEnvAttack", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 0D", "minVal": 0, "maxVal": 50, "defaultVal": 0, "unit": "step" },
+        { "index": 2, "name": "Pitch Env L1", "semanticRole": "PitchEnvDepth", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 12", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "step" },
+        { "index": 3, "name": "Pitch Mod LFO Depth", "semanticRole": "Lfo1ToPitch", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 16", "minVal": 0, "maxVal": 100, "defaultVal": 0, "unit": "%" }
+      ]
+    },
+    {
+      "id": "la50_lfo",
+      "name": "LA32 Triple LFO (LFO 1/2/3)",
+      "blockType": "CyclicModulator",
+      "suggestedStimulus": "IMPULSE",
+      "controls": [
+        { "index": 1, "name": "LFO 1 Rate", "semanticRole": "Lfo1Rate", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 1A", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "step" },
+        { "index": 2, "name": "LFO 2 Rate", "semanticRole": "Lfo2Rate", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 1E", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "step" },
+        { "index": 3, "name": "LFO 3 Rate", "semanticRole": "Lfo3Rate", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 22", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "step" }
+      ]
+    },
+    {
       "id": "la50_tvf",
       "name": "LA32 Digital TVF Filter",
       "blockType": "SpectrumFilter",
@@ -44,7 +82,7 @@
           "semanticRole": "FilterCutoff",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 10",
+          "sysexAddress": "00 00 0D",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 50,
@@ -56,7 +94,7 @@
           "semanticRole": "FilterResonance",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 11",
+          "sysexAddress": "00 00 0E",
           "minVal": 0,
           "maxVal": 30,
           "defaultVal": 8,
@@ -76,7 +114,7 @@
           "semanticRole": "AmpEnvAttack",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 20",
+          "sysexAddress": "00 00 27",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 10,
@@ -88,7 +126,7 @@
           "semanticRole": "AmpEnvDecay",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 21",
+          "sysexAddress": "00 00 28",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 50,
@@ -100,7 +138,7 @@
           "semanticRole": "AmpEnvSustain",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 26",
+          "sysexAddress": "00 00 2E",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 70,
@@ -112,7 +150,7 @@
           "semanticRole": "AmpEnvRelease",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 00 24",
+          "sysexAddress": "00 00 2B",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 45,
@@ -123,7 +161,7 @@
     {
       "id": "la50_fx",
       "name": "Roland LA Multi-Chorus & Boss RRV-10 Reverb",
-      "blockType": "SpatialProcessor",
+      "blockType": "CyclicModulator",
       "suggestedStimulus": "IMPULSE",
       "controls": [
         {
@@ -132,7 +170,7 @@
           "semanticRole": "ChorusMix",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 02 2F",
+          "sysexAddress": "00 01 2D",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 40,
@@ -144,10 +182,79 @@
           "semanticRole": "ReverbSend",
           "type": "Knob",
           "controlMethod": "SYSEX",
-          "sysexAddress": "00 06 1D",
+          "sysexAddress": "00 03 1F",
           "minVal": 0,
           "maxVal": 100,
           "defaultVal": 35,
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": "la50_eq",
+      "name": "Roland D-50 2-Band Parametric EQ",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "IMPULSE",
+      "controls": [
+        { "index": 1, "name": "Low EQ Freq", "semanticRole": "EqLowFreq", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 25", "minVal": 0, "maxVal": 15, "defaultVal": 4, "unit": "Hz" },
+        { "index": 2, "name": "Low EQ Gain", "semanticRole": "EqLowGain", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 26", "minVal": -12, "maxVal": 12, "defaultVal": 0, "unit": "dB" },
+        { "index": 3, "name": "High EQ Freq", "semanticRole": "EqHighFreq", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 27", "minVal": 0, "maxVal": 21, "defaultVal": 12, "unit": "Hz" },
+        { "index": 4, "name": "High EQ Q", "semanticRole": "EqHighQ", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 28", "minVal": 0, "maxVal": 8, "defaultVal": 2, "unit": "step" },
+        { "index": 5, "name": "High EQ Gain", "semanticRole": "EqHighGain", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 29", "minVal": -12, "maxVal": 12, "defaultVal": 0, "unit": "dB" }
+      ]
+    },
+    {
+      "id": "la50_chase_porta",
+      "name": "Roland D-50 Chase Play & Portamento",
+      "blockType": "TimeDynamic",
+      "suggestedStimulus": "GATE_PULSE",
+      "controls": [
+        { "index": 1, "name": "Chase Mode", "semanticRole": "ArpMode", "type": "Selector", "controlMethod": "SYSEX", "sysexAddress": "00 03 22", "minVal": 0, "maxVal": 2, "defaultVal": 0, "unit": "enum" },
+        { "index": 2, "name": "Chase Level", "semanticRole": "ArpGate", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 03 23", "minVal": 0, "maxVal": 100, "defaultVal": 50, "unit": "%" },
+        { "index": 3, "name": "Chase Time", "semanticRole": "ArpRate", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 03 24", "minVal": 0, "maxVal": 100, "defaultVal": 35, "unit": "%" },
+        { "index": 4, "name": "Portamento Time", "semanticRole": "PortamentoGlideTime", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 03 1C", "minVal": 0, "maxVal": 100, "defaultVal": 0, "unit": "%" }
+      ]
+    },
+    {
+      "id": "la50_vector",
+      "name": "Roland D-50 2D Vector Balance Joystick",
+      "blockType": "AmplitudeGain",
+      "suggestedStimulus": "GATE_PULSE",
+      "controls": [
+        {
+          "index": 1,
+          "name": "Upper / Lower Balance",
+          "semanticRole": "VectorJoystickX",
+          "type": "Joystick",
+          "controlMethod": "SYSEX",
+          "sysexAddress": "00 03 21",
+          "minVal": 0,
+          "maxVal": 100,
+          "defaultVal": 50,
+          "unit": "%"
+        },
+        {
+          "index": 2,
+          "name": "Upper Partial 1/2 Balance",
+          "semanticRole": "VectorJoystickY",
+          "type": "Joystick",
+          "controlMethod": "SYSEX",
+          "sysexAddress": "00 01 2F",
+          "minVal": 0,
+          "maxVal": 100,
+          "defaultVal": 50,
+          "unit": "%"
+        },
+        {
+          "index": 3,
+          "name": "Lower Partial 1/2 Balance",
+          "semanticRole": "PartBalance",
+          "type": "Joystick",
+          "controlMethod": "SYSEX",
+          "sysexAddress": "00 02 6F",
+          "minVal": 0,
+          "maxVal": 100,
+          "defaultVal": 50,
           "unit": "%"
         }
       ]
@@ -185,6 +292,12 @@
       "dumpTimeoutMs": 3500,
       "midiDefaultChannel": 1,
       "midiDefaultDeviceIdHex": "00",
+      "addressBytes": 3,
+      "bankBaseAddressHex": "02 00 00",
+      "editBufferAddressHex": "00 00 00",
+      "patchStrideBytes": 448,
+      "maxPayloadChunkBytes": 256,
+      "maxSysExMessageSize": 266,
       "portNameMatches": [
         "D-50",
         "D-550",

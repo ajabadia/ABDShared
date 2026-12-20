@@ -106,4 +106,7 @@
 
 .drawer__body .abd-kit-controls { gap: var(--space-3) var(--space-2); }
 .drawer .abd-kit-cell { inline-size: var(--abd-kit-cell-w, 72px); }
+.drawer .abd-kit-cell--wide { inline-size: auto; min-inline-size: 96px; max-inline-size: 100%; flex: 0 1 auto; }
+.drawer .abd-kit-cell--fader { inline-size: auto; min-inline-size: 46px; }
+.drawer .abd-kit-cell--icon { inline-size: auto; min-inline-size: 40px; }
 .drawer .abd-kit-block-shared { border-block-start: 1px dashed var(--color-panel-border-dim); }

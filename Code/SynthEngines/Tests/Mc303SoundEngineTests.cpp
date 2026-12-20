@@ -318,6 +318,50 @@ int main()
         check(allocs == 0, "Zero heap allocations across 500 audio blocks");
     }
 
+    // 15. drum.<n>.* persists outside drum mode, wave clamp 0..127, bounded JSON parser
+    {
+        engine.reset();
+        engine.loadFactoryPreset(0);   // VA tone preset, drumMode=false
+        check(!engine.isActiveStateDrumMode(), "Preset 0 is tone mode (drumMode=0)");
+        (void)engine.setParamByKey("drum.36.level", 0.42f);
+        (void)engine.setParamByKey("drum.36.reverb", 0.31f);
+        const std::string drumJson = engine.serializeStateJson();
+        check(drumJson.find("\"drum.36.level\"") != std::string::npos
+              && drumJson.find("\"drum.36.reverb\"") != std::string::npos,
+              "drum.<n>.* serializes even when mode.drum=0");
+
+        engine.reset();
+        engine.loadFactoryPreset(0);
+        float dLvl = -1.0f, dRev = -1.0f;
+        check(engine.deserializeStateJson(drumJson)
+              && engine.getParamByKey("drum.36.level", dLvl) && std::fabs(dLvl - 0.42f) < 0.01f
+              && engine.getParamByKey("drum.36.reverb", dRev) && std::fabs(dRev - 0.31f) < 0.01f,
+              "drum.<n>.* restores from JSON while still in tone mode");
+
+        // drum.<n>.wave is a kit slot index 0..127; values above 127 are clamped
+        (void)engine.setParamByKey("drum.36.wave", 200.0f);
+        float wv = -1.0f;
+        (void)engine.getParamByKey("drum.36.wave", wv);
+        check(std::fabs(wv - 127.0f) < 0.01f, "drum.36.wave clamps to 0..127 kit slot range");
+
+        // Bounded parser: numeric tokens are parsed with std::from_chars on the
+        // string_view bounds; a trailing garbage suffix still yields the valid
+        // numeric prefix (0.5), and non-numeric tokens apply nothing.
+        engine.reset(); engine.loadFactoryPreset(0);
+        (void)engine.setParamByKey("drum.36.level", 0.0f);
+        const bool partialNum = engine.deserializeStateJson("{\"params\":{\"drum.36.level\":0.5xyz}}");
+        float lvlAfter = -1.0f;
+        (void)engine.getParamByKey("drum.36.level", lvlAfter);
+        check(partialNum && std::fabs(lvlAfter - 0.5f) < 0.01f,
+              "Numeric prefix 0.5 applied, trailing xyz ignored without over-read");
+
+        const bool badPreset = engine.deserializeStateJson("{\"preset\":abc}");
+        check(!badPreset, "Non-numeric preset index rejected (no atoi over-read)");
+
+        const bool noApplied = engine.deserializeStateJson("{\"params\":{\"drum.36.level\":\"abc\"}}");
+        check(!noApplied, "Quoted non-numeric value applies nothing");
+    }
+
     std::printf("=== Summary: %d passed, %d failed ===\n", gPassed, gFailed);
     return gFailed == 0 ? 0 : 1;
 }

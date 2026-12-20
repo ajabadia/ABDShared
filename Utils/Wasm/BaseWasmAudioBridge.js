@@ -220,8 +220,8 @@ export class BaseWasmAudioBridge {
 
       await readyPromise;
       this.#isInitialized = true;
-      for (const cb of this.#readyCallbacks) cb();
       this.#flushPendingMessages();
+      for (const cb of this.#readyCallbacks) cb();
       return true;
     } catch (err) {
       if (this.#debug) {

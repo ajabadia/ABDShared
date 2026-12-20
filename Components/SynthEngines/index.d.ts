@@ -17,6 +17,7 @@ export interface EngineMetadata {
   iconSvg: string;
   defaultImage?: string;
   description?: string;
+  defaultThemeFamily?: string;
 }
 
 export interface EngineDrawerCapabilities {
@@ -43,6 +44,7 @@ export declare function getEngineDrawerCapabilities(engineTypeId: string, isExte
 export declare const DEFAULT_ENGINE_METADATA: Readonly<Record<string, EngineMetadata>>;
 export declare function registerEngineMetadata(typeId: string, meta: Partial<EngineMetadata>): void;
 export declare function getEngineMetadata(typeId: string): EngineMetadata;
+export declare function resolveEngineThemeId(typeId: string, polarity?: 'light' | 'dark'): string;
 export declare function renderEngineCoverHtml(typeId: string, coverUrl?: string, title?: string, size?: number): string;
 
 export declare function registerEnginePanel(engineTypeId: string, factory: EnginePanelFactory): void;

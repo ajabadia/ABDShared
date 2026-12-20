@@ -9,10 +9,8 @@ import { createKitCard } from './unitKitCards.js';
 import { mountKitSpecCell } from './unitKitControls.js';
 import { getSpecDefault, resolveSpecKey } from './unitKitParamMath.js';
 import { resolveUnitContext } from './unitKitRegistry.js';
-
 const TUNE_CLOSED_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/><circle cx="6" cy="4" r="1.6" fill="var(--color-panel-bg,currentColor)"/><circle cx="10" cy="8" r="1.6" fill="var(--color-panel-bg,currentColor)"/><circle cx="6" cy="12" r="1.6" fill="var(--color-panel-bg,currentColor)"/></svg>';
 const TUNE_OPEN_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="14" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/><circle cx="11" cy="4" r="2" fill="currentColor"/><circle cx="5" cy="8" r="2" fill="currentColor"/><circle cx="10" cy="12" r="2" fill="currentColor"/></svg>';
-
 export function evaluateWhen(when, state = {}) {
   if (when === undefined || when === null) return true;
   if (typeof when === 'function') return Boolean(when(state));
@@ -26,13 +24,11 @@ export function evaluateWhen(when, state = {}) {
   }
   return true;
 }
-
 const collectAllSpecs = (b) => [
   ...(Array.isArray(b.basic) ? b.basic : (b.params || [])), ...(b.sharedBasic || []),
   ...(b.expanded || []), ...(b.sharedExpanded || []),
   ...((b.instances || []).flatMap((i) => [...(i.basic || []), ...(i.expanded || [])])),
 ];
-
 export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {}) {
   const locale = options.locale === 'es' ? 'es' : 'en';
   const ctx = options.context || resolveUnitContext(options.unitId, options);
@@ -53,17 +49,25 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
   if (blockSpec.id) card.cardEl.dataset.block = blockSpec.id;
   if (options.cardClass) card.cardEl.classList.add(options.cardClass);
   card.bodyEl.className = 'abd-kit-block-body';
-
+  const isBtnKind = (s, z) => !['fader', 'knob', 'slider'].includes(ctx.resolveControlKind(s, z));
   const conditionalCells = [];
   const mountList = (targetEl, list, zone = 'basic') => {
-    for (const spec of list) {
-      // `cardSize` is a card-only hint: other hosts (the drawer) mount the spec as declared.
+    const faderMode = ctx.controlMap?.continuous === 'fader';
+    const sliders = faderMode ? list.filter((s) => !isBtnKind(s, zone)) : list;
+    const buttons = faderMode ? list.filter((s) => isBtnKind(s, zone)) : [];
+    const mountOne = (spec) => {
       const size = zone === 'basic' && spec.cardSize ? { size: spec.cardSize } : {};
       const res = mountKitSpecCell(targetEl, scope, bridge, spec, { ...options, context: ctx, zone, ...size });
       if (spec.when && res?.cell) conditionalCells.push({ spec, cell: res.cell });
+    };
+    sliders.forEach(mountOne);
+    if (sliders.length && buttons.length) {
+      const br = document.createElement('span');
+      br.className = 'abd-kit-row-break'; br.setAttribute('aria-hidden', 'true');
+      targetEl.appendChild(br);
     }
+    buttons.forEach(mountOne);
   };
-
   let activeInstId = instances ? (options.initialInstanceId || instances[0].id) : '';
   const instButtons = new Map(), basicPanes = new Map(), expandedPanes = new Map();
   if (instances && instances.length > 1) {
@@ -80,7 +84,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
     }
     card.bodyEl.appendChild(bar);
   }
-
   const basicEl = document.createElement('div');
   basicEl.className = 'abd-kit-controls abd-kit-block-basic';
   card.bodyEl.appendChild(basicEl);
@@ -100,7 +103,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
       mountList(grid, sharedBasic, 'basic'); sharedEl.append(lbl, grid); card.bodyEl.appendChild(sharedEl);
     }
   } else mountList(basicEl, [...flatBasic, ...sharedBasic], 'basic');
-
   let expandedEl = null, expandBtn = null;
   let expanded = ctx.expandMode === 'always' || Boolean(options.defaultExpanded);
   const getActiveInstance = () => (instances ? (instances.find((i) => i.id === activeInstId) || instances[0]) : null);
@@ -121,7 +123,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
     }
     options.onExpandChange?.(expanded, blockSpec, api);
   }
-
   if (hasAnyExpanded) {
     expandedEl = document.createElement('div');
     expandedEl.className = 'abd-kit-controls abd-kit-block-expanded';
@@ -153,7 +154,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
     });
     card.actionsEl?.appendChild(expandBtn); setExpanded(expanded);
   }
-
   function setActiveInstance(nextId) {
     if (!instances || !instances.some((i) => i.id === nextId)) return;
     activeInstId = nextId;
@@ -168,7 +168,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
     if (expandBtn) expandBtn.hidden = !((cur?.expanded?.length || 0) + sharedExpanded.length > 0);
     evaluateConditions(); options.onInstanceChange?.(cur, blockSpec, api);
   }
-
   function evaluateConditions(state = {}) {
     const merged = { ...state };
     for (const s of collectAllSpecs(blockSpec)) {
@@ -185,7 +184,6 @@ export function mountKitBlock(host, scope, bridge, blockSpec = {}, options = {})
       } else entry.cell.hidden = !ok;
     }
   }
-
   if (instances) setActiveInstance(activeInstId);
   else evaluateConditions(options.initialState || {});
   card.cardEl.dataset.expanded = expanded ? 'true' : 'false';

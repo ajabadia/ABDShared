@@ -232,7 +232,7 @@ struct La50Patch
     std::uint8_t portaMode { 2 };     // 0=U, 1=L, 2=U+L
     std::uint8_t portaTime { 0 };
     bool portaSwitch { false };
-    std::uint8_t holdMode { 0 };
+    std::uint8_t holdMode { 2 };
     std::uint8_t bendRange { 2 };
     std::int8_t afterBend { 0 };
     std::uint8_t outputMode { 0 };    // 0..3
@@ -240,6 +240,7 @@ struct La50Patch
     std::uint8_t reverbBalance { 30 };// 0..100
     std::uint8_t totalVolume { 90 };  // 0..100
     std::uint8_t upperBalance { 50 }; // 0..100
+    bool chaseSwitch { false };
     std::uint8_t chaseMode { 0 };
     std::uint8_t chaseLevel { 0 };
     std::uint8_t chaseTime { 0 };

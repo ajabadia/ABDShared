@@ -43,8 +43,12 @@ describe('MidiFaceplates & MidiFaceplateModal', () => {
     expect(groove.badge).toBe('GROOVE');
     expect(groove.category).toBe('groove');
 
+    const chase = getMidiDescriptor('chase');
+    expect(chase.badge).toBe('CHASE');
+    expect(chase.category).toBe('echo');
+
     const all = getAllMidiDescriptors();
-    expect(all.length).toBe(4);
+    expect(all.length).toBe(10);
   });
 
   it('mounts bespoke MIDI faceplates based on algoId', () => {

@@ -30,6 +30,9 @@
 | `MicroTuningTable.h` | `ABDShared/Code/SynthCore/MicroTuningTable.h` | `abd::synth::MicroTuningTable` | ✅ Disponible | Cualquier motor |
 | `MicroTuningModal.js` | `ABDShared/Components/MicroTuning/MicroTuningModal.js` | (UI Modal) | ✅ Disponible | Cualquier motor |
 | `MidiClockFollower.h` | `ABDShared/Code/SynthCore/MidiClockFollower.h` | `abd::synth::MidiClockFollower` | ✅ Disponible | Cualquier motor |
+| `MidiEffects / MidiFxChain.h` | `ABDShared/Code/SynthCore/MidiEffects/MidiEffects.h` | `abd::midi_fx` ([[MIDI_EFFECTS_GUIDE]]) | ✅ Disponible | `ABDRD50`, cualquier motor |
+| `MidiFaceplateModal + StandaloneMidiFxChain` | `ABDShared/Components/MidiFaceplates/` | `@abdsynths/shared/components` ([[MIDI_EFFECTS_CREATION_AND_INTEGRATION]]) | ✅ Disponible | `ABDRD50`, `ABDPro008`, `ABDMCX0X` |
+| `StandaloneArpRunner` | `ABDShared/Components/Arpeggiator/StandaloneArpRunner.js` | `@abdsynths/shared/components` (`createStandaloneArpRunner`) | ✅ Disponible | `ABDRD50`, standalones |
 | `Base64Codec.h` | `ABDShared/Code/PluginWrapper/Base64Codec.h` | `abd::plugin::base64Encode/Decode` | ✅ Disponible | `ABDPro008` |
 | `PolymorphicFxChassis` | `ABDShared/Code/DspEffects/PolymorphicFxChassis.h` (+ `PolymorphicFxSlot.h`) | `abd::dsp::PolymorphicFxChassis` (1..8 bahías) | ✅ Disponible | `ABDPro008` (4 bahías), `ABDMCX0X` (8 bahías) |
 | `FxRackChassisPanel.js` | `ABDShared/Components/MultiBusFxRack/FxRackChassisPanel.js` | `@abdsynths/shared/components` → `FxRackChassisPanel` | ✅ Disponible | `ABDPro008` (horizontal 4), `ABDMCX0X` (vertical 8) |

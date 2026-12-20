@@ -208,7 +208,7 @@ bool Mc303SoundEngine::renderSubBlock(float* outL, float* outR, int numSamples) 
         return false;
     }
 
-    const float masterPitchSt = transport_.masterTuneSemitones + transport_.pitchBendSemitones
+    const float masterPitchSt = transport_.masterTuneSemitones + transport_.pitchBendSemitones + midiPitchBendSt_
         + modInputs_[static_cast<std::size_t>(ControlInputId::PitchOffset)] * 24.0f;
     const float cutoffScale = abd::dsp::exp2(modInputs_[static_cast<std::size_t>(ControlInputId::CutoffOffset)] * 4.0f);
     const float resoAdd = modInputs_[static_cast<std::size_t>(ControlInputId::ResonanceOffset)] * 0.5f;

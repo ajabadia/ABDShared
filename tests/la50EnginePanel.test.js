@@ -13,6 +13,7 @@ import {
   getEngineMetadata,
   listRegisteredEnginePanels,
   mountEnginePanel,
+  resolveEngineThemeId,
 } from '../Components/SynthEngines/index.js';
 import {
   bytesToHex,
@@ -36,7 +37,7 @@ function createMockLa50Bridge(initialState = {}) {
   return {
     getDescriptor: () => ({
       typeId: 'la50_synth',
-      displayName: 'Linear LA-50',
+      displayName: 'ABDRD50 (Roland D-50)',
       supportsDrumMode: false,
       supportsChromaticMode: true,
       maxPolyphony: 16,
@@ -62,15 +63,17 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
 
   it('registers la50_synth in enginePanelRegistry and mounts via mountEnginePanel', () => {
     expect(listRegisteredEnginePanels()).toContain('la50_synth');
+    expect(resolveEngineThemeId('la50_synth', 'dark')).toBe('d50-dark');
+    expect(resolveEngineThemeId('la50_synth', 'light')).toBe('d50-light');
     const meta = getEngineMetadata('la50_synth');
-    expect(meta?.shortBadge).toBe('LA50');
+    expect(meta?.shortBadge).toBe('D50');
 
     const bridge = createMockLa50Bridge();
     const panel = mountEnginePanel(host, bridge, { locale: 'es' });
     expect(panel).toBeInstanceOf(La50EnginePanel);
     expect(panel.engineTypeId).toBe('la50_synth');
     expect(host.querySelector('.la50-panel')).not.toBeNull();
-    expect(host.querySelector('.abd-engine-badge')?.textContent).toContain('Linear LA-50');
+    expect(host.querySelector('.abd-engine-badge')?.textContent).toContain('ABDRD50');
     panel.destroy();
   });
 
@@ -88,13 +91,14 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
     toneBtns[1].click();
     expect(host.textContent).toContain('[LOWER]');
 
-    const partialBtns = host.querySelectorAll('[data-el="partial-sel"] .abd-segmented__segment');
+    const partialBtns = host.querySelectorAll('[data-sec="d50-wg"] .abd-kit-inst-btn');
     partialBtns[1].click();
-    expect(host.textContent).toContain('[LOWER P2]');
+    expect(host.querySelectorAll('[data-sec="d50-wg"] .abd-kit-inst-pane')[1]?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelectorAll('[data-pane-id="synth"] select, [data-pane-id="vector"] select, [data-el="patch-strip"] select')).toHaveLength(0);
 
     panel.switchTab(0);
     expect(host.querySelector('[data-pane-id="presets"]')?.hasAttribute('hidden')).toBe(false);
-    expect(host.querySelector('.abd-skin--ms2000')).toBeTruthy();
+    expect(host.querySelector('.abd-skin--pg1000')).toBeTruthy();
     panel.destroy();
   });
 
@@ -152,12 +156,13 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
       ? { ok: true, json: async () => [{ id: 'pnd50_00', name: 'PN-D50-00 Internal Factory', filename: 'PND50-00.syx', count: 64 }, { id: 'artemio', name: 'Artemio D-50 Bank', filename: 'Artemio.syx', count: 1 }] }
       : { ok: true, arrayBuffer: async () => dt1.buffer })));
     const panel = mountEnginePanel(host, baseBridge, { locale: 'es' });
-    host.querySelector('[data-act="open-banks"]').click();
+    host.querySelector('[data-tab-id="presets"]').click();
     expect(host.querySelector('[data-pane-id="presets"]')?.hasAttribute('hidden')).toBe(false);
     expect(host.querySelector('[data-el="patch-strip"]')?.hasAttribute('hidden')).toBe(true);
     expect(host.querySelector('[data-el="tone-sel"]')?.hasAttribute('hidden')).toBe(true);
 
     const sourceIds = (await panel.bridge.listBrowserSources()).map((s) => s.id);
+    await vi.waitFor(() => expect(host.querySelector('[data-act="open-bank-manager"]')).not.toBeNull());
     expect(sourceIds).toContain('factory');
     expect(sourceIds).toContain('syx:artemio');
     expect(sourceIds).not.toContain('syx:pnd50_00');
@@ -174,22 +179,18 @@ describe('ABDShared La50EnginePanel (la50_synth)', () => {
     expect(baseBridge.listBrowserItems).not.toHaveBeenCalled();
     expect(baseBridge.listBrowserSources).not.toHaveBeenCalled();
 
-    host.querySelector('[data-tab-idx="2"]').click();
-    const p2 = host.querySelector('[data-pane-id="fx"]');
-    expect(p2?.hasAttribute('hidden')).toBe(false);
-    expect(p2?.textContent).toContain('[PATCH MASTER]');
-    expect(p2?.textContent).toContain('Q Agudos');
-    const revSel = host.querySelector('[data-el="reverb-type"] select');
-    const outSel = host.querySelector('[data-el="output-mode"] select');
-    const uChr = host.querySelector('[data-el="u-chorus-mode"] select');
-    expect(revSel?.options.length).toBe(32);
-    expect(outSel?.options.length).toBe(4);
-    revSel.value = '15'; revSel.dispatchEvent(new Event('change'));
-    outSel.value = '2'; outSel.dispatchEvent(new Event('change'));
-    uChr.value = '3'; uChr.dispatchEvent(new Event('change'));
-    expect(baseBridge.setParam).toHaveBeenCalledWith('reverbType', 15);
+    host.querySelector('[data-tab-id="vector"]').click();
+    const pVec = host.querySelector('[data-pane-id="vector"]');
+    expect(pVec?.hasAttribute('hidden')).toBe(false);
+    expect(host.querySelector('[data-pane-id="fx"]')).toBeNull();
+    host.querySelector('[data-tab-id="synth"]').click();
+    const masterEl = host.querySelector('[data-sec="d50-master"]');
+    const expBtn = masterEl?.querySelector('.abd-kit-block-expand');
+    expBtn?.click();
+    const outSegs = masterEl?.querySelectorAll('[data-param-id="outputMode"] .abd-segmented__segment');
+    expect(outSegs?.length).toBeGreaterThanOrEqual(4);
+    outSegs[2].click();
     expect(baseBridge.setParam).toHaveBeenCalledWith('outputMode', 2);
-    expect(baseBridge.setParam).toHaveBeenCalledWith('u.chorusType', 3);
     vi.unstubAllGlobals();
     panel.destroy();
   });

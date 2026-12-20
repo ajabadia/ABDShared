@@ -1,0 +1,166 @@
+/* ABDShared -- Roland PG-1000 Programmer Skin (100% tokenized CSS, zero color literals) */
+
+.abd-slider--pg1000.abd-slider--vertical {
+  inline-size: 34px;
+  justify-content: center;
+}
+
+.abd-slider--pg1000.abd-slider--vertical .abd-slider__track {
+  inline-size: 5px;
+  overflow: visible;
+  background: var(--color-knob-rim, var(--color-bg-base));
+  border: 1px solid var(--color-panel-border);
+  border-radius: 2px;
+  box-shadow: inset 0 2px 5px color-mix(in srgb, var(--color-scrim, var(--color-bg-base)) 85%, transparent);
+}
+
+.abd-pg1000-fader__scale {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 34px;
+  block-size: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.abd-pg1000-fader__tick {
+  stroke: color-mix(in srgb, var(--color-text-muted) 62%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.abd-pg1000-fader__tick--major {
+  stroke: color-mix(in srgb, var(--color-text-main) 88%, transparent);
+  stroke-width: 1.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.abd-slider--pg1000.abd-slider--vertical .abd-slider__fill {
+  inset: auto 0 0 0;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-radius: 1px;
+}
+
+.abd-slider--pg1000.abd-slider--vertical .abd-slider__thumb--pg1000 {
+  inline-size: 22px;
+  block-size: 15px;
+  border-radius: 2px;
+  border: 1px solid var(--color-knob-rim, var(--color-bg-base));
+  background: linear-gradient(
+    180deg,
+    var(--color-knob-cap-top, var(--color-panel-surface-elevated)) 0%,
+    var(--color-knob-cap-bottom, var(--color-panel-surface)) 41%,
+    var(--color-knob-tick, var(--color-text-main)) 43%,
+    var(--color-knob-tick, var(--color-text-main)) 57%,
+    var(--color-knob-cap-bottom, var(--color-panel-surface)) 59%,
+    var(--color-knob-rim, var(--color-bg-base)) 100%
+  );
+  box-shadow: var(--shadow-elevation-2, var(--shadow-elevation-1));
+}
+
+.abd-toggle--pg1000,
+.abd-segmented--pg1000 .abd-segmented__segment {
+  border-radius: 3px;
+  border: 1px solid var(--color-panel-border);
+  border-block-start: 2.5px solid color-mix(in srgb, var(--color-text-dim) 45%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--color-panel-surface-elevated, var(--color-panel-surface)) 0%,
+    var(--color-panel-bg) 100%
+  );
+  color: var(--color-text-muted);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.abd-toggle--pg1000:hover,
+.abd-segmented--pg1000 .abd-segmented__segment:hover {
+  color: var(--color-text-main);
+  border-color: var(--color-panel-border-strong);
+}
+
+.abd-toggle--pg1000[aria-pressed="true"] {
+  border-color: var(--color-panel-border-strong);
+  border-block-start-color: var(--color-led-active, var(--color-accent));
+  background: color-mix(in srgb, var(--color-led-active, var(--color-accent)) 14%, var(--color-panel-surface-elevated));
+  color: var(--color-text-main);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-led-active, var(--color-accent)) 40%, transparent);
+}
+
+.abd-segmented--pg1000 .abd-segmented__segment[aria-checked="true"],
+.abd-segmented--pg1000 .abd-segmented__segment.is-active {
+  border-color: var(--color-accent);
+  border-block-start-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 20%, var(--color-panel-surface-elevated));
+  color: var(--color-text-main);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.abd-pg1000-knob {
+  display: block;
+}
+
+.abd-pg1000-knob__tick {
+  stroke: color-mix(in srgb, var(--color-text-muted) 55%, transparent);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.abd-pg1000-knob__tick--major {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+}
+
+.abd-pg1000-knob__rim {
+  fill: var(--color-knob-rim, var(--color-bg-base));
+  stroke: var(--color-panel-border-strong);
+  stroke-width: 1;
+}
+
+.abd-pg1000-knob__cap-top {
+  stop-color: var(--color-knob-cap-top, var(--color-panel-surface-elevated));
+}
+
+.abd-pg1000-knob__cap-bot {
+  stop-color: var(--color-knob-cap-bottom, var(--color-bg-base));
+}
+
+.abd-pg1000-knob__pointer {
+  fill: var(--color-knob-tick, var(--color-accent));
+}
+
+.abd-pg1000-knob__mod-halo {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 4;
+  opacity: 0.35;
+}
+
+.abd-pg1000-knob__mod-ring {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.8;
+}
+
+.la50-panel .abd-kit-grid--blocks { align-items: stretch; }
+@container (min-width: 860px) {
+  .la50-panel .abd-kit-grid--blocks[data-row="top"],
+  .la50-panel .abd-kit-grid--blocks[data-row="bottom"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.la50-panel .abd-kit-card > .abd-kit-block-body,
+.la50-panel .abd-kit-card > .abd-kit-controls { justify-content: flex-start; align-items: center; padding: var(--space-3) var(--space-4) var(--space-4); }
+.la50-panel .abd-kit-controls { align-items: flex-start; align-content: flex-start; justify-content: center; gap: var(--space-2); }
+.la50-panel .abd-kit-cell--fader { min-inline-size: 38px; }
+.la50-panel .abd-kit-cell--fader .abd-kit-ctrl-slot { align-items: flex-start; }
+.la50-panel .abd-kit-block-instances {
+  block-size: 24px; min-block-size: 24px; flex: 0 0 24px;
+  align-items: center; justify-content: center; margin: 0; padding: 0;
+}
+.la50-panel .abd-kit-grid--blocks:has(.abd-kit-block-instances) > .abd-kit-card > .abd-kit-block-body:not(:has(> .abd-kit-block-instances))::before {
+  content: ""; display: block; inline-size: 100%; block-size: 24px; flex: 0 0 24px;
+}
+.la50-panel .abd-kit-subcard > .la50-stick-body { justify-content: center; align-items: center; }
+.la50-panel .la50-vector-group > .la50-vector-group-ctrls { justify-content: space-evenly; }

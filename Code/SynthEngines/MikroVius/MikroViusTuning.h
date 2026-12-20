@@ -649,14 +649,47 @@ inline constexpr float kReverbLoopRampByte = 120.0f;
 // El byte 115 = 127 no depende de esta escala (lo fija el techo): con
 // amortiguado 39 dan 216.92 / 234.40 / 213.61 s en las salas 0 / 1 / 2.
 inline constexpr float kReverbLoopRoomScale[4] = { 2.95f, 2.55f, 2.18f, 1.0f };
+// Las salas 0, 1 y 2 no siguen la curva de ratios de la sala 3 en los bytes
+// intermedios: con la escala unica se quedaban cortas en el 104 y el 112. La
+// escala unica solo se calibro en el 120, donde el nodo 120 conserva el valor
+// de la escala general (1 + (3.20 - 1) * escala) y el 127 sigue regido por el
+// techo. Cada una de las tres salas lleva su tabla de ratios efectivos; los
+// nodos 104 y 112 se ajustan contra las referencias.
+// Sala 2: con 2.18 en el 104 y el 112 MV daba 5.88 y 11.66 s, frente a
+// 12.50/11.94 y 18.28/18.29 s; con 2.14 y 3.00 MV da 11.98 y 18.25 s.
+inline constexpr float kReverbLoopRoom2RatioVals[] = {
+    1.00f, 2.14f, 3.00f,
+    1.0f + (kReverbLoopRatioVals[3] - 1.0f) * kReverbLoopRoomScale[2]
+};
+static_assert(kReverbLoopRoom2RatioVals[3] > 5.795f &&
+                  kReverbLoopRoom2RatioVals[3] < 5.797f,
+              "reverb: la sala 2 conserva el ratio del byte 120");
+// Sala 0: con 2.95 en el 104 y el 112 MV daba 6.55 y 11.60 s, frente a
+// 11.16/10.40 y 17.15/15.83 s; con 2.13 y 3.44 MV da 10.68 y 16.82 s.
+inline constexpr float kReverbLoopRoom0RatioVals[] = {
+    1.00f, 2.13f, 3.44f,
+    1.0f + (kReverbLoopRatioVals[3] - 1.0f) * kReverbLoopRoomScale[0]
+};
+static_assert(kReverbLoopRoom0RatioVals[3] > 7.489f &&
+                  kReverbLoopRoom0RatioVals[3] < 7.491f,
+              "reverb: la sala 0 conserva el ratio del byte 120");
+// Sala 1: con 2.55 en el 104 y el 112 MV daba 7.01 y 13.26 s, frente a
+// 13.54/12.01 y 20.60/18.45 s; con 2.13 y 3.31 MV da 13.16 y 19.37 s.
+inline constexpr float kReverbLoopRoom1RatioVals[] = {
+    1.00f, 2.13f, 3.31f,
+    1.0f + (kReverbLoopRatioVals[3] - 1.0f) * kReverbLoopRoomScale[1]
+};
+static_assert(kReverbLoopRoom1RatioVals[3] > 6.609f &&
+                  kReverbLoopRoom1RatioVals[3] < 6.611f,
+              "reverb: la sala 1 conserva el ratio del byte 120");
 
-// Ratio de T60 que pide el byte 115. Por debajo del primer nodo vale 1; entre
-// nodos interpola en recta; por encima del ultimo nodo se queda en el ultimo
-// ratio (el tramo del 120 al 127 lo resuelve el propio lazo).
-inline float reverbLoopT60Scale(float fbByte) noexcept
+// Ratio de T60 que pide el byte 115 a partir de una tabla. Por debajo del
+// primer nodo vale 1; entre nodos interpola en recta; por encima del ultimo
+// nodo se queda en el ultimo ratio (el tramo del 120 al 127 lo resuelve el lazo).
+inline float reverbLoopRatioAt(float fbByte, const float* vals) noexcept
 {
     if (fbByte <= kReverbLoopRatioBytes[0])
-        return kReverbLoopRatioVals[0];
+        return vals[0];
     for (int i = 1; i < kReverbLoopRatioCount; ++i)
     {
         const float b1 = kReverbLoopRatioBytes[i];
@@ -664,18 +697,29 @@ inline float reverbLoopT60Scale(float fbByte) noexcept
         {
             const float b0 = kReverbLoopRatioBytes[i - 1];
             const float u = (fbByte - b0) / (b1 - b0);
-            return kReverbLoopRatioVals[i - 1] +
-                   u * (kReverbLoopRatioVals[i] - kReverbLoopRatioVals[i - 1]);
+            return vals[i - 1] + u * (vals[i] - vals[i - 1]);
         }
     }
-    return kReverbLoopRatioVals[kReverbLoopRatioCount - 1];
+    return vals[kReverbLoopRatioCount - 1];
 }
 
-// Ratio de T60 del byte 115 para una sala. El exceso sobre 1 se escala por
-// kReverbLoopRoomScale; en la sala 3 la ley queda igual que antes.
+inline float reverbLoopT60Scale(float fbByte) noexcept
+{
+    return reverbLoopRatioAt(fbByte, kReverbLoopRatioVals);
+}
+
+// Ratio de T60 del byte 115 para una sala. Las salas 0, 1 y 2 llevan su tabla
+// propia en los bytes intermedios; la sala 3 mantiene la tabla general y el
+// exceso sobre 1 se escala por kReverbLoopRoomScale.
 inline float reverbLoopT60Scale(float fbByte, int room) noexcept
 {
     const int r = (room < 0) ? 0 : ((room > 3) ? 3 : room);
+    if (r == 0)
+        return reverbLoopRatioAt(fbByte, kReverbLoopRoom0RatioVals);
+    if (r == 1)
+        return reverbLoopRatioAt(fbByte, kReverbLoopRoom1RatioVals);
+    if (r == 2)
+        return reverbLoopRatioAt(fbByte, kReverbLoopRoom2RatioVals);
     const float base = reverbLoopT60Scale(fbByte);
     return 1.0f + (base - 1.0f) * kReverbLoopRoomScale[r];
 }

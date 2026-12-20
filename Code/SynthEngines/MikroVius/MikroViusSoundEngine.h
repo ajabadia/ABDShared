@@ -76,10 +76,12 @@ public:
     void noteOff(int midiNote) noexcept override;
     void allNotesOff() noexcept override;
     void setSustainPedal(bool down) noexcept override;
-    // Bend de tono en semitonos. Va al transporte porque syncControls reescribe
-    // controlOffsets().pitchBend en cada bloque desde el transporte; escribir el
-    // offset a mano se perdia y el bend no sonaba.
+    // Live MIDI performance controllers kept separate from EngineTransportContext so
+    // per-block host transport updates (BPM only) never wipe MIDI bend/MW/aftertouch,
+    // while multi-engine hosts (e.g. ABDMCX0X) can still drive transport_ cleanly.
     void setPitchBendSemitones(float semitones) noexcept;
+    void setModWheel01(float value01) noexcept;
+    void setAftertouch01(float value01) noexcept;
     // MPE: the note keeps its channel, and each member channel carries its own
     // bend and pressure.
     void noteOnChannel(int midiNote, float velocity01, int channel) noexcept { core_.noteOn(midiNote, velocity01, channel); }
@@ -105,6 +107,9 @@ private:
     abd::mikrovius::MikroViusCore core_ {};
     std::array<float, kControlSlotCount> controlInputs_ {};
     EngineTransportContext transport_ {};
+    float midiPitchBendSt_ { 0.0f };
+    float midiModWheel01_ { 0.0f };
+    float midiAftertouch01_ { 0.0f };
     std::array<char, 32> presetName_ {};
 };
 

@@ -146,6 +146,7 @@ public:
     void allNotesOff() noexcept;
     void updateLiveControls(float pitchBendSemis, float modWheel01, float aftertouch01) noexcept;
 
+    void advanceCommonLfos(std::int32_t numSamples) noexcept;
     void renderBlock(float* outL, float* outR, std::int32_t numSamples) noexcept;
     [[nodiscard]] bool anySounding() const noexcept;
     [[nodiscard]] int activeVoiceCount() const noexcept;

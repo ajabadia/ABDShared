@@ -122,3 +122,19 @@ const navBar = createSynthNavBar({
   }
 });
 ```
+
+## 12. Helpers Canónicos, Overflow (`data-nav-pin`), `iconHtml` y ARIA (`2026-12-19`)
+
+- **Helpers reutilizables** (exportados desde `@abdsynths/shared/components` y `./SynthNavBar/index.js`):
+  - `NAV_UNDO_SVG`, `NAV_REDO_SVG` — iconos estándar de deshacer/rehacer para el HUD derecho.
+  - `buildStandardViewMenu({ toggleKeyboard, extraItems })` — `Color Theme >` (`THEME_FAMILIES` + polaridad), `Language >` (`ES`/`EN`), `Toggle Keyboard`.
+  - `buildStandardHelpMenu({ aboutLabel, aboutLabelEs, includeUpdates, extraItems })` — `Check for Updates...` + `About...`.
+  - `buildStandardHardwareSubmenu({ deviceLabel, bulkEnabled, deviceModes })` — submenú canónico `Hardware > [Detect Hardware, MIDI Bulks >, Device Modes >]`.
+- **`data-nav-pin` y `data-nav-priority` en `rightSlot`**:
+  - `data-nav-pin` mantiene un control siempre visible fuera del menú overflow `...`.
+  - `data-nav-priority="1..6"` define el orden de colapso (números mayores se ocultan antes).
+- **`iconHtml`**: cualquier ítem de menú acepta `iconHtml` (SVG inline) renderizado antes de la etiqueta.
+- **ARIA y teclado**:
+  - `role="menuitemcheckbox"` + `aria-checked` en ítems con `value` o `checked`; `aria-disabled="true"` en ítems/submenús deshabilitados.
+  - `aria-labelledby` en `.nav-dropdown` enlazado al `id` del trigger activo.
+  - `ArrowDown`/`ArrowUp`/`Home`/`End`, `ArrowRight`/`ArrowLeft` para submenús, `Enter`/`Space` y `Escape` (con restauración de foco al trigger).

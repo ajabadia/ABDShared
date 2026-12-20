@@ -1,15 +1,66 @@
 #pragma once
 
+#include "DspCore/DspMath.h"
 #include "DspEffects/DspRolandBossReverb.h"
+#include "SynthCore/MidiEffects/MidiChaseDelay.h"
 #include "SynthEngines/ISoundEngine.h"
 #include "SynthEngines/StructuredRompler/RomplerWavePool.h"
 #include "La50Types.h"
 #include "La50Voice.h"
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
+
+namespace abd::engines::la50 {
+
+/** Deterministic 4th-order Butterworth DAC reconstruction LPF (fc=15.5 kHz, bypassed <= 34 kHz). */
+class La50DacLpf4
+{
+public:
+    void prepare(double sampleRate) noexcept
+    {
+        const float sr = (sampleRate >= 8000.0 && sampleRate <= 384000.0) ? static_cast<float>(sampleRate) : 44100.0f;
+        bypass_ = (sr <= 34000.0f);
+        if (!bypass_)
+        {
+            const float fc = std::min(15500.0f, 0.45f * sr);
+            const float w0 = 6.2831853071795864769f * fc / sr;
+            const float s = abd::dsp::sin(w0), c = abd::dsp::cos(w0);
+            s0_.setLpf(s, c, 0.5411961f);
+            s1_.setLpf(s, c, 1.3065630f);
+        }
+        reset();
+    }
+    void reset() noexcept { s0_.reset(); s1_.reset(); }
+    void processFrame(float& l, float& r) noexcept { if (!bypass_) { s0_.process(l, r); s1_.process(l, r); } }
+
+private:
+    struct Biquad
+    {
+        float b0 { 1.0f }, b1 { 0.0f }, b2 { 0.0f }, a1 { 0.0f }, a2 { 0.0f };
+        float z1L { 0.0f }, z2L { 0.0f }, z1R { 0.0f }, z2R { 0.0f };
+        void setLpf(float s, float c, float q) noexcept
+        {
+            const float alpha = s / (2.0f * q), invA0 = 1.0f / (1.0f + alpha), omc = 1.0f - c;
+            b0 = b2 = 0.5f * omc * invA0; b1 = omc * invA0;
+            a1 = -2.0f * c * invA0; a2 = (1.0f - alpha) * invA0;
+        }
+        void reset() noexcept { z1L = z2L = z1R = z2R = 0.0f; }
+        static float flush(float v) noexcept { return (v > -1.0e-30f && v < 1.0e-30f) ? 0.0f : v; }
+        void process(float& l, float& r) noexcept
+        {
+            const float yL = b0 * l + z1L; z1L = flush(b1 * l - a1 * yL + z2L); z2L = flush(b2 * l - a2 * yL); l = yL;
+            const float yR = b0 * r + z1R; z1R = flush(b1 * r - a1 * yR + z2R); z2R = flush(b2 * r - a2 * yR); r = yR;
+        }
+    };
+    bool bypass_ { true };
+    Biquad s0_ {}, s1_ {};
+};
+
+} // namespace abd::engines::la50
 
 namespace abd::engines {
 
@@ -65,7 +116,7 @@ public:
     }
     [[nodiscard]] const char* getEngineDisplayName() const noexcept override
     {
-        return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "Linear CM-32L" : "Linear LA-50";
+        return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "Linear CM-32L" : "ABDRD50 (Roland D-50)";
     }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }
     [[nodiscard]] EngineDescriptor getDescriptor() const noexcept override;
@@ -96,6 +147,12 @@ public:
     bool renderBlock(float* outL, float* outR, int numSamples) noexcept override;
 
     [[nodiscard]] const la50::La50Patch& patch() const noexcept { return patch_; }
+    [[nodiscard]] int activeVoiceCount() const noexcept
+    {
+        if (!kernel_) return 0;
+        const int lo = (patch_.keyMode != la50::KeyMode::kWhole) ? kernel_->lowerTone.activeVoiceCount() : 0;
+        return kernel_->upperTone.activeVoiceCount() + lo;
+    }
 
 private:
     struct Kernel
@@ -103,6 +160,8 @@ private:
         la50::La50Tone upperTone {};
         la50::La50Tone lowerTone {};
         abd::dsp::DspRolandBossReverb reverb {};
+        abd::midi_fx::MidiChaseDelay chase {};
+        la50::La50DacLpf4 dacLpf {};
         std::vector<float> lagL {};
         std::vector<float> lagR {};
         std::size_t lagWritePos { 0 };
@@ -115,6 +174,7 @@ private:
     void applyPatchToKernel() noexcept;
     void setCurrentPresetName(const char* name) noexcept;
     [[nodiscard]] float controlOffset(ControlInputId id) const noexcept;
+    [[nodiscard]] float effectiveBendSemis() const noexcept;
 
     la50::LaModelProfile defaultProfile_ { la50::LaModelProfile::kD50 };
     la50::La50Patch patch_ {};
@@ -142,6 +202,7 @@ public:
     }
 
     [[nodiscard]] La50SoundEngine& engine() noexcept { return engine_; }
+    [[nodiscard]] const La50SoundEngine& engine() const noexcept { return engine_; }
     [[nodiscard]] abd::rompler::RomplerWavePool& wavePool() noexcept { return ownedPool_; }
 
 private:

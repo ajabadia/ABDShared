@@ -17,6 +17,7 @@ export const THEME_FAMILIES = Object.freeze([
   { family: 'dr5', label: 'Boss DR-5', darkId: 'dr5-dark', lightId: 'dr5-light', legacyDarkAlias: 'dr5' },
   { family: 'emulator1', label: 'E-mu Emulator I', darkId: 'emulator1-dark', lightId: 'emulator1-light', legacyDarkAlias: 'emulator1' },
   { family: 'pro800', label: 'Behringer Pro-800', darkId: 'pro800-dark', lightId: 'pro800-light', legacyDarkAlias: 'pro800' },
+  { family: 'd50', label: 'Roland D-50', darkId: 'd50-dark', lightId: 'd50-light', legacyDarkAlias: 'd50' },
 ]);
 
 /**

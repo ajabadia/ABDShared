@@ -17,7 +17,8 @@ void encodeMt32Timbre246(const La50Patch& patch, std::uint8_t* outBytes246) noex
 
 bool parseD50SyxStream(const std::uint8_t* data,
                        std::size_t size,
-                       std::vector<La50Patch>& outPatches);
+                       std::vector<La50Patch>& outPatches,
+                       const La50Patch* basePatch = nullptr);
 
 bool parseMt32SyxStream(const std::uint8_t* data,
                         std::size_t size,

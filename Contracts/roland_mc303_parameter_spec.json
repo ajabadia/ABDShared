@@ -129,8 +129,8 @@
       { "paramId": "tva.decay", "label": "Decay" },
       { "paramId": "tva.release", "label": "Release" },
       { "paramId": "lfo.depth", "label": "Vibrato" },
-      { "paramId": "part.reverbSend", "label": "Reverb" },
-      { "paramId": "part.delaySend", "label": "Delay" }
+      { "paramId": "fx.reverbSend", "label": "Reverb" },
+      { "paramId": "fx.delaySend", "label": "Delay" }
     ],
     "xyPad": {
       "x": "tvf.cutoff",

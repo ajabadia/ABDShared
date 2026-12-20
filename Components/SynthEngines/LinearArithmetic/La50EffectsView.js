@@ -37,7 +37,7 @@ export class La50EffectsView {
     this.scope = new UnitBindingScope();
 
     this.el = document.createElement('div');
-    this.el.className = 'la50-fx-view abd-kit-pane-body';
+    this.el.className = 'la50-fx-view';
     this.render();
     if (this.container) this.container.appendChild(this.el);
   }

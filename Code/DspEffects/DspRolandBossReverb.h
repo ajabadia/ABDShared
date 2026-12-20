@@ -170,8 +170,8 @@ private:
         float process(float in) noexcept { const float o = next(), s = in - 0.5f * o; buf[static_cast<std::size_t>(i)] = flushDenormal(s); return o + 0.5f * s; }
     };
     struct Comb : Line {
-        float filt { 0.375f }, fb { 0.5f };
-        void process(float in) noexcept { const float last = buf[static_cast<std::size_t>(i)]; const float fi = in + fb * next(); buf[static_cast<std::size_t>(i)] = flushDenormal(filt * last - fi); }
+        float filt { 0.375f }, fb { 0.5f }, inGain { 1.0f };
+        void process(float in) noexcept { const float last = buf[static_cast<std::size_t>(i)]; const float fi = in + fb * next(); buf[static_cast<std::size_t>(i)] = flushDenormal(filt * last - inGain * fi); }
         float outAt(int pos) const noexcept { return at(pos); }
     };
     struct Entrance : Line {
@@ -195,12 +195,19 @@ private:
             const float lpf = static_cast<float>(type_ == 16 ? 0x80 : m.lpfAmp) / 256.0f;
             for (int a = 0; a < 3; ++a) ap_[a].setActiveLen(static_cast<int>(static_cast<float>(m.ap[a]) * srScale_));
             entr_.setActiveLen(static_cast<int>(static_cast<float>(m.comb[0]) * srScale_));
-            entr_.filt = static_cast<float>(m.filter[0]) / 256.0f; entr_.amp = lpf;
+            const float srInv = 32000.0f / sr;
+            const float f32 = static_cast<float>(m.filter[0]) / 256.0f;
+            const float p32 = lpf * f32;
+            const float pSr = (p32 > 1.0e-5f && sr > 32001.0f) ? abd::dsp::pow(p32, srInv) : p32;
+            entr_.amp = lpf * (1.0f - pSr) / std::max(1.0e-5f, 1.0f - p32);
+            entr_.filt = (entr_.amp > 1.0e-6f) ? (pSr / entr_.amp) : 0.0f;
             const float fb = (p.fbOv > 0.0f) ? p.fbOv : static_cast<float>(m.fb[std::clamp(p.timeIdx, 0, 7)]) / 256.0f;
             for (int c = 0; c < 3; ++c)
             {
                 comb_[c].setActiveLen(static_cast<int>(static_cast<float>(m.comb[1 + c]) * srScale_));
-                comb_[c].filt = static_cast<float>(m.filter[1 + c]) / 256.0f * fScale; comb_[c].fb = fb;
+                const float a32 = std::clamp(static_cast<float>(m.filter[1 + c]) / 256.0f * fScale, 0.0f, 0.95f);
+                const float aSr = (a32 > 1.0e-5f && sr > 32001.0f) ? abd::dsp::pow(a32, srInv) : a32;
+                comb_[c].filt = aSr; comb_[c].inGain = (1.0f - aSr) / std::max(1.0e-5f, 1.0f - a32); comb_[c].fb = fb;
             }
         }
         else

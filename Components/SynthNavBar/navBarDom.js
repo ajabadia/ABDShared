@@ -92,6 +92,8 @@ export function openNavDropdown(nav, menuName, triggerEl = null) {
   nav.dropdownEl.hidden = false;
   const target = triggerEl || nav.menuBarEl.querySelector(`.nav-menu-trigger[data-menu="${menuName}"]`);
   if (target) {
+    if (!target.id) target.id = `nav-trig-${String(menuName).toLowerCase().replace(/[^a-z0-9_-]+/g, '-')}`;
+    nav.dropdownEl.setAttribute('aria-labelledby', target.id);
     const trigRect = target.getBoundingClientRect();
     const parentRect = nav.element.getBoundingClientRect();
     const rawLeft = Math.max(0, trigRect.left - parentRect.left);
@@ -101,15 +103,22 @@ export function openNavDropdown(nav, menuName, triggerEl = null) {
   }
 }
 
-export function closeNavDropdown(nav) {
+export function closeNavDropdown(nav, restoreFocus = false) {
   if (!nav.isMenuOpen) return;
+  const prevName = nav.activeMenuName;
   nav.isMenuOpen = false;
   nav.activeMenuName = null;
-  if (nav.dropdownEl) nav.dropdownEl.hidden = true;
+  if (nav.dropdownEl) {
+    nav.dropdownEl.hidden = true;
+    nav.dropdownEl.removeAttribute('aria-labelledby');
+  }
   nav.menuBarEl?.querySelectorAll('.nav-menu-trigger').forEach((trig) => {
     trig.classList.remove('active');
     trig.setAttribute('aria-expanded', 'false');
   });
+  if (restoreFocus && prevName) {
+    nav.menuBarEl?.querySelector(`.nav-menu-trigger[data-menu="${prevName}"]`)?.focus?.();
+  }
 }
 
 export function wireMenuTriggers(nav) {
@@ -131,7 +140,32 @@ export function wireMenuTriggers(nav) {
 export function isInputTarget(el) {
   if (!el) return false;
   const tag = el.tagName?.toUpperCase();
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable || el.getAttribute?.('role') === 'textbox';
+}
+
+export function handleDropdownKeyDown(nav, e) {
+  const scope = document.activeElement?.closest('.nav-submenu') || nav.dropdownEl;
+  const items = Array.from(scope?.querySelectorAll(':scope > .nav-item:not(:disabled):not([aria-disabled="true"])') || []);
+  if (!items.length) return false;
+  const idx = items.indexOf(document.activeElement);
+  const sub = document.activeElement?.closest?.('.nav-has-sub');
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(idx + 1) % items.length].focus(); return true; }
+  if (e.key === 'ArrowUp') { e.preventDefault(); items[(idx - 1 + items.length) % items.length].focus(); return true; }
+  if (e.key === 'Home') { e.preventDefault(); items[0].focus(); return true; }
+  if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); return true; }
+  if (e.key === 'ArrowRight' && sub && !sub.hasAttribute('aria-disabled')) {
+    e.preventDefault(); sub.classList.add('is-sub-open'); sub.setAttribute('aria-expanded', 'true');
+    sub.querySelector('.nav-submenu > .nav-item:not(:disabled):not([aria-disabled="true"])')?.focus?.(); return true;
+  }
+  if (e.key === 'ArrowLeft' && scope !== nav.dropdownEl) {
+    const parentSub = scope.closest('.nav-has-sub');
+    if (parentSub) { e.preventDefault(); parentSub.classList.remove('is-sub-open'); parentSub.setAttribute('aria-expanded', 'false'); parentSub.focus(); return true; }
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && sub === document.activeElement && !sub.hasAttribute('aria-disabled')) {
+    e.preventDefault(); const open = !sub.classList.contains('is-sub-open');
+    sub.classList.toggle('is-sub-open', open); sub.setAttribute('aria-expanded', String(open)); return true;
+  }
+  return false;
 }
 
 export function findShortcutMatch(menus, e) {

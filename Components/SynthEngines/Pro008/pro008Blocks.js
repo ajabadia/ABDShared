@@ -159,10 +159,10 @@ export const PRO008_BLOCK_ROWS = [
           sp('lfoFreq'),
           sp('lfoAmount'),
           sp('lfoRange'),
+          sp('lfoDest'),
         ],
         expanded: [
           sp('lfoShape'),
-          sp('lfoDest'),
           sp('lfoSync'),
           sp('lfoDiv'),
           sp('syncSource'),

@@ -87,6 +87,7 @@ void decodeToneCommon(const std::uint8_t* c, La50ToneParams& t) noexcept
     t.chorusType = std::min<std::uint8_t>(c[42], 7); t.chorusRate = std::min<std::uint8_t>(c[43], 100);
     t.chorusDepth = std::min<std::uint8_t>(c[44], 100); t.chorusBalance = std::min<std::uint8_t>(c[45], 100);
     t.partialMute = c[46] & 0x3u; t.balance = std::min<std::uint8_t>(c[47], 100);
+    t.partials[0].enabled = (t.partialMute & 0x1u) != 0; t.partials[1].enabled = (t.partialMute & 0x2u) != 0;
     const StructureSpec st = kStructureSpecs[t.structure];
     t.partials[0].isPcm = st.p1Pcm; t.partials[1].isPcm = st.p2Pcm;
 }
@@ -252,7 +253,7 @@ void forEachDt1Packet(const std::uint8_t* data, std::size_t size, std::uint8_t m
     }
 }
 
-bool parseD50SyxStream(const std::uint8_t* data, std::size_t size, std::vector<La50Patch>& outPatches) {
+bool parseD50SyxStream(const std::uint8_t* data, std::size_t size, std::vector<La50Patch>& outPatches, const La50Patch* basePatch) {
     outPatches.clear(); if (!data || size == 0) return false;
     if (data[0] != 0xF0 && size >= 448 && (size % 448u) == 0) {
         const std::size_t n = std::min<std::size_t>(size / 448u, 64u); outPatches.resize(n);
@@ -261,6 +262,7 @@ bool parseD50SyxStream(const std::uint8_t* data, std::size_t size, std::vector<L
     }
     constexpr std::size_t kBankBase = 0x8000u, kBankBytes = 64u * 448u;
     std::vector<std::uint8_t> bank(kBankBytes, 0); std::array<bool, 64> touched {}; std::array<std::uint8_t, 448> temp {}; bool hasTemp = false;
+    if (basePatch) encodeD50Patch448(*basePatch, temp.data());
     forEachDt1Packet(data, size, 0x14u, [&](const std::uint8_t* m, std::size_t plen) {
         const std::size_t addr = (static_cast<std::size_t>(m[5]) << 14) | (static_cast<std::size_t>(m[6]) << 7) | m[7];
         if (addr >= kBankBase) { const std::size_t rel = addr - kBankBase; for (std::size_t k = 0; k < plen && rel + k < kBankBytes; ++k) { bank[rel + k] = m[8 + k]; touched[(rel + k) / 448u] = true; } }

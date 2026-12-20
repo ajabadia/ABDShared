@@ -21,6 +21,7 @@
 - [x] `LiveSysExInspector` modular (`< 200` líneas) + coordinación LIFO Escape / `bringToFront` (`WebFrame v2`)
 - [x] Regla `SYNTH_NAVBAR.md §11` (submenús de 2 niveles para multi-formato; importador inteligente preferido)
 - [x] Reparación de `access_virus_bc.json` (`blockType`) + alta de 5 perfiles en `hardwareIdentityCatalog.js`
+- [ ] **`MidiMonitor` (Monitor MIDI transversal en `ABDShared`)** — Componente flotante reutilizable (patrón ventana arrastrable de `LiveSysExInspector` / `DiagnosticProbe`, accesible desde `SynthNavBar → View/Tools`) para inspeccionar tráfico MIDI en vivo (`IN`/`OUT`: Note On/Off, Velocity, CC, NRPN 14-bit, Program Change, Pitch Bend, Aftertouch, Clock y SysEx con decodificación opcional aséptica vía `ABDShared/Contracts/<modelo>_parameter_spec.json`, filtros por canal/tipo, pausa y exportación). *Referencia previa evaluada:* `ABDModular` ya incluye un módulo Eurorack básico de telemetría `midi_monitor` (`Source/DSP/Modules/Wave2Modules.h:99`, `IoUtilityModules.cpp:417`, `moduleCatalog.gen.ts:4162`: solo passthrough gate `IN→THRU`, escalar `last_note` y LED `activity`), que podrá sincronizarse o enriquecerse con el núcleo compartido de `ABDShared`.
 
 ---
 

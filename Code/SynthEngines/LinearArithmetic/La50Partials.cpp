@@ -17,7 +17,7 @@ float keyfollowRatio(std::uint8_t idx, std::size_t limit) noexcept
 float computePartialTvaGain(const La50PartialParams& p, bool isPcm, int keyMidi, int vel127, LaModelProfile profile) noexcept
 {
     const int chip = tvaChipLevel(p, isPcm, keyMidi, vel127, profile);
-    return fastExp2((static_cast<float>(chip) - 155.0f) * 0.0625f);
+    return (chip <= 0) ? 0.0f : fastExp2((static_cast<float>(chip) - 155.0f) * 0.0625f);
 }
 
 void La50SynthPartial::reset() noexcept
@@ -103,8 +103,10 @@ void La50SynthPartial::noteOn(LaModelProfile profile,
 
     La50EnvSpec tvfSpec {}, tvaSpec {};
     buildTvfEnv(p.tvfEnv, effDepth, keyRel60, tvfSpec, profile_);
-    const int midiKey = static_cast<int>(std::clamp(midiNote + 0.5f, 0.0f, 127.0f));
-    buildTvaEnv(p.tvaEnv, keyRel60, vel127, computePartialTvaGain(p, false, midiKey, vel127, profile_), tvaSpec, profile_);
+    const int midiKey = std::clamp(60 + keyRel60, 0, 127);
+    const float tvaGain = computePartialTvaGain(p, false, midiKey, vel127, profile_);
+    if (tvaGain <= 0.0f) { active_ = false; dcOut_ = 0.0f; return; }
+    buildTvaEnv(p.tvaEnv, keyRel60, vel127, tvaGain, tvaSpec, profile_);
     tvf_.start(tvfSpec, sr_);
     tva_.start(tvaSpec, sr_);
 }

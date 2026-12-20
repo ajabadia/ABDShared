@@ -16,11 +16,13 @@ const fmtDb = (v) => `${v >= 0.5 ? '+' : ''}${Math.round((v - 0.5) * 24)} dB`;
 const ROLAND_FX_SPECS = {
   roland_boss_reverb: {
     cls: 'abd-roland-boss-reverb-faceplate',
+    skin: 'pg1000',
     banner: 'ROLAND LA-50 BOSS REVERB (MB87136)',
     sub: '32-PROGRAM HARDWARE DSP',
     image: 'assets/fx/models/roland_boss_reverb.webp',
     modeKey: 'program',
     modes: [['03 HALL', 2 / 31], ['08 ROOM', 7 / 31], ['17 BRIGHT', 16 / 31], ['26 REV GATE', 25 / 31]],
+    outputTopology: true,
     knobs: [
       ['program', 'PROGRAM 1-32', 0.065, (v) => String(Math.round(v * 31) + 1).padStart(2, '0')],
       ['level', 'WET LEVEL', 0.85, fmtPct],
@@ -29,6 +31,7 @@ const ROLAND_FX_SPECS = {
   },
   roland_mt32_reverb: {
     cls: 'abd-roland-mt32-reverb-faceplate',
+    skin: 'pg1000',
     banner: 'ROLAND MT-32 / CM-32L BOSS REVERB',
     sub: 'LA-MIDI CHIP MATRIX',
     image: 'assets/fx/models/roland_mt32_reverb.webp',
@@ -45,13 +48,13 @@ const ROLAND_FX_SPECS = {
   },
   roland_multi_chorus: {
     cls: 'abd-roland-multi-chorus-faceplate',
+    skin: 'pg1000',
     banner: 'ROLAND LA-50 BBD MULTI-CHORUS',
     sub: '8-MODE ANALOG BBD LINE',
     image: 'assets/fx/models/roland_multi_chorus.webp',
     modeKey: 'chorusMode',
     modes: ['CHR 1', 'CHR 2', 'CHR 3', 'CHR 4', 'FB CHR', 'FLG 1', 'FLG 2', 'TREM'].map((lbl, i) => [lbl, i / 7]),
     knobs: [
-      ['chorusMode', 'MODE 1-8', 0.0, (v) => `MODE ${Math.round(v * 7) + 1}`],
       ['rate', 'LFO RATE', 0.42, (v) => `${Math.round(v * 100)}`],
       ['depth', 'MOD DEPTH', 0.68, fmtPct],
       ['mix', 'DRY / WET', 0.65, fmtPct],
@@ -59,6 +62,7 @@ const ROLAND_FX_SPECS = {
   },
   roland_tone_eq: {
     cls: 'abd-roland-tone-eq-faceplate',
+    skin: 'pg1000',
     banner: 'ROLAND LA-50 PARAMETRIC TONE EQ',
     sub: '2-BAND SHELF + HIGH PEAK',
     image: 'assets/fx/models/roland_tone_eq.webp',
@@ -80,6 +84,38 @@ export class RolandLa50FxFaceplate {
     this.algoId = options.algoId || desc.algoId || 'roland_boss_reverb';
     const spec = options.spec || ROLAND_FX_SPECS[this.algoId] || ROLAND_FX_SPECS.roland_boss_reverb;
 
+    const shellOpts = spec.skin === 'pg1000'
+      ? {
+          ...options,
+          skin: 'pg1000',
+          controlMap: { continuous: 'fader', choice: 'segmented', discrete: 'segmented', select: 'segmented' },
+          faderSizes: { sm: 54, md: 64, lg: 86 },
+        }
+      : options;
+    const visMount = (spec.chipToggle || spec.outputTopology) ? (visHost, sh) => {
+      const row = document.createElement('div');
+      row.className = 'abd-kit-row';
+      visHost.appendChild(row);
+      const onVis = (k, v) => sh.scope.setParamVisual(k, v);
+      if (spec.chipToggle) {
+        mountKitSegmented(row, sh.scope, bridge, {
+          key: 'chipMode', label: 'CHIP', variant: 'led', defaultValue: 1,
+          choices: [{ label: 'CM-32L', value: 0 }, { label: 'MT-32', value: 1 }],
+        }, { locale: sh.locale, context: sh.context, onParamInput: onVis });
+      }
+      if (spec.outputTopology) {
+        mountKitSegmented(row, sh.scope, bridge, {
+          key: 'outputMode', label: 'OUTPUT MODE', variant: 'led', defaultValue: 0,
+          choices: [
+            { label: 'U+L -> REV', value: 0 },
+            { label: 'U -> REV', value: 1 / 3 },
+            { label: 'L -> REV', value: 2 / 3 },
+            { label: 'REV ONLY', value: 1 },
+          ],
+        }, { locale: sh.locale, context: sh.context, onParamInput: onVis });
+      }
+    } : undefined;
+
     this.shell = new UnitFxShell(container, bridge, {
       algoId: this.algoId,
       className: `abd-fx-chassis-shell ${spec.cls}`,
@@ -92,18 +128,11 @@ export class RolandLa50FxFaceplate {
       params: (spec.knobs || []).map(([key, label, defaultValue, format]) => ({
         key, label, min: 0, max: 1, defaultValue, format, size: 'md',
       })),
-      mountVisual: spec.chipToggle ? (visHost, sh) => {
-        const row = document.createElement('div');
-        row.className = 'abd-kit-row';
-        visHost.appendChild(row);
-        mountKitSegmented(row, sh.scope, bridge, {
-          key: 'chipMode', label: 'CHIP', variant: 'led', defaultValue: 1,
-          choices: [{ label: 'CM-32L', value: 0 }, { label: 'MT-32', value: 1 }],
-        }, { locale: sh.locale, context: sh.context, onParamInput: (k, v) => sh.scope.setParamVisual(k, v) });
-      } : undefined,
-    }, options);
+      mountVisual: visMount,
+    }, shellOpts);
 
     this.el = this.shell.el;
+    if (spec.skin) this.el.dataset.kitSkin = spec.skin;
   }
 
   syncFromBridge() { this.shell.syncFromBridge(); }

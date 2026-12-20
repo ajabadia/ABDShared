@@ -96,6 +96,9 @@ public:
     // Optional raw MIDI / SysEx hook (called on audio thread, RT-safe)
     virtual void handleRawMidi(const std::uint8_t* /*data*/, std::size_t /*size*/) noexcept {}
 
+    // Optional in-memory .abdbank archive mount (used by WASM / standalone hosts)
+    virtual bool mountBankMemory(const void* /*data*/, std::size_t /*sizeBytes*/) { return false; }
+
     // Optional instrument-specific WebUI RPC hook (called on GUI thread)
     // Returns JSON string response.
     virtual std::string handleCustomBridgeCall(std::string_view /*method*/, std::string_view /*argsJson*/)

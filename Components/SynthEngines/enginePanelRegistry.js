@@ -6,6 +6,7 @@
 
 import { createGenericEnginePanel } from './genericEnginePanel.js';
 import { DEFAULT_ENGINE_METADATA } from './engineMetadata.js';
+import { getThemeFamily } from '../Theme/themeCatalog.js';
 
 export { DEFAULT_ENGINE_METADATA };
 
@@ -25,6 +26,12 @@ export function getEngineMetadata(typeId) {
     iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>',
     defaultImage: '', description: '',
   };
+}
+
+export function resolveEngineThemeId(typeId, polarity = 'dark') {
+  const meta = getEngineMetadata(typeId);
+  const fam = getThemeFamily(meta?.defaultThemeFamily || 'ms2000') || getThemeFamily('ms2000');
+  return polarity === 'light' ? fam.lightId : fam.darkId;
 }
 
 export function renderEngineCoverHtml(typeId, coverUrl = '', title = '', size = 28) {

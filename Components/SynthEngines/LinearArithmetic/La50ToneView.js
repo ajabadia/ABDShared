@@ -54,7 +54,7 @@ export class La50ToneView {
     this._lastState = {};
 
     this.el = document.createElement('div');
-    this.el.className = 'la50-tone-view abd-kit-pane-body';
+    this.el.className = 'la50-tone-view';
     this.render();
     if (this.container) this.container.appendChild(this.el);
   }

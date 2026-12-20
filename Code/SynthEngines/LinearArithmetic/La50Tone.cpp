@@ -68,9 +68,11 @@ void La50Tone::noteOn(int midiNote, float velocity01, bool monoSolo, float pitch
         for (std::size_t i = 0; i < 3; ++i)
             if (params_.lfos[i].sync != 0) commonLfos_[i].retriggerPhase();
     }
-    else if (params_.lfos[0].sync == 2)
+    else
     {
-        commonLfos_[0].retriggerPhase();
+        const std::size_t kSync2Limit = isLa32Profile(profile_) ? 3u : 1u;
+        for (std::size_t i = 0; i < kSync2Limit; ++i)
+            if (params_.lfos[i].sync == 2) commonLfos_[i].retriggerPhase();
     }
     auto& v = voices_[static_cast<std::size_t>(slot)];
     v.setAgeStamp(++noteCounter_);
@@ -106,6 +108,17 @@ void La50Tone::updateLiveControls(float pitchBendSemis, float modWheel01, float 
 {
     for (auto& v : voices_)
         if (v.active()) v.updateLiveControls(pitchBendSemis, modWheel01, aftertouch01);
+}
+
+void La50Tone::advanceCommonLfos(std::int32_t numSamples) noexcept
+{
+    std::int32_t rem = numSamples;
+    while (rem > 0)
+    {
+        const std::int32_t sub = std::min<std::int32_t>(rem, La50Voice::kModBlock);
+        for (std::size_t i = 0; i < 3; ++i) (void)commonLfos_[i].advanceBlock(sub);
+        rem -= sub;
+    }
 }
 
 void La50Tone::renderBlock(float* outL, float* outR, std::int32_t numSamples) noexcept

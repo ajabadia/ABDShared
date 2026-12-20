@@ -45,7 +45,9 @@ function(abd_add_wasm_plugin)
         "_abd_wasm_get_param"
         "_abd_wasm_handle_raw_midi"
         "_abd_wasm_get_state_json"
+        "_abd_wasm_get_telemetry_json"
         "_abd_wasm_set_state_json"
+        "_abd_wasm_mount_bank"
         "_malloc"
         "_free"
     )

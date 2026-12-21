@@ -1,4 +1,5 @@
 #include "RolandS7xxSoundEngine.h"
+#include "../../DspCore/DspRolandSpInterp.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,9 +23,9 @@ float readPcmSample(const abd::rompler::WaveAsset& wave, std::uint64_t& phaseQ32
 
     const int i0 = static_cast<int>(phaseQ32 >> 32);
     if (i0 >= frames) return 0.0f;
-    const int i1 = std::min(i0 + 1, frames - 1);
-    const float frac = static_cast<float>(phaseQ32 & 0xFFFFFFFFu) * (1.0f / 4294967296.0f);
-    const float s = data[i0] + (data[i1] - data[i0]) * frac;
+    const auto fracQ32 = static_cast<std::uint32_t>(phaseQ32 & 0xFFFFFFFFu);
+    const float s = abd::dsp::RolandSpInterp::interpolate(
+        data, frames, i0, fracQ32, looping, loopStart, loopEnd);
 
     phaseQ32 += incQ32;
     if (looping && loopEnd > loopStart && loopEnd < frames)

@@ -216,8 +216,9 @@ export function parseRolandDiskProgram(
     Math.min(NUM_FAT_ENTRIES, Math.floor((bytes.length - fatOffset) / 2)),
   );
 
-  // 2. Read Sample Directory entries (at 0x0A0800 + 0x040000 = 0x0E0800, 8192 entries of 32 bytes)
-  const sampleDirOffset = 0x0a0800 + 0x040000;
+  // 2. Read Sample Directory entries (at 0x0A0800 + 0x030000 = 0x0D0800, 8192 entries of 32 bytes)
+  // Verified against Northstar Drumscapes Roland S-770 CD-ROM: fatEntry @ +28 LE, numClusters @ +30 LE.
+  const sampleDirOffset = 0x0a0800 + 0x030000;
   const sampleDirEntries: RolandDirectoryEntry[] = [];
   for (let i = 0; i < NUM_SAMPLE_ENTRIES; i++) {
     const off = sampleDirOffset + i * 32;
@@ -227,8 +228,8 @@ export function parseRolandDiskProgram(
     sampleDirEntries.push({
       name: decodeAscii(bytes, off, 16),
       fileType: bytes[off + 16],
-      fatEntry: getU16LE(bytes, off + 26),
-      numClusters: getU16LE(bytes, off + 28),
+      fatEntry: getU16LE(bytes, off + 28),
+      numClusters: getU16LE(bytes, off + 30),
       isFree,
     });
   }

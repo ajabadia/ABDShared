@@ -25,6 +25,8 @@
 |---|---|---|---|---|
 | `OversampledOutput2x.h` | `ABDShared/Code/DspCore/OversampledOutput2x.h` | `abd::dsp::OversampledOutput2x` | ✅ Disponible | `ABDPro008` |
 | `DspCem3320Vcf.h` | `ABDShared/Code/DspCore/DspCem3320Vcf.h` | `abd::dsp::Cem3320Vcf` | ✅ Disponible | `ABDPro008` |
+| `DspRolandTvf.h` | `ABDShared/Code/DspCore/DspRolandTvf.h` | `abd::dsp::RolandTvf` (Fujitsu MB87424A Q28) | ✅ Disponible | `ABDRS760` (`RolandS7xxFilter.h`) |
+| `DspRolandSpInterp.h` | `ABDShared/Code/DspCore/DspRolandSpInterp.h` | `abd::dsp::RolandSpInterp` (MB87423A 128-fase) | ✅ Disponible | `ABDRS760` (`RolandS7xxSoundEngine.cpp`) |
 | `DualCurveAdsr.h` | `ABDShared/Code/SynthCore/DualCurveAdsr.h` | `abd::synth::DualCurveAdsr` | ✅ Disponible | `ABDPro008` (via `Pro008Env.h`) |
 | `MultiWavePolyBlepOsc.h` | `ABDShared/Code/SynthCore/MultiWavePolyBlepOsc.h` | `abd::synth::multiWavePolyBlepSample` | ✅ Disponible | `ABDPro008` (via `Pro008Osc.h`) |
 | `DspVirusPhaser.h` | `ABDShared/Code/DspEffects/DspVirusPhaser.h` | `abd::dsp::DspVirusPhaser` (1–6 etapas) | ✅ Disponible | Promovido de `MikroViusFx` |

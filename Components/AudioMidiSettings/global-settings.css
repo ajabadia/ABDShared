@@ -39,8 +39,10 @@
   gap: 8px;
 }
 
-.abd-settings-input,
-.abd-settings-select {
+.abd-global-settings-dialog .abd-modal-body input[type="text"],
+.abd-global-settings-dialog .abd-modal-body select,
+.abd-global-settings-dialog .abd-settings-input,
+.abd-global-settings-dialog .abd-settings-select {
   flex: 1;
   min-width: 0;
   width: 100%;
@@ -52,23 +54,29 @@
   background: var(--color-bg-base);
   color: var(--color-text-main);
   font-size: 12px;
-  font-family: inherit;
+  font-weight: 500;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  line-height: 1.2;
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.abd-settings-input:hover,
-.abd-settings-select:hover {
+.abd-global-settings-dialog .abd-modal-body input[type="text"]:hover,
+.abd-global-settings-dialog .abd-modal-body select:hover,
+.abd-global-settings-dialog .abd-settings-input:hover,
+.abd-global-settings-dialog .abd-settings-select:hover {
   border-color: var(--color-accent);
 }
 
-.abd-settings-input:focus,
-.abd-settings-select:focus {
+.abd-global-settings-dialog .abd-modal-body input[type="text"]:focus,
+.abd-global-settings-dialog .abd-modal-body select:focus,
+.abd-global-settings-dialog .abd-settings-input:focus,
+.abd-global-settings-dialog .abd-settings-select:focus {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 26%, transparent);
 }
 
-.abd-settings-pill {
+.abd-global-settings-dialog .abd-settings-pill {
   display: flex;
   align-items: center;
   min-height: 32px;
@@ -78,8 +86,10 @@
   border: 1px solid var(--color-panel-border);
   background: var(--color-panel-surface);
   color: var(--color-text-main);
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   font-size: 12px;
   font-weight: 500;
+  line-height: 1.2;
 }
 
 .abd-global-settings-dialog .abd-kit-btn {
@@ -91,10 +101,11 @@
   border: 1px solid var(--color-panel-border-strong, var(--color-panel-border));
   background: var(--color-panel-surface-elevated, var(--color-panel-surface));
   color: var(--color-text-main);
-  font-size: 11px;
-  font-family: inherit;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: 12px;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
   cursor: pointer;
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }

@@ -35,6 +35,15 @@ const LA_CFG = {
     unpackHex: unpackCm32HexToFlatParams, hexToBytes: hexToBytes246,
     encodeSyx: encodeCm32TimbreToDt1Syx, encodeHex: encodeCm32HexToDt1Syx,
   },
+  d110_synth: {
+    indexUrl: '/banks/d110/index.json', basePath: '/banks/d110/', skipIds: new Set(['d110_preset_a', 'd110_preset_b', 'd110_internal']),
+    factoryLabel: 'D-110 Factory (ROM A + B + Int)', factoryAuthor: 'Roland D-110 v1.10',
+    factoryDesc: '192 timbres oficiales (128 Preset ROM + 64 Internal).', factoryFile: 'D110_Preset_A.syx',
+    factoryNames: CM32_FACTORY_NAMES, hexKey: 'mt32Hex', rawSize: 246, hostModel: 'roland-d110',
+    fallbackImg: '/assets/models/roland-d110.webp', parse: parseCm32SyxBuffer,
+    unpackHex: unpackCm32HexToFlatParams, hexToBytes: hexToBytes246,
+    encodeSyx: encodeCm32TimbreToDt1Syx, encodeHex: encodeCm32HexToDt1Syx,
+  },
 };
 
 const bankCache = new Map(), userBanks = new Map(), catalogPromises = new Map(), catalogLists = new Map();
@@ -110,8 +119,10 @@ export function createLa50BrowserBridge(baseBridge, engineTypeId = baseBridge?.g
   const applyItemToBridge = async (item) => {
     if (!item) return false;
     let hex = item[cfg.hexKey], flat = item.params;
-    if (!hex && engineTypeId === 'cm32_synth' && typeof item.factoryIndex === 'number') {
-      const bankId = item.factoryIndex < 64 ? 'cm32l_preset_a' : 'cm32l_preset_b';
+    if (!hex && (engineTypeId === 'cm32_synth' || engineTypeId === 'd110_synth') && typeof item.factoryIndex === 'number') {
+      const bankId = engineTypeId === 'd110_synth'
+        ? (item.factoryIndex < 64 ? 'd110_preset_a' : item.factoryIndex < 128 ? 'd110_preset_b' : 'd110_internal')
+        : (item.factoryIndex < 64 ? 'cm32l_preset_a' : 'cm32l_preset_b');
       const loaded = await ensureCuratedD50BankLoaded(bankId, coverUrl, engineTypeId);
       const match = loaded[item.factoryIndex % 64];
       if (match) { hex = match.mt32Hex; flat = match.params; }
@@ -165,7 +176,7 @@ export function createLa50BrowserBridge(baseBridge, engineTypeId = baseBridge?.g
       for (const c of visible) all.push(...(bankCache.get(`${engineTypeId}:${c.id}`) || []));
       return all;
     },
-    getCoverUrl: () => (engineTypeId === 'cm32_synth' || Number(baseBridge.getParam?.('modelProfile')) >= 1 ? '/assets/models/roland-cm32.webp' : coverUrl),
+    getCoverUrl: () => (engineTypeId === 'd110_synth' ? '/assets/models/roland-d110.webp' : (engineTypeId === 'cm32_synth' || Number(baseBridge.getParam?.('modelProfile')) >= 1 ? '/assets/models/roland-cm32.webp' : coverUrl)),
     selectBrowserItem: async (item) => applyItemToBridge(item),
     auditionBrowserItem: async (item, note = 60) => { if (await applyItemToBridge(item)) setTimeout(() => baseBridge.auditionNote?.(note, 0.85, 220), 65); },
     importBankArchive: async (fileName, buffer) => { const entry = registerImportedD50Bank(fileName, buffer, coverUrl, engineTypeId); if (entry) baseBridge.saveWorkingDirBankFile?.(engineTypeId, fileName, buffer); if (entry?.items?.[0]) await applyItemToBridge(entry.items[0]); return entry; },

@@ -1,5 +1,6 @@
 #include "La50SoundEngine.h"
 #include "Cm32FactoryPresets.gen.h"
+#include "D110FactoryPresets.gen.h"
 #include "La50FactoryPresets.h"
 #include "La50ParamCodec.h"
 #include "La50SysexCodec.h"
@@ -98,15 +99,17 @@ void La50SoundEngine::reset() noexcept
 }
 
 EngineDescriptor La50SoundEngine::getDescriptor() const noexcept { return { getEngineTypeId(), getEngineDisplayName(), false, true, 16 }; }
-int La50SoundEngine::getFactoryPresetCount() const noexcept { return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? static_cast<int>(la50::cm32::kPresetCount) : static_cast<int>(la50::kFactoryPresetCount); }
+int La50SoundEngine::getFactoryPresetCount() const noexcept { return defaultProfile_ == la50::LaModelProfile::kD110 ? static_cast<int>(la50::d110::kPresetCount) : (defaultProfile_ == la50::LaModelProfile::kMt32D110 ? static_cast<int>(la50::cm32::kPresetCount) : static_cast<int>(la50::kFactoryPresetCount)); }
 const char* La50SoundEngine::getFactoryPresetName(int index) const noexcept
 {
     if (index < 0 || index >= getFactoryPresetCount()) return "";
+    if (defaultProfile_ == la50::LaModelProfile::kD110) return la50::d110::kPresets[static_cast<std::size_t>(index)].name;
     return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? la50::cm32::kPresets[static_cast<std::size_t>(index)].name : la50::getFactoryPresetMeta(static_cast<std::size_t>(index)).name;
 }
 int La50SoundEngine::getFactoryPresetCategory(int index) const noexcept
 {
     if (index < 0 || index >= getFactoryPresetCount()) return 0;
+    if (defaultProfile_ == la50::LaModelProfile::kD110) return la50::d110::kPresets[static_cast<std::size_t>(index)].category;
     if (defaultProfile_ == la50::LaModelProfile::kMt32D110) return la50::cm32::kPresets[static_cast<std::size_t>(index)].category;
     static constexpr std::array<int, la50::kFactoryPresetCount> kCats {{ 4,2,3,1,6,6,4,5,9,3,5,1,2,0,4,4,0,2,6,1,6,6,4,5,0,0,0,1,6,0,4,5,2,2,0,1,4,0,0,5,4,2,3,1,1,6,4,3,4,2,3,1,6,1,0,0,9,0,3,0,0,0,4,5 }};
     return kCats[static_cast<std::size_t>(index)];
@@ -114,12 +117,11 @@ int La50SoundEngine::getFactoryPresetCategory(int index) const noexcept
 bool La50SoundEngine::loadFactoryPreset(int index) noexcept
 {
     if (index < 0 || index >= getFactoryPresetCount()) return false;
+    if (defaultProfile_ == la50::LaModelProfile::kD110) return loadMt32Timbre246(la50::d110::kPresets[static_cast<std::size_t>(index)].bytes.data());
     if (defaultProfile_ == la50::LaModelProfile::kMt32D110) return loadMt32Timbre246(la50::cm32::kPresets[static_cast<std::size_t>(index)].bytes.data());
     la50::loadFactoryPresetPatch(static_cast<std::size_t>(index), patch_);
     setCurrentPresetName(la50::getFactoryPresetMeta(static_cast<std::size_t>(index)).name);
-    if (prepared_ && !kernel_) ensureKernel();
-    applyPatchToKernel();
-    return true;
+    if (prepared_ && !kernel_) ensureKernel(); applyPatchToKernel(); return true;
 }
 
 bool La50SoundEngine::loadSysexBytes(const std::uint8_t* data, std::size_t size, int patchIndex) noexcept
@@ -136,22 +138,18 @@ bool La50SoundEngine::loadSysexBytes(const std::uint8_t* data, std::size_t size,
 bool La50SoundEngine::loadRawPatch448(const std::uint8_t* bytes448) noexcept
 {
     if (!bytes448) return false;
-    la50::decodeD50Patch448(bytes448, patch_);
-    setCurrentPresetName(patch_.name.data());
-    if (prepared_ && !kernel_) ensureKernel();
-    applyPatchToKernel();
-    return true;
+    la50::decodeD50Patch448(bytes448, patch_); setCurrentPresetName(patch_.name.data());
+    if (prepared_ && !kernel_) ensureKernel(); applyPatchToKernel(); return true;
 }
 
 bool La50SoundEngine::loadMt32Timbre246(const std::uint8_t* bytes246) noexcept
 {
     if (!bytes246) return false;
     la50::decodeMt32Timbre246(bytes246, patch_);
-    setPreferredBankId("roland_cm32l_v102");
+    if (la50::isD110WaveProfile(defaultProfile_)) patch_.profile = defaultProfile_;
+    setPreferredBankId(la50::getPreferredBankIdForProfile(patch_.profile));
     setCurrentPresetName(patch_.name.data());
-    if (prepared_ && !kernel_) ensureKernel();
-    applyPatchToKernel();
-    return true;
+    if (prepared_ && !kernel_) ensureKernel(); applyPatchToKernel(); return true;
 }
 
 void La50SoundEngine::applyPatch(const la50::La50Patch& patch, const char* presetName) noexcept

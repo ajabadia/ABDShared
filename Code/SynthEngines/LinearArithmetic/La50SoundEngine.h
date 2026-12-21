@@ -102,6 +102,14 @@ public:
         patch_.profile = defaultProfile_; patch_.keyMode = la50::KeyMode::kDual;
         setCurrentPresetName("CM-32L Init");
     }
+    void configureAsD110() noexcept
+    {
+        defaultProfile_ = la50::LaModelProfile::kD110;
+        preferredBankId_ = "roland_d110_v110";
+        patch_ = la50::La50Patch {};
+        patch_.profile = defaultProfile_; patch_.keyMode = la50::KeyMode::kDual;
+        setCurrentPresetName("D-110 Init");
+    }
 
     bool loadSysexBytes(const std::uint8_t* data, std::size_t size, int patchIndex = 0) noexcept;
     bool loadRawPatch448(const std::uint8_t* bytes448) noexcept;
@@ -114,10 +122,12 @@ public:
 
     [[nodiscard]] const char* getEngineTypeId() const noexcept override
     {
+        if (defaultProfile_ == la50::LaModelProfile::kD110) return "d110_synth";
         return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "cm32_synth" : "la50_synth";
     }
     [[nodiscard]] const char* getEngineDisplayName() const noexcept override
     {
+        if (defaultProfile_ == la50::LaModelProfile::kD110) return "ABDRD110 (Roland D-110 / D-10 / D-20)";
         return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? "Linear CM-32L" : "ABDRD50 (Roland D-50)";
     }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return false; }

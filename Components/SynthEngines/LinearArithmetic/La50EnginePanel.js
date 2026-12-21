@@ -27,6 +27,7 @@ const LA50_PG1000_OVERRIDE = {
 };
 registerUnitOverride('la50_synth', LA50_PG1000_OVERRIDE);
 registerUnitOverride('cm32_synth', LA50_PG1000_OVERRIDE);
+registerUnitOverride('d110_synth', LA50_PG1000_OVERRIDE);
 
 const ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 10h6M5 14h4M15 9l4 6M19 9l-4 6"/></svg>';
 
@@ -38,9 +39,13 @@ registerEngineMetadata('la50_synth', {
 });
 registerEngineMetadata('cm32_synth', {
   typeId: 'cm32_synth', displayName: 'ABDRMT32 (Roland MT-32 / CM-32L)', shortBadge: 'MT32', defaultThemeFamily: 'mt32',
-  category: 'synth', accentToken: 'var(--color-accent)', iconSvg: ICON_SVG,
-  defaultImage: '/assets/models/roland-cm32.webp',
+  category: 'synth', accentToken: 'var(--color-accent)', iconSvg: ICON_SVG, defaultImage: '/assets/models/roland-cm32.webp',
   description: 'Sintetizador Linear Arithmetic Roland MT-32 / CM-32L v1.02 (LA32): 191 timbres GM/Rhythm/SFX + Boss Reverb + DT1 Model 0x16.',
+});
+registerEngineMetadata('d110_synth', {
+  typeId: 'd110_synth', displayName: 'ABDRD110 (Roland D-110 / D-10 / D-20)', shortBadge: 'D110', defaultThemeFamily: 'd110',
+  category: 'synth', accentToken: 'var(--color-accent)', iconSvg: ICON_SVG, defaultImage: '/assets/models/roland-d110.webp',
+  description: 'Sintetizador Linear Arithmetic Roland D-110 / D-10 / D-20 (LA32): 192 timbres ROM+Internal, 256 ondas PCM + Boss Reverb + DT1 Model 0x16.',
 });
 
 export class La50EnginePanel {
@@ -57,7 +62,7 @@ export class La50EnginePanel {
     this.onOpenDrawer = typeof options.onOpenDrawer === 'function' ? options.onOpenDrawer : null;
     this.gatePill = null; this.voiceLedsApi = null;
 
-    const isCm32 = this.engineTypeId === 'cm32_synth';
+    const isCm32 = this.engineTypeId === 'cm32_synth' || this.engineTypeId === 'd110_synth';
     const defName = isCm32 ? 'AcouPiano1' : 'Fantasia';
     this._ownsDisplayBus = !options.displayBus;
     this.displayBus = options.displayBus || createDisplayStateBus({ idleTitle: bridge?.getPresetName?.() || defName });
@@ -103,19 +108,15 @@ export class La50EnginePanel {
   }
 
   _buildContent(shell) {
-    const isCm32 = this.engineTypeId === 'cm32_synth';
+    const isD110 = this.engineTypeId === 'd110_synth', isCm32 = this.engineTypeId === 'cm32_synth' || isD110;
     const txt = LA50_I18N[shell.locale] || LA50_I18N.en;
-    const pillLbl = this.externalTelemetry ? (shell.locale === 'es' ? 'VOZ' : 'VOICE') : (isCm32 ? 'CM-32L // LA32' : 'D-50 // LA-32');
+    const pillLbl = this.externalTelemetry ? (shell.locale === 'es' ? 'VOZ' : 'VOICE') : (isD110 ? 'D-110 // LA32' : isCm32 ? 'CM-32L // LA32' : 'D-50 // LA-32');
     this.gatePill = createKitStatusPill(this.externalTelemetry ? null : shell.auxEl, { label: pillLbl, lit: false });
     this.voiceLedsApi = mountKitVoiceLeds(null, { count: 16 });
     const opts = { locale: shell.locale, context: shell.context, ...(this.onOpenDrawer ? { onOpenDrawer: this.onOpenDrawer } : {}) };
-
-    const onParamInput = this.externalTelemetry
-      ? (k, v) => this.displayBus?.showParam?.(isCm32 ? 'MT-32' : 'D-50', k, String(v))
-      : null;
-
+    const onParamInput = this.externalTelemetry ? (k, v) => this.displayBus?.showParam?.(isD110 ? 'D-110' : isCm32 ? 'MT-32' : 'D-50', k, String(v)) : null;
     if (!this.externalTelemetry) {
-      this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: isCm32 ? 'CM-32L' : 'LA-50' });
+      this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: isD110 ? 'D-110' : isCm32 ? 'CM-32L' : 'LA-50' });
       opts.onParamInput = this.lcdApi.onParamInput;
       const tones = isCm32 ? CM32_TONES : LA50_TONES;
 
@@ -142,7 +143,7 @@ export class La50EnginePanel {
 
       const metaRow = document.createElement('div'); metaRow.className = 'abd-kit-row';
       stripCard.bodyEl.append(metaRow);
-      const profSel = mountKitSegmented(metaRow, shell.scope, this.bridge, { key: 'modelProfile', label: txt.profile, choices: LA50_PROFILES, default: isCm32 ? 1 : 0 }, opts);
+      const profSel = mountKitSegmented(metaRow, shell.scope, this.bridge, { key: 'modelProfile', label: txt.profile, choices: LA50_PROFILES, default: isD110 ? 6 : isCm32 ? 1 : 0 }, opts);
       profSel.cell.dataset.el = 'profile-sel';
       const kmSel = mountKitSegmented(metaRow, shell.scope, this.bridge, { key: 'keyMode', label: txt.keyMode, choices: LA50_KEY_MODE_CHOICES, compact: true, default: 0 }, opts);
       kmSel.cell.dataset.el = 'keymode-sel';
@@ -193,3 +194,4 @@ export function createLa50EnginePanel(container, bridge, options = {}) {
 
 registerEnginePanel('la50_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'la50_synth' }));
 registerEnginePanel('cm32_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'cm32_synth' }));
+registerEnginePanel('d110_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'd110_synth' }));

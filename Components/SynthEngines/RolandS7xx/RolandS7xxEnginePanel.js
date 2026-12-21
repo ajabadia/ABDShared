@@ -51,7 +51,8 @@ export class RolandS7xxEnginePanel {
     this.bridge = bridge;
     this.lcd = null;
     this.lcdApi = null;
-    this.displayBus = createDisplayStateBus({
+    this.ownsDisplayBus = !options.displayBus;
+    this.displayBus = options.displayBus || createDisplayStateBus({
       idleTitle: bridge?.getPresetName?.() || 'Init S7xx Patch',
     });
 
@@ -89,6 +90,7 @@ export class RolandS7xxEnginePanel {
       onDestroyChildren: () => {
         this.lcdApi?.destroy();
         this.lcdApi = null;
+        if (this.ownsDisplayBus) this.displayBus?.destroy?.();
       },
     });
 

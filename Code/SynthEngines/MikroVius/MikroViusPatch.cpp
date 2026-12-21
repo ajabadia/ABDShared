@@ -210,18 +210,33 @@ void MikroViusPatch::setName(std::string_view name) noexcept
         bytes[static_cast<std::size_t>(param::kNameStart + i)] = static_cast<std::uint8_t>(padded[static_cast<std::size_t>(i)]);
 }
 
-std::string MikroViusPatch::getName() const
+std::size_t MikroViusPatch::getNameInto(char* dst, std::size_t maxLen) const noexcept
 {
-    std::string out;
-    out.reserve(kPatchNameLen);
-    for (int i = 0; i < kPatchNameLen; ++i)
+    if (dst == nullptr || maxLen == 0) return 0;
+    std::size_t len = 0;
+    const std::size_t cap = maxLen - 1;
+    for (int i = 0; i < kPatchNameLen && len < cap; ++i)
     {
         const std::uint8_t b = bytes[static_cast<std::size_t>(param::kNameStart + i)];
         if (b == 0) break;
-        if (b >= 32 && b <= 126) out.push_back(static_cast<char>(b));
+        if (b >= 32 && b <= 126) dst[len++] = static_cast<char>(b);
     }
-    while (!out.empty() && out.back() == ' ') out.pop_back();
-    return out.empty() ? std::string("Init Saw") : out;
+    while (len > 0 && dst[len - 1] == ' ') --len;
+    if (len == 0)
+    {
+        constexpr std::string_view kFallback = "Init Saw";
+        len = std::min(cap, kFallback.size());
+        for (std::size_t i = 0; i < len; ++i) dst[i] = kFallback[i];
+    }
+    dst[len] = '\0';
+    return len;
+}
+
+std::string MikroViusPatch::getName() const
+{
+    char buf[kPatchNameLen + 1] {};
+    const std::size_t len = getNameInto(buf, sizeof(buf));
+    return std::string(buf, len);
 }
 
 bool setParamByKey(MikroViusPatch& patch, std::string_view key, float value) noexcept

@@ -103,7 +103,9 @@ bool MikroViusSoundEngine::deserializeStateJson(std::string_view jsonText)
     if (!abd::mikrovius::deserializePatchJson(jsonText, parsed))
         return false;
     core_.loadPatch(parsed);
-    updatePresetNameBuffer(parsed.getName());
+    char nameBuf[32] {};
+    const std::size_t nameLen = parsed.getNameInto(nameBuf, sizeof(nameBuf));
+    updatePresetNameBuffer(std::string_view(nameBuf, nameLen));
     return true;
 }
 
@@ -185,7 +187,9 @@ bool MikroViusSoundEngine::loadSysExPatch(const std::uint8_t* data, std::size_t 
     if (!abd::mikrovius::parseSysExSingle(data, len, parsed, verifyChecksum))
         return false;
     core_.loadPatch(parsed);
-    updatePresetNameBuffer(parsed.getName());
+    char nameBuf[32] {};
+    const std::size_t nameLen = parsed.getNameInto(nameBuf, sizeof(nameBuf));
+    updatePresetNameBuffer(std::string_view(nameBuf, nameLen));
     return true;
 }
 

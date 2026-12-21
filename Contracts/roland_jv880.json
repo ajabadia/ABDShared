@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_jv880",
+  "aliases": ["roland-jv880", "jv880", "roland-jv80", "jv80", "abdrjv880"],
+  "displayName": "Roland JV-880 / SR-JV80 Super JV Synthesizer Module",
+  "description": "4-Tone PCM synthesizer module with Roland TVF/TVA, stereo chorus & reverb microprogram, and 19 SR-JV80 expansion boards (Model ID 46h).",
+  "deviceType": "AUTOMATED_SYSEX",
+  "category": "Super JV PCM Sound Module",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-jv880.webp",
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "manufacturerIdHex": "41",
+    "model": "JV-880",
+    "modelIdHex": "00 02",
+    "familyIdHex": "46 00",
+    "sysexHeaderHex": "41 10 46 12",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": ["JV-880", "JV880", "JV-80", "JV80", "JV-1080"]
+  },
+  "functions": [
+    {
+      "id": "jv880_tvf",
+      "name": "JV-880 4-Tone TVF Filter",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "controls": [
+        { "index": 1, "name": "Tone 1 TVF Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "CC", "ccNumber": 74, "minVal": 0, "maxVal": 127, "defaultVal": 112, "unit": "Hz" },
+        { "index": 2, "name": "Tone 1 TVF Resonance", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 08 28 24", "minVal": 0, "maxVal": 127, "defaultVal": 12, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "jv880_fx",
+      "name": "Roland JV Stereo Chorus & Reverb",
+      "blockType": "Effect",
+      "suggestedStimulus": "IMPULSE_TRAIN",
+      "controls": [
+        { "index": 1, "name": "Chorus Level", "semanticRole": "ChorusSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 93, "minVal": 0, "maxVal": 127, "defaultVal": 40, "unit": "normalized" },
+        { "index": 2, "name": "Reverb Level", "semanticRole": "ReverbSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 91, "minVal": 0, "maxVal": 127, "defaultVal": 50, "unit": "normalized" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 64,
+    "banksCount": 8,
+    "programsPerBank": 8,
+    "patchDataSize": 318,
+    "patchNameMaxLength": 12,
+    "categories": ["Piano", "E.Piano", "Organ", "Guitar", "Bass", "Strings", "Brass", "Synth", "Pad", "FX", "Other"],
+    "defaultCategory": "Piano",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": ["roland-jv80"],
+    "sysexProtocol": {
+      "manufacturerIdHex": "41",
+      "modelIdByteHex": "46",
+      "dumpCommandHex": "12",
+      "requestCommandHex": "11",
+      "checksumAlgorithm": "ROLAND_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 25,
+      "dumpTimeoutMs": 3500,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10",
+      "addressBytes": 4,
+      "bankBaseAddressHex": "01 40 20 00",
+      "editBufferAddressHex": "00 08 20 00",
+      "patchStrideBytes": 512,
+      "maxPayloadChunkBytes": 256,
+      "maxSysExMessageSize": 512
+    }
+  }
+}

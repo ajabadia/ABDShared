@@ -82,7 +82,7 @@ SpaceParams prepareDelayOrReverb(
         fx.delay.setTimeNorm(sp.baseDelayNorm);
         if (fxMode == 1)
         {
-            const int shape = b[param::kDelayShape];
+            const std::uint8_t shape = b[param::kDelayShape];
             fx.delay.setMode(MikroViusParamMapper::toDelayMode(shape));
             fx.delay.setFactorLNorm(shape == 1 ? 0.375f : 0.5f);
             fx.delay.setFactorRNorm(0.5f);

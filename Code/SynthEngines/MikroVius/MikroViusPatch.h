@@ -260,6 +260,7 @@ struct MikroViusPatch
     std::array<std::uint8_t, kShimmerSize> shim { 0, 0, 100, 64, 0, 0, 0, 57 };
 
     void setName(std::string_view name) noexcept;
+    std::size_t getNameInto(char* dst, std::size_t maxLen) const noexcept;
     [[nodiscard]] std::string getName() const;
 };
 

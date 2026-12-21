@@ -77,7 +77,7 @@ const ENGINE_ALIASES = {
   abd_mcs48: 'abdmcs48',
   la50_synth: 'roland_d50', la50: 'roland_d50', d50: 'roland_d50', abdrd50: 'roland_d50', abd_rd50: 'roland_d50',
   cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l', d110_synth: 'roland_cm32l', d110: 'roland_cm32l', abdrd110: 'roland_cm32l',
-  jv880_synth: 'roland_jv880', jv880: 'roland_jv880',
+  jv880_synth: 'roland_jv880', jv880: 'roland_jv880', abdrjv880: 'roland_jv880',
   u220_synth: 'roland_u220', u220: 'roland_u220', u110: 'roland_u220', cm32p: 'roland_u220', abdru220: 'roland_u220',
   tb303_synth: 'roland_tb303', tb303: 'roland_tb303',
   emax_synth: 'emu_emax2', emax2: 'emu_emax2',

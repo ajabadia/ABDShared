@@ -17,6 +17,7 @@ export const THEME_FAMILIES = Object.freeze([
   { family: 'ms2000', label: 'Korg MS2000', darkId: 'ms2000-dark', lightId: 'ms2000-light', legacyDarkAlias: 'ms2000' },
   { family: 'd110', label: 'Roland D-110 / D-10 / D-20', darkId: 'd110-dark', lightId: 'd110-light', legacyDarkAlias: 'd110' },
   { family: 'd50', label: 'Roland D-50', darkId: 'd50-dark', lightId: 'd50-light', legacyDarkAlias: 'd50' },
+  { family: 'jv880', label: 'Roland JV-880 / SR-JV80', darkId: 'jv880-dark', lightId: 'jv880-light', legacyDarkAlias: 'jv880' },
   { family: 'juno', label: 'Roland Juno-106', darkId: 'juno-dark', lightId: 'juno-light', legacyDarkAlias: 'juno' },
   { family: 'mc303', label: 'Roland MC-303', darkId: 'mc303-dark', lightId: 'mc303-light', legacyDarkAlias: 'mc303' },
   { family: 'mt32', label: 'Roland MT-32 / CM-32L', darkId: 'mt32-dark', lightId: 'mt32-light', legacyDarkAlias: 'mt32' },

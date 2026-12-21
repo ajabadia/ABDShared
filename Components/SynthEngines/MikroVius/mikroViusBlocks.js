@@ -118,17 +118,17 @@ export const MIKROVIUS_BLOCK_ROWS = Object.freeze([
         instances: [
           {
             id: 'flt1', label: 'FILT 1',
-            basic: [k('cutoff1', 'Cutoff 1', 'Corte 1', 0, 127, 127), k('reso1', 'Reso 1', 'Reso 1', 0, 127, 0), s('filter1_mode', 'F1 Mode', 'Modo F1', FILTER1_CHOICES, 0, false)],
+            basic: [k('cutoff1', 'Cutoff 1', 'Cutoff 1', 0, 127, 127), k('reso1', 'Reso 1', 'Reso 1', 0, 127, 0), s('filter1_mode', 'F1 Mode', 'Modo F1', FILTER1_CHOICES, 0, false)],
             expanded: [k('fenv1_amt', 'FEnv 1', 'Env F1', 0, 127, 0), k('filter_kf1', 'Keyfoll 1', 'Keyfoll 1', 0, 127, 64, { bipolar: true }), b('fenv_pol1', 'FEnv1 Pol', 'Pol. Env F1', 1)],
           },
           {
             id: 'flt2', label: 'FILT 2',
-            basic: [k('cutoff2', 'Cutoff 2', 'Corte 2', 0, 127, 64), k('reso2', 'Reso 2', 'Reso 2', 0, 127, 0), k('fenv2_amt', 'FEnv 2', 'Env F2', 0, 127, 0)],
+            basic: [k('cutoff2', 'Cutoff 2', 'Cutoff 2', 0, 127, 64), k('reso2', 'Reso 2', 'Reso 2', 0, 127, 0), k('fenv2_amt', 'FEnv 2', 'Env F2', 0, 127, 0)],
             expanded: [s('filter2_mode', 'F2 Mode', 'Modo F2', FILTER2_CHOICES, 0, false), k('filter_kf2', 'Keyfoll 2', 'Keyfoll 2', 0, 127, 64, { bipolar: true }), b('fenv_pol2', 'FEnv2 Pol', 'Pol. Env F2', 1)],
           },
         ],
         sharedBasic: [k('filter_balance', 'Flt Bal', 'Bal Flt', 0, 127, 64, { bipolar: true })],
-        sharedExpanded: [s('filter_routing', 'Routing', 'Ruta', ROUTING_CHOICES, 0, false), s('sat_type', 'Sat Type', 'Saturac.', SAT_CHOICES, 0, false, { aliases: { 10: 9, 12: 11, 14: 13 } }), b('cutoff_link', 'Cut Link', 'Enlace Corte', 1), k('kf_base_note', 'KF Base', 'Base Keyfoll', 0, 127, 36), k('fm_mode', 'FM Mode', 'Modo FM', 0, 3, 0), k('vel_reso1', 'Vel Reso 1', 'Vel Reso 1', 0, 127, 64, { bipolar: true }), k('vel_reso2', 'Vel Reso 2', 'Vel Reso 2', 0, 127, 64, { bipolar: true })],
+        sharedExpanded: [s('filter_routing', 'Routing', 'Ruta', ROUTING_CHOICES, 0, false), s('sat_type', 'Sat Type', 'Saturac.', SAT_CHOICES, 0, false, { aliases: { 10: 9, 12: 11, 14: 13 } }), b('cutoff_link', 'Cut Link', 'Cutoff Link', 1), k('kf_base_note', 'KF Base', 'Base Keyfoll', 0, 127, 36), k('fm_mode', 'FM Mode', 'Modo FM', 0, 3, 0), k('vel_reso1', 'Vel Reso 1', 'Vel Reso 1', 0, 127, 64, { bipolar: true }), k('vel_reso2', 'Vel Reso 2', 'Vel Reso 2', 0, 127, 64, { bipolar: true })],
       },
       {
         id: 'env', title: 'Envelopes (Filter / Amp)', titleEs: 'Envolventes (Filtro / Amp)', graphicType: 'env',

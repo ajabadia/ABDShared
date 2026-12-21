@@ -1,10 +1,41 @@
 #include "MikroViusCore.h"
+#include "DspCore/DspSafety.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
+
+#if defined(__SSE__) || defined(_M_X64) || (defined(_M_IX86_FP) && _M_IX86_FP >= 1)
+#include <xmmintrin.h>
+#include <pmmintrin.h>
+#define ABD_MVIU_HAS_SSE_FTZ 1
+#else
+#define ABD_MVIU_HAS_SSE_FTZ 0
+#endif
 
 namespace abd::mikrovius
 {
+
+namespace
+{
+struct ScopedFtzDaz
+{
+#if ABD_MVIU_HAS_SSE_FTZ
+    unsigned int prevMxcsr { _mm_getcsr() };
+    ScopedFtzDaz() noexcept { _mm_setcsr(prevMxcsr | 0x8040u); }
+    ~ScopedFtzDaz() noexcept { _mm_setcsr(prevMxcsr); }
+#else
+    ScopedFtzDaz() noexcept = default;
+#endif
+};
+
+inline float sanitizeRtSample(float s) noexcept
+{
+    if (!std::isfinite(s) || std::fabs(s) > 16.0f)
+        return 0.0f;
+    return abd::dsp::flushDenorm(s);
+}
+} // namespace
 
 MikroViusCore::MikroViusCore() noexcept
     : patch_(makeInitPatch())
@@ -166,6 +197,9 @@ bool MikroViusCore::render(float* outL, float* outR, int numSamples) noexcept
     if (outL == nullptr || outR == nullptr || numSamples <= 0)
         return false;
 
+    const ScopedFtzDaz ftzGuard;
+    (void)ftzGuard;
+
     if (!prepared_)
         prepare(sampleRate_, numSamples);
 
@@ -178,6 +212,12 @@ bool MikroViusCore::render(float* outL, float* outR, int numSamples) noexcept
         const int chunk = std::min(kControlBlockFrames, numSamples - offset);
         renderSubBlock(outL + offset, outR + offset, chunk);
         offset += chunk;
+    }
+
+    for (int i = 0; i < numSamples; ++i)
+    {
+        outL[i] = sanitizeRtSample(outL[i]);
+        outR[i] = sanitizeRtSample(outR[i]);
     }
 
     return true;

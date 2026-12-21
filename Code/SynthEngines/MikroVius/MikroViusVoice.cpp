@@ -125,6 +125,7 @@ void MikroViusVoice::startNote(int note, float vel01, int uniIdx, int uniCount, 
         f1.reset();
         f2a.reset();
         f2b.reset();
+        ladder.reset();
         snapFilterSmoothers = true;
         ampEnv.trigger(true);
         filtEnv.trigger(true);

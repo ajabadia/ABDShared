@@ -1266,8 +1266,17 @@ git push origin main --tags
    - **Ajustes Audio/MIDI:** si el sinte monta `createGlobalSettingsModal`, sobrescribir `window.__ABD_BRIDGE__.openAudioMidiSettings` y eliminar `#abd-standalone-am-btn` para evitar modales duplicados, restaurando el hook en `destroy()`.
    - **CSS 100 % tokenizado:** cero literales `#hex` o `rgba(...)`; usar `var(--color-...)` y `color-mix(in srgb, ...)`.
 4. **Aislamiento de bancos y presets por motor dedicado (Zero-Leakage en `ABDMCX0X`):**
-   - Si un sintetizador dispone de su propio motor dedicado en `ABDMCX0X` (p. ej. `la50_synth`, `cm32_synth`, `jv880_synth`, `mc303_synth`, `emulator1_synth`), sus bancos `.abdbank` y `.syx` deben declarar exclusivamente su `engineTypeId` en `compatibleEngines` (nunca `structured_rompler` ni otros motores como `emax_synth`).
-   - Cuando una clase DSP compartida sirve más de un motor (p. ej. `La50SoundEngine` en modo D-50 vs `configureAsCm32()`), `getFactoryPresetCount()`, `getFactoryPresetName()`, `getFactoryPresetCategory()` y `loadFactoryPreset()` deben bifurcar por perfil/motor para nunca cargar presets ni perfiles de hardware de otra máquina.
+   - Si un sintetizador dispone de su propio motor dedicado en `ABDMCX0X` (p. ej. `la50_synth`, `cm32_synth`, `d110_synth`, `u220_synth`, `jv880_synth`, `mc303_synth`, `emulator1_synth`), sus bancos `.abdbank` y `.syx` deben declarar exclusivamente su `engineTypeId` en `compatibleEngines` (nunca `structured_rompler` ni otros motores como `emax_synth`).
+   - Cuando una clase DSP compartida sirve más de un motor (p. ej. `La50SoundEngine` en modo D-50 vs `configureAsCm32()`/`configureAsD110()`, o `StructuredRomplerEngine` en modo `configureAsU220()`), `getFactoryPresetCount()`, `getFactoryPresetName()`, `getFactoryPresetCategory()` y `loadFactoryPreset()` deben bifurcar por perfil/motor para nunca cargar presets ni perfiles de hardware de otra máquina.
+5. **Contratos asépticos obligatorios en `ABDShared/Contracts` (CDD v2.0 + Identidad Hardware):**
+   - Todo sintetizador nuevo debe registrar `<modelo>.json` en `hardwareIdentityCatalog.js` y `<modelo>_parameter_spec.json` en `parameterSpecCatalog.js` (incluyendo los aliases `<motor>_synth`), validados por `Contracts.test.js` y `hardwareIdentityCatalog.test.js`.
+   - **Paridad 1:1 Contrato ↔ DSP ↔ UI:** todos los CC, NRPN y SysEx declarados en `<modelo>_parameter_spec.json` deben estar cableados en `handleRawMidi()`/`setParamByKey()`, todos los parámetros del DSP deben tener control en el frontal y no debe quedar ningún control muerto sin respaldo DSP.
+6. **Boot Splash, Icono Standalone y Autocarga Web/WASM:**
+   - `WebUI/index.html` debe incluir `.abd-boot-splash` con la imagen WebP del modelo (`Assets/models/<modelo>.webp`, optimizada + miniatura en `Assets/models/thumbs/`) y `<link rel="icon" type="image/png" href="./favicon.png" />`.
+   - `dry/CMakeLists.txt` debe enlazar `Assets/icons/<modelo>.rc` (`<modelo>.ico` multi-resolución 16–256 px) en `*_Standalone`.
+   - En Web/WASM puro, el bridge debe usar `detectHostKind()` + `window.__ABD_BRIDGE__.call(...)` en nativo y montar automáticamente su `.abdbank` desde `WebUI/public/banks/` (gitignored) / `WebUI/dist/banks/` al recibir `WASM_READY`.
+7. **Heap-Safety en `McxEngineRegistry` (`ABDMCX0X`):**
+   - Al registrar nuevos motores en `McxEngineRegistry`, alojar sus arrays por parte en `std::vector<Engine>` (dimensionados a `kNumParts` en el constructor) y nunca como `std::array<Engine, 64>` inline para evitar desbordar el stack de 1 MB en Windows (`McxPhase1Tests`).
 
 ---
 

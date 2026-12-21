@@ -17,6 +17,7 @@ export { openBankShortcutsModal, parseClipboardHexBytes } from './bankShortcuts.
 export { openPresetCompareModal, buildPresetComparison, comparisonToCsv } from './presetCompareModal.js';
 export { ensureWorkspaceGate } from './workspaceGateModal.js';
 export { createWorkspacePropertiesSaver } from './workspacePropertiesSaver.js';
+export { readAbdbankManifest, decodeAbdbankForRegistry } from './abdbankManifest.js';
 export { UNIFIED_BANK_LABELS, getUnifiedBankLabels } from './unifiedBankI18n.js';
 export {
   resolveContractMeta,

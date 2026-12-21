@@ -1,0 +1,78 @@
+/* Roland U-220 / U-110 RS-PCM Sound Module -- Matte Graphite Rack, Warm Roland Amber-Gold & Cyan-Green LCD (Dark Theme) */
+[data-theme="u220"], [data-theme="u220-dark"], body.skin-u220, body.skin-u220-dark, body.theme-u220 {
+  --abd-bg-tint:                  #1e1f22;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 95% 65% at 50% 0%, rgba(255, 224, 168, 0.11) 0%, rgba(0, 0, 0, 0.38) 100%);
+
+  --color-bg-base:                #1e1f22;
+  --color-bg-base-rgb:            30, 31, 34;
+  --color-panel-bg:               rgba(23, 24, 27, 0.93);
+  --color-panel-surface:          rgba(31, 33, 37, 0.95);
+  --color-panel-surface-elevated: rgba(41, 44, 49, 0.97);
+  --color-bg-elev:                #232529;
+  --color-border:                 #45484f;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(16, 17, 19, 0.97);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.58);
+  --color-panel-border:           rgba(218, 165, 58, 0.25);
+  --color-panel-border-strong:    rgba(218, 165, 58, 0.48);
+  --color-panel-border-dim:       rgba(255, 244, 220, 0.08);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.48);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.64);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.52);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.70);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.86);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 244, 220, 0.08);
+  --color-led-active:             #ef4444;
+  --color-led-glow:               rgba(239, 68, 68, 0.65);
+
+  /* Roland U-220 Iconic Amber-Gold Rack Accent */
+  --color-accent:                 #daa53a;
+  --color-accent-rgb:             218, 165, 58;
+  --color-accent-hover:           #ebb952;
+  --color-accent-active:          #b88622;
+  --color-accent-dim:             rgba(218, 165, 58, 0.22);
+  --color-on-accent:              #181205;
+  --abd-frame-bg:                 rgba(22, 23, 26, 0.90);
+  --abd-frame-border:             rgba(218, 165, 58, 0.40);
+  --abd-frame-head-bg:            #4d3b14;
+  --abd-frame-head-text:          #fff8e6;
+
+  --color-knob-rim:               #0a0b0d;
+  --color-knob-cap-top:           #3a3d42;
+  --color-knob-cap-bottom:        #16171a;
+  --color-knob-tick:              #f7f1e3;
+  --color-ctrl-led:               #ef4444;
+
+  --color-success:                #4ade80;
+  --color-success-rgb:            74, 222, 128;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  --color-text-main:              #f3f1ec;
+  --color-text-main-rgb:          243, 241, 236;
+  --color-text-muted:             #b2b0a8;
+  --color-text-dim:               #7c7b74;
+
+  /* Roland U-220 Backlit Green-Cyan 24x2 LCD */
+  --color-lcd-bg:                 #0a1a15;
+  --color-lcd-text:               #7ff0b0;
+  --color-lcd-border:             rgba(127, 240, 176, 0.36);
+
+  --color-scrollbar-thumb:        #45484f;
+  --color-scrollbar-thumb-hover:  #5a5e66;
+  --color-scrollbar-thumb-active: #daa53a;
+  --color-scrollbar-track:        #141518;
+
+  --color-stick-pad-bg:           #121316;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #26282e 0%, #0e0f12 100%);
+  --color-stick-pad-border:       rgba(218, 165, 58, 0.36);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.74);
+  --color-stick-crosshair:        rgba(218, 165, 58, 0.34);
+  --color-stick-ring:             rgba(218, 165, 58, 0.24);
+  --color-stick-pole-text:        #c0bdb5;
+}

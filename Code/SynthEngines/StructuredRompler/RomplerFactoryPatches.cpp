@@ -1,4 +1,5 @@
 #include "RomplerFactoryPatches.h"
+#include "U220FactoryPresets.gen.h"
 #include "RomplerJv880Presets.h"
 
 #include <algorithm>
@@ -235,6 +236,38 @@ void RomplerFactoryPatches::applyJv880FactoryTone(StructuredRomplerEngine& engin
         attachJvPartial(engine, 2, s.w2, s.w0, std::max(0.28f, s.l1 * 0.008f), cut2, s.r0 * 0.008f,
             s.fe0 * 0.1f, ampE, fltE, s.cs1, static_cast<std::int8_t>(s.f1 == 0 ? 4 : -s.f1),
             -static_cast<float>(s.pn1) * 0.01f, static_cast<std::uint8_t>((s.va + 2) % 5), drive * 0.5f);
+    }
+    engine.setDrumMode(false);
+}
+
+const char* RomplerFactoryPatches::getU220ToneName(int index) noexcept
+{ return u220::kFactoryTones[static_cast<std::size_t>(std::clamp(index, 0, kNumU220FactoryTones - 1))].name; }
+
+int RomplerFactoryPatches::getU220ToneCategory(int index) noexcept
+{ return u220::kFactoryTones[static_cast<std::size_t>(std::clamp(index, 0, kNumU220FactoryTones - 1))].category; }
+
+void RomplerFactoryPatches::applyU220FactoryTone(StructuredRomplerEngine& engine, int toneIndex) noexcept
+{
+    const auto& s = u220::kFactoryTones[static_cast<std::size_t>(std::clamp(toneIndex, 0, kNumU220FactoryTones - 1))];
+    auto& p = engine.patch(); p = RomplerPatch {};
+    p.level = 0.88f; p.structureMode = StructureMode::Parallel; p.filterModel = FilterModel::RolandTvfZdf; p.forcePartFilterModel = true;
+    auto& pt = p.partials[0]; pt = PartialConfig {}; pt.enabled = true; pt.filterModel = FilterModel::RolandTvfZdf;
+    pt.level = 0.92f; pt.cutoffHz = static_cast<float>(s.cutoffHz); pt.resonance = 0.08f; pt.coarseSemitones = s.coarse;
+    pt.ampEnv = makeEnv4T4L(0.0f, 0.0f, 2.0f, 120.0f, 600.0f, static_cast<float>(s.relMs), 1.0f, 0.85f, 0.72f, 0.0f);
+    pt.sourceKind = OscSourceKind::VaOsc; pt.vaWaveform = 2u;
+    if (auto* pool = engine.getWavePool())
+    {
+        const WaveHandle h = pool->acquireExisting("roland_u110_u220", s.waveId);
+        if (const auto* a = (h != kInvalidWaveHandle) ? pool->get(h) : nullptr)
+        {
+            pt.sourceKind = OscSourceKind::PcmZone; pt.externalSampleData = a->dataL(); pt.externalSampleDataR = a->isStereo ? a->dataR() : nullptr;
+            pt.externalSampleLength = a->frameCount(); pt.externalLoopStart = a->loopStart;
+            pt.externalLoopEnd = (a->loopEnd > a->loopStart) ? a->loopEnd : a->frameCount();
+            pt.externalSampleRate = static_cast<float>(a->sampleRate > 0.0 ? a->sampleRate : 32000.0);
+            pt.externalRootKey = static_cast<std::uint8_t>(std::clamp(a->rootKey, 0, 127));
+            pt.oneShotMode = !a->isLooping; pt.pingPongLoop = a->isPingPong;
+            engine.assignManagedPartialWaveHandle(0, h);
+        }
     }
     engine.setDrumMode(false);
 }

@@ -37,6 +37,7 @@ export class StructuredRomplerPanel {
       initialTab: 'partials',
       showHeaderBar: options.showHeaderBar,
       showTabBar: options.showTabBar,
+      showPresetsTab: options.showPresetsTab,
       ...(options.skin ? { skin: options.skin } : {}),
       panelClass: 'abd-engine-panel--rompler',
       browseTabLabel: ROMPLER_I18N.en.tabBrowse,
@@ -98,8 +99,9 @@ export class StructuredRomplerPanel {
     this.isDrumMode = Boolean(isDrum);
     const t = ROMPLER_I18N[this.shell.locale] || ROMPLER_I18N.en;
     const labels = this.el.querySelectorAll('.abd-engine-tab-label');
-    if (labels[1]) labels[1].textContent = this.isDrumMode ? t.tabDrumPads : t.tabPartials;
-    if (labels[2]) labels[2].textContent = this.isDrumMode ? t.tabDrumMaster : t.tabMod;
+    const offset = this.options.showPresetsTab === false ? 0 : 1;
+    if (labels[offset]) labels[offset].textContent = this.isDrumMode ? t.tabDrumPads : t.tabPartials;
+    if (labels[offset + 1]) labels[offset + 1].textContent = this.isDrumMode ? t.tabDrumMaster : t.tabMod;
     const chromEl = this.el.querySelector('[data-subpane="chrom"]');
     const drumEl = this.el.querySelector('[data-subpane="drum"]');
     if (chromEl) chromEl.hidden = this.isDrumMode;

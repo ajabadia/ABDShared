@@ -4,7 +4,7 @@
   "id": "roland_u220",
   "displayName": "Roland U-220 / U-110 / CM-32P RS-PCM Parameter Spec",
   "topology": "multi_part",
-  "totalParameters": 24,
+  "totalParameters": 25,
   "engineId": "u220_synth",
   "parts": [
     { "id": "master", "name": "Master Output", "scope": "global", "cardinality": 1 },
@@ -46,6 +46,7 @@
     { "id": "chorus.mix", "name": "Chorus Mix", "group": "Effects", "scope": "global", "semanticRole": "ChorusSend", "type": "continuous", "min": 0.0, "max": 1.0, "default": 0.25, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 93 },
     { "id": "reverb.enabled", "name": "Reverb Power", "group": "Effects", "scope": "global", "semanticRole": "ReverbEnable", "type": "boolean", "min": 0, "max": 1, "default": 1, "unit": "bool", "curve": "Step", "wire": "None" },
     { "id": "reverb.program", "name": "Reverb Program", "group": "Effects", "scope": "global", "semanticRole": "ReverbAlgorithm", "type": "integer", "min": 0, "max": 7, "default": 2, "unit": "enum", "curve": "Step", "wire": "None" },
-    { "id": "reverb.mix", "name": "Reverb Mix", "group": "Effects", "scope": "global", "semanticRole": "ReverbSend", "type": "continuous", "min": 0.0, "max": 1.0, "default": 0.28, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 91 }
+    { "id": "reverb.mix", "name": "Reverb Mix", "group": "Effects", "scope": "global", "semanticRole": "ReverbSend", "type": "continuous", "min": 0.0, "max": 1.0, "default": 0.28, "unit": "normalized", "curve": "Linear", "wire": "CC", "wireCodec": "Value", "cc": 91 },
+    { "id": "dac32k.enabled", "name": "DAC 32 kHz Mode", "group": "Master", "scope": "global", "semanticRole": "VintageMode", "type": "boolean", "min": 0, "max": 1, "default": 1, "unit": "bool", "curve": "Step", "wire": "None" }
   ]
 }

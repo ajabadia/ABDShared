@@ -1,8 +1,8 @@
-# Integración del Motor Linear Arithmetic (`ABDShared::LinearArithmetic` / `la50_synth` / `cm32_synth`)
+# Integración del Motor Linear Arithmetic (`ABDShared::LinearArithmetic` / `la50_synth` / `cm32_synth` / `d110_synth`)
 
 > **Mapa Obsidian:** [[00_MAPA_DOCUMENTACION_OBSIDIAN]] · **Relacionados:** [[GUIA_CREACION_SINTETIZADORES]] · [[PLUGIN_WRAPPER_DRY_STANDARD]] · [[WORKSPACE_DISK_FIRST_STANDARD]] · [[LCD_GUIDE]] · [[FX_RACK_CHASSIS_STANDARD]] · [[ABDAUDIOLAB_CLI_GUIDE]]
 
-Guía canónica de arquitectura, contratos SysEx/LUT, efectos reutilizables `DspEffects`, cobertura histórica de modelos LA32 vs PCM-ROM y receta de extracción a plugins standalone (`ABDRD50` y `ABDRMT32`) dentro de la suite `ABDSynths`.
+Guía canónica de arquitectura, contratos SysEx/LUT, efectos reutilizables `DspEffects`, cobertura histórica de modelos LA32 vs PCM-ROM y receta de extracción a plugins standalone (`ABDRD50`, `ABDRMT32` y `ABDRD110`) dentro de la suite `ABDSynths`.
 
 ---
 
@@ -13,7 +13,8 @@ El sintetizador dedicado `ABDShared::LinearArithmetic` (`typeId = "la50_synth"`,
 | Familia Roland | Perfil en `ABDShared` | Motor | Razón arquitectónica |
 | :--- | :--- | :--- | :--- |
 | **D-50 / D-550** | `LaModelProfile::kD50` (`0`) | `ABDShared::LinearArithmetic` | Síntesis LA genuina: Partial Synth VA (`Saw`/`Square` con PWM polifónico) + Partial PCM (`w_0001..w_0100` ataque/bucle), **7 estructuras LA** con modulador en anillo (Ring-Mod), TVF 24 dB/oct + envolventes 5 etapas y P-ENV. |
-| **MT-32 / CM-32L / LAPC-I / D-110** | `LaModelProfile::kMt32D110` (`1..4`) | `ABDShared::LinearArithmetic` (`cm32_synth` / `ABDRMT32`) | Mismo núcleo LA32 con **13 estructuras MT-32**, decodificador SysEx de timbre de **246 bytes** (`loadMt32Timbre246`), calibración `isLa32Profile` validada vs `munt` CM-32L v1.02 (paridad PCM/WG 1:1, ley `mt32EnvLaw`, ganancia `-1.8 dB`: mediana DRY `+0.06 dB`, `spCorr = 0.9979`), tema `mt32`/`mt32-light` y banco `Roland_CM32L_V102.abdbank` (256 PCMs). |
+| **MT-32 / CM-32L / LAPC-I** | `LaModelProfile::kMt32D110` (`1..4`) | `ABDShared::LinearArithmetic` (`cm32_synth` / `ABDRMT32`) | Mismo núcleo LA32 con **13 estructuras MT-32**, decodificador SysEx de timbre de **246 bytes** (`loadMt32Timbre246`), calibración `isLa32Profile` validada vs `munt` CM-32L v1.02 (paridad PCM/WG 1:1, ley `mt32EnvLaw`, ganancia `-1.8 dB`: mediana DRY `+0.06 dB`, `spCorr = 0.9979`), 191 timbres en `Cm32FactoryPresets.gen.h`, tema `mt32`/`mt32-light` y banco `Roland_CM32L_V102.abdbank` (256 PCMs). |
+| **D-110 / D-10 / D-20** | `LaModelProfile::kD110` / `kD10` (`6..7`) | `ABDShared::LinearArithmetic` (`d110_synth` / `ABDRD110`) | Núcleo LA32 calibrado (`configureAsD110()`), **192 timbres oficiales** extraídos de `ic12.bin` (128 Preset ROM A+B) + `D110.syx` (64 Internal) en `D110FactoryPresets.gen.h`, banco PCM dedicado `Roland_D110_V110.abdbank` (256 PCMs), tema `d110`/`d110-light`, faceplate `roland-d110.webp` e integración Zero-Leakage en `ABDMCX0X` (índice 23). |
 | **D-220 / U-110 / U-220 / D-70 / JD-800** | Rompler multitímbrico / PCM-ROM | `ABDShared::StructuredRompler` | Arquitecturas basadas íntegramente en lectura de muestras PCM-ROM sin síntesis VA ni Ring-Mod LA32 de parciales mixtos; no obstante, **pueden reutilizar los tres efectos canónicos** en `Code/DspEffects/`. |
 
 ---
@@ -66,6 +67,6 @@ En grooveboxes multitímbricas con 64 partes pre-asignadas (`McxEngineRegistry::
    - Instanciar `abd::engines::StandaloneLa50SoundEngine` (expone `engine()` y `wavePool()` directamente).
    - En `prepareToPlay(sr, bs)`: cargar el `.abdbank` local de `roland_d50` en `wavePool()` y llamar `engine().prepare(sr, bs)`.
    - Exponer `APVTS` mapeado mediante `setParamByKey` / `getParamByKey` y `loadSysexBytes` para arrastrar archivos `.syx` reales del D-50 o timbres `.syx` del MT-32.
-3. **WebView Frontend (`ABDRD50/WebUI/`, `ABDRMT32/WebUI/`):**
-   - Montar `createLa50EnginePanel` (`engineTypeId: 'la50_synth'` o `'cm32_synth'`) desde `@abdsynths/shared/components/synth-engines` enlazado a `createDisplayStateBus` (`LCD bidireccional`, ver [[LCD_GUIDE]]) y `FxRackChassisPanel` (`roland_mt32_reverb` en `ABDRMT32`; `roland_tone_eq` + `roland_multi_chorus` + `roland_boss_reverb` en `ABDRD50`).
+3. **WebView Frontend (`ABDRD50/WebUI/`, `ABDRMT32/WebUI/`, `ABDRD110/WebUI/`):**
+   - Montar `createLa50EnginePanel` (`engineTypeId: 'la50_synth'`, `'cm32_synth'` o `'d110_synth'`) desde `@abdsynths/shared/components/synth-engines` enlazado a `createDisplayStateBus` (`LCD bidireccional`, ver [[LCD_GUIDE]]), `.abd-boot-splash` con faceplate del modelo y `FxRackChassisPanel` (`roland_mt32_reverb` en `ABDRMT32`/`ABDRD110`; `roland_tone_eq` + `roland_multi_chorus` + `roland_boss_reverb` en `ABDRD50`).
    - **Disk-First en `embed_resources.py`:** `WebUI/dist/` se embebe en el binario nativo para ejecución 100 % offline, pero `embed_resources.py` excluye `*.abdbank` para no duplicar bancos PCM dentro del `.exe`/`.vst3` (los `.abdbank` se siembran vía `FactoryBanks/<MODEL>/` + `ensureModelWorkspace`, ver [[WORKSPACE_DISK_FIRST_STANDARD]]).

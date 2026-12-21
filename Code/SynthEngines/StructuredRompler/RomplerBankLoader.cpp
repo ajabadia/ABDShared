@@ -74,7 +74,8 @@ bool RomplerBankLoader::parseManifest(const std::string& json)
         w.fineTuneCents = detail::findJsonFloat(block, "fineTuneCents", 0.0f);
         w.loopStart = detail::findJsonInt(block, "loopStartFrame", 0);
         w.loopEnd = detail::findJsonInt(block, "loopEndFrame", 0);
-        w.isLooping = (detail::findJsonString(block, "playMode", "oneshot") == "forward");
+        const std::string pMode = detail::findJsonString(block, "playMode", "oneshot");
+        w.isLooping = (pMode == "forward" || pMode == "pingpong");
         if (!w.id.empty()) waves_[w.id] = std::move(w);
         curPos = (endBrace != std::string::npos) ? endBrace + 1 : std::string::npos;
     }

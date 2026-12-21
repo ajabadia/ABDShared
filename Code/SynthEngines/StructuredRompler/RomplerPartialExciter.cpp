@@ -176,6 +176,25 @@ void RomplerPartialExciter::processCycleStereo(const PartialConfig& cfg, double 
     outL = bufL[i0] * (1.0f - frac) + bufL[i1] * frac;
     outR = (bufR != nullptr) ? (bufR[i0] * (1.0f - frac) + bufR[i1] * frac) : outL;
 
+    if (hasExt && !cfg.oneShotMode && !cfg.pingPongLoop)
+    {
+        const int loopSpan = lEnd - lStart;
+        const int xfade = std::min(64, std::min(loopSpan / 4, lStart));
+        if (xfade >= 8 && tablePos_ >= static_cast<double>(lEnd - xfade))
+        {
+            const double posInXfade = tablePos_ - static_cast<double>(lEnd - xfade);
+            const float alpha = std::clamp(static_cast<float>(posInXfade / static_cast<double>(xfade)), 0.0f, 1.0f);
+            const double prePos = static_cast<double>(lStart - xfade) + posInXfade;
+            const int p0 = std::clamp(static_cast<int>(prePos), 0, len - 1);
+            const int p1 = std::min(p0 + 1, len - 1);
+            const float pFrac = static_cast<float>(prePos - static_cast<double>(p0));
+            const float preL = bufL[p0] * (1.0f - pFrac) + bufL[p1] * pFrac;
+            const float preR = (bufR != nullptr) ? (bufR[p0] * (1.0f - pFrac) + bufR[p1] * pFrac) : preL;
+            outL = outL * (1.0f - alpha) + preL * alpha;
+            outR = outR * (1.0f - alpha) + preR * alpha;
+        }
+    }
+
     const double signedStep = reverseDir_ ? -step : step;
     tablePos_ += signedStep;
 

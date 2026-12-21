@@ -19,9 +19,9 @@ import {
 } from './romplerParamSpecs.js';
 import { RomplerWavePicker } from './romplerWavePicker.js';
 
-const OSC_KNOBS = [['coarse', ROMPLER_PARAM_SPECS.coarse], ['fine', ROMPLER_PARAM_SPECS.fine], ['pw', ROMPLER_PARAM_SPECS.pw], ['level', ROMPLER_PARAM_SPECS.level], ['pan', ROMPLER_PARAM_SPECS.pan], ['velLo', ROMPLER_PARAM_SPECS.velLo], ['velHi', ROMPLER_PARAM_SPECS.velHi]];
+const OSC_KNOBS = [['coarse', ROMPLER_PARAM_SPECS.coarse], ['fine', ROMPLER_PARAM_SPECS.fine], ['pw', ROMPLER_PARAM_SPECS.pw], ['level', ROMPLER_PARAM_SPECS.level], ['pan', ROMPLER_PARAM_SPECS.pan], ['velLo', ROMPLER_PARAM_SPECS.velLo], ['velHi', ROMPLER_PARAM_SPECS.velHi], ['velCurve', ROMPLER_PARAM_SPECS.velCurve]];
 const FILT_KNOBS = [['cutoffHz', ROMPLER_PARAM_SPECS.cutoffHz], ['resonance', ROMPLER_PARAM_SPECS.resonance], ['morph', ROMPLER_PARAM_SPECS.morph], ['drive', ROMPLER_PARAM_SPECS.drive], ['filterEnvOct', ROMPLER_PARAM_SPECS.filterEnvOct], ['pitchEnvSemi', ROMPLER_PARAM_SPECS.pitchEnvSemi]];
-const ENV_SUBKEYS = [['t1Ms', ROMPLER_PARAM_SPECS.t1Ms], ['l1', ROMPLER_PARAM_SPECS.l1], ['t2Ms', ROMPLER_PARAM_SPECS.t2Ms], ['l2', ROMPLER_PARAM_SPECS.l2], ['t3Ms', ROMPLER_PARAM_SPECS.t3Ms], ['l3', ROMPLER_PARAM_SPECS.l3], ['t4Ms', ROMPLER_PARAM_SPECS.t4Ms]];
+const ENV_SUBKEYS = [['t0Ms', ROMPLER_PARAM_SPECS.t0Ms], ['l0', ROMPLER_PARAM_SPECS.l0], ['t1Ms', ROMPLER_PARAM_SPECS.t1Ms], ['l1', ROMPLER_PARAM_SPECS.l1], ['t2Ms', ROMPLER_PARAM_SPECS.t2Ms], ['l2', ROMPLER_PARAM_SPECS.l2], ['t3Ms', ROMPLER_PARAM_SPECS.t3Ms], ['l3', ROMPLER_PARAM_SPECS.l3], ['t4Ms', ROMPLER_PARAM_SPECS.t4Ms], ['l4', ROMPLER_PARAM_SPECS.l4]];
 const ENV_KINDS = ['amp', 'flt', 'pit'];
 
 export class RomplerPartialsView {
@@ -155,6 +155,7 @@ export class RomplerPartialsView {
     for (const [sub, sp] of ENV_SUBKEYS) {
       mountKitKnob(host, this.envScope, this.bridge, { ...sp, key: `${pPrefix}.${this.activeEnv}.${sub}` }, { locale: this.locale, context: this.context, size: 'xs' });
     }
+    mountKitToggle(host, this.envScope, this.bridge, { key: `${pPrefix}.${this.activeEnv}.useRomLut`, label: 'ROM LUT', default: 0 }, { locale: this.locale, context: this.context });
   }
 
   sync(state = {}) {

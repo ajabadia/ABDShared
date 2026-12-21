@@ -82,6 +82,14 @@ bool visitEnv(EnvT& env, std::string_view sub, float& val) noexcept
     if (sub == "l1")   return rwFloat<kWrite>(env.l1, 0.0f, 1.0f, val);
     if (sub == "l2")   return rwFloat<kWrite>(env.l2, 0.0f, 1.0f, val);
     if (sub == "l3")   return rwFloat<kWrite>(env.l3, 0.0f, 1.0f, val);
+    if (sub == "l0")   return rwFloat<kWrite>(env.l0, 0.0f, 1.0f, val);
+    if (sub == "t0Ms") return rwFloat<kWrite>(env.t0Ms, 0.0f, 10000.0f, val);
+    if (sub == "l4")   return rwFloat<kWrite>(env.l4, 0.0f, 1.0f, val);
+    if (sub == "rateT1") return rwInt<kWrite>(env.rateT1, 0, 127, val);
+    if (sub == "rateT2") return rwInt<kWrite>(env.rateT2, 0, 127, val);
+    if (sub == "rateT3") return rwInt<kWrite>(env.rateT3, 0, 127, val);
+    if (sub == "rateT4") return rwInt<kWrite>(env.rateT4, 0, 127, val);
+    if (sub == "useRomLut") return rwBool<kWrite>(env.useRomLut, val);
     return false;
 }
 
@@ -117,6 +125,7 @@ bool visitPartial(PartialT& pt, std::string_view sub, float& val) noexcept
     if (sub == "drive")        return rwFloat<kWrite>(pt.drive, 0.0f, 1.0f, val);
     if (sub == "velLo")        return rwInt<kWrite>(pt.velLo, 0, 127, val);
     if (sub == "velHi")        return rwInt<kWrite>(pt.velHi, 0, 127, val);
+    if (sub == "velCurve")     return rwInt<kWrite>(pt.velCurveIndex, 0, 7, val);
     if (sub == "pitchEnvSemi") return rwFloat<kWrite>(pt.pitchEnvSemitones, -48.0f, 48.0f, val);
     if (sub == "filterEnvOct") return rwFloat<kWrite>(pt.filterEnvOctaves, -8.0f, 8.0f, val);
     if (sub == "oneShot")      return rwBool<kWrite>(pt.oneShotMode, val);

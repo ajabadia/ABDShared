@@ -37,10 +37,14 @@ const S7XX_SECTION_DEFS = [
   { id: 'lfo', title: 'LFO & MODULATION', titleEs: 'LFO & MODULACIÓN' },
 ];
 
-const S7XX_SECTIONS = S7XX_SECTION_DEFS.map((sec) => ({
-  ...sec,
-  basic: ROLAND_S7XX_PARAM_SPECS.filter((p) => p.section === sec.id),
-}));
+const S7XX_SECTIONS = S7XX_SECTION_DEFS.map((sec) => {
+  const all = ROLAND_S7XX_PARAM_SPECS.filter((p) => p.section === sec.id);
+  return {
+    ...sec,
+    basic: all.filter((p) => !p.expanded),
+    expanded: all.filter((p) => p.expanded),
+  };
+});
 
 export class RolandS7xxEnginePanel {
   constructor(container, bridge, options = {}) {

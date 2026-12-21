@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "id": "roland_mt32",
-  "aliases": ["roland-mt32", "mt32", "roland-cm32l", "roland-d110"],
+  "aliases": ["roland-mt32", "mt32", "roland-cm32l"],
   "displayName": "Roland MT-32 / CM-32L / D-110 LA Module",
   "description": "Multitimbral LA32 sound module family sharing 13 partial structures, -1 octave compensated sawtooth WG, and Boss MB87136 reverb (Model ID 16h).",
   "deviceType": "AUTOMATED_SYSEX",

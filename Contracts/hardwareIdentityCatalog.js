@@ -32,6 +32,7 @@ import airaScooper from './roland_aira_scooper.json' with { type: 'json' };
 import airaTorcido from './roland_aira_torcido.json' with { type: 'json' };
 import rolandD2 from './roland_d2.json' with { type: 'json' };
 import rolandD50 from './roland_d50.json' with { type: 'json' };
+import rolandD110 from './roland_d110.json' with { type: 'json' };
 import rolandHs60 from './roland_hs60.json' with { type: 'json' };
 import juno106 from './roland_juno106.json' with { type: 'json' };
 import juno6 from './roland_juno6.json' with { type: 'json' };
@@ -52,7 +53,7 @@ const CONTRACTS = [
   abdMcx0x, abdMcs48, abdSm002, neuronik, hartmannNeuron, accessVirusBc, deepmind12, deepmind12d, deepmind6, pro800, jt4000, modular140, provsMini,
   bossDr5, casioCz1, casioCz1000, casioCz101, casioCz5000, emuEmax2,
   microkorg, ms2000, prophecy, moogMinimoog, airaBitrazer, airaDemora, airaPatchSpec,
-  airaScooper, airaTorcido, rolandD2, rolandD50, rolandHs60, juno106,
+  airaScooper, airaTorcido, rolandD2, rolandD50, rolandD110, rolandHs60, juno106,
   juno6, juno60, mc303, rolandJv880, mt32, sc55, tb303, tr808, tr909, trDigital, rolandU220, dx7ii,
 ];
 

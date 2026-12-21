@@ -42,6 +42,7 @@ function(abd_add_wasm_plugin)
         "_abd_wasm_all_notes_off"
         "_abd_wasm_param_count"
         "_abd_wasm_set_param"
+        "_abd_wasm_set_param_by_key"
         "_abd_wasm_get_param"
         "_abd_wasm_handle_raw_midi"
         "_abd_wasm_get_state_json"

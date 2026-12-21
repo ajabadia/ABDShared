@@ -112,6 +112,14 @@ ABD_WASM_EXPORT void abd_wasm_set_param(void* handle, std::uint32_t index, float
         inst->engine->setParamByIndex(index, plainValue);
 }
 
+ABD_WASM_EXPORT int abd_wasm_set_param_by_key(void* handle, const char* key, float plainValue)
+{
+    auto* inst = asInstance(handle);
+    if (!inst || !inst->engine || !key)
+        return 0;
+    return inst->engine->setParamByKey(key, plainValue) ? 1 : 0;
+}
+
 ABD_WASM_EXPORT float abd_wasm_get_param(void* handle, std::uint32_t index)
 {
     const auto* inst = static_cast<const WasmEngineInstance*>(handle);

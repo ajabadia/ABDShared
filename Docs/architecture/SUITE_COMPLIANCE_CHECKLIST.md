@@ -37,6 +37,7 @@ Checklist operativo único para validar cualquier instrumento o PR antes de darl
 
 ## F. Workspace Disk-First, `BankManager` y Componentes
 - [ ] **Gate & Seeding:** `WorkspaceGateModal` bloqueante al arrancar si falta `WORKING FOLDER`, `ensureModelWorkspace` (`< 2 MB` embebido vs `>= 2 MB` en `FactoryBanks/<Modelo>/`), y `UnifiedBankModal` Zero-Iframe con `createWorkspacePropertiesSaver` ([WORKSPACE_DISK_FIRST_STANDARD.md](WORKSPACE_DISK_FIRST_STANDARD.md), [BANK_MANAGER_INTEGRATION.md](../integration/BANK_MANAGER_INTEGRATION.md)).
+- [ ] **Carátulas de bancos (BankManager):** todo banco `.abdbank` debe llevar su carátula WebP embebida (`coverWebpDataUrl` en `manifest.json`) y/o sidecar en `_covers/`, y `UnifiedBankModal` / `ABDBankManager` debe renderizarla automáticamente en lista y cabecera de detalle.
 - [ ] **Componentes transversales:** `mountUniversalLcd` (`DisplayStateBus` `P0..P4`), `DiagnosticProbe` 440 Hz, `ScopeCoreHeaders` + `@abdsynths/scope`, `AboutDialog` + `AutoUpdater`, `@abdsynths/midi-keyb` + `mountKeyboardMasterStrip`, `ModMatrix v2` y `PerformanceDeck` según corresponda.
 
 ## G. WASM & `AudioWorklet`

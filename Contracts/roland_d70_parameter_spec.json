@@ -6,6 +6,20 @@
   "topology": "multi_part",
   "totalParameters": 28,
   "engineId": "d70_synth",
+  "performanceDeck": {
+    "macros": [
+      { "index": 0, "paramId": "p1.cutoffHz", "label": "TVF Cut" },
+      { "index": 1, "paramId": "p1.resonance", "label": "TVF Reso" },
+      { "index": 2, "paramId": "p1.altStart", "label": "DLM Start" },
+      { "index": 3, "paramId": "p1.loopTune", "label": "DLM Tune" },
+      { "index": 4, "paramId": "p1.ampAttackMs", "label": "Attack" },
+      { "index": 5, "paramId": "p1.ampReleaseMs", "label": "Release" },
+      { "index": 6, "paramId": "chorus.mix", "label": "Chorus" },
+      { "index": 7, "paramId": "reverb.mix", "label": "Reverb" }
+    ],
+    "xyPad": { "x": "p1.cutoffHz", "y": "p1.resonance" },
+    "stickLayers": []
+  },
   "parts": [
     { "id": "master", "name": "Master Output", "scope": "global", "cardinality": 1 },
     { "id": "p1", "name": "Tone 1 (Primary Super LA + DLM)", "scope": "part", "cardinality": 1, "idPrefix": "p1." },

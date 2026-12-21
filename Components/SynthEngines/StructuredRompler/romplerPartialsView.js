@@ -108,8 +108,8 @@ export class RomplerPartialsView {
     cTon.bodyEl.appendChild(fTop);
 
     mountKitSegmented(fModW, this.scope, this.bridge, {
-      key: `${pPrefix}.filterModel`, label: t.filterModel, default: isJv ? 1 : 5,
-      choices: ROMPLER_FILTER_MODELS.map((l, i) => ({ label: l, value: i, disabled: isJv && i !== 1 })),
+      key: `${pPrefix}.filterModel`, label: t.filterModel, default: (isJv || isD70) ? 1 : 5,
+      choices: ROMPLER_FILTER_MODELS.map((l, i) => ({ label: l, value: i, disabled: (isJv || isD70) && i !== 1 })),
     }, { ...opts, onParamInput: (_k, v) => updMorphVis(v) });
     this.scope.keyMap.get(`${pPrefix}.filterModel`)?.push({ setter: (v) => updMorphVis(v) });
     mountKitSegmented(fModeW, this.scope, this.bridge, { key: `${pPrefix}.filterMode`, label: t.filterMode, choices: ROMPLER_FILTER_MODES, default: 0 }, opts);
@@ -141,9 +141,9 @@ export class RomplerPartialsView {
     this.scope.register('', envSeg.control);
 
     this.renderEnvKnobs();
-    applySrcVis(isJv ? 1 : (this.bridge.getParam?.(`${pPrefix}.source`) ?? 2));
+    applySrcVis(isPcmOnly ? 1 : (this.bridge.getParam?.(`${pPrefix}.source`) ?? 2));
     updPwVis(this.bridge.getParam?.(`${pPrefix}.wave`) ?? 0);
-    updMorphVis(this.bridge.getParam?.(`${pPrefix}.filterModel`) ?? (isJv ? 1 : 5));
+    updMorphVis(this.bridge.getParam?.(`${pPrefix}.filterModel`) ?? ((isJv || isD70) ? 1 : 5));
   }
 
   renderEnvKnobs() {

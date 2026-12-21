@@ -5,6 +5,7 @@
   "displayName": "Roland D-70 Super LA Synthesizer",
   "description": "4-Tone Super LA RS-PCM/LDPCM synthesizer with Differential Loop Modulation (DLM), multimode resonant TVF (LPF/BPF/HPF), Tone Palette and digital Chorus/Reverb (Model ID 37h).",
   "deviceType": "AUTOMATED_SYSEX",
+  "isSoftsynth": true,
   "category": "Super LA Synthesizer",
   "brand": "Roland",
   "brandLogo": "brands/roland-logo.svg",

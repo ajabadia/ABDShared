@@ -68,6 +68,13 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     defaultImage: '/assets/models/roland-jv880.webp',
     description: 'Módulo de síntesis PCM de 4 Tones Roland JV-80 / JV-880 con soporte SysEx DT1 (.syx) Model 0x46.',
   },
+  d70_synth: {
+    typeId: 'd70_synth', displayName: 'ABDRD70 (Roland D-70 Super LA)', shortBadge: 'D70', defaultThemeFamily: 'd70',
+    category: 'hybrid_la', accentToken: 'var(--color-cat-3)',
+    iconSvg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><rect x="5" y="8" width="7" height="4"/><circle cx="16" cy="10" r="1.5"/><path d="M5 15h14"/></svg>',
+    defaultImage: '/assets/models/roland-d70.webp',
+    description: 'Sintetizador Super LA Roland D-70: 4 tonos RS-PCM/LDPCM, DLM, TVF resonante multimodo y 523 ondas reales (Model 0x37).',
+  },
   tb303_synth: {
     typeId: 'tb303_synth', displayName: 'TB-303 Acid Bassline', shortBadge: '303', defaultThemeFamily: 'mc303',
     category: 'analog_modeling', accentToken: 'var(--color-cat-1)',

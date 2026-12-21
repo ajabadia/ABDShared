@@ -62,6 +62,8 @@ export const ENGINE_BINDINGS = {
   ...TR_DRUM_UNIFIED_BINDINGS,
   structured_rompler: ROMPLER_BINDINGS,
   jv880_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
+  d70_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
+  u220_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
   la50_synth: LA50_BINDINGS,
   cm32_synth: { ...LA50_BINDINGS, pulseWidth: null, chorusSend: null },
   mcs48_synth: {

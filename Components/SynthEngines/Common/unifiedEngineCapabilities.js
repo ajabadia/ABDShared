@@ -17,6 +17,7 @@ const FULL_DRAWER_CAPS = Object.freeze({
 export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
   ...TR_DRUM_DRAWER_CAPABILITIES,
   structured_rompler: FULL_DRAWER_CAPS, jv880_synth: FULL_DRAWER_CAPS,
+  d70_synth: FULL_DRAWER_CAPS, u220_synth: FULL_DRAWER_CAPS,
   la50_synth: FULL_DRAWER_CAPS, cm32_synth: FULL_DRAWER_CAPS, ms2000_synth: FULL_DRAWER_CAPS,
   mikrovius_synth: FULL_DRAWER_CAPS, mc303_synth: MC303_DRAWER_CAPABILITIES,
   emax_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, portaMode: false, drive: false },

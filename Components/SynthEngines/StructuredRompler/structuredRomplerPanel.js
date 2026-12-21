@@ -25,7 +25,8 @@ export class StructuredRomplerPanel {
     this.drumView = null;
     this.lcdApi = null;
     const isJv = this.engineTypeId === 'jv880_synth', isU220 = this.engineTypeId === 'u220_synth', isD70 = this.engineTypeId === 'd70_synth';
-    this.displayBus = createDisplayStateBus({
+    this.ownsDisplayBus = !options.displayBus;
+    this.displayBus = options.displayBus || createDisplayStateBus({
       idleTitle: bridge?.getPresetName?.() || (isD70 ? 'TVF Piano' : isU220 ? 'A.PIANO 1' : isJv ? 'A.Piano 1' : 'Init'),
     });
 
@@ -35,6 +36,7 @@ export class StructuredRomplerPanel {
       locale: options.locale,
       initialTab: 'partials',
       showHeaderBar: options.showHeaderBar,
+      showTabBar: options.showTabBar,
       ...(options.skin ? { skin: options.skin } : {}),
       panelClass: 'abd-engine-panel--rompler',
       browseTabLabel: ROMPLER_I18N.en.tabBrowse,
@@ -60,10 +62,12 @@ export class StructuredRomplerPanel {
     this.lcdApi = attachShellUniversalLcd(shell, { bus: this.displayBus, sectionTag: isD70 ? 'D-70' : isU220 ? 'U-220' : isJv ? 'JV-880' : 'ROMPLER' });
     const opts = { locale: shell.locale, context: shell.context, engineTypeId: this.engineTypeId, onParamInput: this.lcdApi.onParamInput };
 
-    createKitStatusPill(shell.auxEl, {
-      label: isD70 ? 'ROLAND D-70 // SUPER LA + DLM' : isU220 ? 'ROLAND U-220 // RS-PCM' : isJv ? 'SUPER JV-880 // 4-TONE' : 'ROMPLER // 4-PARTIAL',
-      lit: true,
-    });
+    if (shell.auxEl) {
+      createKitStatusPill(shell.auxEl, {
+        label: isD70 ? 'ROLAND D-70 // SUPER LA + DLM' : isU220 ? 'ROLAND U-220 // RS-PCM' : isJv ? 'SUPER JV-880 // 4-TONE' : 'ROMPLER // 4-PARTIAL',
+        lit: true,
+      });
+    }
 
     if (isJv) {
       const btn = document.createElement('button');
@@ -149,7 +153,7 @@ export class StructuredRomplerPanel {
   setLocale(locale) { this.shell.setLocale(locale); }
   refreshBrowser() { this.shell.refreshBrowser(); }
   destroy() {
-    this.displayBus?.destroy();
+    if (this.ownsDisplayBus) this.displayBus?.destroy();
     this.displayBus = null;
     this.shell.destroy();
   }
@@ -175,11 +179,6 @@ registerEngineMetadata('u220_synth', {
   typeId: 'u220_synth', displayName: 'ABDRU220 (Roland U-220 / U-110 / CM-32P)', shortBadge: 'U220', defaultThemeFamily: 'u220',
   category: 'rompler', accentToken: 'var(--color-accent)', defaultImage: '/assets/models/roland-u220.webp',
   description: 'Módulo RS-PCM Roland U-220 / U-110 / CM-32P: 506 tonos, 410 ondas PCM reales + tarjetas SN-U110 y kit de batería.',
-});
-registerEngineMetadata('d70_synth', {
-  typeId: 'd70_synth', displayName: 'ABDRD70 (Roland D-70 Super LA)', shortBadge: 'D70', defaultThemeFamily: 'd70',
-  category: 'rompler', accentToken: 'var(--color-accent)', defaultImage: '/assets/models/roland-d70.webp',
-  description: 'Sintetizador Super LA Roland D-70: 4 tonos RS-PCM/LDPCM, DLM, TVF resonante multimodo y 523 ondas reales.',
 });
 registerEnginePanel('structured_rompler', createStructuredRomplerPanel);
 registerEnginePanel('jv880_synth', createJv880EnginePanel);

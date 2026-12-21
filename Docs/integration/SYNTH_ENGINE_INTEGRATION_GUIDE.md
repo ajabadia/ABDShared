@@ -1,8 +1,6 @@
 # Guía Normativa de Integración de Motores de Síntesis (`ISoundEngine`)
 
-> **Tipo:** Procedimiento  
-> **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales)  
-> **Estado:** ✅ Vigente (`2026-12-01` — Capa 4 estandarizada sobre `UnitKit` y `UnitEngineShell`; Capa 1 alineada con portabilidad multi-plataforma)
+> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -86,7 +84,7 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 
 ---
 
-## 4. Motores Activos en `ABDShared/Code/SynthEngines/` (`2026-11-28`)
+## 4. Motores Activos en `ABDShared/Code/SynthEngines/` (`2026-12-21`)
 
 | Engine Type ID | CMake Target (`ABDShared::*`) | Spec & Perfil en `Contracts/` | Panel Canónico WebUI | `PerformanceDeck` | Paridad Controles |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -94,14 +92,19 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 | `mcs48_synth` | `Mcs48Synth` | `abdmcs48_parameter_spec.json` | `Mcs48EnginePanel` | 6 macros (`xyPad: null`) | Completa (12/12, Dual Host) |
 | `la50_synth` | `LinearArithmetic` | `roland_d50_parameter_spec.json` / `roland_d50.json` | `La50EnginePanel` | 8 macros + XY | Completa + DT1 |
 | `cm32_synth` | `LinearArithmetic` | `roland_cm32l_parameter_spec.json` / `roland_mt32.json` | `La50EnginePanel` | 9 macros + XY | Completa + DT1 |
+| `d110_synth` | `LinearArithmetic` | `roland_d110_parameter_spec.json` / `roland_d110.json` | `La50EnginePanel` | 8 macros + XY | 192 timbres + DT1 |
+| `d70_synth` | `StructuredRompler` | `roland_d70_parameter_spec.json` / `roland_d70.json` | `StructuredRomplerPanel` | 8 macros + XY | 128 presets + DLM + 523 ondas |
+| `u220_synth` | `StructuredRompler` | `roland_u220_parameter_spec.json` / `roland_u220.json` | `StructuredRomplerPanel` | Macros RS-PCM | 506 tonos + 410 ondas + SN-U110 |
 | `jv880_synth` | `StructuredRompler` | `roland_jv880_parameter_spec.json` / `roland_sc55.json` | `StructuredRomplerPanel` | 10 macros + XY | Completa + DT1 `0x46` |
+| `mc303_synth` | `Mc303Synth` | `roland_mc303_parameter_spec.json` / `roland_mc303.json` | `Mc303EnginePanel` | Macros Groove | Completa + GS FX |
 | `tb303_synth` | `Tb303Synth` | `roland_tb303_parameter_spec.json` / `roland_tb303.json` | `Tb303EnginePanel` | 8 macros + XY | `15/15` + `DspTb303DiodeLadder` |
 | `minimoog_synth` | `MinMgSynth` | `moog_minimoog_parameter_spec.json` / `moog_minimoog.json` | `MinMgEnginePanel` | Macros + Mod | Completa + `OscVcoMinMg` |
 | `tr808_synth` / `tr909_synth` / `tr_digital_synth` | `TrDrumsSynth` | `roland_tr808/909/digital_*` | `TrDrumsEnginePanel` | Macros Kit | Completa (3 familias TR) |
+| `emulator1_synth` | `Emulator1Synth` | `emu_emulator1_parameter_spec.json` | `Emulator1EnginePanel` | Macros Sampler | SSM2040 + Disk/Bank |
 | `emax_synth` | `EmaxSynth` | `emu_emax2_parameter_spec.json` / `emu_emax2.json` | `EmaxEnginePanel` | 10 macros + XY | `37/37` + `DspEmaxHChipFilter` |
 | `eos_synth` | `EosSynth` | `emu_eos_parameter_spec.json` / `emu_eos.json` | `EosEnginePanel` | Macros + Z-Plane | Completa (E4/E5) |
-| `roland_s7xx_synth` | `RolandS7xxSynth` | `roland_s7xx_parameter_spec.json` / `roland_s7xx.json` | `RolandS7xxEnginePanel` | Macros + TVF | Completa (S-7xx / S-5xx) |
-| `akai_s950_synth` / `akai_s3k_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950 / s3000 / s56 / z48_*` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
-| `abyssmind_synth` | *(DeepMind)* | `behringer_deepmind12_parameter_spec.json` | *(Panel DeepMind)* | 10 macros + XY | 232 params CDD v2.0 |
-| `mikrovius_synth` | `MikroViusSynth` | `abdmikrovius_parameter_spec.json` / `abdmikrovius.json` | `MikroViusEnginePanel` | 8 macros + XY | 106+ params UnitKit v2 + SysEx |
-| `pro800_synth` | `Pro008Synth` | `behringer_pro800_parameter_spec.json` / `behringer_pro800.json` | `Pro008EnginePanel` | 8 macros + XY | 59/59 UnitKit v2 + `DspCem3320Vcf` + SysEx |
+| `roland_s7xx_synth` | `RolandS7xxSynth` | `roland_s7xx_parameter_spec.json` | `RolandS7xxEnginePanel` | Macros + TVF | Completa (S-7xx / S-5xx) |
+| `akai_s950_synth` / `akai_s3k_synth` / `akai_s56_synth` / `akai_z48_synth` | `Akai*Synth` | `akai_s950_parameter_spec.json` / `akai_s3k_parameter_spec.json` / `akai_s5000_parameter_spec.json` / `akai_z48_parameter_spec.json` | `Akai*EnginePanel` | Macros Sampler | Completa (S950 / S3000 / S5000-S6000 / Z4-Z8) |
+| `abyssmind_synth` | `AbyssMindSynth` | `behringer_deepmind12_parameter_spec.json` | *(Panel DeepMind)* | 10 macros + XY | 232 params CDD v2.0 |
+| `mikrovius_synth` | `MikroViusSynth` | `access_virus_bc_parameter_spec.json` / `access_virus_bc.json` | `MikroViusEnginePanel` | 8 macros + XY | 106+ params UnitKit v2 + SysEx |
+| `pro008_synth` | `Pro008Synth` | `behringer_pro800_parameter_spec.json` / `behringer_pro800.json` | `Pro008EnginePanel` | 8 macros + XY | 59/59 UnitKit v2 + `DspCem3320Vcf` + SysEx |

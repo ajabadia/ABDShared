@@ -1,8 +1,6 @@
 # Piezas Estándar de `ABDShared` — Catálogo de Integración
 
-> **Tipo:** Referencia de ingeniería  
-> **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDPro008`, `ABDMCX0X` y plugins individuales)  
-> **Estado:** ✅ Vigente (`2026-12-16`)  
+> **Tipo:** Referencia · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDPro008`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-21`)  
 > **SSOT:** Cada pieza listada vive en `ABDShared` y es reutilizable por cualquier sintetizador nuevo o existente sin duplicar código.  
 > **Regla de oro:** antes de crear un módulo nuevo, compruebe aquí si ya existe uno equivalente para actualizarlo/extenderlo en lugar de duplicarlo.
 
@@ -27,11 +25,15 @@
 |---|---|---|---|---|
 | `OversampledOutput2x.h` | `ABDShared/Code/DspCore/OversampledOutput2x.h` | `abd::dsp::OversampledOutput2x` | ✅ Disponible | `ABDPro008` |
 | `DspCem3320Vcf.h` | `ABDShared/Code/DspCore/DspCem3320Vcf.h` | `abd::dsp::Cem3320Vcf` | ✅ Disponible | `ABDPro008` |
+| `DualCurveAdsr.h` | `ABDShared/Code/SynthCore/DualCurveAdsr.h` | `abd::synth::DualCurveAdsr` | ✅ Disponible | `ABDPro008` (via `Pro008Env.h`) |
+| `MultiWavePolyBlepOsc.h` | `ABDShared/Code/SynthCore/MultiWavePolyBlepOsc.h` | `abd::synth::multiWavePolyBlepSample` | ✅ Disponible | `ABDPro008` (via `Pro008Osc.h`) |
+| `DspVirusPhaser.h` | `ABDShared/Code/DspEffects/DspVirusPhaser.h` | `abd::dsp::DspVirusPhaser` (1–6 etapas) | ✅ Disponible | Promovido de `MikroViusFx` |
+| `DspOnePoleShelf.h` | `ABDShared/Code/DspEffects/DspOnePoleShelf.h` | `abd::dsp::OnePoleShelf` (6 dB/oct) | ✅ Disponible | Promovido de `MikroViusFx` |
 | `MicroTuningTable.h` | `ABDShared/Code/SynthCore/MicroTuningTable.h` | `abd::synth::MicroTuningTable` | ✅ Disponible | Cualquier motor |
 | `MicroTuningModal.js` | `ABDShared/Components/MicroTuning/MicroTuningModal.js` | (UI Modal) | ✅ Disponible | Cualquier motor |
 | `MidiClockFollower.h` | `ABDShared/Code/SynthCore/MidiClockFollower.h` | `abd::synth::MidiClockFollower` | ✅ Disponible | Cualquier motor |
-| `MidiEffects / MidiFxChain.h` | `ABDShared/Code/SynthCore/MidiEffects/MidiEffects.h` | `abd::midi_fx` ([[MIDI_EFFECTS_GUIDE]]) | ✅ Disponible | `ABDRD50`, cualquier motor |
-| `MidiFaceplateModal + StandaloneMidiFxChain` | `ABDShared/Components/MidiFaceplates/` | `@abdsynths/shared/components` ([[MIDI_EFFECTS_CREATION_AND_INTEGRATION]]) | ✅ Disponible | `ABDRD50`, `ABDPro008`, `ABDMCX0X` |
+| `MidiEffects / MidiFxChain.h` | `ABDShared/Code/SynthCore/MidiEffects/MidiEffects.h` | `abd::midi_fx` ([`MIDI_EFFECTS_GUIDE.md`](../dsp/MIDI_EFFECTS_GUIDE.md)) | ✅ Disponible | `ABDRD50`, cualquier motor |
+| `MidiFaceplateModal + StandaloneMidiFxChain` | `ABDShared/Components/MidiFaceplates/` | `@abdsynths/shared/components` ([`MIDI_EFFECTS_CREATION_AND_INTEGRATION.md`](MIDI_EFFECTS_CREATION_AND_INTEGRATION.md)) | ✅ Disponible | `ABDRD50`, `ABDPro008`, `ABDMCX0X` |
 | `StandaloneArpRunner` | `ABDShared/Components/Arpeggiator/StandaloneArpRunner.js` | `@abdsynths/shared/components` (`createStandaloneArpRunner`) | ✅ Disponible | `ABDRD50`, standalones |
 | `Base64Codec.h` | `ABDShared/Code/PluginWrapper/Base64Codec.h` | `abd::plugin::base64Encode/Decode` | ✅ Disponible | `ABDPro008` |
 | `PolymorphicFxChassis` | `ABDShared/Code/DspEffects/PolymorphicFxChassis.h` (+ `PolymorphicFxSlot.h`) | `abd::dsp::PolymorphicFxChassis` (1..8 bahías) | ✅ Disponible | `ABDPro008` (4 bahías), `ABDMCX0X` (8 bahías) |
@@ -158,21 +160,9 @@ std::vector<std::uint8_t> decoded = abd::plugin::base64Decode(input);
 
 `ABDPro008/Source/Plugin/Pro008Base64.h` queda como alias mínimo que re-exporta estas dos funciones bajo `abd::pro008::plugin`.
 
-### `PolymorphicFxChassis` — `ABDShared/Code/DspEffects/PolymorphicFxChassis.h`
+### `PolymorphicFxChassis` y `FxRackChassisPanel`
 
-Chasis de efectos 19" polimórfico compartido (1..8 bahías, `PolymorphicFxChassis(int slotCount = 8)`), acompañado de `PolymorphicFxSlot.h` (catálogo `PolymorphicFxEngine` 0..30, 90..94 y mapeo `algoId` → motor).
-
-- Topologías soportadas: `Parallel`, `Cascade`, `Hybrid`, `Serial`, `ParallelPairs`, además de `MasterSafetyLimiter`.
-- Cuando todas las bahías están vacías o en bypass, `processBlock` no toca el buffer (passthrough bit-exacto, 0% CPU).
-- Serialización completa (bahías, algoritmos, parámetros, mutes, topología y limitador) en JSON (`toJsonString` / `fromJsonString` o `serializeJson` / `deserializeJson`). **Nunca en SysEx.**
-
-### `FxRackChassisPanel` — `ABDShared/Components/MultiBusFxRack/FxRackChassisPanel.js`
-
-Componente WebUI unificado del Armario Rack 19" (CSS tokenizado en `fxRackChassisPanel.css`, 0 literales de color).
-
-- Opciones principales: `orientation: 'horizontal' | 'vertical'`, `slotCount: 4 | 8`, `collapsible`, `initialCollapsed` (`true` por defecto en horizontal) y `collapsedLabel: 'EFFECTS RACK'`.
-- Flujo integrado: `+ BAHÍA N: AÑADIR EFECTO` abre `FxPickerModal` (catálogo de 56 algoritmos), `► FACEPLATE` abre el faceplate 19" flotante y `TOPOLOGÍA` abre `MultiBusFxRackModal` (`enableSidechainConfig: false` en sintes monotímbricos).
-- **Regla de host:** cuando un sintetizador corre embebido en `ABDMCX0X`, no monta ni activa su propio rack: los efectos pertenecen a `ABDMCX0X`.
+> **SSOT dedicado:** la arquitectura completa de 1..8 bahías, topologías (`Parallel`, `Cascade`, `Hybrid`, `Serial`, `ParallelPairs`), serialización JSON y montaje WebUI (`FxRackChassisPanel` + `FxPickerModal` con **95 algoritmos**) se detalla en [`FX_RACK_CHASSIS_STANDARD.md`](../architecture/FX_RACK_CHASSIS_STANDARD.md) y [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md).
 
 ### `MultiBusFxRackAdapter.h` — `ABDShared/Code/PluginWrapper/MultiBusFxRackAdapter.h`
 
@@ -192,61 +182,9 @@ public:
 
 ---
 
-## 6. Controles UI: `Knob` (`knobTicks`), `Toggle`, `unitKeyboardMasterStrip`, `mountKitVoiceLeds`
+## 6. Controles UI (`UnitKit`)
 
-Todos residen en `ABDShared/Components/UnitKit/` y se consumen vía `UnitKit` (`@abdsynths/shared/components/unit-kit`).
-
-### `Knob` con ticks radiales (`knobTicks`)
-
-Control de perilla con marca de ticks radiales configurables. Disponible a través de `mountKitKnob` con la opción `knobTicks` (también configurable por spec y por defecto del registro de unidad).
-
-**Uso:**
-```js
-mountKitKnob(grid, shell.scope, bridge, spec, {
-    knobTicks: 11,   // 11 marcas radiales
-    ...
-});
-```
-
-### `Toggle` con `glyph` / `iconOnly`
-
-Control de conmutador que soporta glifo y modo solo-icono (`iconOnly`), útil para botones de estado compactos en la cara de hardware.
-
-**Uso:**
-```js
-mountKitToggle(grid, shell.scope, bridge, spec, {
-    glyph: WAVEFORM_GLYPHS[2],   // o cualquier glifo SVG
-    iconOnly: true,
-    ...
-});
-```
-
-### `unitKeyboardMasterStrip`
-
-Tira de teclado maestro con controles de volumen, afinación y pan, montada a la derecha del teclado en el shell standalone. Se conecta al puente y expone los controles `masterTune`, `masterPan`, `mainVolume`.
-
-### `mountKitVoiceLeds` (clicables — `Kill Voices`)
-
-Monte de 8 LEDs de voz (`V 1..8`) en la barra LCD superior. Ahora son **clicables**: cada LED tiene `cursor: pointer`, `role="button"`, `aria-pressed`, y dispara un callback `onToggleVoice(idx)` que alterna el bit correspondiente de `voiceMask` (bit `i` = 0 silencia la voz `i`).
-
-**Uso en el panel del sintetizador:**
-```js
-this.voiceLedsApi = mountKitVoiceLeds(voiceLedsHost, {
-    count: 8, label: 'V',
-    onToggleVoice: (idx) => {
-        const mask = this.bridge.getParam?.('voiceMask') ?? 255;
-        this.bridge.setParam('voiceMask', mask ^ (1 << idx));
-    },
-});
-
-// Sincronizar estado visual desde el estado del bridge:
-panel?.voiceLedsApi?.setMask?.(st.voiceMask);
-```
-
-**Estilos CSS (tokens, 0 literales `#hex/rgb/hsl`):**
-- `.abyssmind-voice-led` — base (borde, fondo, texto apagado)
-- `.is-active` — activo (borde y fondo de acento, texto en color de acento, sombra)
-- `.is-killed` — voz silenciada/matada (opacidad reducida, borde atenuado)
+> **SSOT dedicado:** la API y ejemplos de `mountKitKnob` (`knobTicks`), `mountKitToggle` (`glyph`/`iconOnly`), `mountKeyboardMasterStrip` y `mountKitVoiceLeds` viven en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) y [`CONTROLS_CATALOG_REFERENCE.md`](../ui-ux/CONTROLS_CATALOG_REFERENCE.md).
 
 ---
 
@@ -298,8 +236,8 @@ hist.destroy();
 | `OversampledOutput2x.h`, `DspCem3320Vcf.h` | [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md), [`GUIA_CREACION_SINTETIZADORES.md`](../architecture/GUIA_CREACION_SINTETIZADORES.md) §4 |
 | `MicroTuningTable.h`, `MicroTuningModal` | [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](SYNTH_ENGINE_INTEGRATION_GUIDE.md) |
 | `MidiClockFollower.h` | [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](SYNTH_ENGINE_INTEGRATION_GUIDE.md) |
-| `PolymorphicFxChassis`, `FxRackChassisPanel` | [`FX_RACK_CHASSIS_STANDARD.md`](../FX_RACK_CHASSIS_STANDARD.md), [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md) |
-| `Base64Codec.h`, `MultiBusFxRackAdapter.h` | [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](../integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md), [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md) |
+| `PolymorphicFxChassis`, `FxRackChassisPanel` | [`FX_RACK_CHASSIS_STANDARD.md`](../architecture/FX_RACK_CHASSIS_STANDARD.md), [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md) |
+| `Base64Codec.h`, `MultiBusFxRackAdapter.h` | [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](PLUGIN_WRAPPER_INTEGRATION_GUIDE.md), [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md) |
 | `createPatchHistory` | [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) (Deshacer/Rehacer) |
 | `Knob` (`knobTicks`), `Toggle`, `unitKeyboardMasterStrip`, `mountKitVoiceLeds` | [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`CONTROLS_CATALOG_REFERENCE.md`](../ui-ux/CONTROLS_CATALOG_REFERENCE.md) |
 

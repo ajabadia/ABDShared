@@ -56,6 +56,7 @@ export class RolandS7xxEnginePanel {
       locale: options.locale,
       initialTab: Number.isInteger(options.initialTab) ? options.initialTab : 1,
       showHeaderBar: options.showHeaderBar,
+      showPresetsTab: options.showPresetsTab,
       ...(options.skin ? { skin: options.skin } : {}),
       panelClass: 'abd-engine-panel--rolands7xx rolands7xx-panel',
       defaultPresetName: 'Init S7xx Patch',

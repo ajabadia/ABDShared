@@ -12,11 +12,11 @@ export const ROLAND_S7XX_PARAM_SPECS = Object.freeze([
   { id: 'coarseTune', key: 'coarseTune', section: 'pitch', label: 'Coarse Tune', labelEs: 'Afin. Semitonos', min: -48, max: 48, defaultValue: 0, bipolar: true, intStep: true },
   { id: 'fineTune', key: 'fineTune', section: 'pitch', label: 'Fine Tune', labelEs: 'Afin. Fina', min: -50, max: 50, defaultValue: 0, bipolar: true, unit: 'cents', intStep: true },
   { id: 'analogFeel', key: 'analogFeel', section: 'pitch', label: 'Analog Feel', labelEs: 'Sabor Analógico', min: 0, max: 127, defaultValue: 0, intStep: true, expanded: true },
-  { id: 'hardwareMode', key: 'hardwareMode', section: 'master', label: 'Model Mode', labelEs: 'Modelo', min: 0, max: 1, defaultValue: 0, widget: 'segmented', choices: ['S-7xx 16b', 'S-5xx 12b'] },
-  { id: 'priority', key: 'priority', section: 'master', label: 'Voice Priority', labelEs: 'Prioridad Voz', min: 0, max: 1, defaultValue: 1, widget: 'segmented', choices: ['Low', 'High'], expanded: true },
+  { id: 'hardwareMode', key: 'hardwareMode', section: 'master', label: 'Model Mode', labelEs: 'Modelo', min: 0, max: 1, defaultValue: 0, kind: 'segmented', choices: ['S-7xx 16b', 'S-5xx 12b'] },
+  { id: 'priority', key: 'priority', section: 'master', label: 'Voice Priority', labelEs: 'Prioridad Voz', min: 0, max: 1, defaultValue: 1, kind: 'segmented', choices: ['Low', 'High'], expanded: true },
 
   // TVF (FILTER)
-  { id: 'filterMode', key: 'filterMode', section: 'tvf', label: 'TVF Mode', labelEs: 'Modo TVF', min: 0, max: 3, defaultValue: 1, widget: 'segmented', choices: ['Off', 'LPF', 'BPF', 'HPF'] },
+  { id: 'filterMode', key: 'filterMode', section: 'tvf', label: 'TVF Mode', labelEs: 'Modo TVF', min: 0, max: 3, defaultValue: 1, kind: 'segmented', choices: ['Off', 'LPF', 'BPF', 'HPF'] },
   { id: 'cutoff', key: 'cutoff', section: 'tvf', label: 'Cutoff', labelEs: 'Corte', min: 0, max: 127, defaultValue: 127, intStep: true },
   { id: 'resonance', key: 'resonance', section: 'tvf', label: 'Resonance', labelEs: 'Resonancia', min: 0, max: 127, defaultValue: 0, intStep: true },
   { id: 'cutoffKeyFollow', key: 'cutoffKeyFollow', section: 'tvf', label: 'Key Follow', labelEs: 'Seguimiento', min: 0, max: 200, defaultValue: 100, unit: '%', intStep: true, expanded: true },
@@ -49,7 +49,7 @@ export const ROLAND_S7XX_PARAM_SPECS = Object.freeze([
   { id: 'tvaT4', key: 'tvaT4', section: 'tvaEnv', label: 'T4 (Release)', labelEs: 'T4 Relajación', min: 0, max: 127, defaultValue: 75, intStep: true },
 
   // LFO & MODULATION
-  { id: 'lfoWaveform', key: 'lfoWaveform', section: 'lfo', label: 'Waveform', labelEs: 'Onda LFO', min: 0, max: 7, defaultValue: 0, widget: 'segmented', choices: ['Tri', 'Sin', 'Saw', 'Sqr', 'Trap', 'S&H', 'Rnd', 'Chaos'] },
+  { id: 'lfoWaveform', key: 'lfoWaveform', section: 'lfo', label: 'Waveform', labelEs: 'Onda LFO', min: 0, max: 7, defaultValue: 0, kind: 'segmented', choices: ['Tri', 'Sin', 'Saw', 'Sqr', 'Trap', 'S&H', 'Rnd', 'Chaos'] },
   { id: 'lfoRate', key: 'lfoRate', section: 'lfo', label: 'Rate', labelEs: 'Velocidad', min: 0, max: 127, defaultValue: 45, intStep: true },
   { id: 'lfoDelay', key: 'lfoDelay', section: 'lfo', label: 'Delay', labelEs: 'Retardo', min: 0, max: 127, defaultValue: 0, intStep: true, expanded: true },
   { id: 'lfoKeySync', key: 'lfoKeySync', section: 'lfo', label: 'Key Sync', labelEs: 'Sincro Tecla', min: 0, max: 1, defaultValue: 0, isSwitch: true, expanded: true },

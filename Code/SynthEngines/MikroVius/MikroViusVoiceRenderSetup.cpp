@@ -276,83 +276,8 @@ VoiceRenderParams prepareVoiceRender(
         v.res1Smoother.setTargetValue(r1Val); v.res2Smoother.setTargetValue(r2Val);
     }
 
-    p.m1 = std::min<int>(7, b[param::kFilter1Mode]);
-    p.m2 = b[param::kFilter2Mode] & 3;
-    p.route = b[param::kFilterRouting] & 3;
-    // Balance de filtros (byte 48): mando bipolar con centro en 64. La ley es la
-    // medida en la referencia (InfeKt-FM1, PROVENANCE 10): una curva P(n) sobre
-    // la distancia n al centro, P/256 = 2n (0..16), 32+4(n-16) (16..32) y
-    // 96+5(n-32) (32..64). En serie reparte filtro 1 contra filtro 2 y, por
-    // encima del centro, mete esa parte del mix directa al filtro 2. En
-    // paralelo y split da las dos ganancias (0.5 en el centro, 0.7071 en los
-    // extremos) y el split escala x2.523 por lado.
-    {
-        const float fb = std::clamp(static_cast<float>(b[param::kFilterBalance]) + m.modFilterBal * 127.0f, 0.0f, 127.0f);
-        p.fbal = fb * (1.0f / 127.0f);
-        const float n = (fb <= 64.0f) ? 64.0f - fb : fb - 64.0f;
-        float share = (n <= 16.0f) ? 2.0f * n
-                    : (n <= 32.0f) ? 32.0f + 4.0f * (n - 16.0f)
-                                   : 96.0f + 5.0f * (n - 32.0f);
-        if (fb > 126.0f) share += 5.0f * (fb - 126.0f);
-        share *= 1.0f / 256.0f;
-        if (p.route <= 1)
-        {
-            if (fb <= 64.0f) { p.balA = share; p.balB = 1.0f - share; p.balC = 0.0f; }
-            else { p.balA = 0.0f; p.balB = 1.0f; p.balC = share; }
-        }
-        else
-        {
-            const float gs = (p.route == 3) ? 2.523f : 1.0f;
-            p.balC = 1.0f;
-            if (fb <= 64.0f) { p.balA = gs * (0.5f + 0.20711f * share); p.balB = gs * 0.5f * (1.0f - share); }
-            else { p.balA = gs * 0.5f * (1.0f - share); p.balB = gs * (0.5f + 0.20711f * share); }
-        }
-    }
-    p.satType = (b[param::kSatType] <= 14) ? b[param::kSatType] : 0;
-    p.satDrive01 = std::clamp((static_cast<float>(b[param::kOscVol]) - 64.0f) / 63.0f, 0.0f, 1.0f);
-
-    v.f1.setMode(MikroViusParamMapper::toTptFilterMode(p.m1));
-    v.f2a.setMode(MikroViusParamMapper::toTptFilterMode(p.m2));
-    v.f2b.setMode(MikroViusParamMapper::toTptFilterMode(p.m2));
-    v.ladder.setPoleMode(MikroViusParamMapper::toLadderPoleMode(p.m1));
-    v.ladder.setSubMode(0);
-    p.pg1 = tables.lookup(TableId::ResoPassGain, r1Val);
-    p.pg2 = tables.lookup(TableId::ResoPassGain, r2Val);
-    p.f1Tap = p.m1 & 3; // band-pass level trim (same law for both filters)
-    p.f1TapGain = (p.f1Tap == 2) ? 1.39f : 1.0f;
-    p.f2TapGain = ((p.m2 & 3) == 2) ? 1.39f : 1.0f;
-
-    const float velDb = tables.lookup(TableId::VelAmpDb, v.velocity01 * 127.0f) * std::max(0.0f, (static_cast<float>(b[param::kVelAmp]) - 64.0f) / 63.0f);
-    // Recta en dB por encima del byte 64 y tabla medida por debajo (ver
-    // tuning::patchVolumeDb). El byte 7 (part volume) queda fuera: en modo single
-    // Osirus no lo aplica (medido: de 16 a 127 el nivel no cambia).
-    const float patchVol = dbToLin(tuning::patchVolumeDb(static_cast<int>(b[param::kPatchVolume])));
-    // Ganancia por voz = A, sin 1/sqrt(N). Las fases de arranque se reparten por
-    // voz (MikroViusVoice::startNote), asi que el stack queda decorrelado y suma
-    // ~sqrt(N) como la referencia: medido en Osirus, unison 8 da +10 dB y 4 da
-    // +4.6 dB sobre una voz. Con 1/sqrt(N) el stack detuneado caia a 0 dB
-    // (Devlish SV quedaba 9 dB por debajo) y el detune 0 sumaba en fase +18 dB.
-    const float pressGain = dbToLin(mpePress * 9.0f);
-    const float stackGain = dbToLin(tuning::unisonStackGainDb(v.unisonCount));
-    const float totalGain = std::max(0.0f, stackGain * patchVol * dbToLin(velDb) * dbToLin(ctrl.volume * 12.0f)
-        * std::max(0.1f, 1.0f + m.modAmp) * 0.95f * (1.0f + 2.75f * punchAmt * punchEnv) * pressGain);
-
-    const float panAngle = (std::clamp((static_cast<float>(b[param::kPan]) - 64.0f) / 64.0f + m.modPan + uniPan, -1.0f, 1.0f) + 1.0f) * 0.78539816f;
-    const float cosP = abd::dsp::cos(panAngle), sinP = abd::dsp::sin(panAngle);
-    p.targetGainL = totalGain * cosP * m.aEnvLvl;
-    p.targetGainR = totalGain * sinP * m.aEnvLvl;
-
-    if (v.firstBlock)
-    {
-        v.lastGainL = totalGain * cosP * v.ampEnv.prevLevel;
-        v.lastGainR = totalGain * sinP * v.ampEnv.prevLevel;
-        v.firstBlock = false;
-    }
-    const float invN = 1.0f / static_cast<float>(numSamples);
-    p.stepGainL = (p.targetGainL - v.lastGainL) * invN;
-    p.stepGainR = (p.targetGainR - v.lastGainR) * invN;
-    p.curGL = v.lastGainL;
-    p.curGR = v.lastGainR;
+    finalizeVoiceFilterAndGain(p, v, numSamples, patch, ctrl, tables, m,
+                               r1Val, r2Val, mpePress, punchAmt, punchEnv, uniPan);
     return p;
 }
 

@@ -68,5 +68,24 @@
     { "id": "dist_intensity", "name": "Distortion Intensity", "group": "FX", "scope": "global", "semanticRole": "DistortionDrive", "type": "continuous", "min": 0, "max": 127, "default": 0, "unit": "normalized", "wire": "SysEx", "sysex": true, "binaryPacking": { "byteOffset": 229, "bitMask": 127, "bitShift": 0, "byteSize": 1, "encoding": "Unsigned" } },
     { "id": "vocoder_mode", "name": "Vocoder Enable", "group": "FX", "scope": "global", "semanticRole": "VocoderMode", "type": "boolean", "min": 0, "max": 1, "default": 0, "unit": "enum", "wire": "SysEx", "sysex": true, "binaryPacking": { "byteOffset": 230, "bitMask": 1, "bitShift": 0, "byteSize": 1, "encoding": "Unsigned" } },
     { "id": "shimmer_amount", "name": "Shimmer Amount", "group": "Shimmer", "scope": "global", "semanticRole": "ReverbShimmer", "type": "continuous", "min": 0, "max": 127, "default": 0, "unit": "normalized", "wire": "SysEx", "sysex": true }
-  ]
+  ],
+  "performanceDeck": {
+    "macros": [
+      { "paramId": "cutoff1", "label": "CUTOFF" },
+      { "paramId": "reso1", "label": "RESO" },
+      { "paramId": "fenv1_amt", "label": "FENV 1" },
+      { "paramId": "amp_release", "label": "RELEASE" },
+      { "paramId": "amp_attack", "label": "ATTACK" },
+      { "paramId": "amp_decay", "label": "DECAY" },
+      { "paramId": "dist_intensity", "label": "DRIVE" },
+      { "paramId": "lfo1_rate", "label": "LFO 1" },
+      { "paramId": "unison_detune", "label": "DETUNE" },
+      { "paramId": "portamento", "label": "GLIDE" }
+    ],
+    "xyPad": {
+      "x": "cutoff1",
+      "y": "reso1",
+      "labels": ["RESO+", "OPEN", "RESO-", "DARK"]
+    }
+  }
 }

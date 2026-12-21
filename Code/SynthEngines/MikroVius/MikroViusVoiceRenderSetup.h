@@ -63,4 +63,10 @@ struct VoiceRenderParams
     const MikroViusSharedTables& tables, const VoiceModResult& m,
     float fs, float invFs, float blockSec, int numSamples) noexcept;
 
+void finalizeVoiceFilterAndGain(
+    VoiceRenderParams& p, MikroViusVoice& v, int numSamples,
+    const MikroViusPatch& patch, const ControlOffsets& ctrl,
+    const MikroViusSharedTables& tables, const VoiceModResult& m,
+    float r1Val, float r2Val, float mpePress, float punchAmt, float punchEnv, float uniPan) noexcept;
+
 } // namespace abd::mikrovius::detail

@@ -78,12 +78,22 @@ export class RomplerModView {
       onDragStart: () => { this.bridge.beginGesture?.('vector.x'); this.bridge.beginGesture?.('vector.y'); },
       onDragEnd: () => { this.bridge.endGesture?.('vector.x'); this.bridge.endGesture?.('vector.y'); },
       onChange: ({ x, y }) => {
-        this.vecX = fromPad(x); this.vecY = fromPad(y);
-        this.bridge.setParam('vector.x', this.vecX); this.bridge.setParam('vector.y', this.vecY);
+        const nextX = fromPad(x);
+        const nextY = fromPad(y);
+        this.vecX = nextX;
+        this.vecY = nextY;
+        this.bridge.setParam('vector.x', nextX);
+        this.bridge.setParam('vector.y', nextY);
       },
     });
-    this.scope.register('vector.x', this.xyPad, (v) => { this.vecX = v; this.xyPad?.setValue({ x: toPad(this.vecX), y: toPad(this.vecY) }); });
-    this.scope.register('vector.y', null, (v) => { this.vecY = v; this.xyPad?.setValue({ x: toPad(this.vecX), y: toPad(this.vecY) }); });
+    this.scope.register('vector.x', null, (v) => {
+      this.vecX = v;
+      if (!this.xyPad?._dragging) this.xyPad?.setValue({ x: toPad(this.vecX), y: toPad(this.vecY) });
+    });
+    this.scope.register('vector.y', null, (v) => {
+      this.vecY = v;
+      if (!this.xyPad?._dragging) this.xyPad?.setValue({ x: toPad(this.vecX), y: toPad(this.vecY) });
+    });
     cVec.actionsEl.querySelector('[data-act="enable-vec"]')?.addEventListener('click', () => {
       this.bridge.setParam('structure', 3);
       this.updateVectorBanner(3);

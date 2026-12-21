@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_s760",
+  "aliases": ["roland-s760", "roland-s7xx", "s760", "s770", "s750", "abdrs760"],
+  "displayName": "Roland S-760 / S-7xx Digital Sampler",
+  "description": "32-voice 16-bit/12-bit digital sampler with SMT velocity layers, ZDF resonant TVF (LPF/BPF/HPF), 4-stage TVF/TVA envelopes and LFO (Model ID 50h).",
+  "deviceType": "AUTOMATED_SYSEX",
+  "isSoftsynth": true,
+  "category": "Digital Sampler",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-s7xx.webp",
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "manufacturerIdHex": "41",
+    "model": "S-760",
+    "modelIdHex": "50",
+    "sysexHeaderHex": "41 10 50 12",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": ["S-760", "S760", "S-770", "S-750", "S-7XX"]
+  },
+  "functions": [
+    {
+      "id": "s760_tvf",
+      "name": "Roland S-760 TVF Filter",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "controls": [
+        { "index": 1, "name": "TVF Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "CC", "ccNumber": 74, "minVal": 0, "maxVal": 127, "defaultVal": 127, "unit": "Hz" },
+        { "index": 2, "name": "TVF Resonance", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "CC", "ccNumber": 71, "minVal": 0, "maxVal": 127, "defaultVal": 0, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "s760_fx",
+      "name": "Roland S-760 Chorus & Reverb",
+      "blockType": "Effect",
+      "suggestedStimulus": "IMPULSE_TRAIN",
+      "controls": [
+        { "index": 1, "name": "Chorus Mix", "semanticRole": "ChorusSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 93, "minVal": 0, "maxVal": 127, "defaultVal": 26, "unit": "normalized" },
+        { "index": 2, "name": "Reverb Mix", "semanticRole": "ReverbSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 91, "minVal": 0, "maxVal": 127, "defaultVal": 28, "unit": "normalized" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 128,
+    "banksCount": 1,
+    "programsPerBank": 128,
+    "patchDataSize": 128,
+    "patchNameMaxLength": 16,
+    "categories": ["Piano", "Strings", "Bass", "Brass", "Pad", "Drums", "FX", "Other"],
+    "defaultCategory": "Other",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": ["roland-s760", "roland-s7xx"],
+    "sysexProtocol": {
+      "manufacturerIdHex": "41",
+      "modelIdByteHex": "50",
+      "dumpCommandHex": "12",
+      "requestCommandHex": "11",
+      "checksumAlgorithm": "ROLAND_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 25,
+      "dumpTimeoutMs": 3500,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10",
+      "addressBytes": 3,
+      "bankBaseAddressHex": "01 00 00",
+      "editBufferAddressHex": "00 01 00",
+      "patchStrideBytes": 128,
+      "maxPayloadChunkBytes": 128,
+      "maxSysExMessageSize": 256
+    }
+  }
+}

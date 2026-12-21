@@ -47,7 +47,9 @@ export class RomplerPartialsView {
     this.destroy();
     const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
     const pPrefix = `p${this.activePartial}`;
-    const isJv = this.bridge.getDescriptor?.()?.typeId === 'jv880_synth';
+    const typeId = this.bridge.getDescriptor?.()?.typeId || '';
+    const isJv = typeId === 'jv880_synth';
+    const isPcmOnly = isJv || typeId === 'u220_synth';
     const opts = { locale: this.locale, context: this.context, onParamInput: this.onParamInput };
 
     this.paneEl.innerHTML = `<div class="abd-kit-pane-body"><div class="abd-kit-grid-2" data-el="g1"></div><div class="abd-kit-grid-2" data-el="g2"></div></div>`;
@@ -65,9 +67,9 @@ export class RomplerPartialsView {
     pcmRow.append(pcmWave, pcmTogs);
     cOsc.bodyEl.append(row1, row2, row3, vaRow, pcmRow);
 
-    const applySrcVis = (srcIdx) => { const isVa = !isJv && Math.round(srcIdx) === 2; vaRow.hidden = !isVa; pcmRow.hidden = isVa; };
-    const updPwVis = (wIdx) => { const w = Math.round(wIdx); if (this.pwCell) this.pwCell.hidden = isJv || !(w === 1 || w === 4); };
-    const updMorphVis = (fmIdx) => { if (this.morphCell) this.morphCell.hidden = isJv || Math.round(fmIdx) !== 4; };
+    const applySrcVis = (srcIdx) => { const isVa = !isPcmOnly && Math.round(srcIdx) === 2; vaRow.hidden = !isVa; pcmRow.hidden = isVa; };
+    const updPwVis = (wIdx) => { const w = Math.round(wIdx); if (this.pwCell) this.pwCell.hidden = isPcmOnly || !(w === 1 || w === 4); };
+    const updMorphVis = (fmIdx) => { if (this.morphCell) this.morphCell.hidden = isPcmOnly || Math.round(fmIdx) !== 4; };
 
     mountKitSegmented(row1, this.scope, this.bridge, {
       key: 'structure', label: t.structure, default: 0,
@@ -84,8 +86,8 @@ export class RomplerPartialsView {
     row3.append(enWrap, srcWrap);
     mountKitToggle(enWrap, this.scope, this.bridge, { key: `${pPrefix}.enabled`, label: t.active, default: this.activePartial === 1 ? 1 : 0 }, opts);
     mountKitSegmented(srcWrap, this.scope, this.bridge, {
-      key: `${pPrefix}.source`, label: t.source, default: isJv ? 1 : 2,
-      choices: ROMPLER_SOURCES.map((l, i) => ({ label: l, value: i, disabled: isJv && i !== 1 })),
+      key: `${pPrefix}.source`, label: t.source, default: isPcmOnly ? 1 : 2,
+      choices: ROMPLER_SOURCES.map((l, i) => ({ label: l, value: i, disabled: isPcmOnly && i !== 1 })),
     }, { ...opts, onParamInput: (k, v, s) => { applySrcVis(v); this.onParamInput?.(k, v, s); } });
     this.scope.keyMap.get(`${pPrefix}.source`)?.push({ setter: (v) => applySrcVis(v) });
 

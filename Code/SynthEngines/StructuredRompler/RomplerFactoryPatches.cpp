@@ -195,6 +195,7 @@ static bool attachJvPartial(StructuredRomplerEngine& eng, int slot, std::uint16_
             pt.externalSampleRate = static_cast<float>(a->sampleRate > 0.0 ? a->sampleRate : 32000.0);
             pt.externalRootKey = static_cast<std::uint8_t>(std::clamp(a->rootKey, 0, 127));
             pt.oneShotMode = !a->isLooping; pt.pingPongLoop = a->isPingPong;
+            pt.fineCents += a->fineTuneCents; pt.loopTuneCents += a->loopTuneCents;
             eng.assignManagedPartialWaveHandle(slot, h);
             return true;
         };
@@ -266,6 +267,7 @@ void RomplerFactoryPatches::applyU220FactoryTone(StructuredRomplerEngine& engine
             pt.externalSampleRate = static_cast<float>(a->sampleRate > 0.0 ? a->sampleRate : 32000.0);
             pt.externalRootKey = static_cast<std::uint8_t>(std::clamp(a->rootKey, 0, 127));
             pt.oneShotMode = !a->isLooping; pt.pingPongLoop = a->isPingPong;
+            pt.fineCents += a->fineTuneCents; pt.loopTuneCents += a->loopTuneCents;
             engine.assignManagedPartialWaveHandle(0, h);
         }
     }

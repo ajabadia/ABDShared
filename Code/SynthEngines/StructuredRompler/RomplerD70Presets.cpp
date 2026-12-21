@@ -56,6 +56,8 @@ static bool attachD70Partial(StructuredRomplerEngine& eng, int slot, const char*
             pt.externalRootKey = static_cast<std::uint8_t>(std::clamp(a->rootKey, 0, 127));
             pt.oneShotMode = !a->isLooping;
             pt.pingPongLoop = a->isPingPong;
+            pt.fineCents += a->fineTuneCents;
+            pt.loopTuneCents += a->loopTuneCents;
             eng.assignManagedPartialWaveHandle(slot, h);
             return true;
         }

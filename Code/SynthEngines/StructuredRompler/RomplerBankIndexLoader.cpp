@@ -238,6 +238,7 @@ bool RomplerBankIndex::assignWaveToPartialOnDemand(int waveIndex, int partialInd
     auto& pt = engine.patch().partials[static_cast<std::size_t>(partialIndex)];
     pt.enabled = true; pt.sourceKind = OscSourceKind::PcmZone;
     pt.oneShotMode = !asset->isLooping; pt.pingPongLoop = asset->isPingPong;
+    pt.fineCents = asset->fineTuneCents; pt.loopTuneCents = asset->loopTuneCents;
     bindAssetToSampleTarget(*asset, pt);
     engine.assignManagedPartialWaveHandle(partialIndex, h);
     engine.setDrumMode(false);

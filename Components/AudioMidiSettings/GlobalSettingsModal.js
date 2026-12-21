@@ -4,6 +4,7 @@
  * Strictly < 160 lines.
  */
 
+import './global-settings.css';
 import { createModalDialog } from '../WebFrame/ModalDialog.js';
 import { DEFAULT_SETTINGS_LABELS, renderGlobalSettingsBody } from './globalSettingsViews.js';
 

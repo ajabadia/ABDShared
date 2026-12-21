@@ -1,8 +1,16 @@
-/* Global Settings Dialog grid, inputs, buttons and MIDI status — 100% theme tokens, zero #hex/rgb */
+/* Global Settings Dialog grid, inputs, buttons and MIDI status — 100% theme tokens, zero color literals */
+.abd-global-settings-dialog .abd-modal-body {
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+  font-size: var(--text-sm, 12px);
+  color: var(--color-text-main);
+  padding: 16px 18px 18px;
+}
+
 .abd-settings-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 12px;
+  gap: 12px 14px;
+  align-items: start;
 }
 
 .abd-settings-field {
@@ -17,12 +25,11 @@
 }
 
 .abd-settings-label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--color-text-muted, var(--color-text-main));
-  opacity: 0.85;
 }
 
 .abd-settings-row {
@@ -38,46 +45,77 @@
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  padding: 7px 10px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--radius-sm, 5px);
-  border: 1px solid var(--color-panel-border);
+  border: 1px solid var(--color-panel-border-strong, var(--color-panel-border));
   background: var(--color-bg-base);
   color: var(--color-text-main);
   font-size: 12px;
   font-family: inherit;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.abd-settings-input:hover,
+.abd-settings-select:hover {
+  border-color: var(--color-accent);
 }
 
 .abd-settings-input:focus,
 .abd-settings-select:focus {
   outline: none;
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 26%, transparent);
 }
 
 .abd-settings-pill {
-  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 5px 10px;
   border-radius: var(--radius-sm, 5px);
   border: 1px solid var(--color-panel-border);
   background: var(--color-panel-surface);
   color: var(--color-text-main);
   font-size: 12px;
+  font-weight: 500;
 }
 
 .abd-global-settings-dialog .abd-kit-btn {
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 7px 12px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: var(--radius-sm, 5px);
-  border: 1px solid var(--color-panel-border);
-  background: var(--color-panel-surface);
+  border: 1px solid var(--color-panel-border-strong, var(--color-panel-border));
+  background: var(--color-panel-surface-elevated, var(--color-panel-surface));
   color: var(--color-text-main);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 11px;
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .abd-global-settings-dialog .abd-kit-btn:hover {
   border-color: var(--color-accent);
+  background: var(--color-accent-dim, var(--color-panel-surface));
   color: var(--color-accent);
+}
+
+.abd-global-settings-dialog .abd-kit-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.abd-global-settings-dialog .abd-settings-hint,
+.abd-global-settings-dialog p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--color-text-muted, var(--color-text-main));
+  line-height: 1.4;
 }
 
 .abd-midi-grid {
@@ -89,11 +127,11 @@
 .abd-midi-col {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border-radius: var(--radius-sm, 5px);
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm, 6px);
   border: 1px solid var(--color-panel-border);
-  background: var(--color-bg-base);
+  background: var(--color-panel-surface);
   min-width: 0;
 }
 
@@ -101,8 +139,10 @@
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  opacity: 0.72;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--color-panel-border-dim, var(--color-panel-border));
 }
 
 .abd-midi-row {
@@ -113,16 +153,18 @@
   padding: 6px 8px;
   border-radius: var(--radius-sm, 4px);
   border: 1px solid transparent;
-  background: var(--color-panel-surface);
+  background: var(--color-bg-base);
+  color: var(--color-text-main);
   font-size: 12px;
 }
 
 .abd-midi-row--btn { cursor: pointer; }
 .abd-midi-row--btn:hover { border-color: var(--color-accent); }
+.abd-midi-row[data-enabled="1"] { border-color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
 .abd-midi-row[data-enabled="1"] .abd-midi-state { color: var(--color-accent); font-weight: 700; opacity: 1; }
 .abd-midi-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.abd-midi-state { font-size: 11px; opacity: 0.78; flex-shrink: 0; }
-.abd-midi-empty { margin: 2px 0 0; font-size: 12px; opacity: 0.72; }
+.abd-midi-state { font-size: 10px; font-weight: 600; text-transform: uppercase; opacity: 0.78; flex-shrink: 0; }
+.abd-midi-empty { margin: 2px 0 0; font-size: 11px; color: var(--color-text-muted, var(--color-text-main)); opacity: 0.8; }
 
 @media (max-width: 560px) {
   .abd-settings-grid,

@@ -53,6 +53,8 @@
 @import './themes/pro800-light.css';
 @import './themes/d50.css';
 @import './themes/d50-light.css';
+@import './themes/mt32.css';
+@import './themes/mt32-light.css';
 @import './components/panels.css';
 @import './components/buttons.css';
 @import './components/controls.css';
@@ -73,6 +75,7 @@
 @import './components/catalog-browser.css';     /* Catalog & Model Browser: navegadores de modelos/tablas de ondas estilo ABDMS2000 */
 @import './components/midi-learn.css';          /* MIDI Learn & CC/NRPN Mapping Matrix (N:M) */
 @import './components/live-sysex-inspector.css'; /* LiveSysExInspector: inspector reactivo de tramas MIDI SysEx */
+@import './components/midi-monitor.css';         /* MidiMonitorModal: monitor MIDI en vivo (IN/OUT/INT) */
 @import './components/step-matrix.css';          /* StepMatrix: matriz de pasos / filas de tracker */
 @import './components/step-button-strip.css';   /* StepButtonStrip: botonera superior 16 pasos estilo Roland */
 @import './components/mpc-pad-matrix.css';      /* MpcPadMatrix: matriz de pads 4x4 tÃ¡ctiles MPC */
@@ -97,5 +100,6 @@
 @import './components/micro-tuning-modal.css';              /* ChordModal: Chord Memory y Poly Chord */
 @import './components/cover-popup.css';          /* CoverPopup: previsualizaciÃ³n hover y visor ampliado de carÃ¡tulas */
 @import './components/notice-service.css';       /* NoticeService: toasts accesibles y log de sesiÃ³n */
+@import './components/boot-splash.css';          /* BootSplash: pantalla de carga inicial con faceplate decorativa */
 @import './components/compact-stereo-vu.css';    /* CompactStereoVu: indicador L/R compacto y modal VU */
 @import '../../Components/AudioMidiSettings/global-settings.css'; /* GlobalSettingsModal: grid audio/MIDI y tema */

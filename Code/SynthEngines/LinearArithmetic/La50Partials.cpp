@@ -150,7 +150,7 @@ void La50SynthPartial::blockMod(const La50PartialMod& mod, std::int32_t blockSam
         pulseFrac_ = (pw < 192.0f) ? fastExp2(-1.0f - pw * (1.0f / 64.0f)) : 0.0625f;
     hFrac_ = std::max(0.0f, pulseFrac_ - edgeFrac_);
     dcShape_ = (hFrac_ > 0.0f) ? (2.0f * pulseFrac_ - 1.0f) : (2.0f * edgeFrac_ - 1.0f);
-    if (waveform_ == 0)
+    if (waveform_ == 0 && !isLa32Profile(profile_))
     {
         const float d = std::clamp(std::max(pulseFrac_, edgeFrac_), 0.04f, 0.96f);
         pwGain_ = abd::dsp::pow(0.25f / (d * (1.0f - d)), 0.47f);

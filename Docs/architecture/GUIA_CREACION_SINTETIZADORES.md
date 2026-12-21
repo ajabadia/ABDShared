@@ -1140,8 +1140,10 @@ git push origin main
 
 **🧪 Tests required at Phase 3:**
 - [ ] `registry_generator.test.js` & `cli.mjs --check` — capa de abstracción SSOT (`parameters_schema.json` → `ParameterRegistry.gen.h` + `registry.gen.js` + `MidiRouter` CC/NRPN/SysEx)
-- [ ] All UI param IDs match registry (cross-check)
-- [ ] Standalone UI checklist: `showTabBar: false`, `mountKeyboardMasterStrip` (Tune+Pan arriba, Volume LED abajo), ruedas `bender.png`, LCD bidireccional, menú `Tools` (`Scope` + `GrooveArpeggiator` + `PianoRollModal`), redimensionado HiDPI (`GetClientRect`)
+- [ ] **Paridad bidireccional DSP ↔ UI (`0` controles muertos / `0` parámetros DSP huérfanos):** (1) todo control visible en el frontal/drawer/FX existe en el registro y afecta realmente al DSP (`0` controles que sobren), y (2) todo parámetro editable del DSP tiene acomodo en el frontal o en el drawer avanzado (`cross-check` bidireccional).
+- [ ] Standalone UI checklist: `showTabBar: false`, `mountKeyboardMasterStrip` (Tune+Pan arriba, Volume LED abajo), ruedas `bender.png`, LCD bidireccional (`displayBus` conectado a controles y Bank Manager sincronizando sliders), menú `Tools` (`Scope` + `GrooveArpeggiator` + `PianoRollModal` + `MidiMonitorModal` `Ctrl+Shift+L`), redimensionado HiDPI (`GetClientRect`)
+- [ ] Disk-First (`[[WORKSPACE_DISK_FIRST_STANDARD]]`): `embed_resources.py` excluye `*.abdbank` del binario nativo (bancos PCM solo en `FactoryBanks/<MODEL>/` + seeding automático)
+- [ ] **Splash de carga inicial (`boot-splash.css` / `.abd-boot-splash`):** pantalla de arranque en `index.html` (con `meta color-scheme`, nombre del synth, `"Loading..."` e imagen oficial decorativa si existe como en About) con fade-out al activar `document.body.classList.add('is-ready')` tras montar el shell.
 - [ ] Filtros, osciladores y envolventes genéricos promovidos a `ABDShared::{DspCore, SynthCore}` con shim local
 - [ ] Bridge IPC: `setParam` → C++ → `paramChanged` → UI roundtrip
 - [ ] ParamStore: batch sync from C++ state works correctly
@@ -1263,6 +1265,9 @@ git push origin main --tags
    - **Pestañas contextuales (`UnitEngineShell`):** ocultar pestañas no aplicables (`Tone` vs `Drum Kit`/`Kit Overview`) y filtrar pestañas ocultas en la navegación por flechas (`!b.hidden && b.offsetParent !== null`).
    - **Ajustes Audio/MIDI:** si el sinte monta `createGlobalSettingsModal`, sobrescribir `window.__ABD_BRIDGE__.openAudioMidiSettings` y eliminar `#abd-standalone-am-btn` para evitar modales duplicados, restaurando el hook en `destroy()`.
    - **CSS 100 % tokenizado:** cero literales `#hex` o `rgba(...)`; usar `var(--color-...)` y `color-mix(in srgb, ...)`.
+4. **Aislamiento de bancos y presets por motor dedicado (Zero-Leakage en `ABDMCX0X`):**
+   - Si un sintetizador dispone de su propio motor dedicado en `ABDMCX0X` (p. ej. `la50_synth`, `cm32_synth`, `jv880_synth`, `mc303_synth`, `emulator1_synth`), sus bancos `.abdbank` y `.syx` deben declarar exclusivamente su `engineTypeId` en `compatibleEngines` (nunca `structured_rompler` ni otros motores como `emax_synth`).
+   - Cuando una clase DSP compartida sirve más de un motor (p. ej. `La50SoundEngine` en modo D-50 vs `configureAsCm32()`), `getFactoryPresetCount()`, `getFactoryPresetName()`, `getFactoryPresetCategory()` y `loadFactoryPreset()` deben bifurcar por perfil/motor para nunca cargar presets ni perfiles de hardware de otra máquina.
 
 ---
 

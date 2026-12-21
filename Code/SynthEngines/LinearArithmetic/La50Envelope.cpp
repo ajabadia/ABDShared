@@ -8,6 +8,13 @@ namespace abd::engines::la50 {
 namespace {
 
 int envLaw(int dist) noexcept { return kEnvLaw[static_cast<std::size_t>(std::clamp(dist, 0, 101))]; }
+int mt32EnvLaw(int dist) noexcept
+{
+    if (dist <= 0) return 64;
+    const int d = std::clamp(dist, 1, 255);
+    const int logTime = static_cast<int>(std::ceil(64.0f + 8.0f * abd::dsp::log2(static_cast<float>(d))));
+    return std::max(0, 128 - logTime);
+}
 int envClampIdx(int idx) noexcept { return std::clamp(idx, 1, 127); }
 int envKfShift(int value, int kf, int base) noexcept { return kf <= 0 ? 0 : (value >> (base - std::min(kf, 4))); }
 
@@ -67,13 +74,14 @@ void buildTvfEnv(const La50EnvBytes& b, int effectiveDepthD, int keyRel60, La50E
         int idx = 1;
         if (k == 0)
         {
-            if (dist == 0) { out.t[0] = 0.0f; out.r[0] = 0.0f; continue; }
-            idx = envClampIdx(envLaw(dist) + b.t[0] - kf);
+            if (dist == 0 || (isMt && b.t[0] == 0)) { out.t[0] = 0.0f; out.r[0] = 0.0f; continue; }
+            idx = envClampIdx((isMt ? mt32EnvLaw(dist) : envLaw(dist)) + b.t[0] - kf);
         }
         else
         {
+            if (isMt && b.t[static_cast<std::size_t>(k)] == 0) { out.t[static_cast<std::size_t>(k)] = 0.0f; out.r[static_cast<std::size_t>(k)] = 0.0f; continue; }
             const int u = std::max(1, static_cast<int>(b.t[static_cast<std::size_t>(k)]) - kf);
-            idx = envClampIdx(envLaw(dist) + (isMt ? u : std::min(127, u + (u >> 2))));
+            idx = envClampIdx((isMt ? mt32EnvLaw(dist) : envLaw(dist)) + (isMt ? u : std::min(127, u + (u >> 2))));
         }
         out.t[static_cast<std::size_t>(k)] = envRampSeconds(dist, idx);
         out.r[static_cast<std::size_t>(k)] = 0.0f;
@@ -102,14 +110,33 @@ void buildTvaEnv(const La50EnvBytes& b, int keyRel60, int vel127, float level, L
     out.sustain = (b.l[3] == 0) ? 0.0f : fastExp2(static_cast<float>(static_cast<int>(b.l[3]) - 100) * 0.0625f) * level;
     out.end = b.end ? level : 0.0f;
 
-    out.t[0] = (b.l[0] == 0) ? 0.0f : envRampSeconds(160 + b.l[0], envClampIdx(static_cast<int>(b.t[0]) + (envLaw(b.l[0]) / 2) - voff - kf)) * 0.53f;
+    if (isMt)
+    {
+        if (b.t[0] == 0 || b.l[0] == 0) out.t[0] = 0.0f;
+        else
+        {
+            const int t0 = std::max(1, static_cast<int>(b.t[0]) - voff);
+            out.t[0] = envRampSeconds(b.l[0], envClampIdx(mt32EnvLaw(b.l[0]) + t0));
+        }
+    }
+    else
+    {
+        out.t[0] = (b.l[0] == 0) ? 0.0f : envRampSeconds(160 + b.l[0], envClampIdx(static_cast<int>(b.t[0]) + (envLaw(b.l[0]) / 2) - voff - kf)) * 0.53f;
+    }
     out.r[0] = 0.0f;
     for (int k = 1; k < 4; ++k)
     {
         const int dist = std::abs(static_cast<int>(b.l[k]) - static_cast<int>(b.l[k - 1]));
+        if (isMt && b.t[static_cast<std::size_t>(k)] == 0)
+        {
+            out.t[static_cast<std::size_t>(k)] = 0.0f;
+            out.r[static_cast<std::size_t>(k)] = 0.0f;
+            continue;
+        }
         const int u = std::max(1, static_cast<int>(b.t[static_cast<std::size_t>(k)]) - kf);
         const int segTime = isMt ? u : std::min(127, u + (u >> 2));
-        out.t[static_cast<std::size_t>(k)] = envRampSeconds(dist, envClampIdx(envLaw(dist) + segTime));
+        const int law = isMt ? mt32EnvLaw(dist) : envLaw(dist);
+        out.t[static_cast<std::size_t>(k)] = envRampSeconds(dist, envClampIdx(law + segTime));
         out.r[static_cast<std::size_t>(k)] = 0.0f;
     }
     if (isMt && !getLaModelFeatures(profile).quirkTVAZeroEnvLevels && b.l[3] == 0 && b.l[2] == 0)
@@ -118,7 +145,7 @@ void buildTvaEnv(const La50EnvBytes& b, int keyRel60, int vel127, float level, L
         if (b.l[1] == 0) out.t[2] = 0.0f;
     }
 
-    const int u = std::max(0, static_cast<int>(b.t[4]) - kf);
+    const int u = isMt ? static_cast<int>(b.t[4]) : std::max(0, static_cast<int>(b.t[4]) - kf);
     const int idx5 = envClampIdx(isMt ? u : (u + (u >> 2)));
     out.r[4] = kRampClock * fastExp2(-static_cast<float>(idx5) * 0.125f) * (6.0206f / 16.0f);
     out.t[4] = static_cast<float>(b.end ? (100 - b.l[3]) : b.l[3]) * 0.376f / out.r[4];

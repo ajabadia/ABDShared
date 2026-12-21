@@ -37,10 +37,10 @@ registerEngineMetadata('la50_synth', {
   description: 'Sintetizador Linear Arithmetic (D-50/MT-32): ataque PCM + sustain VA, 4 parciales, filtro TVF, EQ y reverb LA.',
 });
 registerEngineMetadata('cm32_synth', {
-  typeId: 'cm32_synth', displayName: 'Roland CM-32L / MT-32 LA Synth', shortBadge: 'CM32', defaultThemeFamily: 'd50',
+  typeId: 'cm32_synth', displayName: 'ABDRMT32 (Roland MT-32 / CM-32L)', shortBadge: 'MT32', defaultThemeFamily: 'mt32',
   category: 'synth', accentToken: 'var(--color-accent)', iconSvg: ICON_SVG,
   defaultImage: '/assets/models/roland-cm32.webp',
-  description: 'Módulo Roland CM-32L / MT-32 v1.02 (LA32): 128 timbres GM/SoundFX + bancos DT1 Model 0x16 (.syx/.mid).',
+  description: 'Sintetizador Linear Arithmetic Roland MT-32 / CM-32L v1.02 (LA32): 191 timbres GM/Rhythm/SFX + Boss Reverb + DT1 Model 0x16.',
 });
 
 export class La50EnginePanel {
@@ -111,7 +111,7 @@ export class La50EnginePanel {
     const opts = { locale: shell.locale, context: shell.context, ...(this.onOpenDrawer ? { onOpenDrawer: this.onOpenDrawer } : {}) };
 
     const onParamInput = this.externalTelemetry
-      ? (k, v) => this.displayBus?.showParam?.('D-50', k, String(v))
+      ? (k, v) => this.displayBus?.showParam?.(isCm32 ? 'MT-32' : 'D-50', k, String(v))
       : null;
 
     if (!this.externalTelemetry) {

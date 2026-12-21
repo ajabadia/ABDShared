@@ -120,6 +120,7 @@ private:
     La50PcmSampleView sample_ {};
     int pcmIndex_ { 0 };
     bool useFallback_ { false };
+    bool isLa32_ { false };
     float sr_ { 44100.0f };
     float rate_ { 1.0f };
     std::int32_t index_ { 0 };

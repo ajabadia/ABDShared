@@ -55,7 +55,8 @@ export class La50VectorView {
     this.container = typeof container === 'string' ? document.querySelector(container) : container;
     this.bridge = bridge;
     this.locale = options.locale === 'es' ? 'es' : 'en';
-    this.context = options.context || resolveUnitContext(options.engineTypeId || 'la50_synth', options);
+    this.engineTypeId = options.engineTypeId || 'la50_synth';
+    this.context = options.context || resolveUnitContext(this.engineTypeId, options);
     this.onParamInput = typeof options.onParamInput === 'function' ? options.onParamInput : null;
     this.scope = new UnitBindingScope();
     this.stick = null;
@@ -107,10 +108,11 @@ export class La50VectorView {
     this.scope.destroy();
     this.el.replaceChildren();
     const es = this.locale === 'es';
+    const tag = this.engineTypeId === 'cm32_synth' ? 'MT-32' : 'D-50';
     const card = createKitCard(this.el, {
       id: 'la50-vector-card',
       bodyClassName: 'abd-kit-block-body la50-vector-card-body',
-      title: es ? 'Joystick Vectorial 2D D-50 (Nuke Orb) · Mezcla & Morph en Vivo' : 'D-50 2D Vector Joystick (Nuke Orb) · Live Balance & Morph',
+      title: es ? `Joystick Vectorial 2D ${tag} (Nuke Orb) · Mezcla & Morph en Vivo` : `${tag} 2D Vector Joystick (Nuke Orb) · Live Balance & Morph`,
     });
     const grid = document.createElement('div');
     grid.className = 'abd-kit-grid-2 la50-vector-grid';
@@ -126,7 +128,7 @@ export class La50VectorView {
     stickHost.className = 'la50-stick-host';
     subStick.bodyEl.appendChild(stickHost);
     this.stick = new TrajectoryStick2D(stickHost, {
-      label: 'D-50 VECTOR JOYSTICK',
+      label: `${tag} VECTOR JOYSTICK`,
       variant: 'nuke-orb',
       size: 168,
       numLayers: 3,

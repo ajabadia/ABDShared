@@ -1,0 +1,80 @@
+/* Roland CM-32L Desktop Module -- Warm Computer-Beige Chassis, Burnt Orange Silkscreen & Green LCD (Light Theme) */
+[data-theme="mt32-light"], body.skin-mt32-light, body.theme-mt32-light {
+  --abd-bg-tint:                  #dfd8cc;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 250, 240, 0.36) 0%, rgba(30, 22, 14, 0.08) 100%);
+
+  --color-bg-base:                #dfd8cc;
+  --color-bg-base-rgb:            223, 216, 204;
+  --color-panel-bg:               #eae4da;
+  --color-panel-surface:          #f4efe6;
+  --color-panel-surface-elevated: #faf7f2;
+  --color-bg-elev:                #faf7f2;
+  --color-border:                 #a89d8e;
+  --color-scrim-rgb:              31, 26, 22;
+  --navbar-bg:                    rgba(210, 202, 189, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(31, 26, 22, 0.16);
+  --color-panel-border:           rgba(60, 46, 34, 0.22);
+  --color-panel-border-strong:    rgba(60, 46, 34, 0.46);
+  --color-panel-border-dim:       rgba(60, 46, 34, 0.10);
+  --shadow-card:                  0 3px 12px rgba(31, 26, 22, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(31, 26, 22, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(31, 26, 22, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(31, 26, 22, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(31, 26, 22, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 252, 245, 0.78);
+  --color-led-active:             #dc2626;
+  --color-led-glow:               rgba(220, 38, 38, 0.48);
+
+  /* Accessible Burnt-Orange Roland Accent on CM-32L Cream Faceplate */
+  --color-accent:                 #b84a14;
+  --color-accent-rgb:             184, 74, 20;
+  --color-accent-hover:           #9a3b0d;
+  --color-accent-active:          #7c2d08;
+  --color-accent-dim:             rgba(184, 74, 20, 0.14);
+  --color-on-accent:              #ffffff;
+  --abd-frame-head-bg:            #593118;
+  --abd-frame-head-text:          #fff7ed;
+
+  /* Matte-Charcoal Knobs on CM-32L Beige Faceplate */
+  --color-knob-rim:               #171412;
+  --color-knob-cap-top:           #453e38;
+  --color-knob-cap-bottom:        #1f1c19;
+  --color-knob-tick:              #faf7f2;
+  --color-ctrl-led:               #dc2626;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #c2410c;
+  --color-info-rgb:               194, 65, 12;
+
+  /* Espresso-Charcoal Silkscreen Typography */
+  --color-text-main:              #1f1a16;
+  --color-text-main-rgb:          31, 26, 22;
+  --color-text-muted:             #4f463d;
+  --color-text-dim:               #786d61;
+
+  /* Roland MT-32 / CM-32L Backlit Yellow-Green LCD */
+  --color-lcd-bg:                 #0d190b;
+  --color-lcd-text:               #9ee856;
+  --color-lcd-border:             rgba(31, 26, 22, 0.65);
+
+  /* Scrollbars */
+  --color-scrollbar-thumb:        #a89d8e;
+  --color-scrollbar-thumb-hover:  #8d8171;
+  --color-scrollbar-thumb-active: #b84a14;
+  --color-scrollbar-track:        #d5cdc0;
+
+  /* Vector / Joystick Pad */
+  --color-stick-pad-bg:           #cfc7b8;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #f4efe6 0%, #c3b9a8 100%);
+  --color-stick-pad-border:       rgba(60, 46, 34, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(31, 26, 22, 0.18);
+  --color-stick-crosshair:        rgba(184, 74, 20, 0.30);
+  --color-stick-ring:             rgba(184, 74, 20, 0.24);
+  --color-stick-pole-text:        #4f463d;
+}

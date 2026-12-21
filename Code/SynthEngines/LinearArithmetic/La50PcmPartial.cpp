@@ -24,6 +24,7 @@ void La50PcmPartial::noteOn(LaModelProfile profile,
 {
     pcmIndex_ = std::clamp(pcmIndex, 0, 255);
     sample_ = sample;
+    isLa32_ = isLa32Profile(profile);
     sr_ = sampleRate > 100.0 ? static_cast<float>(sampleRate) : 44100.0f;
     index_ = 0;
     frac_ = 0.0f;
@@ -102,7 +103,7 @@ float La50PcmPartial::nextSample(const La50PartialMod& mod) noexcept
     const float amp = env_.next();
     if (env_.finished()) active_ = false;
     tvaAmp_ = amp;
-    return out * amp * mod.amp;
+    return out * amp * mod.amp * (isLa32_ ? 0.5f : 1.0f);
 }
 
 } // namespace abd::engines::la50

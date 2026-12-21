@@ -106,6 +106,8 @@ public:
     bool loadSysexBytes(const std::uint8_t* data, std::size_t size, int patchIndex = 0) noexcept;
     bool loadRawPatch448(const std::uint8_t* bytes448) noexcept;
     bool loadMt32Timbre246(const std::uint8_t* bytes246) noexcept;
+    // RT-safe: copies an already-decoded patch and applies it to the kernel (no heap allocation).
+    void applyPatch(const la50::La50Patch& patch, const char* presetName = nullptr) noexcept;
 
     void prepare(double sampleRate, int maxBlockSize) noexcept override;
     void reset() noexcept override;

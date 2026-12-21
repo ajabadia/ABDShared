@@ -48,6 +48,8 @@ def main() -> int:
     if os.path.isdir(dist_dir):
         for root, _, filenames in os.walk(dist_dir):
             for name in sorted(filenames):
+                if name.lower().endswith(".abdbank"):
+                    continue
                 full = os.path.join(root, name)
                 rel = os.path.relpath(full, dist_dir).replace("\\", "/")
                 url_path = f"/{rel}"

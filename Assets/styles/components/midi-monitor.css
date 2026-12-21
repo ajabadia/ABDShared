@@ -1,0 +1,149 @@
+/* ABDShared -- Assets/styles/components/midi-monitor.css
+ * Tokenized styles for MidiMonitorModal. Strictly < 150 lines. 0 #hex/rgb/hsl literals.
+ */
+
+.abd-mmon-dialog {
+  min-inline-size: min(680px, 94vw);
+}
+
+.abd-mmon-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+.abd-mmon-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.abd-mmon-pill,
+.abd-mmon-btn {
+  border: 1px solid var(--color-panel-border);
+  background: var(--color-panel-surface);
+  color: var(--color-text-muted);
+  border-radius: var(--radius-sm, 4px);
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 11px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.abd-mmon-pill.is-active,
+.abd-mmon-btn.is-live {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg-base);
+}
+
+.abd-mmon-btn.is-paused {
+  background: var(--color-warning, var(--color-accent));
+  border-color: var(--color-warning, var(--color-accent));
+  color: var(--color-bg-base);
+}
+
+.abd-mmon-ch {
+  min-inline-size: 46px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 11px);
+  color: var(--color-text-main);
+}
+
+.abd-mmon-wrap {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-bg-base);
+  overflow: hidden;
+}
+
+.abd-mmon-head-row,
+.abd-mmon-row {
+  display: grid;
+  grid-template-columns: 74px 44px 36px 86px minmax(150px, 1fr) minmax(96px, 150px);
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 11px);
+}
+
+.abd-mmon-head-row {
+  background: var(--color-panel-surface);
+  border-block-end: 1px solid var(--color-panel-border);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.abd-mmon-list {
+  block-size: 280px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.abd-mmon-row {
+  border-block-end: 1px solid color-mix(in srgb, var(--color-panel-border) 45%, transparent);
+  color: var(--color-text-main);
+}
+
+.abd-mmon-row:nth-child(even) {
+  background: color-mix(in srgb, var(--color-panel-surface) 38%, transparent);
+}
+
+.abd-mmon-ts,
+.abd-mmon-chcell,
+.abd-mmon-hex {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.abd-mmon-dir {
+  display: inline-block;
+  text-align: center;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--color-panel-border);
+}
+
+.abd-mmon-dir--in { color: var(--color-success, var(--color-accent)); border-color: var(--color-success, var(--color-accent)); }
+.abd-mmon-dir--out { color: var(--color-warning, var(--color-accent)); border-color: var(--color-warning, var(--color-accent)); }
+.abd-mmon-dir--int { color: var(--color-accent); border-color: var(--color-accent); }
+
+.abd-mmon-type {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.abd-mmon-row--sysex .abd-mmon-type { color: var(--color-warning, var(--color-accent)); }
+.abd-mmon-row--note .abd-mmon-type { color: var(--color-success, var(--color-accent)); }
+
+.abd-mmon-empty {
+  padding: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm, 12px);
+}
+
+.abd-mmon-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs, 11px);
+  color: var(--color-text-muted);
+}

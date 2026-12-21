@@ -1,4 +1,5 @@
 #include "La50SoundEngine.h"
+#include "Cm32FactoryPresets.gen.h"
 #include "La50FactoryPresets.h"
 #include "La50ParamCodec.h"
 #include "La50SysexCodec.h"
@@ -18,7 +19,7 @@ float softSaturate(float x) noexcept
 }
 } // namespace
 
-La50SoundEngine::La50SoundEngine() noexcept { la50::loadFactoryPresetPatch(0, patch_); setCurrentPresetName(la50::getFactoryPresetMeta(0).name); }
+La50SoundEngine::La50SoundEngine() noexcept { preferredBankId_.reserve(32); la50::loadFactoryPresetPatch(0, patch_); setCurrentPresetName(la50::getFactoryPresetMeta(0).name); }
 
 void La50SoundEngine::ensureKernel() noexcept
 {
@@ -97,18 +98,23 @@ void La50SoundEngine::reset() noexcept
 }
 
 EngineDescriptor La50SoundEngine::getDescriptor() const noexcept { return { getEngineTypeId(), getEngineDisplayName(), false, true, 16 }; }
-int La50SoundEngine::getFactoryPresetCount() const noexcept { return static_cast<int>(la50::kFactoryPresetCount); }
-const char* La50SoundEngine::getFactoryPresetName(int index) const noexcept { return (index >= 0 && index < getFactoryPresetCount()) ? la50::getFactoryPresetMeta(static_cast<std::size_t>(index)).name : ""; }
-
+int La50SoundEngine::getFactoryPresetCount() const noexcept { return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? static_cast<int>(la50::cm32::kPresetCount) : static_cast<int>(la50::kFactoryPresetCount); }
+const char* La50SoundEngine::getFactoryPresetName(int index) const noexcept
+{
+    if (index < 0 || index >= getFactoryPresetCount()) return "";
+    return defaultProfile_ == la50::LaModelProfile::kMt32D110 ? la50::cm32::kPresets[static_cast<std::size_t>(index)].name : la50::getFactoryPresetMeta(static_cast<std::size_t>(index)).name;
+}
 int La50SoundEngine::getFactoryPresetCategory(int index) const noexcept
 {
+    if (index < 0 || index >= getFactoryPresetCount()) return 0;
+    if (defaultProfile_ == la50::LaModelProfile::kMt32D110) return la50::cm32::kPresets[static_cast<std::size_t>(index)].category;
     static constexpr std::array<int, la50::kFactoryPresetCount> kCats {{ 4,2,3,1,6,6,4,5,9,3,5,1,2,0,4,4,0,2,6,1,6,6,4,5,0,0,0,1,6,0,4,5,2,2,0,1,4,0,0,5,4,2,3,1,1,6,4,3,4,2,3,1,6,1,0,0,9,0,3,0,0,0,4,5 }};
-    return (index >= 0 && index < getFactoryPresetCount()) ? kCats[static_cast<std::size_t>(index)] : 0;
+    return kCats[static_cast<std::size_t>(index)];
 }
-
 bool La50SoundEngine::loadFactoryPreset(int index) noexcept
 {
     if (index < 0 || index >= getFactoryPresetCount()) return false;
+    if (defaultProfile_ == la50::LaModelProfile::kMt32D110) return loadMt32Timbre246(la50::cm32::kPresets[static_cast<std::size_t>(index)].bytes.data());
     la50::loadFactoryPresetPatch(static_cast<std::size_t>(index), patch_);
     setCurrentPresetName(la50::getFactoryPresetMeta(static_cast<std::size_t>(index)).name);
     if (prepared_ && !kernel_) ensureKernel();
@@ -148,23 +154,23 @@ bool La50SoundEngine::loadMt32Timbre246(const std::uint8_t* bytes246) noexcept
     return true;
 }
 
-void La50SoundEngine::setCurrentPresetName(const char* name) noexcept
-{ currentPresetName_.fill('\0'); if (!name) return; for (std::size_t i = 0; i + 1 < currentPresetName_.size() && name[i] != '\0'; ++i) currentPresetName_[i] = name[i]; }
+void La50SoundEngine::applyPatch(const la50::La50Patch& patch, const char* presetName) noexcept
+{
+    patch_ = patch; setCurrentPresetName((presetName != nullptr && presetName[0] != '\0') ? presetName : patch_.name.data());
+    if (prepared_ && !kernel_) ensureKernel(); applyPatchToKernel();
+}
 
+void La50SoundEngine::setCurrentPresetName(const char* name) noexcept { currentPresetName_.fill('\0'); if (!name) return; for (std::size_t i = 0; i + 1 < currentPresetName_.size() && name[i] != '\0'; ++i) currentPresetName_[i] = name[i]; }
 bool La50SoundEngine::setParamByKey(std::string_view key, float value) noexcept { if (!la50::setLa50ParamByKey(patch_, key, value)) return false; if (key == "modelProfile") setModelProfile(patch_.profile); else applyPatchToKernel(); return true; }
 bool La50SoundEngine::getParamByKey(std::string_view key, float& outValue) const noexcept { return la50::getLa50ParamByKey(patch_, key, outValue); }
 std::string La50SoundEngine::serializeStateJson() const { return la50::serializeLa50StateJson(patch_, currentPresetName_.data()); }
-
 bool La50SoundEngine::deserializeStateJson(std::string_view jsonText)
 {
     std::string presetName;
     if (!la50::deserializeLa50StateJson(jsonText, patch_, presetName)) return false;
     setCurrentPresetName(!presetName.empty() ? presetName.c_str() : patch_.name.data());
-    if (prepared_ && !kernel_) ensureKernel();
-    applyPatchToKernel();
-    return true;
+    if (prepared_ && !kernel_) ensureKernel(); applyPatchToKernel(); return true;
 }
-
 const EngineControlInputDescriptor* La50SoundEngine::getControlInputDescriptors(std::size_t& outCount) const noexcept { return la50::getLa50ControlDescriptors(outCount); }
 
 void La50SoundEngine::setControlInputs(const float* valuesByDestId, std::size_t arraySize) noexcept
@@ -190,8 +196,7 @@ float La50SoundEngine::effectiveBendSemis() const noexcept
 }
 void La50SoundEngine::setTransportContext(const EngineTransportContext& ctx) noexcept
 {
-    transport_ = ctx;
-    if (!kernel_) return;
+    transport_ = ctx; if (!kernel_) return;
     const float bend = effectiveBendSemis();
     kernel_->upperTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
     kernel_->lowerTone.updateLiveControls(bend, transport_.modWheel01, transport_.aftertouch01);
@@ -281,7 +286,8 @@ bool La50SoundEngine::renderBlock(float* outL, float* outR, int numSamples) noex
                 kernel_->lpfPrevL = inL; kernel_->lpfPrevR = inR;
             }
             float sL = softSaturate(revL * vol), sR = softSaturate(revR * vol);
-            if (!isLa32) { kernel_->dacLpf.processFrame(sL, sR); sL *= 1.4f; sR *= 1.4f; }
+            if (isLa32) { sL *= 0.813f; sR *= 0.813f; }
+            else { kernel_->dacLpf.processFrame(sL, sR); sL *= 1.4f; sR *= 1.4f; }
             outL[offset + i] = sL; outR[offset + i] = sR;
         }
         offset += chunk;

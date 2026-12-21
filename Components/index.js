@@ -205,6 +205,7 @@ export * from './SynthEngines/index.js';
 export * from './UnitKit/index.js';
 export * from './FxFaceplates/index.js';
 export * from './MidiFaceplates/index.js';
+export * from './MidiMonitor/index.js';
 export * from './WebFrame/index.js';
 export * from './BankManager/index.js';
 export { renderModulationArcSvg, createModulationRingsController } from './Controls/ModulationRings.js';

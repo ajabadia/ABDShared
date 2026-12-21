@@ -23,6 +23,8 @@ public:
     struct PartialState
     {
         abd::synth::PhaseReal phase { 0.0 };
+        abd::synth::PhaseReal phaseSub1 { 0.0 };
+        abd::synth::PhaseReal phaseSub2 { 0.0 };
         abd::rompler::RomplerFilterBank filter {};
         const abd::rompler::WaveAsset* pcm { nullptr };
         int rootKey { 60 };
@@ -49,7 +51,7 @@ public:
         stealFadeGain_ = 1.0f; stealFadeInc_ = 0.0f; chokeGain_ = 1.0f; chokeDec_ = 0.0f;
         for (int i = 0; i < 2; ++i)
         {
-            partials_[i].phase = 0.0;
+            partials_[i].phase = partials_[i].phaseSub1 = partials_[i].phaseSub2 = 0.0;
             partials_[i].filter.reset();
             partials_[i].pcm = nullptr;
             partials_[i].rootKey = 60;
@@ -63,7 +65,8 @@ public:
     void startTone(const Mc303PatchState& patch, int note, float vel01, std::uint32_t stamp,
                    const abd::rompler::WaveAsset* p1Wave, int p1Root,
                    const abd::rompler::WaveAsset* p2Wave, int p2Root,
-                   bool portaOn, bool legatoReuse) noexcept
+                   bool portaOn, bool legatoReuse,
+                   float atkScale = 1.0f, float decScale = 1.0f, float relScale = 1.0f) noexcept
     {
         const bool wasActive = active_;
         active_ = true; keyHeld_ = true; sustained_ = false; isDrum_ = false; choking_ = false; chokeGain_ = 1.0f;
@@ -76,9 +79,13 @@ public:
 
         if (!legatoReuse)
         {
-            for (int i = 0; i < 2; ++i) { partials_[i].phase = 0.0; partials_[i].filter.reset(); pitchEnv_[i].reset(); }
+            for (int i = 0; i < 2; ++i) { partials_[i].phase = partials_[i].phaseSub1 = partials_[i].phaseSub2 = 0.0; partials_[i].filter.reset(); pitchEnv_[i].reset(); }
             tvaEnv_.reset(); tvfEnv_.reset(); vibratoLfo_.trigger();
-            tvaEnv_.noteOn(patch.tvaEnv, velocity_, 0.0f, 1.0f);
+            auto modTva = patch.tvaEnv;
+            modTva.t1Ms = std::clamp(modTva.t1Ms * atkScale, 0.5f, 10000.0f);
+            modTva.t3Ms = std::clamp(modTva.t3Ms * decScale, 1.0f, 15000.0f);
+            modTva.t4Ms = std::clamp(modTva.t4Ms * relScale, 1.0f, 20000.0f);
+            tvaEnv_.noteOn(modTva, velocity_, 0.0f, 1.0f);
             tvfEnv_.noteOn(patch.tvfEnv, velocity_, 0.0f, 1.0f);
             for (int i = 0; i < 2; ++i)
             {
@@ -91,7 +98,7 @@ public:
         partials_[0].pcmGain = computePcmMakeupGain(p1Wave, 0.85f, 24.0f);
         partials_[1].pcm = p2Wave; partials_[1].rootKey = p2Root;
         partials_[1].pcmGain = computePcmMakeupGain(p2Wave, 0.85f, 24.0f);
-        glide_.setGlideTime(std::clamp(patch.voicePortaTimeMs / 2500.0f, 0.0f, 1.0f));
+        glide_.setGlideTime(std::clamp(patch.voicePortaTimeMs / 5000.0f, 0.0f, 1.0f));
         glide_.setTargetNote(static_cast<float>(midiNote_), portaOn);
     }
 
@@ -131,8 +138,7 @@ public:
         chokeDec_ = 1.0f / std::max(1.0f, static_cast<float>(sampleRate_) * (kMuteGroupFadeMs * 0.001f));
     }
 
-    void renderSample(const Mc303PatchState& patch, float masterPitchSt, float modWheel01,
-                      float cutoffScale, float resoAdd, float envDepthAdd, float effLfoHz,
+    void renderSample(const Mc303PatchState& patch, const VoiceModFrame& mf,
                       float& outDryL, float& outDryR, float& outRevL, float& outRevR,
                       float& outChoL, float& outChoR, float& outDlyL, float& outDlyR) noexcept
     {
@@ -141,17 +147,17 @@ public:
         if (choking_) { chokeGain_ -= chokeDec_; if (chokeGain_ <= 0.0f) { reset(); return; } }
         const float envAmp = tvaEnv_.processSample();
         if (!tvaEnv_.isActive()) { reset(); return; }
-        if (isDrum_) { renderDrumSample(patch, envAmp, masterPitchSt, outDryL, outDryR, outRevL, outRevR, outChoL, outChoR, outDlyL, outDlyR); return; }
+        if (isDrum_) { renderDrumSample(patch, envAmp, mf.masterPitchSt, outDryL, outDryR, outRevL, outRevR, outChoL, outChoR, outDlyL, outDlyR); return; }
 
         const float envFlt = tvfEnv_.processSample();
         const float envPit[2] = { pitchEnv_[0].processSample(), pitchEnv_[1].processSample() };
-        vibratoLfo_.setRateHz(effLfoHz);
+        vibratoLfo_.setRateHz(mf.effLfoHz);
         vibratoLfo_.setDelaySec(patch.lfoDelayMs * 0.001f);
         vibratoLfo_.setWaveform(static_cast<abd::synth::LfoAnalog::Shape>(
             patch.lfoWaveform == 0 ? 1 : (patch.lfoWaveform == 1 ? 0 : (patch.lfoWaveform == 2 ? 3 : (patch.lfoWaveform == 3 ? 2 : 5)))));
         const float lfoVal = vibratoLfo_.nextSample();
-        const float vibDepth = std::clamp(patch.lfoDepth + modWheel01 * 0.35f, 0.0f, 1.0f);
-        const float baseNote = glide_.getNextPitchSemitones() + masterPitchSt
+        const float vibDepth = std::clamp(patch.lfoDepth + mf.lfoDepthAdd + mf.modWheel01 * 0.35f + mf.aftertouch01 * 0.25f, 0.0f, 1.0f);
+        const float baseNote = glide_.getNextPitchSemitones() + mf.masterPitchSt
             + static_cast<float>(patch.voiceOctaveShift * 12) + lfoVal * vibDepth * 1.5f;
 
         float sumL = 0.0f, sumR = 0.0f;
@@ -165,14 +171,14 @@ public:
             if (!pp.enabled || vel127 < pp.velLo || vel127 > pp.velHi) continue;
             const float sig = renderPartialOsc(partials_[i], pp.vaWaveform,
                 baseNote + static_cast<float>(pp.coarseSt) + pp.fineCents * 0.01f + envPit[i] * pp.pitchEnvDepthSt);
-            const float envSt = (patch.tvfEnvDepth + envDepthAdd) * envFlt * 48.0f
-                + (velocity_ - 0.5f) * patch.tvfVelSens * 24.0f + lfoVal * patch.lfoToTvf * 24.0f;
-            const float cutHz = std::clamp(patch.tvfCutoffHz * cutoffScale
+            const float envSt = (patch.tvfEnvDepth + mf.envDepthAdd) * envFlt * 48.0f
+                + (velocity_ - 0.5f) * patch.tvfVelSens * 24.0f + lfoVal * patch.lfoToTvf * 24.0f + mf.aftertouch01 * 6.0f;
+            const float cutHz = std::clamp(mf.smoothCutoffHz * mf.cutoffScale
                 * semitonesToRatioFast(pp.cutoffOffsetSt + static_cast<float>(midiNote_ - 60) * patch.tvfKeyfollow + envSt), 20.0f, 20000.0f);
             partials_[i].filter.setParameters(abd::rompler::FilterModel::RolandTc6116Tvf, 0, cutHz,
-                std::clamp(patch.tvfResonance + resoAdd, 0.0f, 0.98f), 0.0f, 0.0f);
+                std::clamp(mf.smoothReso + mf.resoAdd, 0.0f, 0.98f), 0.0f, 0.0f);
             const float fSig = partials_[i].filter.processSample(sig) * pp.level * pGain[i];
-            const float pPan = std::clamp(pp.pan + patch.tonePan + keyPan, -1.0f, 1.0f);
+            const float pPan = std::clamp(pp.pan + mf.smoothTonePan + keyPan, -1.0f, 1.0f);
             sumL += fSig * std::sqrt(0.5f * (1.0f - pPan));
             sumR += fSig * std::sqrt(0.5f * (1.0f + pPan));
         }
@@ -232,6 +238,17 @@ private:
                  - abd::synth::PolyBLEP::getResidual(ph >= 0.5f ? ph - 0.5f : ph + 0.5f, dt);
         if (vaWave == 2) return 1.0f - 4.0f * std::fabs(ph - 0.5f);
         if (vaWave == 3) return abd::dsp::sin(ph * 6.28318530718f);
+        if (vaWave == 4)
+        {
+            const float dt1 = dt * 0.99366f, dt2 = dt * 1.00638f;
+            const float p1 = static_cast<float>(ps.phaseSub1), p2 = static_cast<float>(ps.phaseSub2);
+            ps.phaseSub1 += static_cast<double>(dt1); if (ps.phaseSub1 >= 1.0) ps.phaseSub1 -= 1.0;
+            ps.phaseSub2 += static_cast<double>(dt2); if (ps.phaseSub2 >= 1.0) ps.phaseSub2 -= 1.0;
+            const float s0 = (2.0f * ph - 1.0f) - abd::synth::PolyBLEP::getResidual(ph, dt);
+            const float s1 = (2.0f * p1 - 1.0f) - abd::synth::PolyBLEP::getResidual(p1, dt1);
+            const float s2 = (2.0f * p2 - 1.0f) - abd::synth::PolyBLEP::getResidual(p2, dt2);
+            return (s0 + s1 + s2) * 0.58f;
+        }
         if (vaWave == 5) { ps.rng = ps.rng * 1664525u + 1013904223u; return static_cast<float>(ps.rng) * (2.0f / 4294967295.0f) - 1.0f; }
         return (2.0f * ph - 1.0f) - abd::synth::PolyBLEP::getResidual(ph, dt);
     }

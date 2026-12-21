@@ -37,7 +37,7 @@ public:
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return true; }
     [[nodiscard]] abd::engines::EngineDescriptor getDescriptor() const noexcept override
     {
-        return { getEngineTypeId(), getEngineDisplayName(), true, true, 16 };
+        return { getEngineTypeId(), getEngineDisplayName(), true, true, kMaxVoices };
     }
 
     [[nodiscard]] int getFactoryPresetCount() const noexcept override
@@ -53,6 +53,7 @@ public:
     bool loadVaFallbackPresetNoAlloc(int vaIdx) noexcept;
     void releaseAllWaveHandles() noexcept;
     [[nodiscard]] int consumePendingProgramChange() noexcept { return pendingProgramChange_.exchange(-1, std::memory_order_acq_rel); }
+    [[nodiscard]] bool hasPendingProgramChange() const noexcept { return pendingProgramChange_.load(std::memory_order_acquire) >= 0; }
     [[nodiscard]] const char* getCurrentPresetName() const noexcept override;
 
     bool setParamByKey(std::string_view key, float value) noexcept override;
@@ -68,6 +69,14 @@ public:
     {
         transport_ = ctx;
         if (ctx.bpm > 10.0) arpeggiator_.setTempoBPM(static_cast<float>(ctx.bpm));
+    }
+    void setTempoBpm(double bpm) noexcept
+    {
+        if (bpm > 10.0)
+        {
+            transport_.bpm = bpm;
+            arpeggiator_.setTempoBPM(static_cast<float>(bpm));
+        }
     }
     abd::synth::GrooveArpeggiator& arpeggiator() noexcept { return arpeggiator_; }
     [[nodiscard]] const abd::synth::GrooveArpeggiator& arpeggiator() const noexcept { return arpeggiator_; }
@@ -104,9 +113,12 @@ public:
     }
 
 private:
+    bool loadBankTonePreset(int index) noexcept;
+    bool loadBankDrumKitPreset(int kitIdx, int presetIndex) noexcept;
     void triggerNoteOnDirect(int midiNote, float velocity01) noexcept;
     void triggerNoteOffDirect(int midiNote) noexcept;
     bool renderSubBlock(float* outL, float* outR, int numSamples) noexcept;
+    bool renderAudioSpan(float* outL, float* outR, int numSamples) noexcept;
     [[nodiscard]] const abd::rompler::WaveAsset* resolvePartialWave(
         const Mc303PartialParams& pp, int midiNote, int& outRootKey) const noexcept;
     [[nodiscard]] const abd::rompler::WaveAsset* resolveDrumWave(const Mc303DrumPadParams& pad) const noexcept;
@@ -132,6 +144,11 @@ private:
     float expression01_ { 1.0f };
     float modWheel01_ { 0.0f };
     float midiPitchBendSt_ { 0.0f };
+    float channelAftertouch01_ { 0.0f };
+    std::array<float, 128> polyAftertouch_ {};
+    std::uint8_t bankSelectMsb_ { 0u }, bankSelectLsb_ { 0u };
+    float smoothCutoffHz_ { 12000.0f }, smoothReso_ { 0.12f }, smoothLevel_ { 0.787f }, smoothPan_ { 0.0f }, smoothPitchBendSt_ { 0.0f };
+    float smoothAlpha_ { 0.002f };
     int lastNote_ { 60 };
     std::uint32_t triggerCounter_ { 0 };
     bool circuitBreakerTripped_ { false };

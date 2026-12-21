@@ -48,7 +48,8 @@ enum class PolymorphicFxEngine : int
     AkaiDerivedDelay = 92,
     // Dominio L7A1045 de la S2000: quinto motor derivado, sin medicion propia.
     AkaiS2000Delay = 93,
-    VirusSaturation = 94
+    VirusSaturation = 94,
+    RolandDac32k = 95
 };
 
 struct PolymorphicFxSlotTelemetry
@@ -130,6 +131,7 @@ struct PolymorphicFxSlotState
         case PolymorphicFxEngine::AkaiDerivedDelay:    return "Akai Derived Delay";
         case PolymorphicFxEngine::AkaiS2000Delay:      return "Akai S2000 L7A1045 Delay";
         case PolymorphicFxEngine::VirusSaturation:     return "Access Virus 12-Mode Saturation";
+        case PolymorphicFxEngine::RolandDac32k:        return "Roland DAC 32kHz (PCM54HP)";
         case PolymorphicFxEngine::Bypass:
         default:                                   return "Bypass / Empty";
     }
@@ -174,6 +176,7 @@ struct PolymorphicFxSlotState
         case PolymorphicFxEngine::AkaiDerivedDelay:    return "akai_eb16_delay";
         case PolymorphicFxEngine::AkaiS2000Delay:      return "akai_s2000_delay";
         case PolymorphicFxEngine::VirusSaturation:     return "virus_saturation";
+        case PolymorphicFxEngine::RolandDac32k:        return "roland_dac_32k";
         case PolymorphicFxEngine::Bypass:
         default:                                   return "";
     }
@@ -224,6 +227,7 @@ struct PolymorphicFxSlotState
         case 92: return PolymorphicFxEngine::AkaiDerivedDelay;
         case 93: return PolymorphicFxEngine::AkaiS2000Delay;
         case 94: return PolymorphicFxEngine::VirusSaturation;
+        case 95: return PolymorphicFxEngine::RolandDac32k;
         case 53: return PolymorphicFxEngine::ZitaReverb;
         case 39: return PolymorphicFxEngine::SpaceEcho;
         case 36: return PolymorphicFxEngine::BbdChorus;
@@ -268,6 +272,7 @@ struct PolymorphicFxSlotState
     if (has("akai_eb16_delay")) return PolymorphicFxEngine::AkaiDerivedDelay;
     if (has("akai_s2000_delay")) return PolymorphicFxEngine::AkaiS2000Delay;
     if (has("virus_saturation")) return PolymorphicFxEngine::VirusSaturation;
+    if (has("roland_dac_32k") || has("dac_32k")) return PolymorphicFxEngine::RolandDac32k;
     if (has("stereo_delay") || has("tc_2290_3tap") || has("tc_2290_4tap") || has("mod_delay_verb") || has("telray_delay")
         || has("decim_delay") || has("analog_tape") || has("shimmer_delay") || has("granular_delay") || has("ducking_delay")
         || has("spectral_delay") || has("akai_s56_delay") || has("akai_z48_delay")) return PolymorphicFxEngine::StereoDelay;

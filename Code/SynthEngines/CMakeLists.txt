@@ -611,8 +611,11 @@ add_library(ABDShared_MikroViusSynth STATIC
     MikroVius/MikroViusVoiceMod.cpp
     MikroVius/MikroViusVoiceRender.cpp
     MikroVius/MikroViusVoiceRenderSetup.cpp
+    MikroVius/MikroViusVoiceFilterSetup.cpp
     MikroVius/MikroViusFx.cpp
+    MikroVius/MikroViusFxLifecycle.cpp
     MikroVius/MikroViusFxSpace.cpp
+    MikroVius/MikroViusFxPhaser.cpp
     MikroVius/MikroViusReverb.cpp
     MikroVius/MikroViusCore.cpp
     MikroVius/MikroViusCoreNotes.cpp
@@ -697,8 +700,11 @@ target_link_libraries(ABDShared_TrDrumsSynth PUBLIC
 # ==============================================================================
 add_library(ABDShared_Mc303Synth STATIC
     Mc303/Mc303SoundEngine.cpp
+    Mc303/Mc303SoundEngineBankPresets.cpp
     Mc303/Mc303SoundEngineParams.cpp
     Mc303/Mc303SoundEngineRender.cpp
+    Mc303/Mc303SoundEngineState.cpp
+    Mc303/Mc303SoundEngineVoices.cpp
 )
 add_library(ABDShared::Mc303Synth ALIAS ABDShared_Mc303Synth)
 add_library(abd_mc303_synth ALIAS ABDShared_Mc303Synth)

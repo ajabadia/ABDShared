@@ -18,7 +18,7 @@ import { createRolandBossReverbFaceplate, createRolandMt32ReverbFaceplate, creat
 import { createRolandJvReverbFaceplate, createRolandJvChorusFaceplate, createRolandGsDelayFaceplate } from './faceplates/RolandJvGsFxFaceplates.js';
 import { createMs2000ChorusFlangerFaceplate, createMs2000EnsembleFaceplate, createMs2000PhaserFaceplate, createMs2000DelayFaceplate, createMs2000DistortionFaceplate, createMs2000EqFaceplate } from './faceplates/Ms2000FxFaceplates.js';
 import { createNeuronSilverFilterFaceplate, createNeuronSilverFreqFaceplate, createNeuronSilverTimeFaceplate, createNeuronSlicerFaceplate } from './faceplates/NeuronFxFaceplates.js';
-import { createGolanaReverbFaceplate, createIterumDelayFaceplate, createRe201WdfFaceplate, createKr106ChorusFaceplate, createVirusSaturationFaceplate } from './faceplates/BoutiqueClonesFxFaceplates.js';
+import { createGolanaReverbFaceplate, createIterumDelayFaceplate, createRe201WdfFaceplate, createKr106ChorusFaceplate, createVirusSaturationFaceplate, createRolandDac32kFaceplate } from './faceplates/BoutiqueClonesFxFaceplates.js';
 import { createGenericFxFaceplate } from './faceplates/GenericFxFaceplate.js';
 import { findAlgorithmById } from '../MultiBusFxRack/multiBusFxRegistry.js';
 import { getCanonicalParamsForAlgo } from './fxCanonicalParams.js';
@@ -36,7 +36,7 @@ const faceplateFactories = new Map([
   ['neuron_silver_filter', createNeuronSilverFilterFaceplate], ['neuron_silver_freq', createNeuronSilverFreqFaceplate],
   ['neuron_silver_time', createNeuronSilverTimeFaceplate], ['neuron_slicer', createNeuronSlicerFaceplate],
   ['golana_reverb', createGolanaReverbFaceplate], ['iterum_delay', createIterumDelayFaceplate],
-  ['re201_wdf', createRe201WdfFaceplate], ['kr106_chorus', createKr106ChorusFaceplate], ['virus_saturation', createVirusSaturationFaceplate],
+  ['re201_wdf', createRe201WdfFaceplate], ['kr106_chorus', createKr106ChorusFaceplate], ['virus_saturation', createVirusSaturationFaceplate], ['roland_dac_32k', createRolandDac32kFaceplate],
 ]);
 
 const FX_FACEPLATE_PARAMS = {

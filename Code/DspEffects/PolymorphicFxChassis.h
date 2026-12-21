@@ -33,6 +33,7 @@
 #include "DspEffects/DspAkaiDerivedReverb.h"
 #include "DspEffects/DspAkaiS2000DelayEngine.h"
 #include "DspEffects/DspVirusSaturation.h"
+#include "DspCore/Dac32kStage.h"
 #include "DspEffects/MasterSafetyLimiter.h"
 
 #include <algorithm>
@@ -147,6 +148,7 @@ private:
         abd::dsp::DspAkaiDerivedDelay akaiDelay {};
         abd::dsp::DspAkaiS2000DelayEngine akaiS2000Delay {};
         abd::dsp::DspVirusSaturation::State virusSat {};
+        abd::dsp::Dac32kStage dac32k {};
         int tailSamplesRemaining { 0 };
         float smoothBypassGain { 1.0f };
         float smoothDuckGain { 1.0f };

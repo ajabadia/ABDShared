@@ -125,6 +125,9 @@ struct Mc303PatchState
     std::uint8_t fxReverbMacro { 3 };
     float fxReverbTime { 0.5f };
     std::uint8_t fxChorusMacro { 2 };
+    float fxChorusRate { 0.35f };
+    float fxChorusDepth { 0.5f };
+    float fxChorusFeedback { 0.25f };
     std::uint8_t fxDelayMacro { 0 };
     float fxDelayTimeMs { 250.0f };
     float fxDelayFeedback { 0.38f };
@@ -136,9 +139,29 @@ struct Mc303PatchState
 };
 static_assert(std::is_trivially_copyable_v<Mc303PatchState>);
 
+struct VoiceModFrame
+{
+    float masterPitchSt { 0.0f };
+    float modWheel01 { 0.0f };
+    float cutoffScale { 1.0f };
+    float resoAdd { 0.0f };
+    float envDepthAdd { 0.0f };
+    float effLfoHz { 3.5f };
+    float lfoDepthAdd { 0.0f };
+    float smoothCutoffHz { 12000.0f };
+    float smoothReso { 0.12f };
+    float smoothTonePan { 0.0f };
+    float aftertouch01 { 0.0f };
+};
+
 [[nodiscard]] inline float flushDenormal(float x) noexcept
 {
     return (x > -1e-30f && x < 1e-30f) ? 0.0f : x;
+}
+
+[[nodiscard]] inline float softClipMaster(float x) noexcept
+{
+    return (x >= -0.9f && x <= 0.9f) ? x : std::tanh(x);
 }
 
 [[nodiscard]] inline float sanitizeSample(float x, bool& tripped) noexcept

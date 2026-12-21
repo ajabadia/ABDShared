@@ -69,6 +69,7 @@ void PolymorphicFxChassis::prepare(double sampleRate) noexcept
             s.golanaReverb.prepare(sampleRate_); s.iterumDelay.prepare(sampleRate_); s.re201Wdf.prepare(sampleRate_); s.kr106Chorus.prepare(sampleRate_);
             s.akaiReverb.prepare(sampleRate_); s.akaiChorus.prepare(sampleRate_); s.akaiDelay.prepare(sampleRate_);
             s.akaiS2000Delay.prepare(sampleRate_);
+            s.dac32k.prepare(sampleRate_);
             s.neuronFreq.setEnabled(true); s.neuronTime.setEnabled(true);
         }
     }
@@ -92,6 +93,7 @@ void PolymorphicFxChassis::reset() noexcept
         s.golanaReverb.reset(); s.iterumDelay.reset(); s.re201Wdf.reset(); s.kr106Chorus.reset();
         s.akaiReverb.reset(); s.akaiChorus.reset(); s.akaiDelay.reset(); s.akaiS2000Delay.reset();
         s.virusSat.reset();
+        s.dac32k.reset();
         s.neuronFreq.setEnabled(true); s.neuronTime.setEnabled(true);
         s.tailSamplesRemaining = 0; s.smoothBypassGain = s.smoothDuckGain = 1.0f;
         s.toneStateL = s.toneStateR = 0.0f;
@@ -246,6 +248,10 @@ void PolymorphicFxChassis::processSlot(int slotIdx, const float* inL, const floa
         const auto mode = static_cast<abd::dsp::DspVirusSaturation::Mode>(mIdx);
         const float drv = 0.5f + st.p2 * 3.5f, lvl = 0.25f + st.p3 * 1.25f;
         for (int i = 0; i < n; ++i) { outL[i] = abd::dsp::DspVirusSaturation::processModeSample(srcL[i] * drv, mode, drv, d.virusSat, false) * lvl; outR[i] = abd::dsp::DspVirusSaturation::processModeSample(srcR[i] * drv, mode, drv, d.virusSat, true) * lvl; }
+    } else if (st.engineType == PolymorphicFxEngine::RolandDac32k) {
+        const double dacRate = 8000.0 + st.p1 * 40000.0, reconCut = 4000.0 + st.p2 * 16000.0;
+        d.dac32k.setEnabled(true); d.dac32k.setParameters(dacRate, reconCut);
+        d.dac32k.process(srcL, srcR, outL, outR, n);
     } else { std::memcpy(outL, srcL, sizeof(float) * n); std::memcpy(outR, srcR, sizeof(float) * n); }
 
     const float wet = st.dryWetMix, dry = 1.0f - wet;

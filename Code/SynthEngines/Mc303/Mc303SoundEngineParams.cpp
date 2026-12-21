@@ -29,7 +29,7 @@ const std::array<EngineControlInputDescriptor, 11> kControlDescriptors {{
 [[nodiscard]] bool accessPartialField(Mc303PartialParams& pp, std::string_view field, float& val, bool write) noexcept
 {
     if (field == "on")            { if (write) pp.enabled = val >= 0.5f; else val = pp.enabled ? 1.0f : 0.0f; return true; }
-    if (field == "wave")          { if (write) { pp.waveIndex = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 140)); pp.vaWaveform = static_cast<std::uint8_t>(pp.waveIndex % 6u); } else val = static_cast<float>(pp.waveIndex); return true; }
+    if (field == "wave")          { if (write) { const auto nw = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 140)); if (nw != pp.waveIndex) pp.splitCount = 0u; pp.waveIndex = nw; pp.vaWaveform = static_cast<std::uint8_t>(pp.waveIndex % 6u); } else val = static_cast<float>(pp.waveIndex); return true; }
     if (field == "coarse")        { if (write) pp.coarseSt = static_cast<std::int8_t>(std::clamp(static_cast<int>(std::lround(val)), -48, 48)); else val = static_cast<float>(pp.coarseSt); return true; }
     if (field == "level")         { if (write) pp.level = std::clamp(val, 0.0f, 1.0f); else val = pp.level; return true; }
     if (field == "fine")          { if (write) pp.fineCents = std::clamp(val, -100.0f, 100.0f); else val = pp.fineCents; return true; }
@@ -50,7 +50,7 @@ const std::array<EngineControlInputDescriptor, 11> kControlDescriptors {{
     if (field == "reverb" || field == "padReverb")      { if (write) pad.reverbSend = std::clamp(val, 0.0f, 1.0f); else val = pad.reverbSend; return true; }
     if (field == "chorus" || field == "padChorus")      { if (write) pad.chorusSend = std::clamp(val, 0.0f, 1.0f); else val = pad.chorusSend; return true; }
     if (field == "muteGroup" || field == "padMuteGroup"){ if (write) pad.muteGroup = static_cast<std::uint8_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 4)); else val = static_cast<float>(pad.muteGroup); return true; }
-    if (field == "wave" || field == "padWave")          { if (write) pad.waveIndex = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 127)); else val = static_cast<float>(pad.waveIndex); return true; }
+    if (field == "wave" || field == "padWave")          { if (write) pad.waveIndex = static_cast<std::uint16_t>(std::clamp(static_cast<int>(std::lround(val)), 0, 297)); else val = static_cast<float>(pad.waveIndex); return true; }
     if (field == "trigger" || field == "padTrigger")    { if (write) pad.triggerMode = static_cast<std::uint8_t>(val >= 0.5f ? 1 : 0); else val = static_cast<float>(pad.triggerMode); return true; }
     if (field == "cutoff" || field == "padCutoff")      { if (write) pad.cutoffHz = std::clamp(val, 20.0f, 20000.0f); else val = pad.cutoffHz; return true; }
     if (field == "resonance" || field == "padResonance"){ if (write) pad.resonance = std::clamp(val, 0.0f, 0.98f); else val = pad.resonance; return true; }
@@ -122,6 +122,9 @@ const std::array<EngineControlInputDescriptor, 11> kControlDescriptors {{
     if (k == "fx.reverbMacro")     return u8(s.fxReverbMacro, 0, 7);
     if (k == "fx.reverbTime")      return fl(s.fxReverbTime, 0.0f, 1.0f);
     if (k == "fx.chorusMacro")     return u8(s.fxChorusMacro, 0, 7);
+    if (k == "fx.chorusRate")      return fl(s.fxChorusRate, 0.0f, 1.0f);
+    if (k == "fx.chorusDepth")     return fl(s.fxChorusDepth, 0.0f, 1.0f);
+    if (k == "fx.chorusFeedback")  return fl(s.fxChorusFeedback, 0.0f, 1.0f);
     if (k == "fx.delayMacro")      return u8(s.fxDelayMacro, 0, 9);
     if (k == "fx.delayTime")       return fl(s.fxDelayTimeMs, 0.1f, 1000.0f);
     if (k == "fx.delayFeedback")   return fl(s.fxDelayFeedback, 0.0f, 1.0f);
@@ -178,10 +181,20 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
     if (ev.isNoteOn())  { noteOn(ev.getNoteNumber(), ev.getFloatVelocity(), 0.0f); return; }
     if (ev.isNoteOff()) { noteOff(ev.getNoteNumber()); return; }
     if (ev.isPitchWheel()) { midiPitchBendSt_ = ((static_cast<float>(ev.getPitchWheelValue()) - 8192.0f) / 8192.0f) * static_cast<float>(state_.voiceBendRange); return; }
+    if (ev.size >= 3 && (ev.data[0] & 0xF0u) == 0xA0u)
+    {
+        polyAftertouch_[static_cast<std::size_t>(ev.data[1] & 0x7Fu)] = static_cast<float>(ev.data[2] & 0x7Fu) / 127.0f;
+        return;
+    }
+    if (ev.size >= 2 && (ev.data[0] & 0xF0u) == 0xD0u)
+    {
+        channelAftertouch01_ = static_cast<float>(ev.data[1] & 0x7Fu) / 127.0f;
+        return;
+    }
     if (ev.size >= 2 && (ev.data[0] & 0xF0u) == 0xC0u)
     {
         nrpn_.reset();
-        const int pc = static_cast<int>(ev.data[1] & 0x7Fu);
+        const int pc = static_cast<int>(bankSelectMsb_) * 128 + static_cast<int>(ev.data[1] & 0x7Fu);
         if (!bankIndex_.isValid()) (void)loadVaFallbackPresetNoAlloc(pc % kFactoryVaPresetCount);
         else pendingProgramChange_.store(pc, std::memory_order_release);
         return;
@@ -196,7 +209,9 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
         if (nrpn_.processCc(ev.getChannel(), cc, val, msg)) applyNrpnMessage(msg);
         return;
     }
-    if (cc == 1) modWheel01_ = v01;
+    if (cc == 0) bankSelectMsb_ = static_cast<std::uint8_t>(val & 0x7F);
+    else if (cc == 32) bankSelectLsb_ = static_cast<std::uint8_t>(val & 0x7F);
+    else if (cc == 1) modWheel01_ = v01;
     else if (cc == 5) state_.voicePortaTimeMs = v01 * 5000.0f;
     else if (cc == 7) state_.toneLevel = v01;
     else if (cc == 10) state_.tonePan = std::clamp((static_cast<float>(val) - 64.0f) / 63.0f, -1.0f, 1.0f);
@@ -212,7 +227,7 @@ void Mc303SoundEngine::processMidiEvent(const abd::synth::MidiEvent& ev) noexcep
     else if (cc == 93) state_.fxChorusSend = v01;
     else if (cc == 94) state_.fxDelaySend = v01;
     else if (cc == 120 || cc == 123) { nrpn_.reset(); allNotesOff(); }
-    else if (cc == 121) { nrpn_.reset(); modWheel01_ = 0.0f; midiPitchBendSt_ = 0.0f; expression01_ = 1.0f; setSustainPedal(false); }
+    else if (cc == 121) { nrpn_.reset(); modWheel01_ = 0.0f; midiPitchBendSt_ = 0.0f; channelAftertouch01_ = 0.0f; polyAftertouch_.fill(0.0f); expression01_ = 1.0f; setSustainPedal(false); }
 }
 
 bool Mc303SoundEngine::processSysEx(const std::uint8_t* data, std::size_t size) noexcept

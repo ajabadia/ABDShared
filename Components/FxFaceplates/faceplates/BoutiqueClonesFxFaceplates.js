@@ -89,6 +89,14 @@ export const BOUTIQUE_CLONES_FX_SPECS = {
       ['mix', 'DRY / WET', 1.0, fmtPct],
     ],
   },
+  roland_dac_32k: {
+    title: 'ROLAND DAC 32KHZ // PCM54HP', badge: 'DAC 32K', themeClass: 'fx-faceplate--la50-eq', ledColor: 'var(--color-fx-filter-accent)',
+    knobs: [
+      ['dacRate', 'DAC RATE', 0.60, (v) => `${(8 + v * 40).toFixed(1)}k`],
+      ['reconCutoff', 'RECON LPF', 0.64, (v) => `${(4 + v * 16).toFixed(1)}k`],
+      ['mix', 'DRY / WET', 1.0, fmtPct],
+    ],
+  },
 };
 
 export const createGolanaReverbFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'golana_reverb', spec: BOUTIQUE_CLONES_FX_SPECS.golana_reverb });
@@ -96,3 +104,4 @@ export const createIterumDelayFaceplate = (c, b, o) => new RolandLa50FxFaceplate
 export const createRe201WdfFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 're201_wdf', spec: BOUTIQUE_CLONES_FX_SPECS.re201_wdf });
 export const createKr106ChorusFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'kr106_chorus', spec: BOUTIQUE_CLONES_FX_SPECS.kr106_chorus });
 export const createVirusSaturationFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'virus_saturation', spec: BOUTIQUE_CLONES_FX_SPECS.virus_saturation });
+export const createRolandDac32kFaceplate = (c, b, o) => new RolandLa50FxFaceplate(c, b, { ...o, algoId: 'roland_dac_32k', spec: BOUTIQUE_CLONES_FX_SPECS.roland_dac_32k });

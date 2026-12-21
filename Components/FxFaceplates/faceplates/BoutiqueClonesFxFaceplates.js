@@ -79,7 +79,7 @@ export const BOUTIQUE_CLONES_FX_SPECS = {
     cls: 'abd-virus-saturation-faceplate',
     banner: 'ACCESS VIRUS C — 12-MODE ASYMMETRIC SATURATION',
     sub: '4× 513-PT ROM TRANSFER CURVES · SHAPER · RECTIFIER · LO-FI BIT/RATE REDUCE',
-    image: 'assets/fx/models/saturation.webp',
+    image: 'assets/fx/models/virus_saturation.webp',
     modeKey: 'satMode',
     modes: [['SOFT', 2 / 11], ['HARD', 4 / 11], ['SHAPER', 6 / 11], ['RECTIFY', 7 / 11], ['RATERED', 9 / 11]],
     knobs: [
@@ -90,7 +90,12 @@ export const BOUTIQUE_CLONES_FX_SPECS = {
     ],
   },
   roland_dac_32k: {
-    title: 'ROLAND DAC 32KHZ // PCM54HP', badge: 'DAC 32K', themeClass: 'fx-faceplate--la50-eq', ledColor: 'var(--color-fx-filter-accent)',
+    cls: 'abd-roland-dac32k-faceplate',
+    banner: 'ROLAND DAC 32KHZ — BURR-BROWN PCM54HP & RECONSTRUCTION LPF',
+    sub: '16-BIT R-2R STEPPED DAC · LINEAR INTERPOLATION · 14.2 KHZ BUTTERWORTH LPF',
+    image: 'assets/fx/models/roland_dac_32k.webp',
+    modeKey: 'dacRate',
+    modes: [['16KHZ', 0.20], ['24KHZ', 0.40], ['32KHZ', 0.60], ['44.1K', 0.90]],
     knobs: [
       ['dacRate', 'DAC RATE', 0.60, (v) => `${(8 + v * 40).toFixed(1)}k`],
       ['reconCutoff', 'RECON LPF', 0.64, (v) => `${(4 + v * 16).toFixed(1)}k`],

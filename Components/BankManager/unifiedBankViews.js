@@ -25,14 +25,15 @@ export function renderOriginPills({ banks = [], unclassifiedCount = 0, activeOri
   let favCount = 0;
   for (const b of banks) {
     if (favorites.has(b.relPath)) favCount += 1;
-    const o = String(b.origin || '').trim();
+    const o = String(b.origin || '').trim().toLowerCase();
     if (o) counts.set(o, (counts.get(o) || 0) + 1);
   }
   const realOrigins = Array.from(counts.keys()).sort((a, b) => a.localeCompare(b));
+  const originLabel = (o) => L[o] || (o.charAt(0).toUpperCase() + o.slice(1));
   const pills = [
     `<button type="button" class="${activeOrigin === 'all' && !favBanksOnly ? 'abd-ubm-chip is-active' : 'abd-ubm-chip'}" data-origin="all">${escHtml(L.all)} (${banks.length})</button>`,
     `<button type="button" class="${favBanksOnly ? 'abd-ubm-chip is-active' : 'abd-ubm-chip'}" data-act="toggle-fav-banks">${renderStarSvg(favBanksOnly)} ${escHtml(L.favoritesFilter)} (${favCount})</button>`,
-    ...realOrigins.map((o) => `<button type="button" class="${activeOrigin === o ? 'abd-ubm-chip is-active' : 'abd-ubm-chip'}" data-origin="${escAttr(o)}">${escHtml(L[o] || o)} (${counts.get(o)})</button>`),
+    ...realOrigins.map((o) => `<button type="button" class="${activeOrigin.toLowerCase() === o ? 'abd-ubm-chip is-active' : 'abd-ubm-chip'}" data-origin="${escAttr(o)}">${escHtml(originLabel(o))} (${counts.get(o)})</button>`),
   ];
   if (unclassifiedCount > 0) pills.push(`<button type="button" class="abd-ubm-chip is-warn" data-act="open-unclassified">${escHtml(L.unclassified)} (${unclassifiedCount})</button>`);
   return pills.join('');

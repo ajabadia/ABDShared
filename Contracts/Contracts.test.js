@@ -203,11 +203,12 @@ describe('@abdsynths/contracts', () => {
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(29);
+    expect(ids).toHaveLength(30);
     expect(ids).toEqual(expect.arrayContaining([
       'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'emu_emulator1', 'roland_juno106', 'roland_tb303',
-      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303', 'roland_u220',
+      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303', 'roland_u220', 'roland_d70',
     ]));
+    expect(resolveCanonicalSpecId('d70_synth')).toBe('roland_d70');
     expect(resolveCanonicalSpecId('u220_synth')).toBe('roland_u220');
     expect(resolveCanonicalSpecId('d110_synth')).toBe('roland_cm32l');
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');

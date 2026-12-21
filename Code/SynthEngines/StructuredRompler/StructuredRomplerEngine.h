@@ -66,8 +66,8 @@ public:
     void prepare(double sampleRate, int maxBlockSize) noexcept override;
     void reset() noexcept override;
 
-    [[nodiscard]] const char* getEngineTypeId() const noexcept override { return u220Mode_ ? "u220_synth" : (jv880Mode_ ? "jv880_synth" : "structured_rompler"); }
-    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return u220Mode_ ? "ABDRU220 (Roland U-220 / U-110 / CM-32P)" : (jv880Mode_ ? "Super JV-880" : "Structured Rompler"); }
+    [[nodiscard]] const char* getEngineTypeId() const noexcept override { return d70Mode_ ? "d70_synth" : (u220Mode_ ? "u220_synth" : (jv880Mode_ ? "jv880_synth" : "structured_rompler")); }
+    [[nodiscard]] const char* getEngineDisplayName() const noexcept override { return d70Mode_ ? "ABDRD70 (Roland D-70 Super LA)" : (u220Mode_ ? "ABDRU220 (Roland U-220 / U-110 / CM-32P)" : (jv880Mode_ ? "Super JV-880" : "Structured Rompler")); }
     [[nodiscard]] bool supportsDrumMode() const noexcept override { return !jv880Mode_; }
     [[nodiscard]] abd::engines::EngineDescriptor getDescriptor() const noexcept override;
 
@@ -111,6 +111,8 @@ public:
     [[nodiscard]] bool isJv880Mode() const noexcept { return jv880Mode_; }
     void configureAsU220() noexcept;
     [[nodiscard]] bool isU220Mode() const noexcept { return u220Mode_; }
+    void configureAsD70() noexcept;
+    [[nodiscard]] bool isD70Mode() const noexcept { return d70Mode_; }
 
     void setDrumKitDefaultSequenceJson(std::string json);
     [[nodiscard]] const std::string& getDrumKitDefaultSequenceJson() const noexcept;
@@ -130,6 +132,7 @@ private:
     bool isDrumKit_ { false };
     bool jv880Mode_ { false };
     bool u220Mode_ { false };
+    bool d70Mode_ { false };
     bool sustainPedalDown_ { false };
     float lastNoteSemitones_ { -1.0f };
     bool filter2WasActive_ { false };

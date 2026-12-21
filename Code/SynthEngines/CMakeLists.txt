@@ -39,6 +39,7 @@ add_library(ABDShared_StructuredRompler STATIC
     StructuredRompler/RomplerBankPacker.cpp
     StructuredRompler/RomplerBankLoader.cpp
     StructuredRompler/RomplerFactoryPatches.cpp
+    StructuredRompler/RomplerD70Presets.cpp
 )
 add_library(ABDShared::StructuredRompler ALIAS ABDShared_StructuredRompler)
 add_library(abd_structured_rompler ALIAS ABDShared_StructuredRompler)

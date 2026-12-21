@@ -48,8 +48,8 @@ export class RomplerPartialsView {
     const t = ROMPLER_I18N[this.locale] || ROMPLER_I18N.en;
     const pPrefix = `p${this.activePartial}`;
     const typeId = this.bridge.getDescriptor?.()?.typeId || '';
-    const isJv = typeId === 'jv880_synth';
-    const isPcmOnly = isJv || typeId === 'u220_synth';
+    const isJv = typeId === 'jv880_synth', isD70 = typeId === 'd70_synth';
+    const isPcmOnly = isJv || typeId === 'u220_synth' || isD70;
     const opts = { locale: this.locale, context: this.context, onParamInput: this.onParamInput };
 
     this.paneEl.innerHTML = `<div class="abd-kit-pane-body"><div class="abd-kit-grid-2" data-el="g1"></div><div class="abd-kit-grid-2" data-el="g2"></div></div>`;
@@ -119,6 +119,10 @@ export class RomplerPartialsView {
     for (const [sfx, sp] of OSC_KNOBS) {
       const { cell } = mountKitKnob(subOsc.bodyEl, this.scope, this.bridge, { ...sp, key: `${pPrefix}.${sfx}` }, { ...opts, size: 'sm' });
       if (sfx === 'pw') this.pwCell = cell;
+    }
+    if (isD70) {
+      mountKitKnob(subOsc.bodyEl, this.scope, this.bridge, { ...ROMPLER_PARAM_SPECS.altStart, key: `${pPrefix}.altStart` }, { ...opts, size: 'sm' });
+      mountKitKnob(subOsc.bodyEl, this.scope, this.bridge, { ...ROMPLER_PARAM_SPECS.loopTune, key: `${pPrefix}.loopTune` }, { ...opts, size: 'sm' });
     }
 
     const cFlt = createKitCard(g2, { id: 'rompler-flt', title: this.locale === 'es' ? 'Filtro 1 & Prof. Envolventes' : 'Filter 1 & Env Depths' });

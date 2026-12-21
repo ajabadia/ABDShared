@@ -121,6 +121,8 @@ bool visitPartial(PartialT& pt, std::string_view sub, float& val) noexcept
     if (sub == "filterEnvOct") return rwFloat<kWrite>(pt.filterEnvOctaves, -8.0f, 8.0f, val);
     if (sub == "oneShot")      return rwBool<kWrite>(pt.oneShotMode, val);
     if (sub == "pingPong")     return rwBool<kWrite>(pt.pingPongLoop, val);
+    if (sub == "altStart")     return rwInt<kWrite>(pt.altStartOffset, 0, 32768, val);
+    if (sub == "loopTune")     return rwFloat<kWrite>(pt.loopTuneCents, -100.0f, 100.0f, val);
     if (sub.starts_with("amp.")) return visitEnv<kWrite>(pt.ampEnv, sub.substr(4), val);
     if (sub.starts_with("flt.")) return visitEnv<kWrite>(pt.filterEnv, sub.substr(4), val);
     if (sub.starts_with("pit.")) return visitEnv<kWrite>(pt.pitchEnv, sub.substr(4), val);

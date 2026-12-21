@@ -33,48 +33,26 @@ import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'jso
 import accessVirusBc from './access_virus_bc_parameter_spec.json' with { type: 'json' };
 import rolandMc303 from './roland_mc303_parameter_spec.json' with { type: 'json' };
 import rolandU220 from './roland_u220_parameter_spec.json' with { type: 'json' };
+import rolandD70 from './roland_d70_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6, pro800,
   cz101, emax2, emulator1, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
-  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220, rolandD70,
 ];
 
 /** @type {Record<string, any>} */
 const SPECS_BY_ID = Object.fromEntries(ALL_SPECS.map((s) => [s.id, s]));
 
 const ENGINE_ALIASES = {
-  akai_s56_synth: 'akai_s5000',
-  akai_s5000: 'akai_s5000',
-  akai_s6000: 'akai_s5000',
-  akai_s950_synth: 'akai_s950',
-  akai_s950: 'akai_s950',
-  akai_s900: 'akai_s950',
-  akai_s3k_synth: 'akai_s3k',
-  akai_s3k: 'akai_s3k',
-  akai_s2000: 'akai_s3k',
-  akai_s2800: 'akai_s3k',
-  akai_s3000: 'akai_s3k',
-  akai_s3000xl: 'akai_s3k',
-  akai_s3200: 'akai_s3k',
-  akai_s3200xl: 'akai_s3k',
-  akai_z48_synth: 'akai_z48',
-  akai_z48: 'akai_z48',
-  akai_z4: 'akai_z48',
-  akai_z8: 'akai_z48',
-  akai_mpc4000: 'akai_z48',
-  neuronik_synth: 'neuronik',
-  neuronik: 'neuronik',
-  abdneural: 'neuronik',
-  abd_neural: 'neuronik',
-  neural_synth: 'neuronik',
-  structured_rompler: 'abdmcx0x',
-  rompler: 'abdmcx0x',
-  mcx0x: 'abdmcx0x',
-  abd_mcx0x: 'abdmcx0x',
-  mcs48_synth: 'abdmcs48',
-  mcs48: 'abdmcs48',
-  abd_mcs48: 'abdmcs48',
+  akai_s56_synth: 'akai_s5000', akai_s5000: 'akai_s5000', akai_s6000: 'akai_s5000',
+  akai_s950_synth: 'akai_s950', akai_s950: 'akai_s950', akai_s900: 'akai_s950',
+  akai_s3k_synth: 'akai_s3k', akai_s3k: 'akai_s3k', akai_s2000: 'akai_s3k', akai_s2800: 'akai_s3k', akai_s3000: 'akai_s3k', akai_s3000xl: 'akai_s3k', akai_s3200: 'akai_s3k', akai_s3200xl: 'akai_s3k',
+  akai_z48_synth: 'akai_z48', akai_z48: 'akai_z48', akai_z4: 'akai_z48', akai_z8: 'akai_z48', akai_mpc4000: 'akai_z48',
+  neuronik_synth: 'neuronik', neuronik: 'neuronik', abdneural: 'neuronik', abd_neural: 'neuronik', neural_synth: 'neuronik',
+  structured_rompler: 'abdmcx0x', rompler: 'abdmcx0x', mcx0x: 'abdmcx0x', abd_mcx0x: 'abdmcx0x',
+  mcs48_synth: 'abdmcs48', mcs48: 'abdmcs48', abd_mcs48: 'abdmcs48',
+  d70_synth: 'roland_d70', d70: 'roland_d70', roland_d70: 'roland_d70', abdrd70: 'roland_d70',
   la50_synth: 'roland_d50', la50: 'roland_d50', d50: 'roland_d50', abdrd50: 'roland_d50', abd_rd50: 'roland_d50',
   cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l', d110_synth: 'roland_cm32l', d110: 'roland_cm32l', abdrd110: 'roland_cm32l',
   jv880_synth: 'roland_jv880', jv880: 'roland_jv880', abdrjv880: 'roland_jv880',

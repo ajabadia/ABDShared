@@ -18,7 +18,7 @@ export {
   resolveUnifiedEngineControls, getEngineDrawerCapabilities,
 } from './Common/unifiedEngineControlSpecs.js';
 
-export { StructuredRomplerPanel, createStructuredRomplerPanel, createJv880EnginePanel, createU220EnginePanel } from './StructuredRompler/structuredRomplerPanel.js';
+export { StructuredRomplerPanel, createStructuredRomplerPanel, createJv880EnginePanel, createU220EnginePanel, createD70EnginePanel } from './StructuredRompler/structuredRomplerPanel.js';
 export { JV880_FACTORY_NAMES, JV880_WAVE_NAMES, parseJv880SyxBuffer, encodeJv880PatchToDt1Syx } from './StructuredRompler/jv880SysexCodec.js';
 export { createJv880BrowserBridge, registerImportedJv880Bank } from './StructuredRompler/jv880SysexBankStore.js';
 

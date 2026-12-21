@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_d70",
+  "aliases": ["roland-d70", "d70", "roland-u50", "abdrd70"],
+  "displayName": "Roland D-70 Super LA Synthesizer",
+  "description": "4-Tone Super LA RS-PCM/LDPCM synthesizer with Differential Loop Modulation (DLM), multimode resonant TVF (LPF/BPF/HPF), Tone Palette and digital Chorus/Reverb (Model ID 37h).",
+  "deviceType": "AUTOMATED_SYSEX",
+  "category": "Super LA Synthesizer",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-d70.webp",
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "manufacturerIdHex": "41",
+    "model": "D-70",
+    "modelIdHex": "37",
+    "sysexHeaderHex": "41 10 37 12",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": ["D-70", "D70", "SUPER LA"]
+  },
+  "functions": [
+    {
+      "id": "d70_tvf_dlm",
+      "name": "Super LA TVF & DLM",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "controls": [
+        { "index": 1, "name": "P1 Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "CC", "ccNumber": 74, "minVal": 0, "maxVal": 127, "defaultVal": 112, "unit": "Hz" },
+        { "index": 2, "name": "P1 Resonance", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "CC", "ccNumber": 71, "minVal": 0, "maxVal": 127, "defaultVal": 12, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "d70_fx",
+      "name": "Roland D-70 Chorus & Reverb",
+      "blockType": "Effect",
+      "suggestedStimulus": "IMPULSE_TRAIN",
+      "controls": [
+        { "index": 1, "name": "Chorus Mix", "semanticRole": "ChorusSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 93, "minVal": 0, "maxVal": 127, "defaultVal": 32, "unit": "normalized" },
+        { "index": 2, "name": "Reverb Mix", "semanticRole": "ReverbSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 91, "minVal": 0, "maxVal": 127, "defaultVal": 36, "unit": "normalized" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 128,
+    "banksCount": 2,
+    "programsPerBank": 64,
+    "patchDataSize": 128,
+    "patchNameMaxLength": 16,
+    "categories": ["Piano", "E.Piano", "Guitar", "Bass", "Strings", "Organ", "Brass", "Wind", "Drums", "Synth", "Other"],
+    "defaultCategory": "Piano",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": ["roland-u110", "roland-u220"],
+    "sysexProtocol": {
+      "manufacturerIdHex": "41",
+      "modelIdByteHex": "37",
+      "dumpCommandHex": "12",
+      "requestCommandHex": "11",
+      "checksumAlgorithm": "ROLAND_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 25,
+      "dumpTimeoutMs": 3500,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10",
+      "addressBytes": 3,
+      "bankBaseAddressHex": "01 00 00",
+      "editBufferAddressHex": "00 01 00",
+      "patchStrideBytes": 128,
+      "maxPayloadChunkBytes": 128,
+      "maxSysExMessageSize": 256
+    }
+  }
+}

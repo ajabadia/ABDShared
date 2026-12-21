@@ -101,21 +101,17 @@ abd::engines::EngineDescriptor StructuredRomplerEngine::getDescriptor() const no
 }
 
 void StructuredRomplerEngine::configureAsJv880() noexcept
-{
-    jv880Mode_ = true; u220Mode_ = false; isDrumKit_ = false;
-    patch_.filterModel = FilterModel::RolandTvfZdf;
-    (void)loadFactoryPreset(0);
-}
+{ jv880Mode_ = true; u220Mode_ = false; d70Mode_ = false; isDrumKit_ = false; patch_.filterModel = FilterModel::RolandTvfZdf; (void)loadFactoryPreset(0); }
 
 void StructuredRomplerEngine::configureAsU220() noexcept
-{
-    u220Mode_ = true; jv880Mode_ = false; isDrumKit_ = false;
-    patch_.filterModel = FilterModel::RolandTvfZdf;
-    (void)loadFactoryPreset(0);
-}
+{ u220Mode_ = true; jv880Mode_ = false; d70Mode_ = false; isDrumKit_ = false; patch_.filterModel = FilterModel::RolandTvfZdf; (void)loadFactoryPreset(0); }
+
+void StructuredRomplerEngine::configureAsD70() noexcept
+{ d70Mode_ = true; u220Mode_ = false; jv880Mode_ = false; isDrumKit_ = false; patch_.filterModel = FilterModel::RolandTvfZdf; (void)loadFactoryPreset(0); }
 
 int StructuredRomplerEngine::getFactoryPresetCount() const noexcept
 {
+    if (d70Mode_) return RomplerFactoryPatches::kNumD70FactoryTones;
     if (u220Mode_) return RomplerFactoryPatches::kNumU220FactoryTones;
     if (jv880Mode_) return RomplerFactoryPatches::kNumJv880FactoryTones;
     return RomplerFactoryPatches::kNumFactoryTones + RomplerFactoryPatches::kNumFactoryKits;
@@ -123,6 +119,7 @@ int StructuredRomplerEngine::getFactoryPresetCount() const noexcept
 
 const char* StructuredRomplerEngine::getFactoryPresetName(int index) const noexcept
 {
+    if (d70Mode_) return (index >= 0 && index < RomplerFactoryPatches::kNumD70FactoryTones) ? RomplerFactoryPatches::getD70ToneName(index) : "";
     if (u220Mode_)
         return (index >= 0 && index < RomplerFactoryPatches::kNumU220FactoryTones)
                    ? RomplerFactoryPatches::getU220ToneName(index) : "";
@@ -141,6 +138,7 @@ const char* StructuredRomplerEngine::getFactoryPresetName(int index) const noexc
 
 int StructuredRomplerEngine::getFactoryPresetCategory(int index) const noexcept
 {
+    if (d70Mode_) return (index >= 0 && index < RomplerFactoryPatches::kNumD70FactoryTones) ? RomplerFactoryPatches::getD70ToneCategory(index) : 0;
     if (u220Mode_)
         return (index >= 0 && index < RomplerFactoryPatches::kNumU220FactoryTones)
                    ? RomplerFactoryPatches::getU220ToneCategory(index) : 0;
@@ -160,7 +158,7 @@ int StructuredRomplerEngine::getFactoryPresetCategory(int index) const noexcept
 
 bool StructuredRomplerEngine::isFactoryPresetDrumMode(int index) const noexcept
 {
-    if (jv880Mode_ || u220Mode_) return false;
+    if (jv880Mode_ || u220Mode_ || d70Mode_) return false;
     return index >= RomplerFactoryPatches::kNumFactoryTones && index < getFactoryPresetCount();
 }
 
@@ -171,6 +169,8 @@ bool StructuredRomplerEngine::loadFactoryPreset(int index) noexcept
 
     releaseActiveWaves();
     clearDrumMetadata();
+    if (d70Mode_)
+    { RomplerFactoryPatches::applyD70FactoryTone(*this, index); setCurrentPresetName(RomplerFactoryPatches::getD70ToneName(index)); return true; }
     if (u220Mode_)
     {
         RomplerFactoryPatches::applyU220FactoryTone(*this, index);

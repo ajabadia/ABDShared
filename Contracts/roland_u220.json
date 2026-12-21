@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.0",
+  "id": "roland_u220",
+  "aliases": ["roland-u220", "u220", "roland-u110", "u110", "roland-cm32p", "cm32p", "abdru220"],
+  "displayName": "Roland U-220 / U-110 / CM-32P RS-PCM Sound Module",
+  "description": "Multitimbral RS-PCM sound module family with 410+ ROM waves, SN-U110 PCM expansion cards, JV/Boss stereo chorus and digital reverb (Model ID 2Bh).",
+  "deviceType": "AUTOMATED_SYSEX",
+  "category": "RS-PCM Sound Module",
+  "brand": "Roland",
+  "brandLogo": "brands/roland-logo.svg",
+  "modelImage": "models/roland-u220.webp",
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "manufacturerIdHex": "41",
+    "model": "U-220",
+    "modelIdHex": "2B",
+    "sysexHeaderHex": "41 10 2B 12",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": ["U-220", "U220", "U-110", "U110", "CM-32P", "CM32P"]
+  },
+  "functions": [
+    {
+      "id": "u220_tvf",
+      "name": "RS-PCM Partial Filter",
+      "blockType": "SpectrumFilter",
+      "suggestedStimulus": "LOG_SINE_SWEEP",
+      "controls": [
+        { "index": 1, "name": "P1 Cutoff", "semanticRole": "FilterCutoff", "type": "Knob", "controlMethod": "CC", "ccNumber": 74, "minVal": 0, "maxVal": 127, "defaultVal": 112, "unit": "Hz" },
+        { "index": 2, "name": "P1 Resonance", "semanticRole": "FilterResonance", "type": "Knob", "controlMethod": "SYSEX", "sysexAddress": "00 01 10", "minVal": 0, "maxVal": 127, "defaultVal": 10, "unit": "normalized" }
+      ]
+    },
+    {
+      "id": "u220_fx",
+      "name": "Roland U-220 Chorus & Reverb",
+      "blockType": "Effect",
+      "suggestedStimulus": "IMPULSE_TRAIN",
+      "controls": [
+        { "index": 1, "name": "Chorus Mix", "semanticRole": "ChorusSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 93, "minVal": 0, "maxVal": 127, "defaultVal": 32, "unit": "normalized" },
+        { "index": 2, "name": "Reverb Mix", "semanticRole": "ReverbSend", "type": "Knob", "controlMethod": "CC", "ccNumber": 91, "minVal": 0, "maxVal": 127, "defaultVal": 36, "unit": "normalized" }
+      ]
+    }
+  ],
+  "bankManagement": {
+    "bankCapacity": 64,
+    "banksCount": 8,
+    "programsPerBank": 8,
+    "patchDataSize": 128,
+    "patchNameMaxLength": 12,
+    "categories": ["Piano", "E.Piano", "Guitar", "Bass", "Strings", "Organ", "Brass", "Wind", "Drums", "Synth", "Other"],
+    "defaultCategory": "Piano",
+    "addressingFormat": "BANK_PATCH",
+    "compatibleModels": ["roland-u110", "roland-cm32p"],
+    "sysexProtocol": {
+      "manufacturerIdHex": "41",
+      "modelIdByteHex": "2B",
+      "dumpCommandHex": "12",
+      "requestCommandHex": "11",
+      "checksumAlgorithm": "ROLAND_7BIT",
+      "encoding": "RAW_7BIT",
+      "supportsEditBuffer": true,
+      "interMessageDelayMs": 25,
+      "dumpTimeoutMs": 3500,
+      "midiDefaultChannel": 1,
+      "midiDefaultDeviceIdHex": "10",
+      "addressBytes": 3,
+      "bankBaseAddressHex": "01 00 00",
+      "editBufferAddressHex": "00 01 00",
+      "patchStrideBytes": 128,
+      "maxPayloadChunkBytes": 128,
+      "maxSysExMessageSize": 256
+    }
+  }
+}

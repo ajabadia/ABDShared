@@ -32,11 +32,12 @@ import rolandTrDigital from './roland_tr_digital_parameter_spec.json' with { typ
 import samplerVoice from './sampler_voice_parameter_spec.json' with { type: 'json' };
 import accessVirusBc from './access_virus_bc_parameter_spec.json' with { type: 'json' };
 import rolandMc303 from './roland_mc303_parameter_spec.json' with { type: 'json' };
+import rolandU220 from './roland_u220_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6, pro800,
   cz101, emax2, emulator1, eos, neuron, ms2000, cm32l, d50, juno106, jv880, tb303, samplerVoice,
-  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220,
 ];
 
 /** @type {Record<string, any>} */
@@ -75,8 +76,9 @@ const ENGINE_ALIASES = {
   mcs48: 'abdmcs48',
   abd_mcs48: 'abdmcs48',
   la50_synth: 'roland_d50', la50: 'roland_d50', d50: 'roland_d50', abdrd50: 'roland_d50', abd_rd50: 'roland_d50',
-  cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l',
+  cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l', d110_synth: 'roland_cm32l', d110: 'roland_cm32l', abdrd110: 'roland_cm32l',
   jv880_synth: 'roland_jv880', jv880: 'roland_jv880',
+  u220_synth: 'roland_u220', u220: 'roland_u220', u110: 'roland_u220', cm32p: 'roland_u220', abdru220: 'roland_u220',
   tb303_synth: 'roland_tb303', tb303: 'roland_tb303',
   emax_synth: 'emu_emax2', emax2: 'emu_emax2',
   emulator1_synth: 'emu_emulator1', emu_emulator1: 'emu_emulator1', emulator_i: 'emu_emulator1', emu_e1: 'emu_emulator1',

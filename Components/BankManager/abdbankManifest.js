@@ -54,7 +54,9 @@ export function decodeAbdbankForRegistry(bytes, hints, fallbackModelId, defaultC
   }
 
   const tones = Array.isArray(manifest.tones) ? manifest.tones : [];
-  const kits = Array.isArray(manifest.kits) ? manifest.kits : [];
+  const kits = Array.isArray(manifest.kits)
+    ? manifest.kits
+    : (Array.isArray(manifest.drumKits) ? manifest.drumKits : []);
   const presets = [
     ...tones.map((t, idx) => ({
       index: idx,
@@ -77,7 +79,9 @@ export function decodeAbdbankForRegistry(bytes, hints, fallbackModelId, defaultC
     bankName: String(manifest.bankName || fallbackName),
     author: String(manifest.author || 'Roland / ABDSynths'),
     presetCount: presets.length,
+    presetNames: presets.map((p) => p.name),
     presets,
+    isStructuredRompler: true,
     ...(coverDataUrl ? { coverDataUrl } : {}),
     formatId: 'abd_structured_rompler',
   };

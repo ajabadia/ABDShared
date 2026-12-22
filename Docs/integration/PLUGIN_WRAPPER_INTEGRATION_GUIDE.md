@@ -1,8 +1,6 @@
 # Guía de Integración: Migrar un Sintetizador a `PluginWrapper`
 
-> **Tipo:** Procedimiento de integración  
-> **Alcance:** Sintetizadores de la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-12-14` — actualizado con `PluginEngineBase`, `FlatParamStore`, `WebViewBridgeClient` y `GlobalSettingsModal`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md))
+> **Tipo:** Procedimiento · **Alcance:** Sintetizadores de la suite `ABDSynths` (`ABDShared::PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -13,6 +11,10 @@
 Crea un único fichero C++ (por ejemplo `Source/Plugin/<MiSinte>PluginAdapter.cpp`) compilable en C++20 puro sin JUCE con tu `WebUI/dist/` compilada (`npm run build`), heredando de `abd::plugin::PluginEngineBase` (`Code/PluginWrapper/PluginEngineBase.h`) combinado con `abd::synth::FlatParamStore<N>` (`Code/SynthCore/FlatParamStore.h`) y `PluginBridgeJson.h` (acceso O(1) *zero-alloc*, cola MIDI SPSC y serialización JSON `<choc/text/choc_JSON.h>` sin boilerplate), y exportando las dos factorías de registro en `namespace abd::plugin` (los recursos embebidos los genera CMake automáticamente con `embed_resources.py`).
 
 En WebUI, `main.js` (`< 150` líneas) debe conectar `createWebViewBridgeClient` (`Utils/WebViewBridgeClient.js`) para enrutar parámetros normalizados `[0..1]`, notas, estado y gestos de 4 saltos tanto en `window.__ABD_BRIDGE__` nativo como en modo WASM.
+
+### Arranque Disk-First obligatorio (`BanksWorkspaceSeeder` + `ensureWorkspaceGate`)
+1. **C++:** `PluginWrapper` conecta `BanksWorkspaceService` (`banksFs.*` RPC) y, si el sinte incluye bancos de fábrica (`#ifdef <TARGET>_HAS_WORKSPACE_SEEDER`), llama a `BanksWorkspaceSeeder::ensureModelWorkspace(modelFolder, seeds)` para sembrar `FactoryBanks/<Modelo>/` en `<SuiteWorkspaceRoot>`.
+2. **WebUI:** antes de cargar bancos o habilitar la librería, `main.js` invoca `ensureWorkspaceGate({ storageDriver, locale, synthName, onReady })` (`Components/BankManager/workspaceGateModal.js`). Véase [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md).
 
 ## 2. Pasos de Integración en el Proyecto
 
@@ -84,6 +86,8 @@ abd_add_synth_plugin(
 cmake -S dry -B build-dry -DABD_AUTO_BUILD_WEBUI=ON
 cmake --build build-dry --config Release --target MiSinte_CLAP MiSinte_VST3 MiSinte_VST2 MiSinte_Standalone
 ```
+
+> **Plantilla Windows:** usa [`build.bat.template`](../templates/build.bat.template) como base estándar de compilación local y empaquetado.
 
 Salidas generadas en `build-dry/Release/`:
 * `MiSinte.clap`

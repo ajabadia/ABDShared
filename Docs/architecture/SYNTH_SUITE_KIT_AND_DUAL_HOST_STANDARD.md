@@ -1,8 +1,6 @@
 # ESTÁNDAR DEL KIT DE SINTETIZADORES Y ARQUITECTURA DUAL-HOST (`ABDSynths`)
 
-> **Tipo:** Estándar arquitectónico  
-> **Alcance:** Toda la suite `ABDSynths` (plugins standalone icónicos y hosts multimotor / workstation)  
-> **Estado:** Vigente (`2026-12-01`)
+> **Tipo:** Estándar · **Alcance:** Toda la suite `ABDSynths` (plugins standalone icónicos y hosts multimotor / workstation) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -28,7 +26,7 @@ La regla es estricta: **los datos, la lógica de parámetros, el DSP, las máqui
 | Capa 3: Componentes Transversales Asépticos (0 window.__JUCE__)         |
 |   - UnitKit v2 (unitKitBlocks / BlockLayout / Controls / Metrology)     |
 |   - LcdDisplay (DisplayStateBus P0..P4 + mountUniversalLcd)             |
-|   - ModMatrix v2 (8/32 slots + Graph Bezier) + ABDBankManager + Modals  |
+|   - ModMatrix v2 (8/32 slots + Graph Bezier) + UnifiedBankModal + Modals  |
 +-------------------------------------------------------------------------+
 | Capa 2: Contratos Declarativos SSOT                                     |
 |   - Contracts/*_modulation_matrix.json, bloques semánticos y SysEx      |
@@ -43,7 +41,7 @@ La regla es estricta: **los datos, la lógica de parámetros, el DSP, las máqui
 3. **Capa 3 — Componentes Transversales Asépticos:**
    - **UI de bloques:** `UnitKit v2` proyecta roles semánticos sin fijar la estética física.
    - **Displays:** `createDisplayStateBus` arbitra los 7 estados (`P0..P4` + filtro anti-eco `origin: 'engine_echo'`) y `mountUniversalLcd` los renderiza en `'strip'`, `'character'`, `'oled'` o `'seven-segment'`.
-   - **Modulación y bancos:** `ModMatrix v2` y `ABDBankManager` operan vía puente inyectado (`bridge`).
+   - **Modulación y bancos:** `ModMatrix v2` y `UnifiedBankModal` ([`WORKSPACE_DISK_FIRST_STANDARD.md`](WORKSPACE_DISK_FIRST_STANDARD.md)) operan vía puente inyectado (`bridge`).
 4. **Capa 4 — Adaptadores Finos de Host:** Caso de referencia **`AbyssMind` / `ABDEep`**:
    - Bloques y vista compartida: `Components/SynthEngines/AbyssMind/{abyssMindBlocks,abyssMindSynthView,abyssMindModMatrixView,AbyssMindEnginePanel}.js`.
    - Host `ABDEep`: `ABDEep/WebUI/js/{abdeep_unitkit,abdeep_abyssmind_host,abdeep_display_host}.js` traduce claves APVTS, aplica `registerUnitOverride` (`fader` + `hw-switch` + `expandMode: 'drawer'`) y conecta `mountUniversalLcd(..., { variant: 'oled' })`.

@@ -1,0 +1,86 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:00_",
+      "color": {
+        "a": 1,
+        "rgb": 16766720
+      }
+    },
+    {
+      "query": "path:architecture/",
+      "color": {
+        "a": 1,
+        "rgb": 3899891
+      }
+    },
+    {
+      "query": "path:dsp/",
+      "color": {
+        "a": 1,
+        "rgb": 5294200
+      }
+    },
+    {
+      "query": "path:integration/",
+      "color": {
+        "a": 1,
+        "rgb": 4118006
+      }
+    },
+    {
+      "query": "path:specs/",
+      "color": {
+        "a": 1,
+        "rgb": 15901725
+      }
+    },
+    {
+      "query": "path:ui-ux/",
+      "color": {
+        "a": 1,
+        "rgb": 11695866
+      }
+    },
+    {
+      "query": "path:decisions/",
+      "color": {
+        "a": 1,
+        "rgb": 14833245
+      }
+    },
+    {
+      "query": "path:projects/",
+      "color": {
+        "a": 1,
+        "rgb": 15105570
+      }
+    },
+    {
+      "query": "path:status/",
+      "color": {
+        "a": 1,
+        "rgb": 9807270
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.15,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.45,
+  "repelStrength": 14,
+  "linkStrength": 0.85,
+  "linkDistance": 220,
+  "scale": 0.8,
+  "close": false
+}

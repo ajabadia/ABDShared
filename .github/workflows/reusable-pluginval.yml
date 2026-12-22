@@ -36,6 +36,16 @@ on:
         required: false
         type: boolean
         default: true
+      webui-dist-artifact:
+        description: Optional artifact name containing a prebuilt WebUI dist/ directory.
+        required: false
+        type: string
+        default: ''
+      verify-embedded-bundle:
+        description: Run verify_embedded_bundle.mjs against the built VST3 binary.
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   pluginval:
@@ -51,6 +61,13 @@ jobs:
         with:
           repository: ajabadia/ABDShared
           path: _deps/ABDShared
+
+      - name: Download prebuilt WebUI dist
+        if: inputs.webui-dist-artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.webui-dist-artifact }}
+          path: WebUI/dist
 
       - name: Setup WebView2 SDK
         if: inputs.install-webview2
@@ -73,6 +90,42 @@ jobs:
         run: |
           cmake --build build --config Release --target '${{ inputs.vst3-target }}' --parallel
           if ($LASTEXITCODE -ne 0) { throw "CMake build failed" }
+
+      - name: Verify embedded WebUI bundle (VST3)
+        if: inputs.verify-embedded-bundle
+        shell: pwsh
+        run: |
+          $vst3 = (Get-ChildItem -Path build -Recurse -Filter '${{ inputs.vst3-name }}' | Select-Object -First 1).FullName
+          if (-not $vst3) { throw "${{ inputs.vst3-name }} not found under build/" }
+          node _deps/ABDShared/Scripts/webui/verify_embedded_bundle.mjs --binary "$vst3" --require index.html --require assets/
+          if ($LASTEXITCODE -ne 0) { throw "verify_embedded_bundle failed" }
+
+      - name: Verify zero WebView2Loader.dll dependency (dumpbin)
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (-not (Test-Path $vswhere)) {
+            Write-Warning "vswhere.exe not found; skipping dumpbin check"
+            exit 0
+          }
+          $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem -Path $vsPath -Recurse -Filter dumpbin.exe -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $dumpbin) {
+            Write-Warning "dumpbin.exe not found; skipping check"
+            exit 0
+          }
+          $vst3 = (Get-ChildItem -Path build -Recurse -Filter '${{ inputs.vst3-name }}' | Select-Object -First 1).FullName
+          if (-not $vst3) { throw "${{ inputs.vst3-name }} not found under build/" }
+          $bins = @(Get-ChildItem -Path $vst3 -Recurse -Filter *.vst3 -File -ErrorAction SilentlyContinue)
+          if ($bins.Count -eq 0 -and (Test-Path $vst3 -PathType Leaf)) { $bins = @(Get-Item $vst3) }
+          foreach ($b in $bins) {
+            $deps = & $dumpbin /DEPENDENTS $b.FullName
+            if ($deps -match 'WebView2Loader\.dll') {
+              Write-Error "Forbidden runtime dependency WebView2Loader.dll found in $($b.FullName)"
+              exit 1
+            }
+          }
+          Write-Host "dumpbin OK: zero WebView2Loader.dll dependencies."
 
       - name: Download pluginval
         shell: pwsh

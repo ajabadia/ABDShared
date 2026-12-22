@@ -1,11 +1,8 @@
 # Guía de Integración — DriftEngine (`abd::synth::DriftEngine`)
 
-> **Módulo:** `SynthCore`  
-> **Espacio de nombres:** `abd::synth`  
-> **Target CMake:** `ABDShared::SynthCore`  
-> **Estándar C++:** C++20  
-> **Dependencias:** Ninguna (100% C++ puro, libre de JUCE, libre de GUI)  
-> **Garantía de Tiempo Real:** Zero-alloc en el render loop de audio (`nextSample`), determinismo matemático por muestra, sin exclusiones mutuas ni excepciones.
+> **Tipo:** Guía de integración · **Alcance:** `ABDShared/Code/SynthCore/DriftEngine.h` (`ABDShared::SynthCore`, namespace `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`, `fastTanh` Padé + `setSeed` + `setSharedBoardDrift`)
+>
+> **Dependencias:** C++20 estándar, cero dependencias de JUCE/GUI, *zero-alloc* y determinista en `nextSample()`.
 
 ---
 
@@ -17,7 +14,7 @@ El motor `abd::synth::DriftEngine` es un generador de fluctuaciones lentas y pse
 - Deriva de resonancia del filtro VCF (`getVcfResonanceDrift()`).
 - Deriva de constante de tiempo para envolventes ADSR (`getEnvTimeDrift()`).
 
-Fue promovido desde `ABDEep` a `Code/SynthCore` para estar disponible de forma transversal en todos los sintetizadores analógicos virtuales del ecosistema (`ABDEep`, `ABDJUNiO601`, `ABDMS2000`, `ABDPro800`).
+Fue promovido desde `ABDEep` a `Code/SynthCore` para estar disponible de forma transversal en todos los sintetizadores analógicos virtuales del ecosistema (`ABDEep`, `ABDJUNiO601`, `ABDMS2000`, `ABDPro008`).
 
 Sigue el principio rector de diseño de `ABDShared`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
@@ -70,12 +67,7 @@ Para cumplir la estricta garantía de tiempo real sin contención de hilos y con
 - Generador lineal congruencial (LCG) interno de 32 bits ($a = 1664525$, $c = 1013904223$).
 - Cero llamadas a `std::rand()` o generadores con bloqueo de hilos.
 
-> **🟡 Marca de revisión (2026-11-07) — falta la componente compartida de la deriva.**
-> Dos precisiones frente a la crítica externa: (1) el motor **no** usa `std::rand`, usa este LCG determinista y lo prohíbe explícitamente, que es la decisión correcta para calibración reproducible; (2) el *random walk* ya pasa por un filtro de 1 polo, así que su espectro está dominado por baja frecuencia y cambiarlo por ruido de Perlin o rosa **no aporta nada medible**.
-> **Lo que sí falta:** `resetForNote(voiceIndex)` solo cambia la semilla, de modo que las 16 voces derivan de forma **independiente**. El hardware tiene una deriva **común** (reloj, temperatura de placa) más una por voz; sin la parte común suena a coro desafinado, no a instrumento.
-> **Alternativa:** `drift_i(t) = w · shared(t) + (1 − w) · perVoice_i(t)` con `w` configurable (0 = independiente, 1 = totalmente correlado). Dos componentes y un peso bastan; la matriz de covarianza que propone la crítica no hace falta para el comportamiento audible.
-> **Coste a vigilar:** hay `tanh` por muestra en 5 derivas × N voces; sustituirlo por Padé [3/3] lo reduce ~5× sin cambio audible y unifica con `DspMath`.
-> **Prioridad:** media. Ver `ADR-002-2026-dsp-filtros-oversampling.md` §2.4 y §4.
+> **✅ Resuelto (`2026-12-21` — `ADR-002` P5):** `DriftEngine` sustituye `std::tanh` por `fastTanh` (Padé `[3/3]`), añade `setSeed(uint32_t)` y expone `setSharedBoardDrift(sharedPitch, sharedParam, correlationWeight)` para combinar deriva común de placa con la deriva independiente por voz.
 
 ---
 

@@ -29,6 +29,13 @@ public:
     /** Configura los parámetros de drift (llamar desde actualización de parámetros). */
     void setDriftParams(float voiceDriftNorm, float paramDriftNorm, float driftRateNorm);
 
+    /** Fija la semilla determinista del LCG interno para descorrelacionar voces. */
+    void setSeed(std::uint32_t seed) noexcept;
+
+    /** Inyecta deriva compartida de placa madre (correlationWeight en [0, 1]).
+     *  Cuando weight == 0 (por defecto), el comportamiento es 100 % independiente. */
+    void setSharedBoardDrift(float sharedPitch, float sharedParam, float correlationWeight = 0.0f) noexcept;
+
     /** Prepara el motor para una nueva nota.
      *  Solo re-randomiza el timing offset; NO toca targets ni currentValue
      *  (el drift es un proceso Browniano continuo en background). */
@@ -98,7 +105,7 @@ private:
     float envTimeDrift      = 0.0f;
 
     /** Actualiza un oscilador: avanza el random walk una muestra */
-    void updateOscillator(DriftOsc& osc, float amplitudeScale, float& output);
+    void updateOscillator(DriftOsc& osc, float amplitudeScale, float sharedValue, float& output);
 
     /** Calcula el intervalo en samples entre cambios de target según driftRate */
     double computeTargetInterval() const;
@@ -112,5 +119,9 @@ private:
 
     /** Semilla del LCG local (no compartida, thread-safe por diseño) */
     uint32_t driftSeed = 1;
+
+    float sharedPitchDrift_       = 0.0f;
+    float sharedParamDrift_       = 0.0f;
+    float sharedCorrelationWeight_ = 0.0f;
 };
 } // namespace abd::synth

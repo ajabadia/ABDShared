@@ -4,6 +4,7 @@
  */
 
 import { extractSysexFromSmf } from '../../Code/BankManager/Core/midiSmfExport.js';
+import { WebMidiDiscovery } from '../../Utils/Midi/webMidiDiscovery.js';
 
 function deriveBankLabels(contract, banksCount, programsPerBank) {
   const labels = [];
@@ -112,10 +113,7 @@ export async function detectHardwareStatus({
   if (!useWebMidiFallback) return { connected: false, deviceName: '' };
   try {
     let discovery = typeof discoveryFactory === 'function' ? discoveryFactory({ modelIds, contracts }) : null;
-    if (!discovery) {
-      const { WebMidiDiscovery } = await import('../../Utils/Midi/webMidiDiscovery.js');
-      discovery = new WebMidiDiscovery({ contracts, preferredIds: modelIds });
-    }
+    if (!discovery) discovery = new WebMidiDiscovery({ contracts, preferredIds: modelIds });
     const results = await discovery.scan?.(250);
     discovery.dispose?.();
     const list = Array.isArray(results) ? results : [];

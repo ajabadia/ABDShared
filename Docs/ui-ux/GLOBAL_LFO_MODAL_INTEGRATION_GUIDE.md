@@ -1,9 +1,8 @@
-# Especificación de Integración: GlobalLfoModal (LFOs Globales)
+# Especificación de Integración: `GlobalLfoModal` (LFOs Globales)
 
-> **Ubicación Canónica:** `ABDShared/Components/globalLfoModal.js`  
-> **Consumidores:** `ABDMCX0X`, `ABDAxionikVS`, `ABDMS2000`, `ABDJUNiO601`, `ABDEep`  
-> **Motor DSP C++ Asociado:** `ABDShared/Code/SynthCore/LfoAnalog.h` / `DspMultiBusFxRack.h`  
-> **Nota `WebFrame v2` (`2026-12-09`):** Las modales flotantes `modeless` nuevas o refactorizadas deben envolverse con [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, LIFO `Escape`, sin `data-theme` fijo); la clase `<dialog class="global-lfo-floating-dialog">` propia se considera marco pre-`WebFrame v2`.
+> **Tipo:** Guía de componente · **Alcance:** Modal flotante de LFOs Globales (`ABDShared/Components/GlobalLfo/{globalLfoModal.js, globalLfoViews.js}`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Motor DSP C++ asociado:** `ABDShared/Code/SynthCore/LfoAnalog.h` / `ABDShared/Code/DspEffects/DspMultiBusFxRack.h` · **Ventana:** [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`, LIFO `Escape`).
 
 ---
 
@@ -107,6 +106,9 @@ export declare class GlobalLfoModal {
 
   /** Actualiza el LED de fase de oscilación en tiempo real (0..1) */
   updatePhase(lfoIdx: 1 | 2, phase: number): void;
+
+  /** Desmonta el diálogo y libera listeners/timers */
+  destroy(): void;
 }
 ```
 

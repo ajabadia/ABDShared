@@ -12,25 +12,16 @@ import {
   generateCppHeader,
   generateJsModule,
 } from './registry_core.mjs';
+import { normalizeEol, writeIfChanged, isCliMain } from '../lib/cliUtils.mjs';
 
-const normalizeEol = (s) => String(s ?? '').replace(/\r\n/g, '\n');
-
-export function writeIfChanged(filePath, content) {
-  const norm = normalizeEol(content);
-  if (fs.existsSync(filePath)) {
-    const prev = normalizeEol(fs.readFileSync(filePath, 'utf8'));
-    if (prev === norm) return false;
-  }
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, norm, 'utf8');
-  return true;
-}
+export { writeIfChanged };
 
 export function parseArgs(argv) {
-  const out = { input: '', cpp: '', js: '', namespaceName: 'ABD::Registry', check: false };
+  const out = { input: '', cpp: '', js: '', namespaceName: 'ABD::Registry', check: false, help: false };
   for (let i = 0; i < argv.length; ++i) {
     const a = argv[i];
-    if (a === '--input' && argv[i + 1]) out.input = argv[++i];
+    if (a === '--help' || a === '-h') out.help = true;
+    else if (a === '--input' && argv[i + 1]) out.input = argv[++i];
     else if (a === '--cpp' && argv[i + 1]) out.cpp = argv[++i];
     else if (a === '--js' && argv[i + 1]) out.js = argv[++i];
     else if (a === '--namespace' && argv[i + 1]) out.namespaceName = argv[++i];
@@ -41,6 +32,10 @@ export function parseArgs(argv) {
 
 export function runRegistryCli(argv, io = { log: console.log, error: console.error }) {
   const args = parseArgs(argv);
+  if (args.help) {
+    io.log('Usage: cli.mjs --input <schema.json> [--cpp <out.h>] [--js <out.js>] [--namespace <ns>] [--check]');
+    return 0;
+  }
   if (!args.input) {
     io.error('Usage: cli.mjs --input <schema.json> [--cpp <out.h>] [--js <out.js>] [--namespace <ns>] [--check]');
     return 1;
@@ -85,7 +80,6 @@ export function runRegistryCli(argv, io = { log: console.log, error: console.err
   return drift ? 1 : 0;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-if (isMain) {
+if (isCliMain(import.meta.url)) {
   process.exitCode = runRegistryCli(process.argv.slice(2));
 }

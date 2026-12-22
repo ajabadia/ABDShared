@@ -1,5 +1,7 @@
 # AutoUpdater y Releases Centralizadas (`ABDSynths-releases`)
 
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::AutoUpdater`, `AboutDialog`, `ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-21`)
+
 > **Repositorio de releases (público):** `https://github.com/ajabadia/ABDSynths-releases`  
 > **Módulo C++ (sin JUCE):** [`ABDShared/Code/AutoUpdater/`](../../Code/AutoUpdater/AutoUpdater.h)  
 > **Componente WebUI:** [`ABDShared/Components/AboutDialog/`](../../Components/AboutDialog/AboutDialog.js)  
@@ -95,7 +97,7 @@ const aboutDialog = createAboutDialog({
 #### En C++ (`ABDShared::AutoUpdater`, 100 % sin JUCE)
 ```cpp
 ABDShared::AutoUpdaterConfig cfg;
-cfg.currentVersion      = JucePlugin_VersionString; // o versión CMake
+cfg.currentVersion      = abd::build::kVersion; // desde BuildInfo o versión CMake
 cfg.manifestUrl         = "https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/abdcz101.json";
 cfg.appName             = "ABDCZ101";
 cfg.checkOnStartup      = true;
@@ -103,10 +105,9 @@ cfg.checkIntervalHours  = 24;
 cfg.allowPrerelease     = false;
 
 // Importante: ABDShared::AutoUpdater corre en std::thread sin depender de JUCE.
-// En hosts JUCE se despacha al hilo UI con juce::MessageManager::callAsync;
-// en hosts CHOC/standalone, usa el despachador equivalente de tu bucle UI.
-cfg.dispatchToUi = [](std::function<void()> fn) {
-    juce::MessageManager::callAsync(std::move(fn));
+// En hosts PluginWrapper/CHOC, despachar al hilo UI del host (p. ej. choc::messageloop o cola UI de StandaloneHost).
+cfg.dispatchToUi = [&host](std::function<void()> fn) {
+    host.dispatchToUi(std::move(fn));
 };
 
 auto updater = std::make_unique<ABDShared::AutoUpdater>(cfg);
@@ -116,7 +117,7 @@ auto updater = std::make_unique<ABDShared::AutoUpdater>(cfg);
 
 ### Paso 3: Publicar una release en `ABDSynths-releases`
 
-Clona `https://github.com/ajabadia/ABDSynths-releases.git` (por ejemplo junto a `ABDShared`, en `D:\desarrollos\ABDSynths\ABDSynths-releases`) y asegúrate de tener `gh` autenticado (`gh auth status`).
+Clona `https://github.com/ajabadia/ABDSynths-releases.git` (por ejemplo junto a `ABDShared`, en `../ABDSynths-releases`) y asegúrate de tener `gh` autenticado (`gh auth status`).
 
 #### Con el script automático (recomendado)
 ```bash

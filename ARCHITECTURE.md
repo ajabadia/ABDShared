@@ -2,6 +2,7 @@
 
 > **Propósito:** Núcleo compartido universal de la suite de sintetizadores e instrumentos de **ABD Synths**.
 > Define la única fuente de verdad para DSP nativo, contratos de datos, componentes WebUI y activos visuales.
+> **Router LLM e índice:** [`Docs/00_LLM_ROUTER.md`](Docs/00_LLM_ROUTER.md) · [`Docs/README.md`](Docs/README.md) · [`SUITE_COMPLIANCE_CHECKLIST.md`](Docs/architecture/SUITE_COMPLIANCE_CHECKLIST.md).
 
 ---
 
@@ -21,7 +22,7 @@ Para mantener un orden absoluto y evitar la dispersión de modelos en el código
 ---
 
 ### 1. ⚙️ `Code/` — Motores Nativos C++20 / CMake (JUCE-free)
-* **Tecnología:** C++20 puro, CMake, bibliotecas de inclusión directa y wrapper unificado (ver [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).
+* **Tecnología:** C++20 puro, CMake, bibliotecas de inclusión directa y wrapper unificado (`IPluginEngine` + `PluginWrapper`, ver [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y [`ADR-011`](Docs/decisions/ADR-011-2026-deprecacion-definitiva-juce-y-arquitectura-dry-unified.md)).
 * **Regla de oro:** **Exclusivamente código C++ nativo y su CMakeLists.txt.** Cero archivos HTML, CSS o scripts JS sueltos.
 * **Módulos:**
   * `PluginWrapper/`: Wrapper unificado JUCE-free (`ClapPluginInstance`, `ChocWebViewHost`, `StandaloneHost`, `Vst2Wrapper`, `embed_resources.py`) que compila CLAP, VST3 (`clap-wrapper`), AUv2 (`clap-wrapper`), VST2 y Standalone (`miniaudio` + `libremidi` + `CHOC`).
@@ -53,26 +54,27 @@ Para mantener un orden absoluto y evitar la dispersión de modelos en el código
 * **Tecnología:** HTML5 semántico, Vanilla CSS modular, ES Modules nativos.
 * **Regla de oro:** **Todo componente que se dibuja y reacciona en el DOM de la WebUI.** Cada componente es autocontenido y proporciona una API formal (`show()`, `hide()`, `toggle()`, `isOpen()`, etc.).
 * **Componentes:**
+  * `UnitKit/` y `WebFrame/`: Kit compositivo `UnitKit v2` (`UnitEngineShell`, `UnitFxShell`, `StandaloneSynthShell`, `createBlockDrawer`) y ventanas `WebFrame v2` (`Drawer`, `Dialog`, `Toast`).
+  * `BankManager/`: Modal unificado `UnifiedBankModal` y persistencia CAS/FS para bancos, presets y volcados.
   * `LiveSysExInspector/`: Monitor y comparador reactivo en vivo de tramas SysEx con pulso de mutación byte a byte.
   * `SynthNavBar/`: Barra superior universal de navegación con menús nativos, submenús en cascada y atajos.
   * `AboutDialog/`: Ventana modal de información del sintetizador, créditos y actualización online.
   * `Scope/`: Visualizador multicanal reactivo (Osciloscopio, Analizador FFT, Lissajous, Correlación de fase).
-  * `BankManager/`: Interfaz web para biblioteca de presets, categorización y volcados de banco.
   * `LcdDisplay/`: Simuladores de pantallas LCD vintage (alfanuméricas, gráficas y matrices de puntos).
   * `Controls/`: Controles hápticos reutilizables (knobs bipolares, sliders, pads de envolvente, selectores).
   * `FitStage/`: Adaptador de escalado inmersivo proporcional para entornos DAW con redimensionado libre.
+  * `Theme/`: Catálogo SSOT `themeCatalog.js` (`11/11` familias Claro/Oscuro).
 
 ---
 
-### 4. 🎨 `Assets/` — Recursos Gráficos y Sistema de Diseño Estático
+### 4. 🎨 `Assets/` & `Styles/` — Recursos Gráficos, Tokens y Sistema de Diseño
 * **Tecnología:** CSS variables / design tokens, SVG vectoriales, archivos binarios de fuentes.
 * **Regla de oro:** **Recursos visuales pasivos de estilismo e identidad de marca.** No contienen lógica interactiva.
 * **Subdirectorios:**
-  * `styles/`: Sistema de diseño universal base (`tokens.css`, `base.css`, `reset.css`).
-  * `themes/`: Hojas de estilo temáticas específicas para cada sintetizador (`cz101.css`, `ms2000.css`, `eep.css`...).
-  * `icons/`: Iconografía técnica en SVG (formas de onda, clavijas, conectores, símbolos de modulación).
-  * `brands/`: Logotipos, marcas y emblemas.
-  * `fonts/`: Tipografías técnicas licenciadas (`Outfit`, `Share Tech Mono`).
+  * `Assets/styles/` y `Styles/`: Sistema de diseño universal base (`tokens.css`, `base.css`, `core.css`, `unit-kit.css`).
+  * `Assets/themes/`: Hojas de estilo temáticas específicas para cada sintetizador (`cz101.css`, `ms2000.css`, `eep.css`...).
+  * `Assets/icons/`, `Assets/brands/`, `Assets/fonts/`: Iconografía SVG, logotipos y tipografías técnicas (`Outfit`, `Share Tech Mono`).
+* **Infraestructura complementaria:** `Presets/` (bancos compartidos), `Scripts/` (validación Obsidian, guardas y utilidades de build), `Utils/` (helpers puros y `quarantine.js`) y `tests/` (suite Vitest).
 
 ---
 

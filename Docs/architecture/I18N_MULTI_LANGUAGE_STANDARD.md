@@ -1,8 +1,7 @@
-# 🌐 Estándar de Internacionalización (`i18n`) en 2 Capas para la Suite ABDSynths
+# Estándar de Internacionalización (`i18n`) en 2 Capas para la Suite ABDSynths
 
-> **Ubicación en `ABDShared`:** [`Components/I18n/`](../../Components/I18n/index.js)  
-> **Exportación oficial:** `@abdsynths/shared/i18n` (o `@abdsynths/shared/components`)  
-> **Estado:** Estándar Normativo de Arquitectura (Adoptado en `ABDAxionikVS` y obligatorio para nuevos sintetizadores de la familia).
+> **Tipo:** Estándar · **Alcance:** Internacionalización WebUI en 2 capas (`@abdsynths/shared/i18n` + sintes) · **Estado:** ✅ Vigente (`2026-12-21`)  
+> **Ubicación:** [`Components/I18n/`](../../Components/I18n/index.js) (`@abdsynths/shared/i18n`)
 
 ---
 
@@ -201,4 +200,3 @@ Las traducciones no pesan: pesa la **tipografía**. Una fuente CJK completa (Not
 5. **Test de tamaño y de cobertura:** (a) ninguna clave usa un glifo fuera del subconjunto declarado para su locale; (b) el bundle de la WebUI no supera el presupuesto acordado.
 
 > **IDs numéricos:** se descartan. Las claves de texto las verifica el compilador (el tipo `Translations` deriva de `en`), se buscan con `grep` y se leen en el diff. El razonamiento completo está en [`ADR-001-2026-arquitectura-modernizacion.md`](../decisions/ADR-001-2026-arquitectura-modernizacion.md) §3.2.
-```

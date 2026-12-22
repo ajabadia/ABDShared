@@ -295,128 +295,9 @@ Incorporada ya en [`SYNTH_NAVBAR.md`](../ui-ux/SYNTH_NAVBAR.md):
 
 ---
 
-## 8. Propuesta del Patrón Canónico Unificado — `SynthNavBar` para toda la suite
+## 8. Patrón Canónico Unificado — `SynthNavBar` (SSOT en `ui-ux/SYNTH_NAVBAR.md`)
 
-Este patrón define la estructura ideal de la barra superior de menús para todos los sintetizadores de ABDSynths, basada en lo mejor observado en la suite (especialmente `ABDMikroVius`, `ABDNeuModMakr`, `ABDRMC303` y `ABDNeuModMakr`).
-
-### 8.1 Jerarquía canónica de menús (orden fijo)
-
-```
-File (Archivo)
-  ├─ New Patch / Init Patch (Ctrl+N)
-  ├─ Open... / Load Preset (Ctrl+O)
-  ├─ Save... (Ctrl+S)        [submenú si >1 destino]
-  ├─ Save As... (Ctrl+Shift+S)
-  ├─ Import >                [submenú 2 niveles si >1 formato]
-  │    ├─ Smart Import (auto-detecta formato)
-  │    ├─ SysEx...
-  │    ├─ .syx / .abdbank / .mid / .wav / .axp / .pd ...
-  ├─ Export >                [submenú 2 niveles si >1 formato]
-  │    ├─ SysEx...
-  │    ├─ .syx / .abdbank / .mid / .wav ...
-  ├─ Factory Reset / Init Bank
-  ├─ Unified Bank Manager...
-  ├─ Separator
-  └─ Panic / All Notes Off (Ctrl+Q / Esc)
-
-Edit (Edición)
-  ├─ Undo (Ctrl+Z)
-  ├─ Redo (Ctrl+Y)
-  ├─ Compare A/B (Ctrl+Shift+B)
-  ├─ Randomize
-  ├─ MIDI Learn (Ctrl+M / Ctrl+L)
-  ├─ Panic
-  ├─ Separator
-  ├─ Settings... (Ctrl+,)
-  ├─ Audio / MIDI Settings... (Ctrl+,)
-  └─ Firmware Updater (si aplica)
-
-View (Vista)
-  ├─ Zoom > (100/125/150)
-  ├─ Color Theme > [familias de THEME_FAMILIES]
-  ├─ Color Mode > (Dark / Light)
-  ├─ Language > (ES / EN)
-  ├─ Toggle Keyboard (si aplica)
-  └─ (opcional) Oscilloscope / SysEx Inspector
-
-Tools (Herramientas) — solo si el sinte tiene estas capacidades
-  ├─ Hardware >              [solo si tiene hardware MIDI externo]
-  │    ├─ Detect Hardware
-  │    ├─ MIDI Bulks > (Send/Receive .syx)
-  │    └─ Device Modes > (Sound Module / Groovebox / etc.)
-  ├─ Arpeggiator (si aplica)
-  ├─ Piano Roll / Sequencer (si aplica)
-  ├─ 16 Pads / MPC (si aplica)
-  ├─ Chord Memory (si aplica)
-  ├─ Diagnostic Probe 440 Hz
-  ├─ Live SysEx Inspector
-  ├─ Performance Deck (si aplica)
-  └─ Audio & MIDI Settings (Ctrl+,)
-
-Help (Ayuda)
-  ├─ Manual / Documentation (F1)
-  ├─ Check for Updates...
-  ├─ Separator
-  └─ About... (F1 o clic)
-```
-
-### 8.2 Entradas obligatorias y fijas (todos los sintes)
-
-| Menú | Entrada | Atajo | Notas |
-|---|---|---|---|
-| `File` | `New Patch` / `Init Patch` | `Ctrl+N` | Inicializa parche por defecto |
-| `File` | `Open...` / `Load Preset` | `Ctrl+O` | Carga parche/banco |
-| `File` | `Save...` | `Ctrl+S` | Guarda parche actual |
-| `File` | `Save As...` | `Ctrl+Shift+S` | Guarda con nuevo nombre |
-| `File` | `Panic / All Notes Off` | `Ctrl+Q` / `Esc` | Corta todas las notas |
-| `Edit` | `Undo` | `Ctrl+Z` | Historial de cambios |
-| `Edit` | `Redo` | `Ctrl+Y` | Rehace deshacer |
-| `Edit` | `Settings...` / `Audio / MIDI Settings...` | `Ctrl+,` | Configuración global |
-| `View` | `Color Mode >` (Dark/Light) | — | Polaridad de la UI |
-| `View` | `Language >` (ES/EN) | — | i18n en vivo |
-| `Help` | `About...` | — | Diálogo `AboutDialog` |
-| `Help` | `Check for Updates...` | — | Actualizaciones |
-
-### 8.3 Entradas condicionales por capacidades
-
-| Capacidad | Entrada | Menú | Condición |
-|---|---|---|---|
-| Hardware MIDI externo | `Detect Hardware` | `Tools > Hardware` | Solo si `WebMidiService` detecta puertos |
-| Hardware MIDI externo | `MIDI Bulks >` (Send/Receive) | `Tools > Hardware` | Solo si SysEx bulk disponible |
-| Hardware MIDI externo | `Device Modes >` | `Tools > Hardware` | Solo si emula hardware con modos (DT1, etc.) |
-| Arpegiador | `Arpeggiator` | `Tools` | Solo si tiene arp |
-| Secuenciador | `Piano Roll` / `Sequencer` | `Tools` | Solo si tiene seq |
-| 16 Pads | `16 Pads` / `MPC Pads` | `Tools` | Solo si tiene pads |
-| Acordes | `Chord Memory` | `Tools` | Solo si tiene chord engine |
-| Efectos | `Effects Rack` / `FX` | `Edit` o `Tools` | Solo si tiene FX |
-| Modulación | `Mod Matrix` | `Edit` | Solo si tiene matriz de modulación |
-| Voz polifonía | `Polyphony Mode >` | `Mode` o `View` | Solo si es polifónico |
-| Multiple sintetizadores | `Synth Mode >` | `View` | Solo si emula varios modelos |
-| Osciloscopio | `Oscilloscope` | `View` | Solo si tiene scope |
-| SysEx | `Live SysEx Inspector` | `Tools` | Solo si recibe/envía SysEx |
-| Bank Manager | `Unified Bank Manager` | `File` | Solo si gestiona bancos |
-| Firmware | `Firmware Updater` | `Edit` | Solo si actualiza firmware |
-
-### 8.4 Controles rápidos de la derecha (`rightSlot`)
-
-Estos son los controles que deben ir en el `rightSlot` del `SynthNavBar`, con prioridades `data-nav-priority` para el overflow `...`:
-
-| Control | Prioridad | Condición |
-|---|---|---|
-| Voces (`0/16 V`) | `1` | Siempre que tenga motor de voces |
-| Undo | `2` | Siempre (con `HistoryManager`) |
-| Redo | `3` | Siempre (con `HistoryManager`) |
-| MIDI Route INT/EXT/A+B | `3` | Solo si hardware MIDI externo (RMC303) |
-| Hardware Mode MOD/GBX | `3` | Solo si emula hardware con modos (RMC303) |
-| Theme / Color Mode toggle | `3` | Siempre |
-| Lang ES/EN toggle | `2` | Siempre (i18n) |
-| `CompactStereoVu` / VU | `4` | Si tiene medidor de nivel |
-| `MidiActivityLed` | `4` | Si recibe MIDI |
-| HW Scan pill | `5` | Si detecta hardware externo (RMC303) |
-| WASM / Audio pill | `6` | Si usa WebAudio/WASM |
-| Undo/Redo A/B Compare | `pin` | Si tiene historial comparativo |
-| Audio ON/OFF | `pin` | Siempre (control de audio principal) |
-| Panic | `pin` | Siempre |
+> **SSOT normativo:** La especificación canónica completa de `SynthNavBar` (jerarquía fija de menús `File`, `Edit`, `Tools`, `View`, `Help`, entradas obligatorias y condicionales, `rightSlot` con `data-nav-priority`/`data-nav-pin` y las 10 reglas de oro) reside exclusivamente en [`../ui-ux/SYNTH_NAVBAR.md`](../ui-ux/SYNTH_NAVBAR.md) para evitar duplicación normativa.
 
 ### 8.5 Mejoras de UX/accesibilidad faltantes en `ABDShared/Components/SynthNavBar`
 
@@ -435,18 +316,9 @@ Estas mejoras deben añadirse al componente compartido (sin modificar sintes en 
 11. **Contrato de `aboutDialog`:** `about` y `checkForUpdates` ya abren `AboutDialog` automáticamente (L145-149), pero debe ser configurable vía `aboutDialog: false` para desactivar.
 12. **`brand.position: 'right'`:** ya soportado (`brandPosition`), pero pocos proyectos lo usan (MCX0X, Modular, AxionikVS, Deep, JUNiO601).
 
-### 8.6 Reglas de oro para el patrón unificado
+### 8.6 Reglas de oro
 
-1. **Un solo componente canónico:** todos los sintes deben usar `createSynthNavBar` de `@abdsynths/shared/components`. No más navbars custom HTML/JS ni C++ en WebUI.
-2. **Menús en el orden canónico:** `File`, `Edit`, `View`, [`Tools`/`Mode`], `Help`. `Tools` antes que `View` si existe.
-3. **Submenús de 2 niveles para multi-formato:** `Import >` y `Export >` nunca planos si hay más de una variante.
-4. **Importador inteligente unificado:** un solo `Import...` que auto-detecte formato, con `FileDropRouter`.
-5. **i18n nativo:** cada ítem con `label` + `labelEs` o `i18nKey`; cambio en vivo con `setLocale()`.
-6. **Checkmarks reactivos:** `activeValues` como función para consultar estado en cada apertura.
-7. **Responsive por defecto:** `compactMenuBreakpoint: 860` sin excepciones; `data-nav-priority` / `data-nav-pin` en `rightSlot`.
-8. **HW Route INT/EXT/A+B:** patrón de RMC303 para sintes con hardware MIDI.
-9. **440 Hz como diagnóstico único:** `Diag 440Hz` / `Diagnostic Probe` con un solo valor activo a la vez (SYNTH_NAVBAR.md §8).
-10. **Pánico global:** `Panic (All Notes Off)` siempre visible y accesible.
+Ver las 10 reglas de oro canónicas en [`../ui-ux/SYNTH_NAVBAR.md`](../ui-ux/SYNTH_NAVBAR.md).
 
 ---
 

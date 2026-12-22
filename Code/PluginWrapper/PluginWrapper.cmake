@@ -153,11 +153,15 @@ function(abd_add_synth_plugin)
     set(_gen_dir "${CMAKE_CURRENT_BINARY_DIR}/_abd_gen_${ABD_TARGET}")
     set(_res_cpp "${_gen_dir}/EmbeddedWebResources.gen.cpp")
 
+    set(_embed_extra_args "")
+    if(ABD_EMBED_EXCLUDE_WASM)
+        list(APPEND _embed_extra_args "--exclude-wasm")
+    endif()
     file(GLOB_RECURSE _webui_deps CONFIGURE_DEPENDS "${ABD_WEBUI_DIST_DIR}/*")
     add_custom_command(
         OUTPUT "${_res_cpp}"
         COMMAND "${Python3_EXECUTABLE}" "${ABDSHARED_PLUGINWRAPPER_DIR}/embed_resources.py"
-                "${ABD_WEBUI_DIST_DIR}" "${_res_cpp}"
+                "${ABD_WEBUI_DIST_DIR}" "${_res_cpp}" ${_embed_extra_args}
         DEPENDS "${ABDSHARED_PLUGINWRAPPER_DIR}/embed_resources.py" ${_webui_deps} ${_webui_build_dep}
         COMMENT "Embedding WebUI resources for ${ABD_OUTPUT_NAME}"
         VERBATIM

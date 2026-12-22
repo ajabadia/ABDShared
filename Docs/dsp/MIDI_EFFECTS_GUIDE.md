@@ -1,21 +1,9 @@
----
-title: Guía de Efectos MIDI en Tiempo Real (SynthCore / abd::midi_fx)
-type: dsp-guide
-tags:
-  - abdsynths
-  - abdshared
-  - dsp
-  - midi-fx
-  - synthcore
-updated: 2026-12-20
----
-
 # Guía de Efectos MIDI (`ABDShared::SynthCore` / `abd::midi_fx`)
 
-> **Ubicación:** `ABDShared/Code/SynthCore/MidiEffects/`  
-> **Espacio de nombres:** `abd::midi_fx` (y generadores en `abd::synth`)  
+> **Tipo:** Guía de integración · **Alcance:** `ABDShared/Code/SynthCore/MidiEffects/` (`ABDShared::SynthCore`, namespace `abd::midi_fx` y `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
 > **Estándar:** C++20 header-only, *zero-alloc* en tiempo real, sin dependencias de JUCE ni GUI.  
-> **Guía compañera:** [[MIDI_EFFECTS_CREATION_AND_INTEGRATION|Creación e Integración de Efectos MIDI (WebUI + Dual-Host)]]
+> **Guía compañera:** [Creación e Integración de Efectos MIDI (WebUI + Dual-Host)](../integration/MIDI_EFFECTS_CREATION_AND_INTEGRATION.md)
 
 ---
 
@@ -24,10 +12,10 @@ updated: 2026-12-20
 `ABDShared/Code/SynthCore/` separa claramente dos familias de módulos MIDI en tiempo real:
 
 1. **Generadores y Reloj (`abd::synth`):**
-   - `Arpeggiator` ([[ARPEGGIATOR_INTEGRATION_GUIDE]]), `GrooveArpeggiator` y `ArpeggiatorJuno` ([[ARPEGGIATORS_GUIDE]]): arpegiadores deterministas *sample-accurate*.
+   - `Arpeggiator`, `GrooveArpeggiator` y `ArpeggiatorJuno` ([`ARPEGGIATORS_GUIDE.md`](ARPEGGIATORS_GUIDE.md)): arpegiadores deterministas *sample-accurate*.
    - `ChordEngine` y `ChordMemory`: expansión de acordes, inversiones, *voicings* y memoria de 16 *slots*.
-   - `ControlSequencer` ([[CONTROL_SEQUENCER_INTEGRATION_GUIDE]]) y `PatternSequencerEngine`: secuenciación de pasos y modulación.
-   - `MidiClockFollower` ([[PIEZAS_ESTANDAR_ABDSHARED]]): sincronización externa a reloj MIDI (`24 PPQN`).
+   - `ControlSequencer` ([`CONTROL_SEQUENCER_INTEGRATION_GUIDE.md`](CONTROL_SEQUENCER_INTEGRATION_GUIDE.md)) y `PatternSequencerEngine`: secuenciación de pasos y modulación.
+   - `MidiClockFollower` ([`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md)): sincronización externa a reloj MIDI (`24 PPQN`).
    - `VelocitySensitivityCurves`: curvas de respuesta dinámica por parámetro de síntesis.
 
 2. **Procesadores en Cadena (`abd::midi_fx` en `SynthCore/MidiEffects/`):**
@@ -59,12 +47,12 @@ flowchart LR
 | **Cadena Unificada** | `MidiFxChain.h` | Orquesta los 6 procesadores con `setBypassChase(bool)` y `isAnyActive()` | Compuesto |
 
 ### Delegación por capas (`bypassChase`)
-En motores con arquitectura dual *Upper/Lower* como `La50SoundEngine` ([[LINEAR_ARITHMETIC_ENGINE_INTEGRATION]]), `MidiChaseDelay` se ejecuta **dentro** del motor de síntesis para alternar fielmente los tonos `Upper` y `Lower`. Cuando `MidiFxChain` se antepone a un motor así (por ejemplo en `ABDMCX0X` sobre una pista `la50_synth`), se activa `setBypassChase(true)` para evitar ecos duplicados.
+En motores con arquitectura dual *Upper/Lower* como `La50SoundEngine` ([`LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md`](../integration/LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md)), `MidiChaseDelay` se ejecuta **dentro** del motor de síntesis para alternar fielmente los tonos `Upper` y `Lower`. Cuando `MidiFxChain` se antepone a un motor así (por ejemplo en `ABDMCX0X` sobre una pista `la50_synth`), se activa `setBypassChase(true)` para evitar ecos duplicados.
 
 ---
 
 ## 3. Reglas de Tiempo Real y Calidad
 1. **Zero-alloc:** prohibido `malloc`, `new` o `std::vector` en `noteOn()`, `noteOff()` y `process()`.
 2. **Note-Off garantizado:** todo retardo o transposición en `noteOn` debe almacenar su nota/retardo resultante para emitir el `noteOff` correspondiente sin notas colgadas (*stuck notes*).
-3. **Determinismo:** usar Xorshift32 con semilla explícita (véase [[CALIDAD_Y_ESTANDARES_VST3]] y [[LECCIONES_APRENDIDAS_DSP_THREAD_SAFETY]]).
+3. **Determinismo:** usar Xorshift32 con semilla explícita (véase [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md)).
 4. **Umbrella header:** exportar todo nuevo procesador en `ABDShared/Code/SynthCore/MidiEffects/MidiEffects.h`.

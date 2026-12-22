@@ -331,16 +331,19 @@ describe('LiveSysExInspector - DOM & Reactividad', () => {
     window.open = vi.fn(() => mockExternalWin);
 
     expect(inspector.isDetached).toBe(false);
+    expect(inspector.popoutBtnEl.querySelector('svg')).not.toBeNull();
 
     // Desacoplar
     inspector.popout();
     expect(inspector.isDetached).toBe(true);
+    expect(inspector.popoutBtnEl.querySelector('svg')).not.toBeNull();
     expect(inspector.rootEl.classList.contains('sysex-inspector--detached')).toBe(true);
     expect(mockExternalDoc.body.appendChild).toHaveBeenCalledWith(inspector.rootEl);
 
     // Reincorporar (dock)
     inspector.dock();
     expect(inspector.isDetached).toBe(false);
+    expect(inspector.popoutBtnEl.querySelector('svg')).not.toBeNull();
     expect(inspector.rootEl.classList.contains('sysex-inspector--detached')).toBe(false);
     expect(mockExternalWin.close).toHaveBeenCalled();
 

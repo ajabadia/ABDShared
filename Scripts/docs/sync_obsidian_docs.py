@@ -22,6 +22,9 @@ WIKILINK_RE = re.compile(r"\[\[([^\]]+)\]\]")
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+)$", re.M)
 EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "file://", "data:")
+NORMATIVE_LINE_LIMIT = 400
+NORMATIVE_DIRS = {"architecture", "dsp", "integration", "ui-ux"}
+DEV_PATH_RE = re.compile(r"D:[/\\]desarrollos", re.I)
 
 
 class Doc:
@@ -180,6 +183,29 @@ def validate_canvas(root: Path) -> list:
     return errors
 
 
+def validate_governance(docs: dict) -> list:
+    violations = []
+    for rel, doc in sorted(docs.items()):
+        text = doc.path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        head = "\n".join(lines[:25])
+        body = strip_code(text)
+        folder = Path(rel).parts[0] if len(Path(rel).parts) > 1 else "."
+        if folder != "decisions":
+            for field in ("Tipo", "Alcance", "Estado"):
+                if not re.search(rf"\*\*{field}:\*\*", head):
+                    violations.append((rel, f"Falta cabecera canónica '**{field}:**' en las primeras 25 líneas"))
+            if "file:///" in body:
+                violations.append((rel, "Contiene URI local 'file:///' fuera de decisions/"))
+        if folder in NORMATIVE_DIRS and DEV_PATH_RE.search(body):
+            violations.append((rel, "Contiene ruta local 'D:/desarrollos' en carpeta normativa"))
+        if rel != MAP_FILE and WIKILINK_RE.search(body):
+            violations.append((rel, "Contiene wikilink [[...]] fuera de 00_MAPA_DOCUMENTACION_OBSIDIAN.md"))
+        if folder in NORMATIVE_DIRS and len(lines) > NORMATIVE_LINE_LIMIT:
+            violations.append((rel, f"Excede límite normativo de {NORMATIVE_LINE_LIMIT} líneas ({len(lines)})"))
+    return violations
+
+
 def inventory_block(docs: dict) -> str:
     stem_counts = {}
     for rel, doc in docs.items():
@@ -249,7 +275,7 @@ def render_map(docs: dict, current_text: str) -> str:
     return replace_block(updated, REL_START, REL_END, relations_block(docs))
 
 
-def print_report(docs: dict, orphans: list, broken: list, canvas_errors: list, in_sync: bool):
+def print_report(docs: dict, orphans: list, broken: list, canvas_errors: list, gov_errors: list, in_sync: bool):
     folders = {Path(r).parts[0] if len(Path(r).parts) > 1 else "." for r in docs}
     print("=== Informe Obsidian Vault (ABDShared/Docs) ===")
     print(f"Documentos .md: {len(docs)} | Carpetas: {len(folders)}")
@@ -262,6 +288,9 @@ def print_report(docs: dict, orphans: list, broken: list, canvas_errors: list, i
     print(f"Canvas ({CANVAS_FILE}): {'OK' if not canvas_errors else f'{len(canvas_errors)} error(es)'}")
     for _, f in canvas_errors[:5]:
         print(f"  - {f}")
+    print(f"Gobernanza LLM: {'OK' if not gov_errors else f'{len(gov_errors)} violación(es)'}")
+    for rel, msg in gov_errors[:10]:
+        print(f"  - {rel}: {msg}")
     print(f"Mapa sincronizado con --write: {'sí' if in_sync else 'NO'}")
     print("\nTop 10 hubs:")
     for d in sorted((d for r, d in docs.items() if r != MAP_FILE), key=lambda x: (-x.incoming, x.rel))[:10]:
@@ -284,6 +313,7 @@ def main(argv=None) -> int:
 
     docs, orphans, broken = analyze_vault(docs_dir)
     canvas_errors = validate_canvas(docs_dir)
+    gov_errors = validate_governance(docs)
     map_path = docs_dir / MAP_FILE
     map_text = map_path.read_text(encoding="utf-8") if map_path.is_file() else ""
     expected_map = render_map(docs, map_text)
@@ -310,14 +340,18 @@ def main(argv=None) -> int:
             print(f"ERRORES EN {CANVAS_FILE}:")
             for _, f in canvas_errors:
                 print(f"  - {f}")
+        if gov_errors:
+            print("VIOLACIONES DE GOBERNANZA LLM:")
+            for rel, msg in gov_errors:
+                print(f"  - {rel}: {msg}")
         if not in_sync:
             print("MAPA DESINCRONIZADO: ejecuta con --write.")
-        ok = not (orphans or broken or canvas_errors or not in_sync)
+        ok = not (orphans or broken or canvas_errors or gov_errors or not in_sync)
         print("OK: Vault Obsidian consistente." if ok else
-              f"FALLO: {len(orphans)} huérfanos, {len(broken)} enlaces rotos, {len(canvas_errors)} canvas, sync={in_sync}.")
+              f"FALLO: {len(orphans)} huérfanos, {len(broken)} enlaces rotos, {len(canvas_errors)} canvas, {len(gov_errors)} gobernanza, sync={in_sync}.")
         return 0 if ok else 1
 
-    print_report(docs, orphans, broken, canvas_errors, in_sync)
+    print_report(docs, orphans, broken, canvas_errors, gov_errors, in_sync)
     return 0
 
 

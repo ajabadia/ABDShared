@@ -62,6 +62,7 @@ target_sources(ABDShared_DspCore INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/DspCem3320Vcf.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/LatencyCompensator.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/MinimalWavCodec.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/OversampledOutput2x.h
 )
 target_compile_features(ABDShared_DspCore INTERFACE cxx_std_17)
 
@@ -426,6 +427,7 @@ if(ABDSHARED_BUILD_P4CORE_TESTS)
     target_link_libraries(ABDShared_P4Core_Tests PRIVATE
         ABDShared::DspCore
         ABDShared::DspEffects
+        ABDShared::HardwareDrivers
         ABDShared::SynthCore
         ABDShared::Testing
     )

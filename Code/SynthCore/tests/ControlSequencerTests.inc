@@ -286,5 +286,21 @@ static void testControlSequencerSwingAndSlew()
         sm.setStep(2, 1.0f);
         const float mid = sm.advanceBlock(5512);
         check(std::abs(mid - 0.5f) < 0.01f, "SmoothLinear + setStepRateHz interpola linealmente (~0.5 a mitad de paso)");
+
+        // Caché de coeficientes de slew cuando slewMod varía dinámicamente
+        abd::synth::ControlSequencer dyn;
+        dyn.prepare(44100.0);
+        dyn.setEnabled(true);
+        dyn.setClockDivider(0);
+        dyn.setMasterBpm(20.0f);
+        dyn.setLength(2);
+        dyn.setSlewRate(0.5f);
+        dyn.setStep(1, 1.0f);
+        for (int i = 0; i < 1000; ++i) dyn.nextSample();
+        const float beforeMod = dyn.getCurrentValue();
+        dyn.setSlewModulation(-0.45f); // efectivo = 0.05 -> recalcula cache
+        const float afterMod = dyn.nextSample();
+        check(afterMod > beforeMod && std::isfinite(afterMod),
+              "ControlSequencer recalcula el slew cacheado cuando cambia slewMod");
     }
 }

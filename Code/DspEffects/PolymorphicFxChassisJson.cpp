@@ -30,16 +30,16 @@ float parseJsonFloat(const char* block, const char* key, float fallback) noexcep
 int PolymorphicFxChassis::serializeJson(char* outBuffer, int maxBytes) const noexcept
 {
     if (!outBuffer || maxBytes <= 16) return 0;
-    int written = std::snprintf(outBuffer, static_cast<std::size_t>(maxBytes), "{\"topology\":%d,\"slotCount\":%d,\"limiterEnabled\":%s,\"limiterCeilingDb\":%.3f,\"slots\":[", static_cast<int>(topology_), slotCount_, limiter_.isEnabled() ? "true" : "false", limiter_.getCeilingDb());
+    int written = std::snprintf(outBuffer, static_cast<std::size_t>(maxBytes), "{\"topology\":%d,\"slotCount\":%d,\"limiterEnabled\":%s,\"limiterCeilingDb\":%.5f,\"slots\":[", static_cast<int>(topology_), slotCount_, limiter_.isEnabled() ? "true" : "false", limiter_.getCeilingDb());
     for (int i = 0; i < slotCount_; ++i)
     {
         const auto& s = states_[static_cast<std::size_t>(i)];
         const int n = std::snprintf(
             outBuffer + written, static_cast<std::size_t>(std::max(0, maxBytes - written)),
             "%s{\"idx\":%d,\"engine\":%d,\"algoId\":\"%s\",\"name\":\"%s\","
-            "\"bypass\":%d,\"duck\":%d,\"duckAmt\":%.3f,\"chain\":%d,\"mix\":%.3f,"
-            "\"p1\":%.3f,\"p2\":%.3f,\"p3\":%.3f,\"p4\":%.3f,\"p5\":%.3f,"
-            "\"p6\":%.3f,\"p7\":%.3f,\"p8\":%.3f,\"p9\":%.3f,\"p10\":%.3f,\"p11\":%.3f,\"p12\":%.3f,\"mode\":%d,\"preset\":%d}",
+            "\"bypass\":%d,\"duck\":%d,\"duckAmt\":%.5f,\"chain\":%d,\"mix\":%.5f,"
+            "\"p1\":%.5f,\"p2\":%.5f,\"p3\":%.5f,\"p4\":%.5f,\"p5\":%.5f,"
+            "\"p6\":%.5f,\"p7\":%.5f,\"p8\":%.5f,\"p9\":%.5f,\"p10\":%.5f,\"p11\":%.5f,\"p12\":%.5f,\"mode\":%d,\"preset\":%d}",
             (i > 0 ? "," : ""), s.slotIndex, static_cast<int>(s.engineType), s.algoId, s.customName,
             s.bypassed ? 1 : 0, s.scDuckEnabled ? 1 : 0, s.scDuckAmount, s.chainTargetSlot, s.dryWetMix,
             s.p1, s.p2, s.p3, s.p4, s.p5,

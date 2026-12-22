@@ -1,9 +1,8 @@
-# COMPACT_TRANSPORT_BAR_INTEGRATION_GUIDE — ABDSynths Specification
+# `CompactTransportBar` — Guía de Integración
 
-> **Módulo:** `ABDShared/Components/Controls/compactTransportBar.js`  
-> **Motor de Clics:** `ABDShared/Components/Controls/metronomeClicker.js`  
-> **Estilos:** `ABDShared/Assets/styles/components/compact-transport-bar.css`  
-> **Estado:** Canónico y Aéptico (100 % TypeScript / JavaScript / CSS, cero dependencias externas)
+> **Tipo:** Guía de componente · **Alcance:** Barra de transporte universal (`ABDShared/Components/Controls/compactTransportBar.js`, `metronomeClicker.js`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Estilos:** `ABDShared/Assets/styles/components/compact-transport-navbar.css` · **Características:** Aséptico, 100 % JS/TS/CSS sin dependencias externas.
 
 ---
 
@@ -14,7 +13,7 @@
 ### Principios Fundamentales:
 1. **Completamente Aséptico:** No asume la existencia de un motor DSP concreto ni acoplamiento a DAWs específicas.
 2. **Generador de Metrónomo Integrado (`MetronomeClicker`):** Incorpora un generador de clics en WebAudio basado en el algoritmo canónico de lookahead scheduling (Chris Wilson), sintetizando osciladores sinusoidales puros de alta definición (1600 Hz para el primer tiempo / downbeat y 800 Hz para los tiempos débiles) con caída exponencial rápida (35 ms).
-3. **Control Bidireccional y Modo Híbrido:** Permite funcionar en modo autónomo WebAudio o delegar los pulsos y estados al motor C++ / JUCE nativo a través de callbacks limpios.
+3. **Control Bidireccional y Modo Híbrido:** Permite funcionar en modo autónomo WebAudio o delegar los pulsos y estados al motor C++ nativo (`ABDShared::PluginWrapper`) a través de callbacks limpios.
 4. **Diseño Modular y Tokenizado:** 100 % de colores, fuentes, espaciados y radios gobernados por tokens CSS de `@abdsynths/shared` (`--color-accent`, `--color-panel-surface`, etc.), con soporte nativo para orientación vertical y horizontal.
 
 ---

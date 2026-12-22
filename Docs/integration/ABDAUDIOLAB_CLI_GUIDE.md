@@ -1,24 +1,10 @@
----
-title: Guía de Uso y Referencia Metrológica — ABDAudioLab CLI
-type: integration-guide
-tags:
-  - abdsynths
-  - abdshared
-  - abdaudiolab
-  - cli
-  - metrologia
-  - dsp
-  - vst3
-  - sysex
-  - contracts
-updated: 2026-12-20
----
-
 # Guía de Uso y Referencia Metrológica — `ABDAudioLab_Cli`
+
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDAudioLab_Cli`, contratos y verificación metrología DSP) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 > **Binario canónico (0% JUCE):** `ABDAudioLab/build-dry/Release/ABDAudioLab_Cli.exe` *(o `ABDAudioLab_Cli_Dry.exe` cuando `ABDAudioLab_Cli.exe` está bloqueado por el servidor MCP)*  
 > **Contratos SSOT:** `ABDShared/Contracts/<modelo>.json` y `ABDShared/Contracts/<modelo>_parameter_spec.json`  
-> **Referencias relacionadas:** [[COMMON_DATA_DICTIONARY_AND_INTEGRATION]], [[ABDSYNTHS_SYSEX_SPEC]], [[CALIDAD_Y_ESTANDARES_VST3]], [[PLUGIN_WRAPPER_DRY_STANDARD]], [[DIAGNOSTIC_PROBE_INTEGRATION_GUIDE]], [[LINEAR_ARITHMETIC_ENGINE_INTEGRATION]]
+> **Referencias relacionadas:** [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md), [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md), [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md), [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md), [`LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md`](LINEAR_ARITHMETIC_ENGINE_INTEGRATION.md)
 
 ---
 
@@ -68,21 +54,21 @@ No evalúes nunca un sintetizador únicamente por diferencia de volumen en dB ni
 Define primero el alias del ejecutable (ajusta `ABDAudioLab_Cli.exe` o `ABDAudioLab_Cli_Dry.exe` según tu entorno):
 
 ```powershell
-$CLI = "D:\desarrollos\ABDSynths\ABDAudioLab\build-dry\Release\ABDAudioLab_Cli_Dry.exe"
-$CONTRACT = "D:\desarrollos\ABDSynths\ABDShared\Contracts\roland_d50.json"
+$CLI = ".\ABDAudioLab\build-dry\Release\ABDAudioLab_Cli_Dry.exe"
+$CONTRACT = ".\ABDShared\Contracts\roland_d50.json"
 ```
 
 ### 3.1 Validar un contrato hardware y auditar un VST3
 ```powershell
 & $CLI contract validate --contract $CONTRACT --format json
-& $CLI vst3 inspect --plugin "D:\desarrollos\ABDSynths\ABDRD50\build-dry\Release\ABDRD50.vst3" --format json
-& $CLI vst3 audit --plugin "D:\desarrollos\ABDSynths\ABDRD50\build-dry\Release\ABDRD50.vst3" --format json
+& $CLI vst3 inspect --plugin ".\ABDRD50\build-dry\Release\ABDRD50.vst3" --format json
+& $CLI vst3 audit --plugin ".\ABDRD50\build-dry\Release\ABDRD50.vst3" --format json
 ```
 
 ### 3.2 Renderizar un preset de banco `.syx` con máscara simbólica del contrato
 ```powershell
 & $CLI vst3 render `
-  --plugin "D:\desarrollos\ABDSynths\ABDRD50\build-dry\Release\ABDRD50.vst3" `
+  --plugin ".\ABDRD50\build-dry\Release\ABDRD50.vst3" `
   --out "out_dry.wav" `
   --sr 48000 --midi-note 60 --velocity 100 --note-off-sec 1.2 --dur-sec 2.0 --warmup-sec 0.5 `
   --contract $CONTRACT `
@@ -94,8 +80,8 @@ $CONTRACT = "D:\desarrollos\ABDSynths\ABDShared\Contracts\roland_d50.json"
 ### 3.3 Comparativa A/B directa VST3 vs VST3 (sin generar WAVs manuales)
 ```powershell
 & $CLI compare `
-  --ref-vst3 "D:\desarrollos\ABDSynths\ABDRD50\build_ref_vst\out\D-50 Emulator.vst3" `
-  --cand-vst3 "D:\desarrollos\ABDSynths\ABDRD50\build-dry\Release\ABDRD50.vst3" `
+  --ref-vst3 ".\ABDRD50\build_ref_vst\out\D-50 Emulator.vst3" `
+  --cand-vst3 ".\ABDRD50\build-dry\Release\ABDRD50.vst3" `
   --contract $CONTRACT --sysex-bank "PND50-00.syx" --sysex-index 0 `
   --midi-note 60 --velocity 100 --note-off-sec 1.2 --dur-sec 2.0 --warmup-sec 0.5 `
   --align --normalize-gain --export-null-wav "null_residual.wav" --format json
@@ -160,4 +146,4 @@ Cuando audites un sintetizador completo contra su hardware o una referencia VST3
 - **Salida JSON uniforme:** usa siempre `--format json` en scripts automatizados. El bloque principal puede venir en la raíz o bajo `.hw`; en `compare`, usa `stereoMetrics.rmsStereoDbfs - refStereoMetrics.rmsStereoDbfs` para la diferencia real de volumen sin normalizar (incluso si pasas `--normalize-gain` para evaluar el color espectral independientemente del nivel).
 - **Warmup obligatorio (`--warmup-sec 0.5`):** da tiempo a que ambos plugins procesen el SysEx DT1 y asienten suavizadores/DC blockers antes de disparar `Note On`.
 - **Diferencias de fase vs diferencias espectrales:** un coro o reverb con distinta fase inicial de LFO puede dar `esrDb ≈ 0 dB` aunque `spectralCorrelation > 0.998` y `bands5Db < ±0.5 dB`. Prioriza las métricas espectrales, de envolvente, afinación, RT60 y correlación estéreo sobre el ESR bruto cuando haya modulación no sincronizada.
-- **Referencias del Vault:** [[00_MAPA_DOCUMENTACION_OBSIDIAN]] · [[CHECKLIST_MAESTRO_ESTANDARES_SUITE]] · [[ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS]]
+- **Referencias del Vault:** [`00_MAPA_DOCUMENTACION_OBSIDIAN.md`](../00_MAPA_DOCUMENTACION_OBSIDIAN.md) · [`SUITE_COMPLIANCE_CHECKLIST.md`](../architecture/SUITE_COMPLIANCE_CHECKLIST.md) · [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md)

@@ -6,6 +6,7 @@
 
 import { bringToFront, registerFloatingDialog } from '../WebFrame/dialogDragCore.js';
 import { escHtml } from '../../Utils/escape.js';
+import { SYSEX_ICON_DOCK, SYSEX_ICON_POPOUT } from './liveSysExDom.js';
 
 export function createFloatingInspectorController(inspector) {
   let dragState = null;
@@ -105,7 +106,7 @@ export function createFloatingInspectorController(inspector) {
     originalNextSibling = inspector.rootEl.nextSibling;
     inspector.rootEl.classList.add('sysex-inspector--detached');
     if (inspector.popoutBtnEl) {
-      inspector.popoutBtnEl.innerHTML = '&#x2913;';
+      inspector.popoutBtnEl.innerHTML = SYSEX_ICON_DOCK;
       inspector.popoutBtnEl.title = 'Reincorporar al sintetizador (Dock)';
     }
     extDoc.body.appendChild(inspector.rootEl);
@@ -123,7 +124,7 @@ export function createFloatingInspectorController(inspector) {
     inspector.externalWindow = null;
     inspector.rootEl.classList.remove('sysex-inspector--detached');
     if (inspector.popoutBtnEl) {
-      inspector.popoutBtnEl.innerHTML = '&#x29C9;';
+      inspector.popoutBtnEl.innerHTML = SYSEX_ICON_POPOUT;
       inspector.popoutBtnEl.title = 'Abrir en ventana externa / Desacoplar a otra pantalla';
     }
     if (originalParent) {

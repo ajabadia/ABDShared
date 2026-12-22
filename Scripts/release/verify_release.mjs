@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { isCliMain } from '../lib/cliUtils.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(SCRIPT_DIR, '../..');
@@ -22,10 +23,12 @@ function parseArgs(argv) {
     skipTests: false,
     dryRun: false,
     json: false,
+    help: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
-    if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
+    if (a === '--help' || a === '-h') opts.help = true;
+    else if (a === '--root' && argv[i + 1]) opts.root = path.resolve(argv[++i]);
     else if (a === '--build-dir' && argv[i + 1]) opts.buildDir = path.resolve(argv[++i]);
     else if (a === '--skip-clean-clone') opts.skipCleanClone = true;
     else if (a === '--skip-security') opts.skipSecurity = true;
@@ -111,9 +114,12 @@ export function runVerifyRelease(opts) {
   return { ok: allOk, dryRun: false, results };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isCliMain(import.meta.url)) {
   const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log('Usage: verify_release.mjs [--root <dir>] [--build-dir <dir>] [--skip-clean-clone] [--skip-security] [--skip-line-limits] [--skip-tests] [--dry-run] [--json]');
+    process.exit(0);
+  }
   const summary = runVerifyRelease(opts);
   if (opts.json) {
     console.log(JSON.stringify(summary));

@@ -18,8 +18,11 @@ dist/
 *.wasm
 *.zip
 
-# Local tooling
+# Local tooling & Python caches
 .codebase-memory/
+__pycache__/
+**/__pycache__/
+*.py[cod]
 
 # IDE & OS
 .vscode/

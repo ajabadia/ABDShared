@@ -1,6 +1,6 @@
 # Arpegiadores en `ABDShared::SynthCore` (`Arpeggiator`, `ArpeggiatorJuno`, `GrooveArpeggiator`)
 
-> **Tipo:** guía de diseño, uso e integración (SSOT) · **Alcance:** núcleo C++20 `ABDShared::SynthCore` (`abd::synth`) · **Estado:** ✅ vigente.
+> **Tipo:** Guía de diseño e integración · **Alcance:** `ABDShared/Code/SynthCore/` (`ABDShared::SynthCore`, namespace `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -12,7 +12,7 @@ Los tres motores residen en `ABDShared/Code/SynthCore/` sin dependencias de JUCE
 | :--- | :--- | :--- | :--- |
 | **`abd::synth::Arpeggiator`** | `SynthCore/Arpeggiator.h` | Sintetizadores analógicos (`ABDEep`) | 11 modos (incl. inversiones `Up Inv`/`Down Inv`, `As Played`, `Chord`), gate lineal y `Hold` acumulativo. |
 | **`abd::synth::ArpeggiatorJuno`** | `SynthCore/ArpeggiatorJuno.h` | Serie Juno (`ABDJUNiO601`) | Rango de 1–3 octavas y reloj/disparo estilo Juno-6/60. |
-| **`abd::synth::GrooveArpeggiator`** | `SynthCore/GrooveArpeggiator.h` | Grooveboxes & modernos (`ABDMS2000`, `ABDMCX0X`) | **12 motivos** (incl. `Alt1Inclusive`, `Alt2Exclusive`, `BassPlusChord`, `OctaveJump`, `StrumUp/Down`), **swing bipolar `-100%..+100%`** con media de paso invariante, **16 divisores de reloj** (`1/48..4/1`), **3 modos de latch** (`Off`, `HoldAccumulate`, `LatchReArm`), **acento**, **strum en ms** y **patrón/máscara programable de hasta 32 pasos** (`active`, `tie`, `gateScale`, `velocityScale`, `transposeSt`). |
+| **`abd::synth::GrooveArpeggiator`** | `SynthCore/GrooveArpeggiator.h` | Grooveboxes & modernos (`ABDMS2000`, `ABDMCX0X`) | **12 motivos** (incl. `Alt1Inclusive`, `Alt2Exclusive`, `BassPlusChord`, `OctaveJump`, `StrumUp/Down`), **swing bipolar `-100%..+100%`** con media de paso invariante, **16 divisores de reloj** (`1/48..4/1`), **3 modos de latch** (`Off`, `HoldAccumulate`, `LatchReArm`), **acento**, **strum en ms**, `setTransposeSemitones` (`-36..+36`), **patrón/máscara programable de hasta `kMaxPatternSteps = 64` pasos** (`active`, `tie`, `gateScale`, `velocityScale`, `transposeSt`) y `loadVirusPattern(0..63)`. |
 
 ---
 
@@ -48,7 +48,39 @@ Con `swing = 0%`, todos los pasos duran exactamente `samplesPerStep`; con cualqu
 
 ### 2.4 Motivos (`GrooveArpMotif`) y Patrones rítmicos (`GrooveBeatStep`)
 - **Motivos (`0..11`):** `Up`, `Down`, `Alt1Inclusive` (repite extremos), `Alt2Exclusive` (no repite extremos), `Random` (`FastRng` determinista con `setRandomSeed`), `ChordTrigger`, `AsPlayed`, `UpDownInv`, `BassPlusChord`, `OctaveJump`, `StrumUp`, `StrumDown` (espacia las notas del acorde `strumMs` ms usando cola fija pendiente).
-- **Patrón de pasos (`kMaxPatternSteps = 32`):** cada paso `GrooveBeatStep` controla `active` (silencio/descanso si `false`), `tie` (extiende la nota sonando sin retrigger), `gateScale`, `velocityScale` y `transposeSt` (transposición en semitonos). Incluye 8 presets rítmicos rápidos mediante `loadFactoryBeatPattern(0..7)`.
+- **Patrón de pasos (`kMaxPatternSteps = 64`):** cada paso `GrooveBeatStep` controla `active` (silencio/descanso si `false`), `tie` (extiende la nota sonando sin retrigger), `gateScale`, `velocityScale` y `transposeSt` (transposición por paso, además de `setTransposeSemitones(-36..36)`). Incluye 8 presets rítmicos rápidos mediante `loadFactoryBeatPattern(0..7)` y 64 patrones mediante `loadVirusPattern(0..63)`.
+
+---
+
+## 2B. `Arpeggiator` (11 modos) y `ArpeggiatorJuno`
+
+### 2B.1 Estructuras Públicas y 11 Modos de `Arpeggiator`
+`abd::synth::Arpeggiator` (compartido por `HeldNote`, `NoteEvent` y `FastRng` con `GrooveArpeggiator`):
+- `HeldNote { int note = 0; float velocity = 0.0f; }`
+- `NoteEvent { int sampleOffset = 0; int note = 0; float velocity = 0.0f; bool isNoteOn = false; }`
+- `FastRng { std::uint32_t state = 0x12345678; void setSeed(std::uint32_t); std::uint32_t next(); int nextInt(int maxExclusive); }`
+
+| Índice | Nombre | Comportamiento del Algoritmo | Notas/paso |
+|:---:|:---|:---|:---:|
+| **0** | `Up` | Ascendente de menor a mayor nota. | 1 |
+| **1** | `Down` | Descendente de mayor a menor nota. | 1 |
+| **2** | `Up/Down` | Sube y baja cíclicamente **sin repetir** extremos. | 1 |
+| **3** | `Up-Inv` | Sube alternando inversiones por ciclo de octava. | 1 |
+| **4** | `Down-Inv` | Baja recorriendo inversiones. | 1 |
+| **5** | `Up/Down-Inv` | Sube y baja atravesando inversiones de acordes. | 1 |
+| **6** | `Up-Alt` | Alternancia polar ascendente (baja, alta, siguiente baja...). | 1 |
+| **7** | `Down-Alt` | Alternancia polar descendente (alta, baja...). | 1 |
+| **8** | `Random` | Selección pseudoaleatoria con `FastRng`. | 1 |
+| **9** | `As-Played` | Orden cronológico de pulsación (`playOrder`). | 1 |
+| **10** | `Chord` | Todas las notas (y octavas) simultáneamente al unísono. | 1..8 |
+
+**Conversión BPM a Hz (`setStepRateHz`):**
+$$\text{Hz} = \left(\frac{\text{BPM}}{60.0}\right) \times \text{Factor de Subdivisión}$$
+Donde el factor de subdivisión es $1.0$ (`1/4`), $2/3$ (`1/4 D`), $1.5$ (`1/4 T`), $2.0$ (`1/8`), $4/3$ (`1/8 D`), $3.0$ (`1/8 T`), $4.0$ (`1/16`), $8/3$ (`1/16 D`), $6.0$ (`1/16 T`), $8.0$ (`1/32`).
+
+### 2B.2 Resumen de `ArpeggiatorJuno` (`SynthCore/ArpeggiatorJuno.h`)
+- Emulación hardware Roland Juno-6/60: modos `Up`, `Up/Down`, `Down`; rango `1..3` octavas; límite físico de teclado (`C1..C6`, `kMaxArpNote = 96`) con plegado de octava; `HOLD` con sustitución automática de acorde nuevo; curva analógica RC (`arpRate(t)`) y jitter de sondeo NEC uPD8049C (`1.0..2.1 ms`).
+- Soporta sincronización a host DAW mediante `ArpDivision` (`1/1` a `1/32`, incl. tresillos) o reloj libre en BPM.
 
 ---
 
@@ -87,7 +119,7 @@ void processAudio(int numSamples) {
 
 1. **En CMake Nativo:** enlaza contra `ABDShared::SynthCore` (que compila `Arpeggiator.cpp` y `GrooveArpeggiator.cpp` y propaga `ABDShared/Code` en `target_include_directories`).
 2. **En WASM (`wasm/CMakeLists.txt`):** como `ABDShared::SynthCore` no depende de JUCE, puedes enlazar directamente `target_link_libraries(<wasm_target> PRIVATE ABDShared::SynthCore)` tras incluir `add_subdirectory(.../ABDShared/Code ...)` con los targets JUCE apagados.
-3. **Patrón Shim para JUCE (`juce::MidiBuffer` / adaptadores heredados):** si tu motor o tests históricos esperan una firma concreta (como `processStep(numSamples, std::vector<ArpNoteEvent>&)` en [`ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h`](file:///d:/desarrollos/ABDSynths/ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h) o `generate(juce::MidiBuffer&, int)` en [`ABDEep`](file:///d:/desarrollos/ABDSynths/ABDEep/Source/DSP/Arpeggiator.h)), envuelve `abd::synth::GrooveArpeggiator` por composición/herencia en lugar de duplicar relojes o arrays de notas.
+3. **Patrón Shim Legacy para JUCE (`ADR-010`):** los wrappers heredados con `juce::MidiBuffer` (p. ej. `ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h` o `ABDEep/Source/DSP/Arpeggiator.h`) se consideran **legacy** según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md); en proyectos nuevos usar `PluginWrapper` directamente sin dependencias JUCE. Si se mantiene un shim legacy, envolver `abd::synth::GrooveArpeggiator` / `Arpeggiator` por composición/herencia (`using Base::generate;`) en lugar de duplicar relojes o arrays de notas.
 4. **Reglas de oro de tiempo real:**
    - **Nunca** uses `std::vector` en el hilo de audio si no es un buffer pre-reservado en `prepare()` para compatibilidad de firma; usa el template `generate(numSamples, callback)` siempre que sea posible (`0` alojamientos verificados por `GrooveArpeggiatorTests.inc`).
    - Llama `allNotesOff()` al cambiar de preset o desactivar `enabled`, o deja que el siguiente `generate()` ejecute el vaciado automático de `sounding_` para garantizar cero notas colgadas.

@@ -8,7 +8,8 @@ import {
   UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitCard, createKitStatusPill,
   mountKitSegmented, mountKitToggle, mountKitVoiceLeds, registerUnitOverride,
 } from '../../UnitKit/index.js';
-import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
+import { registerEngineMetadata, registerEngineDefinition } from '../enginePanelRegistry.js';
+import { LA50_MANIFESTS } from './la50Blocks.js';
 import { LA50_I18N, LA50_PROFILES, LA50_TONES } from './la50ParamSpecs.js';
 import { LA50_KEY_MODE_CHOICES } from './la50Pg1000Specs.js';
 import { CM32_TONES } from './cm32SysexCodec.js';
@@ -192,6 +193,6 @@ export function createLa50EnginePanel(container, bridge, options = {}) {
   return new La50EnginePanel(container, bridge, options);
 }
 
-registerEnginePanel('la50_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'la50_synth' }));
-registerEnginePanel('cm32_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'cm32_synth' }));
-registerEnginePanel('d110_synth', (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'd110_synth' }));
+registerEngineDefinition({ typeId: 'la50_synth', createPanel: (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'la50_synth' }), factoryPresets: LA50_MANIFESTS.la50_synth.factoryPresets, isAlgorithmic: true });
+registerEngineDefinition({ typeId: 'cm32_synth', createPanel: (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'cm32_synth' }), factoryPresets: LA50_MANIFESTS.cm32_synth.factoryPresets, isAlgorithmic: true });
+registerEngineDefinition({ typeId: 'd110_synth', createPanel: (c, b, o = {}) => new La50EnginePanel(c, b, { ...o, engineTypeId: 'd110_synth' }), factoryPresets: LA50_MANIFESTS.d110_synth.factoryPresets, isAlgorithmic: true });

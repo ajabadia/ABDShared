@@ -49,4 +49,4 @@ Se adoptan los siguientes tres pilares arquitectónicos de forma vinculante para
 
 - Las guías normativas de creación e integración (`GUIA_CREACION_SINTETIZADORES.md`, `INTEGRATION_GUIDE.md`, `SYNTH_ENGINE_INTEGRATION_GUIDE.md`, `FX_FACEPLATES_AND_MODAL_INTEGRATION.md`, `DESIGN_SYSTEM_GUIDE.md`, `UNIT_UI_KIT_AND_SHELL_GUIDE.md`) quedan alineadas con esta decisión.
 - Los wrappers locales previos (`WEBUI_COMPONENT_WRAPPERS.md`) quedan formalmente marcados como superados desde `2026-11-28`.
-- La migración secuencial de temas, rescate de `_Deprecados/ABDSharedAssets`, ampliación de `UnitKit`, motores de `ABDMCX0X`, faceplates FX y plugins standalone se ejecuta paso a paso según el seguimiento de [`../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) (`T0.1`..`T3.6`).
+- La migración secuencial de temas, rescate de `_Deprecados/ABDSharedAssets`, ampliación de `UnitKit`, motores de `ABDMCX0X`, faceplates FX y plugins standalone se ejecuta paso a paso según el seguimiento de [`../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) (`T0.1`..`T3.6`).

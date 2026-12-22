@@ -80,6 +80,24 @@ jobs:
       - name: Lint
         run: '"$RUNNER_TEMP/deps/node_modules/.bin/eslint" .'
 
+  docs:
+    name: Docs Obsidian & Gobernanza LLM
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validar scripts y Vault Obsidian
+        run: |
+          python3 Scripts/docs/test_sync_obsidian_docs.py
+          python3 Scripts/docs/sync_obsidian_docs.py --check
+
   dsp:
     name: Tests C++ (MSVC)
     runs-on: windows-latest
@@ -96,12 +114,13 @@ jobs:
           -DABDSHARED_BUILD_DSPCORE_TESTS=ON
           -DABDSHARED_BUILD_SYNTHCORE_TESTS=ON
           -DABDSHARED_BUILD_DSPEFFECTS_TESTS=ON
+          -DABDSHARED_BUILD_LUTDSP_TESTS=ON
           -DABDSHARED_BUILD_P4CORE_TESTS=ON
 
       - name: Compilar
         run: >-
           cmake --build build_ci --config Release
-          --target ABDShared_DspCore_Tests ABDShared_SynthCore_Tests ABDShared_DspEffects_Tests ABDShared_P4Core_Tests
+          --target ABDShared_DspCore_Tests ABDShared_SynthCore_Tests ABDShared_DspEffects_Tests ABDShared_LutDSP_Tests ABDShared_P4Core_Tests ABDShared_BanksWorkspace_Tests
 
       - name: Ejecutar
         shell: pwsh
@@ -110,7 +129,9 @@ jobs:
             'build_ci/Code/Release/ABDShared_DspCore_Tests.exe',
             'build_ci/Code/Release/ABDShared_SynthCore_Tests.exe',
             'build_ci/Code/Release/ABDShared_DspEffects_Tests.exe',
-            'build_ci/Code/Release/ABDShared_P4Core_Tests.exe'
+            'build_ci/Code/Release/ABDShared_LutDSP_Tests.exe',
+            'build_ci/Code/Release/ABDShared_P4Core_Tests.exe',
+            'build_ci/Code/Release/ABDShared_BanksWorkspace_Tests.exe'
           )
           $failed = @()
           foreach ($binary in $binaries) {

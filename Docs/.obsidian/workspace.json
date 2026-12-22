@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "00_MAPA_DOCUMENTACION_OBSIDIAN.md",
+                "file": "status/PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "00_MAPA_DOCUMENTACION_OBSIDIAN"
+              "title": "PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV"
             }
           }
         ]
@@ -190,6 +190,9 @@
   },
   "active": "d1596bf80226365f",
   "lastOpenFiles": [
+    "00_MAPA_DOCUMENTACION_OBSIDIAN.md",
+    "status/PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md",
+    "integration/SCRIPTS_AND_TOOLING_GUIDE.md",
     "00_GRAFO_ARQUITECTURA.canvas"
   ]
 }

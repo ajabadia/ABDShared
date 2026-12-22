@@ -1,6 +1,8 @@
 # `RecordWavModal` y `createLiveRecordingSession` — Grabación WAV en vivo
 
-> **Estado:** Vigente (`2026-12-09`) — Componente y sesión compartidos sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`, arrastrable).
+> **Tipo:** Guía de componente · **Alcance:** Grabación WAV en vivo (`RecordWavModal` y `createLiveRecordingSession`) en modo Web/WASM · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> Montado sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`, arrastrable).
 
 ## 1. Piezas incluidas
 
@@ -19,8 +21,8 @@
 ## 3. Ejemplo mínimo de integración
 
 ```js
-import { createLiveRecordingSession } from '@abdsynths/shared/utils/LiveRecordingSession.js';
-import { openRecordWavModal } from '@abdsynths/shared/components/RecordWavModal.js';
+import { createLiveRecordingSession } from '@abdsynths/shared/utils';
+import { openRecordWavModal } from '@abdsynths/shared/components';
 
 const session = createLiveRecordingSession({
   getAudioSource: () => ({ ctx: audio.ctx, node: audio.node }),

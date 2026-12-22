@@ -1,10 +1,10 @@
-# Catálogo de efectos DSP y emulación de referencia (56 tipos)
+# Catálogo de efectos DSP y emulación de referencia (56 tipos + motores extendidos)
 
-> **Tipo:** referencia · **Alcance:** catálogo de los 56 algoritmos de efectos de `abd::dsp`, con la máquina o procesador que emula cada uno y el estado de migración observado.
-> **Procedencia:** transcrito el 2026-11-10 de `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` (hoy en [`Docs/status/`](../status/HOJA_RUTA_MIGRACION_EFECTOS_FX.md)) para separar la **referencia** del **plan de trabajo**.
-> **Vigencia de los datos:** tabla **reverificada el 2026-12-01** contra `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` y `ABDShared/Code/DspEffects/`: **56/56 migrados**, **0 locales**. Detalle y comprobación de identificadores en §3. Los **44 envoltorios** de `ABDEep/Source/DSP/FX` se comprobaron el **2026-12-02** sobre el cuerpo real de `process()`: los 44 llaman a un motor `abd::dsp` (40 por bloque, 3 por muestra —`SchroederReverb`, `RingMod`, `MultiHeadEcho`— y 1 compuesto, `FXHybridReverb`), ninguno conserva DSP propio. **Automatizado el `2026-12-02`** en el modo `effects` de `webviewAssetsGate.mjs` (`Code/WebView2Bridge/testing/effectsWrapperDelegation.mjs`): falla si un `process()` no llama a un miembro declarado como `abd::dsp` y si el número de envoltorios deja de ser 44.
+> **Tipo:** Referencia · **Alcance:** `ABDShared/Code/DspEffects/` (`ABDShared::DspEffects`, namespace `abd::dsp`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Procedencia:** transcrito de `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` (archivado en [`_Deprecados/Docs/HOJA_RUTA_MIGRACION_EFECTOS_FX.md`](../../_Deprecados/Docs/HOJA_RUTA_MIGRACION_EFECTOS_FX.md)).
+> **Vigencia de los datos:** tabla base `1..56` reverificada contra `ABDEep/Source/DSP/FX/FXSlot_Factory.cpp` y `ABDShared/Code/DspEffects/` (**56/56 migrados**, **0 locales**, 44 envoltorios validados por `effectsWrapperDelegation.mjs`). Motores adicionales `58..95` documentados en §2.H y §4.
 > **Norma relacionada:** [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.6, [`DSP_MODULE_PROMOTION_WORKFLOW.md`](../architecture/DSP_MODULE_PROMOTION_WORKFLOW.md) y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md).
-> **Cómo se mantiene:** al migrar o retirar un efecto, se actualiza su fila aquí y se anota la fecha de la comprobación. Este documento no decide prioridades: eso vive en `Docs/status/`.
 
 ---
 
@@ -114,15 +114,30 @@
 | **45** | `SpectralDelay` | **Spectral / FFT Multiband Delay** | ✅ Migrado (`DspSpectralDelay`) | Retardo individual por bandas de frecuencia FFT. |
 | **47** | `Resonator` | **Polymoog 3-Band Resonator Section** | ✅ Migrado (`DspResonator`) | Banco de 3 resonadores sintonizados en frecuencias fijas/modulables. |
 | **48** | `Combulator` | **Dual Comb Filter Resonator** | ✅ Migrado (`DspCombulator`) | Filtros de peine cruzados con retroalimentación para modelado físico de cuerdas. |
-| **49** | `Vocoder` | **EMS Vocoder 2000 / Roland SVC-350 / VP-330** | ✅ Migrado (`DspVocoderBank`) | Banco de 16-32 filtros pasabanda biquad y seguidores de envolvente. *Candidato a unificar con ABDMS2000.* |
+| **49** | `Vocoder` | **EMS Vocoder 2000 / Roland SVC-350 / VP-330** | ✅ Migrado (`DspVocoderBank` en `DspVocoder.h` / `DspVocoder16Band.h`) | `DspVocoder.h` (`template <int kMaxBands = 32> class DspVocoderBank`) para 16–32 bandas y `DspVocoder16Band.h` (`class DspVocoder16Band`) para vocoder estéreo fijo de 16 bandas con *formant hold* y *pan* por banda. |
 | **54** | `Nimbus` | **Mutable Instruments Clouds (Granular Processor)** | ✅ Migrado (`DspNimbus`) | 16 granos simultáneos con dispersión de posición, tamaño, pitch y textura. |
 | **55** | `Bonsai` | **Lo-Fi Cassette Tape & Wow/Flutter Degradation** | ✅ Migrado (`DspBonsai`) | Simulación de pletina de cassette barata, envejecimiento de cinta, saturación y desvío de velocidad. |
 | **56** | `Treemonster` | **Pitch-tracking Ring Mod / Synthesizer** | ✅ Migrado (`DspTreemonster`) | Seguidor de cruces por cero para oscilador esclavo de modulación. |
 
----
+### H. Motores Extendidos en `Code/DspEffects/` (`58..95`, `PolymorphicFxSlot`)
+
+Además de los 56 tipos históricos de `ABDEep`, `ABDShared/Code/DspEffects/` aloja motores específicos de hardware y chasis polimórficos (`PolymorphicFxSlot.h` / `FxDefaultCatalogue.h`):
+
+| ID | Familia / Motor | Header(s) en `Code/DspEffects/` | Alcance / Hardware de Referencia |
+| :---: | :--- | :--- | :--- |
+| **58** | `Saturation` | `DspSaturation.h` | Saturación analógica ligera header-only para catálogo por defecto y chasis. |
+| **60** | `ShelfFilter` | `ShelfFilter.h`, `CascadeShelfEq.h` | Filtro de repisa modular (`Low`/`High` shelf) y cascada parametrizada. |
+| **61..67** | **Roland LA / MT-32 / JV / GS** | `DspRolandBossReverb.h`, `DspRolandMultiChorus.h`, `DspRolandToneEq.h`, `DspRolandJvReverb.h`, `DspRolandJvChorus.h`, `DspRolandGsDelay.h` | Reverbs Boss/MT-32/JV, multi-chorus, tone EQ y delay GS. |
+| **68..73** | **Korg MS2000** | `DspMS2000ChorusFlanger.h`, `DspMS2000Ensemble.h`, `DspMS2000Phaser.h`, `DspMS2000Delay.h`, `DspMS2000VoiceDistortion.h`, `DspMS2000ShelfEq.h` | Cadena de modulación, delay, distorsión de voz y EQ de repisa MS2000. |
+| **74..77** | **Hartmann Neuron** | `DspNeuronSilverFilter.h`, `DspNeuronSilverRack.h`, `DspNeuronMasterFX.h` | Silver Filter, Silver Freq/Time, Slicer y Master FX. |
+| **78..81** | **Golana / Iterum / RE-201 WDF / KR-106** | `DspGolanaReverb.h`, `DspIterumDelay.h`, `DspRe201Wdf.h`, `DspKr106Chorus.h` | Reverb Golana, delay Iterum, tanque WDF RE-201 y chorus KR-106. |
+| **82..91** | **Akai S56 / EB16 / Z4-Z8 / S2000** | `DspAkaiDerivedReverb.h`, `DspAkaiDerivedChorus.h`, `DspAkaiDerivedDelay.h`, `DspAkaiS2000DelayEngine.h` | Motores derivados EB16 (`82..83`, `90..92`), mapeos matriz Z4/Z8 (`84..89`) y dominio L7A1045 S2000 (`93`). |
+| **94** | `VirusSaturation` | `DspVirusSaturation.h` | Saturación digital/analógica estilo Access Virus. |
+| **95** | `RolandDac32k` | `DspCore/Dac32kStage.h` (vía `PolymorphicFxChassis`) | Emulación de etapa DAC de 32 kHz estilo Roland clásico. |
+
 ---
 
-## 3. Reconciliación medida (2026-12-01; fuente única desde el 2026-12-02): la tabla y el código coinciden
+## 3. Reconciliación medida (`1..56`): la tabla y el código coinciden
 
 Medición en solo lectura sobre el árbol actual:
 
@@ -143,4 +158,10 @@ Medición en solo lectura sobre el árbol actual:
 
 **Regla para que no vuelva a divergir:** la columna se regenera desde `FXSlot::createEffect` y debe cumplir `migrados + locales == 56` (hoy `56 + 0`). Si se añade un tipo nuevo, `kMaxEffectType`, el `case` y esta tabla suben juntos.
 
-**Esta sección es el único sitio donde se afirman la cifra de migración y la explicación de los identificadores corregidos.** `HOJA_RUTA_MIGRACION_EFECTOS_FX.md` y los índices de `Docs/` enlazan aquí en vez de repetirlos, para que una nueva medición solo tenga que corregirse en un punto.
+**Esta sección es el único sitio donde se afirman la cifra de migración y la explicación de los identificadores corregidos.** [`_Deprecados/Docs/HOJA_RUTA_MIGRACION_EFECTOS_FX.md`](../../_Deprecados/Docs/HOJA_RUTA_MIGRACION_EFECTOS_FX.md) y los índices de `Docs/` enlazan aquí en vez de repetirlos, para que una nueva medición solo tenga que corregirse en un punto.
+
+---
+
+## 4. Catálogo Polimórfico y Adaptadores (`FxDefaultCatalogue` / `PolymorphicFxChassis`)
+
+Para productos basados en `PluginWrapper` o WASM sin dependencias JUCE, `FxDefaultCatalogue.h` (`fxDefaultCatalogue()`) expone un catálogo base de 12 filas (`chorus`, `delay`, `reverb`, `saturation`, `schroeder`, `bbd`, `shelf`, `phaser` y los 4 motores Akai derivados), mientras que `PolymorphicFxChassis` / `PolymorphicFxSlot` unifica el despacho de los motores `1..56` y los extendidos `58..95` mediante `normalizePolymorphicEngineType(int)` y `polymorphicEngineFromAlgoId(std::string_view)`.

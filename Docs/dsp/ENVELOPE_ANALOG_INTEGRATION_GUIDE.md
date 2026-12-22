@@ -1,11 +1,8 @@
 # Guía de Integración — EnvelopeAnalog (`abd::synth::EnvelopeAnalog`)
 
-> **Módulo:** `SynthCore`  
-> **Espacio de nombres:** `abd::synth`  
-> **Target CMake:** `ABDShared::SynthCore`  
-> **Estándar C++:** C++20  
-> **Dependencias:** Ninguna (100% C++ puro, libre de JUCE, libre de GUI)  
-> **Garantía de Tiempo Real:** Zero-alloc en el render loop de audio (`nextSample`), determinismo matemático por muestra, sin exclusiones mutuas ni excepciones.
+> **Tipo:** Guía de integración · **Alcance:** `ABDShared/Code/SynthCore/EnvelopeAnalog.h` (`ABDShared::SynthCore`, namespace `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Estándar:** C++20 puro sin JUCE/GUI, *zero-alloc* y determinista en `nextSample()`.
 
 ---
 
@@ -15,10 +12,14 @@ El motor `abd::synth::EnvelopeAnalog` es un generador de envolvente ADSR de 4 fa
 
 Fue promovido a `Code/SynthCore` para completar el quinteto troncal de modulación y control temporal junto a `Arpeggiator`, `ControlSequencer`, `ModMatrixT` y `LfoAnalog`.
 
-### Coexistencia con `SynthCore/ADSREnvelope.h` y `SynthCore/DualCurveAdsr.h`
-`SynthCore` aloja tres modelos de envolvente con propósitos diferenciados:
+### Coexistencia con otros modelos de envolvente (`SynthCore` y `DspCore`)
+Además de `EnvelopeAnalog`, el código compartido aloja modelos especializados por arquitectura:
 - **`abd::synth::ADSREnvelope` (`SynthCore/ADSREnvelope.h`):** Emulación de la carga/descarga de condensadores del Korg MS-2000 (EG1/EG2) en rango normalizado $0..1$.
 - **`abd::synth::DualCurveAdsr` (`SynthCore/DualCurveAdsr.h`):** Envolvente ADSR dual Lineal/Exponencial con objetivo de caída configurable (`expUnder`) para curvas RC analógicas tipo Prophet/Pro-800.
+- **`Envelope5Stage.h` (`Code/SynthCore/Envelope5Stage.h`):** Envolvente de 5 etapas (incluyendo fase *Hold* / retención intermedia).
+- **`MultiStageEnvelope.h` (`Code/SynthCore/MultiStageEnvelope.h`):** Envolvente multi-etapa programable por puntos/segmentos.
+- **`DspProphetEnvelope.h` (`Code/DspCore/DspProphetEnvelope.h`):** Envolvente analógica específica de la familia Prophet/Pro-800 en `DspCore`.
+- **`DspNeuronEnvelope.h` (`Code/DspCore/DspNeuronEnvelope.h`):** Envolvente dedicada para el motor Hartmann Neuron en `DspCore`.
 - **`abd::synth::EnvelopeAnalog` (`SynthCore/EnvelopeAnalog.h`):** Emulación analógica con tiempos en segundos, curvaturas continuas de $-1..+1$ (exponencial a logarítmica), modulación de curva por matriz, offset dinámico de sustain, escala de tiempo para drift y modos de repetición/one-shot.
 
 Sigue el principio rector de diseño de `ABDShared/Code`:
@@ -167,40 +168,9 @@ private:
 };
 ```
 
-### Patrón B: Shim de compatibilidad para Plugins JUCE (Patrón ABDEep)
+### Patrón B: Shim Legacy JUCE (`ADR-010`)
 
-#### 1. Cabecera del Shim: `Source/DSP/Envelope.h`
-
-```cpp
-#pragma once
-#include "SynthCore/EnvelopeAnalog.h"
-
-namespace MiSynth
-{
-    /**
-     * @brief Shim de compatibilidad para Envelope.
-     * Hereda el motor canónico C++20 de abd::synth::EnvelopeAnalog.
-     */
-    class Envelope : public abd::synth::EnvelopeAnalog
-    {
-    public:
-        using abd::synth::EnvelopeAnalog::EnvelopeAnalog;
-        using Stage = abd::synth::EnvelopeAnalog::Stage;
-    };
-}
-```
-
-#### 2. Unidad de Traducción del Shim: `Source/DSP/Envelope.cpp`
-
-```cpp
-#include "Envelope.h"
-
-namespace MiSynth
-{
-    // La implementación algorítmica canónica reside en abd::synth::EnvelopeAnalog.
-    // Este archivo se mantiene como unidad de traducción para coherencia con DspSources.cmake.
-}
-```
+> **Legacy (`ADR-010`):** En proyectos nuevos con `PluginWrapper` usar `abd::synth::EnvelopeAnalog` directamente sin envoltorio JUCE. Para compatibilidad heredada en plugins existentes, consultar [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y el registro histórico [`SYNTHCORE_TRIAD_GUIDE.md`](../../_Deprecados/Docs/SYNTHCORE_TRIAD_GUIDE.md).
 
 ---
 

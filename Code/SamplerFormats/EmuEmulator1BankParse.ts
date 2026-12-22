@@ -102,7 +102,7 @@ export function parseEmulator1Bank(bank: Uint8Array, half = 0): Emulator1BankDat
     const flags1 = bank[1];
     const table = defaultEmulator1PitchTable();
     const zone: Emulator1ZoneData = {
-      zoneIndex: 0, half, keyCount: 25, flags0, flags1, vcfOffset: (flags1 >> 5) & 7,
+      zoneIndex: 0, half, keyCount: 25, flags1, vcfOffset: (flags1 >> 5) & 7,
       ...base, ...r, keyLow: 0, keyHigh: 24, pitchTable: table,
     };
     return { ...base, keysPerZone: 25, pitchTablePtr: 0, pitchTable: table, zones: [zone], skippedEmpty: 0 };
@@ -131,7 +131,7 @@ export function parseEmulator1Bank(bank: Uint8Array, half = 0): Emulator1BankDat
     const table = parseEmulator1PitchTable(bank, ptr);
     if (table !== null && tablePtr === 0) tablePtr = ptr;
     zones.push({
-      zoneIndex: z, half, keyCount: keysPerZone, flags0, flags1, vcfOffset: (flags1 >> 5) & 7,
+      zoneIndex: z, half, keyCount: keysPerZone, flags1, vcfOffset: (flags1 >> 5) & 7,
       ...base, ...r,
       keyLow: Math.min(24, z * keysPerZone),
       keyHigh: Math.min(24, (z + 1) * keysPerZone - 1),

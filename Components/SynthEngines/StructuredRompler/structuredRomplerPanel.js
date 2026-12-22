@@ -5,7 +5,8 @@
  */
 
 import { UnitEngineShell, attachShellUniversalLcd, createDisplayStateBus, createKitStatusPill } from '../../UnitKit/index.js';
-import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
+import { registerEngineMetadata, registerEngineDefinition } from '../enginePanelRegistry.js';
+import { ROMPLER_MANIFESTS } from './structuredRomplerBlocks.js';
 import { triggerD50SyxDownload } from '../LinearArithmetic/la50SysexBankStore.js';
 import { createJv880BrowserBridge } from './jv880SysexBankStore.js';
 import { ROMPLER_I18N } from './romplerParamSpecs.js';
@@ -182,7 +183,7 @@ registerEngineMetadata('u220_synth', {
   category: 'rompler', accentToken: 'var(--color-accent)', defaultImage: '/assets/models/roland-u220.webp',
   description: 'Módulo RS-PCM Roland U-220 / U-110 / CM-32P: 506 tonos, 410 ondas PCM reales + tarjetas SN-U110 y kit de batería.',
 });
-registerEnginePanel('structured_rompler', createStructuredRomplerPanel);
-registerEnginePanel('jv880_synth', createJv880EnginePanel);
-registerEnginePanel('u220_synth', createU220EnginePanel);
-registerEnginePanel('d70_synth', createD70EnginePanel);
+registerEngineDefinition({ typeId: 'structured_rompler', createPanel: createStructuredRomplerPanel, factoryPresets: ROMPLER_MANIFESTS.structured_rompler.factoryPresets });
+registerEngineDefinition({ typeId: 'jv880_synth', createPanel: createJv880EnginePanel, factoryPresets: ROMPLER_MANIFESTS.jv880_synth.factoryPresets });
+registerEngineDefinition({ typeId: 'u220_synth', createPanel: createU220EnginePanel, factoryPresets: ROMPLER_MANIFESTS.u220_synth.factoryPresets });
+registerEngineDefinition({ typeId: 'd70_synth', createPanel: createD70EnginePanel, factoryPresets: ROMPLER_MANIFESTS.d70_synth.factoryPresets });

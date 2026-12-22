@@ -1,8 +1,9 @@
 # 🎹 ABDShared
 
 > **Biblioteca universal compartida para la suite de sintetizadores e instrumentos ABD.**
+> **Entrada rápida para LLMs e ingeniería:** consulta el router [`Docs/00_LLM_ROUTER.md`](Docs/00_LLM_ROUTER.md) y el índice maestro [`Docs/README.md`](Docs/README.md).
 
-Este repositorio centraliza toda la infraestructura transversal compartida entre los sintetizadores de la suite (`ABDCZ101`, `ABDMS2000`, `ABDEep`, `ABDJUNiO601`, `ABDNeural`, `ABDOmegaUnified`, `ABDPro008`):
+Este repositorio centraliza toda la infraestructura transversal compartida entre los sintetizadores e instrumentos de la suite (`ABDAudioLab`, `ABDBankManager`, `ABDAxionikVS`, `ABDCZ101`, `ABDEep`, `ABDEMLTR-I`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDMS2000`, `ABDNeural`, `ABDNeuModMakr`, `ABDPro008`, `ABDRMC303`, además de la serie Roland `ABDRD50`/`ABDRMT32`/`ABDRD110`/`ABDRU220`/`ABDRJV880`/`ABDRD70`):
 
 * ⚙️ **`Code/`** — DSP nativo C++20 sin JUCE (`DspCore`, `SynthCore`, `SynthEngines`, `DspEffects`, `LutDSP`), `PluginWrapper` (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi`), `HardwareDrivers`, `AutoUpdater`, `Scope`.
 * 📦 **`SDKs/`** — Dependencias vendoreadas offline (`clap`, `clap-wrapper`, `vst3sdk`, `vst2sdk`, `choc`, `miniaudio`, `libremidi`).
@@ -68,7 +69,7 @@ dos headers no declaran target propio (a propósito): se usan con un `#include` 
 | `JunoLfoProfile.h` | Perfil del LFO analógico del Juno-6/60: frecuencia 0,14–21,1 Hz, delay **RC** y trigger AUTO/MAN. Complementa a `LfoAnalog.h` con los números del aparato; el 106 no lo usa. |
 | `JunoDcoLfoDepth.h` | Profundidad LFO→DCO del Juno-6 en una tabla medida de 11 puntos (máx. **2,526 st**; el 60 la comparte, pendiente de medida propia) y el taper del potenciómetro del 106 (4 st). |
 
-Guía de consumo y snippets: [§7 de la guía de integración](Docs/integration/INTEGRATION_GUIDE.md#7-módulos-header-only-de-synthcore).
+Guía de consumo y referencias: [`Docs/dsp/LFO_ANALOG_INTEGRATION_GUIDE.md`](Docs/dsp/LFO_ANALOG_INTEGRATION_GUIDE.md), [`Docs/dsp/LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md`](Docs/dsp/LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md) y [`Docs/integration/INTEGRATION_GUIDE.md`](Docs/integration/INTEGRATION_GUIDE.md).
 
 ---
 

@@ -1,5 +1,7 @@
 node_modules/
+_Deprecados/
 build*/
+**/build*/
 dist/
 *.obj
 *.lib

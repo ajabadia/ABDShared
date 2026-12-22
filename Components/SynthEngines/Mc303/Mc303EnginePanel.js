@@ -41,6 +41,7 @@ export class Mc303EnginePanel {
       ...(options.onBrowserChange ? { onBrowserChange: options.onBrowserChange } : {}),
       initialTab: options.initialTab || 'tone',
       showHeaderBar: options.showHeaderBar,
+      showTabBar: options.showTabBar,
       showPresetsTab: options.showPresetsTab !== false,
       skin: options.skin || 'mc303',
       panelClass: 'mc303-panel abd-kit-surface--framed',

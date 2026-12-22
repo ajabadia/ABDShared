@@ -1,5 +1,7 @@
 # Guía de Integración — `ABDShared::DiagnosticProbe` (Sonda de Señal 440 Hz)
 
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::DiagnosticProbe`, `@abdsynths/shared/diagnostic-probe`, C++20/WASM) · **Estado:** ✅ Vigente (`2026-12-21`)
+
 > **Módulo canónico:** `ABDShared/Code/DiagnosticProbe/`  
 > **Exports JS/CSS:** `@abdsynths/shared/diagnostic-probe`, `@abdsynths/shared/diagnostic-probe/styles`  
 > **Target CMake:** `ABDShared::DiagnosticProbe` (header-only C++20, JUCE-free, WASM-ready)
@@ -47,7 +49,7 @@ const probeModal = createDiagnosticProbeModal({
     { id: 5, label: 'Voice Direct', hint: 'Ruta directa de voz' },
   ],
   onChange: ({ enabledIds, enabledMask, destinationId, volume, frequencyHz, sampleRate, waveform }) => {
-    // Reenviar la orden al motor C++ / WASM / APVTS del sintetizador
+    // Reenviar la orden al motor C++ (PluginWrapper / IPluginEngine) o WASM del sintetizador
     bridge.sendProbeOrder({ enabledIds, enabledMask, destinationId, volume, frequencyHz, sampleRate, waveform });
   },
 });
@@ -65,9 +67,8 @@ utilsProbeButton.addEventListener('click', () => {
 ```
 
 ### 2.3 API de Control en Vivo
-- `probeModal.open(overrides?)`: abre la modal (`<dialog closedby="any">`, cierre con botón `×`, clic en backdrop o `Esc`). Acepta sobreescrituras puntuales de `enabledIds`, `volume`, `sampleRate`, `frequencyHz`, `theme`, `locale` o `destinations`.
+- `probeModal.open(overrides?)` / `probeModal.toggle(overrides?)` / `probeModal.close()` / `probeModal.isOpen()`: por defecto abre como **ventana flotante arrastrable** (`draggable: true`, `modal: false`, igual que `ABDScope` `FloatingMount`) para moverla por la pantalla y seguir manipulando filtros, FX y osciloscopio mientras se inyecta la señal; acepta sobreescrituras puntuales de `enabledIds`, `volume`, `sampleRate`, `frequencyHz`, `theme`, `locale` o `destinations`. Doble clic en la cabecera la vuelve a centrar. Pasa `modal: true` si prefieres diálogo modal bloqueante (`<dialog closedby="any">`, cierre con `×`, backdrop o `Esc`).
 - `probeModal.setTheme(themeId)`: sincroniza el tema activo (Claro / Oscuro) en caliente.
-- `probeModal.open(overrides)` / `probeModal.toggle(overrides)` / `probeModal.close()` / `probeModal.isOpen()`: por defecto abre como **ventana flotante arrastrable** (`draggable: true`, `modal: false`, igual que `ABDScope` `FloatingMount`) para poder moverla por la pantalla y seguir manipulando filtros, FX y osciloscopio del sintetizador mientras se inyecta la señal. Doble clic en la cabecera la vuelve a centrar. Pasa `modal: true` si prefieres diálogo modal bloqueante (`showModal()` + backdrop).
 - `probeModal.setLocale('es' | 'en')`: actualiza todos los textos en caliente.
 - `probeModal.setSampleRate(sr)`: actualiza el sample rate mostrado (`44100 / 48000 / 96000 / 192000 Hz`).
 - `probeModal.setEnabledIds([1, 4])` / `probeModal.disableAll()`: control programático de los botones ON/OFF.
@@ -108,7 +109,7 @@ if (diagProbe_.isInjectingAt(1)) { diagProbe_.injectStereoBuffer(1, left, right,
 
 ---
 
-## 3.1 Toggles de Diagnóstico, Disparo Directo y Tabla de Aislamiento
+## 3.3 Toggles de Diagnóstico, Disparo Directo y Tabla de Aislamiento
 
 Todo instrumento complejo que implemente diagnóstico completo combina los 5 puntos de inyección anteriores con:
 - **Disparo directo de notas al motor DSP (`C3`–`C5` + modo *Latch*):** invoca `noteOn`/`noteOff` desde la modal de diagnóstico para aislar fallos del teclado virtual o entrada MIDI externa.
@@ -129,6 +130,6 @@ Todo instrumento complejo que implemente diagnóstico completo combina los 5 pun
 
 ## 4. Checklist de Integración
 - [ ] Importar `@abdsynths/shared/diagnostic-probe` y `@abdsynths/shared/diagnostic-probe/styles`.
-- [ ] Pasar el `sampleRate` real del `AudioContext` (WASM) o `prepareToPlay()` (JUCE).
+- [ ] Pasar el `sampleRate` real del `AudioContext` (WASM) o `IPluginEngine::prepare()` (host nativo `PluginWrapper`).
 - [ ] Enlazar `setTheme()` y `setLocale()` al cambiar tema (Claro/Oscuro) o idioma (ES/EN).
 - [ ] Comprobar que cerrar la modal detiene la animación (0 % CPU oculta) y que el botón `TODOS OFF` apaga inmediatamente la inyección.

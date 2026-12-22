@@ -1,7 +1,6 @@
-# 🏛️ Compatibilidad Legacy: VST 2.4, Win32 y Ejecución en SM Pro Audio V-Machine
+# Compatibilidad Legacy: VST 2.4, Win32 y Ejecución en SM Pro Audio V-Machine
 
-> **Propósito:** Especificación de ingeniería y estándares de compilación para soporte de arquitectura de 32 bits (x86), compatibilidad con el SDK de VST 2.4 y despliegue en hardware embebido dedicado como la **SM Pro Audio V-Machine**.
-> **Ámbito:** Aplica a `ABDMCS48SE`, `ABDEep`, `ABDMS2000` y cualquier instrumento de la suite `ABDSynths` que requiera soporte para hosts legacy o hardware de escenario.
+> **Tipo:** Estándar · **Alcance:** Arquitectura Win32/x86, VST 2.4 y hardware legacy SM Pro Audio V-Machine en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -38,8 +37,8 @@ Todo proyecto de la suite que soporte 32 bits debe forzar `/arch:IA32` cuando se
 ```cmake
 # Soporte para hardware legacy sin SSE2 (ej. AMD Geode LX / Cyrix en SM Pro Audio V-Machine)
 if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4)
-    option(BDMCS48SE_TARGET_IA32 "Compilar para x86 estandar (IA32) sin requerir SSE2 para hardware legacy/V-Machine" ON)
-    if(BDMCS48SE_TARGET_IA32)
+    option(<SYNTH>_TARGET_IA32 "Compilar para x86 estandar (IA32) sin requerir SSE2 para hardware legacy/V-Machine" ON)
+    if(<SYNTH>_TARGET_IA32)
         message(STATUS "Activando /arch:IA32 para arquitectura x86 legacy (sin SSE2)")
         add_compile_options(/arch:IA32)
     endif()
@@ -56,9 +55,9 @@ endif()
 - **Régimen de Repositorio Privado:** Al operarse la suite bajo repositorios privados de GitHub (sin acceso público no autorizado), las cabeceras del SDK (`aeffect.h`, `aeffectx.h`) se han **liberado de `.gitignore`**, quedando versionadas directamente dentro de `ABDShared/SDKs/vst2sdk/`.
 - **Ventaja Operativa:** Cualquier clon o sincronización del repositorio privado dispone de inmediato del SDK completo y listo para compilar en 32 y 64 bits sin pasos manuales ni descargas externas.
 
-### 3.3. Cascada Canónica de Detección en CMake
+### 3.2. Cascada Canónica de Detección en CMake (`PluginWrapper` + CHOC Win32)
 
-Para garantizar portabilidad entre máquinas CI y desarrolladores, CMake debe resolver la ruta del SDK VST2 en el siguiente orden de precedencia:
+`ABDShared::PluginWrapper` genera el target `<TARGET>_VST2` mediante [`Vst2Wrapper.cpp`](../../Code/PluginWrapper/Vst2Wrapper.cpp) cuando existe `VST2_SDK_PATH`. Además, [`PluginWrapper.cmake`](../../Code/PluginWrapper/PluginWrapper.cmake) inyecta automáticamente `/FIwindows.h /DNOMINMAX` en `ABDShared_PluginWrapper` cuando `MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 4`, resolviendo la decoración `__stdcall` de `choc_LoadLibraryA` en CHOC Win32 sin parches por sintetizador.
 
 ```cmake
 # Deteccion automatica del SDK VST2 (prioridad: variable CMake, entorno, ABDShared/SDKs, _RESOURCES)
@@ -72,7 +71,7 @@ if(NOT DEFINED VST2_SDK_PATH)
     endif()
 endif()
 if(DEFINED VST2_SDK_PATH AND EXISTS "${VST2_SDK_PATH}")
-    juce_set_vst2_sdk_path("${VST2_SDK_PATH}")
+    set(ABDSHARED_VST2_SDK_DIR "${VST2_SDK_PATH}" CACHE PATH "VST 2.4 SDK root")
 endif()
 ```
 

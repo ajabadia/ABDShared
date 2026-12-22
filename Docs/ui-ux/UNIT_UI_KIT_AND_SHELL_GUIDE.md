@@ -1,11 +1,8 @@
-# GUÍA TÉCNICA Y DE INTEGRACIÓN: UnitKit, UnitEngineShell y UnitFxShell (`ABDShared`)
+# Guía Técnica y de Integración: `UnitKit v2`, `StandaloneSynthShell`, `UnitEngineShell` y `UnitFxShell` (`ABDShared`)
 
-> **Tipo:** Estándar y guía de componente  
-> **Alcance:** Todos los motores de síntesis embebidos (`Components/SynthEngines/`), faceplates de efectos (`Components/FxFaceplates/`) y sintetizadores standalone de la suite `ABDSynths`  
-> **Estado:** Vigente (`2026-12-01` — actualizado con `UnitKit v2`, bloques semánticos, sub-instancias y metrología compartida)  
-> **Propósito:** Definir el lenguaje visual común, los componentes declarativos DRY, las carcasas (*Shells*) unificadas para motores de sintetizador, efectos de rack y plugins standalone, la política de identidad visual (homogeneidad en hosts multimotor vs estética icónica en plugins bandera) y la arquitectura compositiva para unidades propias y de terceros (*ABD Unit Framework*).
+> **Tipo:** Estándar · **Alcance:** Todos los motores de síntesis embebidos (`Components/SynthEngines/`), faceplates de efectos (`Components/FxFaceplates/`) y sintetizadores standalone de la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
 >
-> **Estandar dual-host relacionado:** [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) · **Hoja de ruta operativa:** [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
+> **Estándar dual-host relacionado:** [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) · **Playbook histórico archivado:** [`../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md).
 
 ---
 
@@ -17,7 +14,7 @@
 4. **Capas de cascada explícitas (`@layer`):** Permite que en el futuro un motor concreto especialice tokens o subcomponentes en `@layer abd.kit.overrides` o vía `registerUnitOverride()` sin usar `!important` ni duplicar hojas CSS.
 5. **Preparado para unidades modulares / terceros (Plugin-Ready):** Soporta manifiestos 100% declarativos (`createManifestEnginePanel`, `createKitFxFaceplate`), bloqueo de valores no finitos (`safeSetBridgeParam` impide `NaN`/`Infinity` hacia C++/WASM) y fronteras de captura de errores UI (`runUnitBoundary`).
 6. **Límites de tamaño, unicidad, selección y disciplina embebida:**
-   - Todo fichero `.js`, `.ts`, `.d.ts`, `.css` y JSON de contrato nuevo es estrictamente **`< 200` líneas** (`main.ts`/`main.js` **`< 150` líneas**). El tope histórico `< 300` líneas de controles base antiguos y la lista cerrada `EXCEPCIONES_DE_TAMANO` (`tests/ciContract.test.js`) son excepción legada, no un techo para código nuevo.
+   - Todo fichero `.js`, `.ts`, `.d.ts`, `.css` y JSON de contrato nuevo es estrictamente **`< 200` líneas** (`main.ts`/`main.js` **`< 150` líneas**). El tope histórico `< 300` líneas de controles base antiguos es excepción legada, no un techo para código nuevo.
    - Todo basename `.js` bajo `Components/` debe ser **único en toda la carpeta** (vigilado por `Components/q2-guard-test.test.js`).
    - **Cero hojas `<motor>-panel.css` redundantes** para tarjetas o rejillas estándar: CSS auxiliar solo si existe un lienzo vectorial genuinamente único.
    - **Prohibiciones en paneles embebidos (`UnitEngineShell`):** prohibido usar `<input type="range">` crudo como superficie principal, prohibido incrustar teclados virtuales (`midi-keyb`) o captura de audio dentro del panel embebido.
@@ -34,22 +31,27 @@
 
 ---
 
-## 2. Estructura de Ficheros en `ABDShared`
+## 2. Estructura Completa de Ficheros en `ABDShared/Components/UnitKit/` (26 archivos)
 
 | Fichero | Responsabilidad |
 |---|---|
 | `Assets/styles/components/unit-kit.css` | Hoja CSS unificada con `@layer` (`tokens`, `shell`, `cards`, `controls`, `overrides`), `@container` queries, pestañas WAI-ARIA de fila única, celdas con truncado seguro y LCD/pills. |
-| `Components/UnitKit/unitKitRegistry.js` | Configuración canónica global (`getUnitKitDefaults`, `configureUnitKitDefaults`) y registro futuro de *overrides* por `unitId` (`registerUnitOverride`, `resolveUnitContext`). |
-| `Components/UnitKit/unitKitParamMath.js` | Normalización lineal/logarítmica (`kitSpecToNorm`, `kitNormToRaw`), redondeo simétrico (`kitRoundSym`), formateo uniforme con unidades/signo (`formatKitValue`) y `safeSetBridgeParam`. |
-| `Components/UnitKit/unitBindingScope.js` | `UnitBindingScope` (registro, sincronización `sync()`, modulación en vivo y `destroy()` automático sin fugas) + frontera de error `runUnitBoundary`. |
-| `Components/UnitKit/unitKitCards.js` | Constructores DOM canónicos: `createKitCard`, `createKitSubCard`, `createKitSubTabs`, `createKitStatusPill`, `createKitLcdStrip`. |
-| `Components/UnitKit/unitKitControls.js` | Montadores declarativos `mountKitKnob`, `mountKitToggle`, `mountKitSelect`, `mountKitSegmented`, `mountKitSlider`, `mountKitFader`, `mountKitSpecCell` y `mountKitManifestSections`. |
-| `Components/UnitKit/unitKitBlocks.js` | Bloques declarativos `UnitKit v2` (`mountKitBlock`): vista primaria/ampliada, sub-instancias (`instances`), condiciones `when` / `whenMode` e icono SVG de 2 estados (`Sliders / Ajuste fino`, `data-icon-state="closed"|"open"`). |
-| `Components/UnitKit/unitKitBlockLayout.js` | Disposición por layout de instancias (`resolveBlocksForLayout`, `mountKitBlockGroup`) e infraestructura de sub-pestañas (`mountKitBlockSubTabs`). |
-| `Components/UnitKit/unitKitMetrology.js` | Indicadores de metrología (`mountKitVoiceLeds`, `mountKitTrafficCounters`) y enlace LCD seguro (`bindDisplayBusToLcd`). |
-| `Components/UnitKit/unitEngineShell.js` | `UnitEngineShell` + `createManifestEnginePanel`: cabecera `EngineHeaderBar`, pestañas WAI-ARIA + slot auxiliar, tira superior opcional, `EnginePresetBrowser` en pestaña 0 y sincronización con el bridge. |
-| `Components/UnitKit/unitFxShell.js` | `UnitFxShell` + `createKitFxFaceplate`: carcasa unificada para efectos del rack usando las mismas tarjetas, selectores de modo y celdas de parámetros que los sintetizadores. |
-| `Components/UnitKit/index.js` / `index.d.ts` | Barrel público exportado en `@abdsynths/shared/components` y `@abdsynths/shared/components/unit-kit`. |
+| `unitStandaloneShell.js` | **`StandaloneSynthShell`**: layout `100vh` responsive por defecto (`SynthNavBar` + Top LCD + centro scrollable `UnitKit` + pie fijo `@abdsynths/midi-keyb` + `mountKeyboardMasterStrip`). |
+| `unitBlockDrawer.js` / `unitBlockDrawer.test.js` | **`createBlockDrawer`**: cajón lateral derecho para renderizar bloques `UnitKit v2` (`basic` + `expanded`) sincronizados bidireccionalmente con la tarjeta principal. |
+| `unitKeyboardMasterStrip.js` | **`mountKeyboardMasterStrip`**: tira master inferior con controles de octava, Pitch/Mod, Panic y medidor estéreo (`CompactStereoVu` / `StereoVuMeter`). |
+| `unitEngineShell.js` / `unitEngineShellLcd.js` / `unitEngineShellTabs.js` | `UnitEngineShell` + `createManifestEnginePanel`: cabecera `EngineHeaderBar`, pestañas WAI-ARIA + slot auxiliar, tira LCD y sincronización con el bridge. |
+| `unitFxShell.js` | `UnitFxShell` + `createKitFxFaceplate`: carcasa unificada para efectos del rack usando las mismas tarjetas y celdas que los sintetizadores. |
+| `unitKitRegistry.js` | Configuración canónica (`getUnitKitDefaults`, `configureUnitKitDefaults`) y overrides por `unitId` (`registerUnitOverride`, `resolveUnitContext`). |
+| `unitKitParamMath.js` | Normalización lineal/logarítmica (`kitSpecToNorm`, `kitNormToRaw`), redondeo simétrico, `formatKitValue` y `safeSetBridgeParam`. |
+| `unitBindingScope.js` | `UnitBindingScope` (`sync()`, modulación en vivo, `destroy()`) + frontera de error `runUnitBoundary`. |
+| `unitKitCards.js` | Constructores DOM: `createKitCard`, `createKitSubCard`, `createKitSubTabs`, `createKitStatusPill`, `createKitLcdStrip`. |
+| `unitKitControls.js` / `unitKitDiscreteControls.js` | Montadores declarativos `mountKitKnob`, `mountKitToggle`, `mountKitSelect`, `mountKitSegmented`, `mountKitSlider`, `mountKitFader`, `mountKitSpecCell` y `mountKitManifestSections`. |
+| `unitKitHardwareControls.js` / `unitKitRockerSwitch.js` | Controles de estética hardware (`LedLadder`, conmutador rocker `unitKitRockerSwitch`). |
+| `unitKitExtendedControls.js` / `unitKitControlSeq.js` / `unitKitBitmask.js` | Controles extendidos (`TrajectoryStick2D`, `MultiStageShaperPad`, `SpectrumPlotter`, secuenciador de control y `Bitmask`). |
+| `unitKitBlocks.js` / `unitKitBlockLayout.js` | Bloques declarativos `UnitKit v2` (`mountKitBlock`, `resolveBlocksForLayout`, `mountKitBlockGroup`, `mountKitBlockSubTabs`). |
+| `unitKitMetrology.js` | Indicadores de metrología (`mountKitVoiceLeds`, `mountKitTrafficCounters`) y enlace LCD seguro (`bindDisplayBusToLcd`). |
+| `unitKitTooltip.js` / `signalProbeTooltip.js` | Tooltips accesibles de controles y sonda de señal en tiempo real (`SignalProbeTooltip`). |
+| `index.js` / `index.d.ts` | Barrel público exportado en `@abdsynths/shared/components` y `@abdsynths/shared/components/unit-kit`. |
 
 ---
 

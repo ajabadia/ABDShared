@@ -14,6 +14,22 @@ import {
   formatD50Bipolar50, formatD50HighEqFreq, formatD50HighEqQ, formatD50LowEqFreq, formatD50MidiNote,
 } from './la50Formatters.js';
 import { mkPartialTva, mkPartialTvf, mkPartialWg } from './la50PartialBlocks.js';
+import { LA50_FACTORY_NAMES } from './la50ParamSpecs.js';
+import { CM32_FACTORY_NAMES } from './cm32SysexCodec.js';
+
+export const LA50_MANIFEST = Object.freeze({
+  engineTypeId: 'la50_synth', displayName: 'ABDRD50 (Roland D-50)', defaultPresetName: 'Fantasia', defaultCategoryId: 0,
+  factoryPresets: LA50_FACTORY_NAMES,
+});
+export const CM32_MANIFEST = Object.freeze({
+  engineTypeId: 'cm32_synth', displayName: 'ABDRMT32 (Roland MT-32 / CM-32L)', defaultPresetName: 'AcouPiano1', defaultCategoryId: 0,
+  factoryPresets: CM32_FACTORY_NAMES,
+});
+export const D110_MANIFEST = Object.freeze({
+  engineTypeId: 'd110_synth', displayName: 'ABDRD110 (Roland D-110 / D-10 / D-20)', defaultPresetName: 'AcouPiano1', defaultCategoryId: 0,
+  factoryPresets: CM32_FACTORY_NAMES,
+});
+export const LA50_MANIFESTS = Object.freeze({ la50_synth: LA50_MANIFEST, cm32_synth: CM32_MANIFEST, d110_synth: D110_MANIFEST });
 
 const mkLfoInst = (t, i, lbl) => ({
   id: `lfo${i}`, label: lbl, labelEs: lbl,

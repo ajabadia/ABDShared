@@ -5,6 +5,7 @@
 #include "DspEffects/DspVocoder16Band.h"
 #include "HardwareDrivers/HardwareMidiTransport.h"
 #include "HardwareDrivers/MidiLearnCore.h"
+#include "HardwareDrivers/SysExCodec.h"
 #include "PluginWrapper/GuiParamWrite.h"
 #include "PluginWrapper/ParamGrouping.h"
 #include "PluginWrapper/PluginBridgeJson.h"
@@ -826,6 +827,51 @@ void testGuiParamWriteRouting()
     CHECK(queued.empty());
 }
 
+void testSysExCodecZeroAllocSpan()
+{
+    std::printf("[Suite 12] SysExCodec zero-alloc std::span overloads...\n");
+
+    const std::array<std::uint8_t, 10> raw {{ 0x80, 0x01, 0xFE, 0x7F, 0x00, 0xC3, 0x55, 0xAA, 0x90, 0x1B }};
+    std::vector<std::uint8_t> vecCan, vecKorg, vecCanPad;
+    CHECK(abd::hw::SysExCodec::pack8to7(raw.data(), raw.size(), vecCan));
+    CHECK(abd::hw::SysExCodec::pack8to7Korg(raw.data(), raw.size(), vecKorg));
+    CHECK(abd::hw::SysExCodec::pack8to7Padded(raw.data(), raw.size(), vecCanPad));
+
+    std::array<std::uint8_t, abd::hw::SysExCodec::maxPackedSize(10)> packed {};
+    std::array<std::uint8_t, 16> unpacked {};
+    std::size_t writtenPack = 0;
+    std::size_t writtenUnpack = 0;
+
+    {
+        abd::testing::RtAllocationGuard guard;
+
+        CHECK(abd::hw::SysExCodec::pack8to7(raw, packed, writtenPack, false));
+        CHECK(writtenPack == vecCan.size());
+        CHECK(std::equal(vecCan.begin(), vecCan.end(), packed.begin()));
+        CHECK(abd::hw::SysExCodec::unpack7to8(std::span<const std::uint8_t>(packed.data(), writtenPack), unpacked, writtenUnpack));
+        CHECK(writtenUnpack == raw.size());
+        CHECK(std::equal(raw.begin(), raw.end(), unpacked.begin()));
+
+        CHECK(abd::hw::SysExCodec::pack8to7(raw, packed, writtenPack, true));
+        CHECK(writtenPack == vecCanPad.size());
+        CHECK(std::equal(vecCanPad.begin(), vecCanPad.end(), packed.begin()));
+
+        CHECK(abd::hw::SysExCodec::pack8to7Korg(raw, packed, writtenPack, false));
+        CHECK(writtenPack == vecKorg.size());
+        CHECK(std::equal(vecKorg.begin(), vecKorg.end(), packed.begin()));
+        CHECK(abd::hw::SysExCodec::unpack7to8Korg(std::span<const std::uint8_t>(packed.data(), writtenPack), unpacked, writtenUnpack));
+        CHECK(writtenUnpack == raw.size());
+        CHECK(std::equal(raw.begin(), raw.end(), unpacked.begin()));
+
+        std::array<std::uint8_t, 3> tooSmall {};
+        std::size_t failCount = 99u;
+        CHECK(!abd::hw::SysExCodec::pack8to7(raw, tooSmall, failCount));
+        CHECK(failCount == 0u);
+
+        CHECK(guard.isZeroAlloc());
+    }
+}
+
 int main()
 {
     testFlatParamStore();
@@ -839,6 +885,7 @@ int main()
     testP418And19RandomizerPatchControllerAndVst3Contract();
     testP423LatencyWavGroupingSpscMigrationVocoder();
     testGuiParamWriteRouting();
+    testSysExCodecZeroAllocSpan();
 
     if (gFailures != 0)
     {

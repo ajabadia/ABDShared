@@ -1,19 +1,19 @@
 # Guía de Compilación, Firmado y Despliegue Multiplataforma
 
-Este documento describe el pipeline de compilación, empaquetado, firmado digital y generación de instaladores para exportar **ABDMS2000 (Korg MS2000 Hybrid Editor & DSP Emulator)** en formatos **VST3, AU y Standalone** utilizando JUCE 8 y CMake.
+> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`CLAP`, `VST3`, `AUv2`, `Standalone` vía `PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-21`)
 
-> **Nota de vigencia (`2026-12-09`):** Este documento describe un pipeline **Legacy** basado en JUCE 8, WiX 3, `-G "Visual Studio 17 2022"` y la sonda local `DiagnosticTonePoint` (§7.C). Para proyectos vigentes sin JUCE véanse [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md), [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) y [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) (`ABDShared::DiagnosticProbe`). Conforme a [`ADR-003`](../decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: usar WiX 4/5 (`wix build`), `--keychain-profile` o API key en `notarytool` (nunca `--apple-id`/`--password` en claro), generador CMake por defecto y universal macOS `x86_64;arm64`.
->
-> **Distribución portable:** las reglas de WebView2 estático, `UserDataFolder`, resolución desde `BinaryData` y validación en equipo limpio que este pipeline asume están normadas en [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §11. El acta de comprobación por release es [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) (`T7.5`).
+Este documento describe el pipeline de compilación, empaquetado, firmado digital y generación de instaladores para los formatos **CLAP, VST3, AUv2 y Standalone** de la suite usando `ABDShared::PluginWrapper` (`ADR-010`) y CMake.
+
+> **SSOT relacionados:** [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md), [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md) (`ABDShared::DiagnosticProbe`), [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) §11 y el acta de comprobación por release [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) (`T7.5`). Conforme a [`ADR-003`](../decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8: usar WiX 4/5 (`wix build`), `--keychain-profile` o API key en `notarytool` (nunca `--apple-id`/`--password` en claro), generador CMake por defecto y universal macOS `x86_64;arm64`.
 
 ---
 
 ## 1. Configuración de Metadatos del Plugin
-> **SSOT / Legacy (`ADR-010`):** para proyectos nuevos sin JUCE usar [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) y [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) (`abd_add_synth_plugin`).
+> **SSOT (`ADR-010`):** usar [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) y [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) (`abd_add_synth_plugin`).
 
 ---
 
-## 2. Receta de Empaquetado macOS (AU / VST3 / Universal Binary + Notarización)
+## 2. Receta de Empaquetado macOS (CLAP / AU / VST3 / Universal Binary + Notarización)
 
 ### Paso 1: Compilar binario universal optimizado
 ```bash
@@ -23,18 +23,20 @@ cmake --build build --config Release --parallel $(sysctl -n hw.ncpu)
 
 ### Paso 2: Firmado de código y Notarización de Apple (`--keychain-profile`)
 ```bash
+codesign --force --timestamp --options runtime --sign "Developer ID Application: Tu Nombre (ID)" ABD<SYNTH>.clap
 codesign --force --timestamp --options runtime --sign "Developer ID Application: Tu Nombre (ID)" ABD<SYNTH>.vst3
 codesign --force --timestamp --options runtime --sign "Developer ID Application: Tu Nombre (ID)" ABD<SYNTH>.component
 
+pkgbuild --component ABD<SYNTH>.clap --install-location /Library/Audio/Plug-Ins/CLAP ABD_CLAP.pkg
 pkgbuild --component ABD<SYNTH>.vst3 --install-location /Library/Audio/Plug-Ins/VST3 ABD_VST3.pkg
 pkgbuild --component ABD<SYNTH>.component --install-location /Library/Audio/Plug-Ins/Components ABD_AU.pkg
-productbuild --synthesize --package ABD_VST3.pkg --package ABD_AU.pkg distribution.xml
+productbuild --synthesize --package ABD_CLAP.pkg --package ABD_VST3.pkg --package ABD_AU.pkg distribution.xml
 productbuild --distribution distribution.xml --sign "Developer ID Installer: Tu Nombre (ID)" ABD_Setup_Mac.pkg
 
 # Guardar credenciales una sola vez: xcrun notarytool store-credentials "ABD-notary" --apple-id ... --team-id ...
 # En CI usar --key / --key-id / --issuer desde secretos (nunca --apple-id/--password en claro en logs).
 xcrun notarytool submit ABD_Setup_Mac.pkg --keychain-profile "ABD-notary" --wait
-xcrun stapler staple ABD_Setup_Mac.pkg
+xcrun stapler stapler ABD_Setup_Mac.pkg
 ```
 
 ---
@@ -45,7 +47,7 @@ xcrun stapler staple ABD_Setup_Mac.pkg
 > **SSOT:** usar el generador CMake por defecto (`cmake -B build -A x64 -DCMAKE_BUILD_TYPE=Release`) y el procedimiento de [`PLUGIN_WRAPPER_INTEGRATION_GUIDE.md`](PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) §4 (flags VS 18 BuildTools en [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) §0.6).
 
 ### Paso 2: Crear instalador `.msi` con WiX 4/5 (`wix build`)
-Conservar el mismo `UpgradeCode` GUID entre versiones para que `MajorUpgrade` reconozca instalaciones previas en `Common Files\VST3` (WiX 3 `candle`/`light` está obsoleto según [`ADR-003`](../decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8):
+Conservar el mismo `UpgradeCode` GUID entre versiones para que `MajorUpgrade` reconozca instalaciones previas en `Common Files\CLAP` y `Common Files\VST3` (WiX 3 `candle`/`light` está obsoleto según [`ADR-003`](../decisions/ADR-003-2026-integration-puente-telemetria.md) §2.8):
 
 ```xml
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
@@ -55,6 +57,11 @@ Conservar el mismo `UpgradeCode` GUID entre versiones para que `MajorUpgrade` re
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="CommonFilesFolder" Name="Common Files">
+        <Directory Id="CLAPFolder" Name="CLAP">
+          <Component Id="ClapComponent" Guid="B871C204-91A2-4E88-A123-1F4A8C7D9011">
+            <File Source=".\build\Release\ABDSynth.clap" />
+          </Component>
+        </Directory>
         <Directory Id="VST3Folder" Name="VST3">
           <Component Id="PluginComponent" Guid="A983E712-4521-4890-B023-F7C3D8214E15">
             <File Source=".\build\Release\VST3\ABDSynth.vst3" />
@@ -62,7 +69,10 @@ Conservar el mismo `UpgradeCode` GUID entre versiones para que `MajorUpgrade` re
         </Directory>
       </Directory>
     </StandardDirectory>
-    <Feature Id="MainFeature" Title="Plugin VST3"><ComponentRef Id="PluginComponent" /></Feature>
+    <Feature Id="MainFeature" Title="Plugins CLAP y VST3">
+      <ComponentRef Id="ClapComponent" />
+      <ComponentRef Id="PluginComponent" />
+    </Feature>
   </Package>
 </Wix>
 ```
@@ -72,7 +82,7 @@ wix build Bundle.wxs -o ABD_Setup_Win.msi
 
 ---
 
-## 7. Diagnóstico, Audio Fallback, WebAudio y Checklist QA
+## 4. Diagnóstico, Audio Fallback, WebAudio y Checklist QA
 
 > **SSOT:**
 > - **Fallback de audio en 3 pasos `(0,2)->(2,2)` y Settings JSON:** [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) §3.5 y §3.8.

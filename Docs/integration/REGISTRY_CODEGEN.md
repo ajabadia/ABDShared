@@ -1,24 +1,26 @@
-# Generacion Compartida de Registros de Parametros (`REGISTRY_CODEGEN`)
+# Generación Compartida de Registros de Parámetros (`REGISTRY_CODEGEN`)
 
-> **Tipo:** integracion y codegen · **Propietario:** `ABDShared/Scripts/registry/` · **Estado:** Vigente (`P4-05`).
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared/Scripts/registry/`, C++20 y WebUI) · **Estado:** ✅ Vigente (`2026-12-21`)
 
-## 1. Proposito
+> **SSOT de contratos relacionados:** [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md).
 
-Unifica en un unico motor compartido (`Scripts/registry/registry_core.mjs` y `cli.mjs`) la validacion de esquemas JSON de parametros y la emision determinista de:
+## 1. Propósito
+
+Unifica en un único motor compartido (`Scripts/registry/registry_core.mjs` y `cli.mjs`) la validación de esquemas JSON de parámetros y la emisión determinista de:
 
 - Cabecera C++20 `ParamSpec` sin dependencias JUCE (`--cpp`).
-- Modulo ESM `PARAMETERS_SPEC` y `PARAM_LOOKUP` para WebUI (`--js`).
+- Módulo ESM `PARAMETERS_SPEC` y `PARAM_LOOKUP` para WebUI (`--js`).
 
 ## 2. Reglas del esquema JSON de entrada
 
-El objeto JSON raiz debe exponer `"parameters": [...]`. Cada entrada requiere:
+El objeto JSON raíz debe exponer `"parameters": [...]`. Cada entrada requiere:
 
-- `id` (unico), `name`, `min`, `max`, `default`, `type` (`continuous`, `integer`, `choice`, `boolean`, o alias `bool`).
+- `id` (único), `name`, `min`, `max`, `default`, `type` (`continuous`, `integer`, `choice`, `boolean`, o alias `bool`).
 - `choices` con al menos 2 elementos cuando `type === "choice"`.
-- `cc` unico entre parametros con CC asignado (`>= 0`).
+- `cc` único entre parámetros con CC asignado (`>= 0`).
 - Descriptores opcionales validados: `curve`, `wire`, `wireCodec`, `smoothing`, `group`, `sysex` (`false` excluye de offset secuencial SysEx).
 
-## 3. Invocacion desde un sintetizador consumidor
+## 3. Invocación desde un sintetizador consumidor
 
 Generar archivos (solo escribe en disco si hay cambios reales):
 
@@ -41,4 +43,16 @@ node ../ABDShared/Scripts/registry/cli.mjs \
   --check
 ```
 
-Si falta algun archivo o difiere byte a byte respecto al esquema JSON, el CLI termina con codigo de salida `1`.
+Si falta algún archivo o difiere byte a byte respecto al esquema JSON, el CLI termina con código de salida `1`.
+
+## 4. Invariantes de IDs y slots (auditoría transversal `2026-12-21`)
+
+El `--check` valida forma y deriva, pero no semántica. Estas reglas se verifican en revisión y con tests nativos (`<Synth>DrySmoke.cpp`):
+
+1. **Ningún ID muerto.** Todo `id` del registro debe llegar a un campo real del motor (`setParamByKey` + `getParamByKey` devuelven `true` y el valor persiste). Caso real: `*_p1_penvVelo` / `*_p1_penvTimeKf` en `ABDRD110` y `ABDRMT32` no existían en `La50ParamCodec` y se ignoraban en silencio.
+2. **Ámbito igual al del motor.** Un parámetro por *partial* solo si el motor lo tiene por *partial*. Si el motor lo tiene por tono (p. ej. `pitchEnv.veloMode`, `pitchEnv.timeKf`), el ID es por tono (`u_pitchEnv_veloMode`) con el rango del motor.
+3. **IDs neutrales y sin marca cruzada.** Un sinte no usa prefijos de otro modelo (`mt32*` en `ABDRD110`). Los sintes hermanos que comparten motor (`ABDRD110` / `ABDRMT32`) exponen **las mismas claves** para los mismos campos.
+4. **Capa de alias cuando el campo del motor tiene otro nombre.** La traducción vive en el repo consumidor y en dos espejos idénticos: `kEngineSuffixAliases` en `Source/Plugin/<Synth>ParamBridge.h` (C++) y `WebUI/src/bridge/<synth>ParamKeys.js` (JS, estado del bridge + mapa de índices WASM). El motor compartido no se renombra por un sinte.
+5. **Estabilidad de índices.** Nunca reordenar ni borrar parámetros publicados (la automatización CLAP/VST3 va por índice). Un slot obsoleto se convierte en `*_reservedN`: flags `kParamHidden | kParamReadOnly` en el adapter, `hidden: true` en el esquema y rango con `min < max` (nunca `min == max`, que provoca división por cero al normalizar).
+6. **Paridad con el contrato CDD.** `ABDShared/Contracts/<modelo>_parameter_spec.json` tiene el mismo recuento e IDs que `parameters_schema.json`, y cada modelo tiene su propio alias en `parameterSpecCatalog.js` (no apunta al spec de un hermano).
+7. **Un solo generador.** Prohibidos los generadores paralelos (`Scripts/gen_<synth>_registry.mjs`): el esquema se edita a mano o por script y los artefactos salen solo de `cli.mjs`.

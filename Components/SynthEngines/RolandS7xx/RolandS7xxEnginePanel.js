@@ -13,8 +13,8 @@ import {
   formatKitValue,
   mountKitBlockGroup,
 } from '../../UnitKit/index.js';
-import { registerEngineMetadata, registerEnginePanel } from '../enginePanelRegistry.js';
-import { ROLAND_S7XX_PARAM_SPECS } from './rolandS7xxParamSpecs.js';
+import { registerEngineMetadata, registerEngineDefinition } from '../enginePanelRegistry.js';
+import { ROLAND_S7XX_BLOCK_SECTIONS, ROLAND_S7XX_MANIFEST } from './rolandS7xxBlocks.js';
 
 registerEngineMetadata('roland_s7xx_synth', {
   typeId: 'roland_s7xx_synth',
@@ -27,24 +27,7 @@ registerEngineMetadata('roland_s7xx_synth', {
   description: 'Sampler Roland S-7xx/S-5xx: Filtros ZDF TVF resonantes, envolventes 4-tiempos/4-niveles TVA y LFO.',
 });
 
-const S7XX_SECTION_DEFS = [
-  { id: 'master', title: 'PATCH & MASTER', titleEs: 'PATCH & MASTER' },
-  { id: 'pitch', title: 'PITCH & TUNING', titleEs: 'TONO & AFINACIÓN' },
-  { id: 'tvf', title: 'TVF FILTER (ZDF)', titleEs: 'FILTRO TVF (ZDF)' },
-  { id: 'tvfEnv', title: 'TVF ENV (T1..T4, L1..L4)', titleEs: 'ENV TVF (T1..T4, L1..L4)' },
-  { id: 'tva', title: 'TVA AMPLITUDE', titleEs: 'AMPLITUD TVA' },
-  { id: 'tvaEnv', title: 'TVA ENV (T1..T4, L1..L3)', titleEs: 'ENV TVA (T1..T4, L1..L3)' },
-  { id: 'lfo', title: 'LFO & MODULATION', titleEs: 'LFO & MODULACIÓN' },
-];
-
-const S7XX_SECTIONS = S7XX_SECTION_DEFS.map((sec) => {
-  const all = ROLAND_S7XX_PARAM_SPECS.filter((p) => p.section === sec.id);
-  return {
-    ...sec,
-    basic: all.filter((p) => !p.expanded),
-    expanded: all.filter((p) => p.expanded),
-  };
-});
+const S7XX_SECTIONS = ROLAND_S7XX_BLOCK_SECTIONS;
 
 export class RolandS7xxEnginePanel {
   constructor(container, bridge, options = {}) {
@@ -61,6 +44,7 @@ export class RolandS7xxEnginePanel {
       locale: options.locale,
       initialTab: Number.isInteger(options.initialTab) ? options.initialTab : 1,
       showHeaderBar: options.showHeaderBar,
+      showTabBar: options.showTabBar,
       showPresetsTab: options.showPresetsTab,
       ...(options.skin ? { skin: options.skin } : {}),
       panelClass: 'abd-engine-panel--rolands7xx rolands7xx-panel',
@@ -118,4 +102,4 @@ export function createRolandS7xxEnginePanel(container, bridge, options = {}) {
   return new RolandS7xxEnginePanel(container, bridge, options);
 }
 
-registerEnginePanel('roland_s7xx_synth', createRolandS7xxEnginePanel);
+registerEngineDefinition({ typeId: 'roland_s7xx_synth', createPanel: createRolandS7xxEnginePanel, factoryPresets: ROLAND_S7XX_MANIFEST.factoryPresets });

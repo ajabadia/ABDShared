@@ -1,140 +1,195 @@
-# 🧭 SynthNavBar — Guía de Componente
+# SynthNavBar — Guía de Componente y Patrón Canónico
 
-> **Ubicación:** `ABDShared/Components/SynthNavBar/`  
-> **Exportación:** `@abdsynths/shared/components` (`SynthNavBar`, `createSynthNavBar`, `attachNavRightOverflow`)  
-> **Nota de vigencia (`2026-12-09`):** Firma canónica `brand: { title, subtitle }`, soporte nativo de `responsive: true` por defecto (`Menú` compacto `< 860px` + `.nav-overflow-menu` `...` vía `ResizeObserver` respetando `data-nav-priority`/`data-nav-pin`) y coordinación `Escape` con [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`overlayFocus` queda solo como referencia histórica).
+> **Tipo:** Guía de componente · **Alcance:** Barra superior canónica de menús, atajos, `rightSlot` y menú compacto responsive (`ABDShared/Components/SynthNavBar/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
 ## 1. Propósito
 
-**`SynthNavBar`** es la barra superior de menús universal para todos los sintetizadores de la suite ABD. Proporciona paridad visual y funcional 1:1 con la jerarquía de comandos nativos de JUCE (`File`, `Edit`, `Mode`, `View`, `Help`) operando dentro del entorno WebUI.
+**`SynthNavBar`** es la barra superior de menús universal para todos los sintetizadores y utilidades de la suite **ABDSynths**. Provee paridad funcional con los comandos del host nativo (`ABDShared::PluginWrapper` y `StandaloneSynthShell`) dentro de WebUI, con firma canónica `brand: { title, subtitle }`, `responsive: true` por defecto (`compactMenuBreakpoint: 860`) y coordinación `Escape` LIFO con [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md).
 
 ---
 
-## 2. Características
+## 2. Características Principales
 
-1. **Paridad de Comandos JUCE:**
-   * Soporte declarativo para menús principales y submenús anidados en cascada (`▸`).
-   * Elementos seleccionables con checkmarks reactivos (`✓`).
-   * Badges de atajos de teclado (`<kbd>Ctrl+S</kbd>`).
-2. **Navegación Desktop Fluida:**
-   * Modo *scrubbing*: una vez abierto un menú, mover el ratón sobre los otros menús principales los despliega automáticamente.
-3. **Ranuras Modulares (Slots):**
-   * `centerSlot`: Espacio para mostrar el preset activo, categoría o número de programa.
-   * `rightSlot`: Espacio para botones de pánico MIDI, medidores de CPU y selectores de tema.
-4. **Auto-conexión con `AboutDialog`:**
-   * Al pulsar `Help ➔ About...` o `Help ➔ Check for Updates...`, se invoca automáticamente el diálogo modal universal.
-5. **Botones de acción rápida (`rightSlot`):**
-   * Botones de acceso directo a drawers y paneles: NUKE, Matrix, MIDI, SysEx, Effects, NeuronDB, Settings, Theme toggle.
-   * El botón `SysEx` usa el icono compartido `SysExIcon` exportado desde `@abdsynths/shared/components` (`D:\desarrollos\ABDSynths\ABDShared\Components\SynthNavBar\index.js`).
-6. **Canal MIDI global (Ch 1..16):**
-   * Un submenú de 16 ítems con la **misma** `action` y distinto `value` (1..16); el canal activo se marca con `activeValues`, no con dieciséis acciones distintas.
-   * El navbar **no** habla MIDI: despacha el número de canal y el host lo aplica. `setActiveValues()` vuelve a pintar el desplegable abierto, así que la marca sigue al motor sin cerrar el menú.
-7. **Dispositivo de audio:**
-   * Ítem de menú que despacha `audioDevice...` para abrir el panel de audio del host (o el diálogo del sistema); el navbar no enumera dispositivos ni conoce `navigator.mediaDevices`.
-   * Su resumen (nombre del dispositivo, rate) va en `rightSlot` como píldora inyectada por el host: el navbar sólo le da el hueco.
-8. **Diagnóstico de 440 Hz:**
-   * Un **toggle** (`checked` en el ítem) que arranca y para el tono de referencia; el navbar no genera audio, sólo expone el comando y pinta su estado.
-   * Si el synth verifica varios puntos de la cadena, son ítems del mismo submenú con `value` distinto (`'engine' | 'host' | 'device'`) y **uno solo activo a la vez**: sin `value`, dos diagnósticos podrían sonar simultáneamente.
-   * La referencia es siempre **440,0 Hz** en toda la suite y en la misma calibración de nivel que use el medidor de entrada del instrumento; si cada synth usa su propio 440, el A/B entre instrumentos no mide nada.
-9. **Foco y `Escape` (contrato `OverlayFocus`):**
-   * El desplegable se cierra con `Escape` y con clic exterior; es responsabilidad del navbar, que ya lo cumple (`closeDropdown()`).
-   * Los overlays que abre (p. ej. `AboutDialog`) gestionan su propio cierre en el `top-layer` nativo de `<dialog>` (`WebFrame v2`, `closedby="any"`). **Una sola capa consume cada `Escape`**: primero el desplegable, después el modal abierto; cuando el desplegable está cerrado el navbar **no** debe consumir la tecla ni hacer `preventDefault`.
-   * Los atajos globales (`enableGlobalShortcuts`) no disparan con el foco en `input`, `textarea`, `select` ni `contenteditable`, para no robarle las letras al DAW ni a un campo de texto.
+1. **Menús en cascada y scrubbing**: soporte declarativo para menús principales y submenús de 2 niveles (`submenu`), checkmarks reactivos vía `activeValues()` y badges de atajos (`shortcut`).
+2. **Ranuras modulares**:
+   - `centerSlot`: selector de preset activo, categoría o número de programa.
+   - `rightSlot`: controles rápidos del HUD con `data-nav-priority="1..6"` y `data-nav-pin` para el overflow `.nav-overflow-menu` (`...`) vía `attachNavRightOverflow`.
+3. **Auto-conexión con `AboutDialog`**: `about` y `checkForUpdates` invocan automáticamente `AboutDialog` (desactivable con `aboutDialog: false`).
+4. **Canal MIDI global (Ch 1..16) y Diagnóstico 440 Hz**: submenú de 16 ítems con la misma `action` (`value: 1..16`) y toggle único de tono de referencia **440,0 Hz** (`'engine' | 'host' | 'device'`).
+5. **Foco, ARIA y `Escape`**:
+   - `role="menuitemcheckbox"` + `aria-checked`, `aria-disabled="true"` y `aria-labelledby` en `.nav-dropdown`.
+   - Navegación por teclado (`ArrowDown`/`ArrowUp`/`Home`/`End`, `ArrowRight`/`ArrowLeft`, `Enter`/`Space`, `Escape` con retorno al trigger).
+   - Los atajos globales (`enableGlobalShortcuts`) ignoran el foco en `input`, `textarea`, `select` y `contenteditable`.
+6. **Internacionalización (`setLocale` / `setMenus`)**: etiquetas `label` / `labelEs` o `i18nKey`; `setLocale('es' | 'en')` y `setMenus(newMenus)` reconstruyen la barra en vivo.
+7. **Regla de 2 niveles para multi-formato**: cuando haya más de una variante en **Importar** o **Exportar** (`.syx`, `.abdbank`, `.mid`, `.wav`), agrupar en `submenu` de 2 niveles (`Import >`, `Export >`), prefiriendo un comando inteligente unificado junto a `FileDropRouter.js`.
 
-### 10. Internacionalización y cambio dinámico de idioma (`setLocale` y `setMenus`):
-* `SynthNavBar` implementa soporte nativo para `options.locale` ('es' | 'en') y el método público `navBar.setLocale(newLocale)`.
-* Cada ítem de menú o cabecera puede declarar etiquetas bilingües (`nameEs`, `labelEs`) o claves del estándar compartido (`i18nKey: 'navbar.menuFile'`).
-* Cuando una aplicación gestiona menús con esquemas propios o dinámicos, `navBar.setMenus(newMenus)` reconstruye inmediatamente la barra y sus desplegables sin recrear el DOM ni perder el estado activo.
-* El tick `✓` en submenús de selección de idioma se gestiona de forma reactiva con `navBar.setActiveValues({ setLangEs: lang === 'es' ? 'es' : null, setLangEn: lang === 'en' ? 'en' : null })`.
+---
 
-### 11. Regla de 2 niveles para operaciones multi-formato (Abrir / Importar / Guardar / Exportar)
-* **Submenús en cascada para múltiples formatos:** Siempre que un sintetizador ofrezca más de una posibilidad de **Abrir**, **Importar**, **Guardar** o **Exportar** (por ejemplo, distintos formatos como `.syx`, `.abdpreset`, `.abdbank`, `.mid`, `.wav`, o distinguir preset individual frente a banco completo), esas variantes **no** deben apilarse planas en el primer nivel del menú `Archivo` / `File`: deben agruparse en **2 niveles** mediante `submenu` en cascada (`Importar ▸ ...`, `Exportar ▸ ...`, como en `ABDNeuModMakr`).
-* **Preferencia por importador inteligente unificado:** Para flujos de entrada (`Abrir...` / `Importar...`), siempre que sea técnicamente viable se prefiere un **único comando inteligente** que auto-detecte formato y destino por extensión y cabecera mágica (en coordinación con `Utils/FileDropRouter.js`), reservando el submenú de 2 niveles para casos con destinos/semánticas ambiguas o múltiples formatos de salida.
+## 3. Patrón Canónico Unificado de Menús (Orden Fijo)
 
-```javascript
-// Las cuatro ranuras, en un solo bloque
-const navBar = createSynthNavBar({
-  container: '#navbar-container',
-  brand: 'ABD CZ-101',
-  menus: [
-    { name: 'Mode', items: [
-      { label: 'MIDI Channel', submenu: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(ch => ({
-        label: `Channel ${ch}`, action: 'setMidiChannel', value: ch,
-      })) },
-      { label: 'Diagnostic 440 Hz', submenu: [
-        { label: 'Engine output', action: 'diagTone', value: 'engine' },
-        { label: 'Host output',   action: 'diagTone', value: 'host' },
-        { label: 'Audio device',  action: 'diagTone', value: 'device' },
-      ] },
-      { label: 'Audio Device Settings...', action: 'audioDeviceSettings' },
-    ] },
-  ],
-  // La marca ✓ sigue al motor: devuelve el valor actual de cada acción
-  activeValues: () => ({ setMidiChannel: state.midiChannel, diagTone: state.diagTone }),
-  actions: {
-    setMidiChannel: (ch) => host.setMidiChannel(ch),
-    diagTone: (point) => host.toggleDiagTone(point),
-    audioDeviceSettings: () => host.openAudioSettings(),
-  },
-});
+Todo sintetizador de la suite debe seguir el orden fijo **`File`**, **`Edit`**, **`Tools`** (si aplica), **`View`**, **`Help`**:
+
+```text
+File (Archivo)
+  ├─ New Patch / Init Patch (Ctrl+N)
+  ├─ Open... / Load Preset (Ctrl+O)
+  ├─ Save... (Ctrl+S)              [submenú si >1 destino]
+  ├─ Save As... (Ctrl+Shift+S)
+  ├─ Import >                      [submenú 2 niveles si >1 formato]
+  │    ├─ Smart Import (auto-detecta formato)
+  │    └─ .syx / .abdbank / .mid / .wav ...
+  ├─ Export >                      [submenú 2 niveles si >1 formato]
+  │    └─ .syx / .abdbank / .mid / .wav ...
+  ├─ Unified Bank Manager...
+  ├─ Separator
+  └─ Panic / All Notes Off (Ctrl+Q / Esc)
+
+Edit (Edición)
+  ├─ Undo (Ctrl+Z) / Redo (Ctrl+Y)
+  ├─ Compare A/B (Ctrl+Shift+B)
+  ├─ Randomize
+  ├─ MIDI Learn (Ctrl+M / Ctrl+L)
+  ├─ Separator
+  └─ Settings... / Audio & MIDI Settings... (Ctrl+,)
+
+Tools (Herramientas) — condicional según capacidades del sinte
+  ├─ Hardware >                    [solo si tiene hardware MIDI externo]
+  │    ├─ Detect Hardware
+  │    ├─ MIDI Bulks > (Send/Receive .syx)
+  │    └─ Device Modes > (Sound Module / Groovebox / etc.)
+  ├─ Arpeggiator / Sequencer / Piano Roll / 16 Pads / Chord Memory
+  ├─ Diagnostic Probe 440 Hz
+  └─ Live SysEx Inspector
+
+View (Vista)
+  ├─ Zoom > (100/125/150)
+  ├─ Color Theme > [familias de THEME_FAMILIES]
+  ├─ Color Mode > (Dark / Light)
+  ├─ Language > (ES / EN)
+  ├─ Toggle Keyboard
+  └─ Oscilloscope / Spectrum (si aplica)
+
+Help (Ayuda)
+  ├─ Manual / Documentation (F1)
+  ├─ Check for Updates...
+  ├─ Separator
+  └─ About...
 ```
 
-`activeValues` admite también un objeto plano (`{ setMidiChannel: 3 }`); con función se consulta en cada apertura, que es lo que necesita el canal MIDI.
+---
+
+## 4. Entradas Obligatorias y Condicionales
+
+### 4.1 Entradas obligatorias (todos los sintes)
+
+| Menú | Entrada | Atajo | Notas |
+|---|---|---|---|
+| `File` | `New Patch` / `Init Patch` | `Ctrl+N` | Inicializa parche por defecto |
+| `File` | `Open...` / `Load Preset` | `Ctrl+O` | Carga parche o banco |
+| `File` | `Save...` | `Ctrl+S` | Guarda parche actual |
+| `File` | `Save As...` | `Ctrl+Shift+S` | Guarda con nuevo nombre |
+| `File` | `Panic / All Notes Off` | `Ctrl+Q` / `Esc` | Corta todas las notas |
+| `Edit` | `Undo` | `Ctrl+Z` | Historial (`createHistoryManager`) |
+| `Edit` | `Redo` | `Ctrl+Y` | Rehacer (`createHistoryManager`) |
+| `Edit` | `Settings...` / `Audio & MIDI Settings...` | `Ctrl+,` | `GlobalSettingsModal` |
+| `View` | `Color Mode >` (Dark/Light) | — | Polaridad de UI |
+| `View` | `Language >` (ES/EN) | — | Cambio de idioma en vivo |
+| `Help` | `About...` / `Check for Updates...` | — | Diálogo `AboutDialog` |
+
+### 4.2 Entradas condicionales destacadas
+
+| Capacidad | Entrada y Menú | Condición |
+|---|---|---|
+| Hardware MIDI externo | `Tools > Hardware >` (`Detect Hardware`, `MIDI Bulks >`, `Device Modes >`) | Solo si el modelo soporta hardware MIDI externo |
+| Bank Manager | `File > Unified Bank Manager...` | Si gestiona bancos (`UnifiedBankModal`) |
+| SysEx / Scope | `Tools > Live SysEx Inspector`, `View > Oscilloscope` | Solo si el motor los implementa |
+| Secuenciador / Pads / Arp | `Tools > Piano Roll / 16 Pads / Arpeggiator` | Según capacidades del instrumento |
 
 ---
 
-## 3. Ejemplo de Uso
+## 5. Controles Rápidos (`rightSlot`) y Overflow
+
+En `rightSlot`, cada control declara `data-nav-priority="1..6"` (números mayores se ocultan antes en `.nav-overflow-menu`) o `data-nav-pin` (siempre visible):
+
+| Control | Atributo | Condición |
+|---|---|---|
+| Voces (`0/16 V`) | `data-nav-priority="1"` | Motor polifónico |
+| `Lang ES/EN` | `data-nav-priority="2"` | Siempre (`I18n`) |
+| `Undo` / `Redo` | `data-nav-priority="2"` / `"3"` | Siempre (`createHistoryManager` + `NAV_UNDO_SVG`/`NAV_REDO_SVG`) |
+| `Theme / Color Mode`, `MIDI Route`, `HW Mode` | `data-nav-priority="3"` | Según capacidades |
+| `CompactStereoVu`, `MidiActivityLed` | `data-nav-priority="4"` | Si tiene medidor / MIDI |
+| `HW Scan`, `WASM / Audio pill` | `data-nav-priority="5"` / `"6"` | Según entorno |
+| `Audio ON/OFF`, `Panic`, `A/B Compare` | `data-nav-pin` | Siempre visibles |
+
+---
+
+## 6. Helpers Canónicos y Ejemplo de Uso
+
+Exportados desde `@abdsynths/shared/components` (`Components/SynthNavBar/index.js`):
+- `NAV_UNDO_SVG`, `NAV_REDO_SVG`: iconos SVG estándar de deshacer/rehacer.
+- `buildStandardViewMenu({ toggleKeyboard, extraItems })`: `Color Theme >`, `Color Mode >`, `Language >`, `Toggle Keyboard`.
+- `buildStandardHelpMenu({ aboutLabel, aboutLabelEs, includeUpdates, extraItems })`: `Check for Updates...` + `About...`.
+- `buildStandardHardwareSubmenu({ deviceLabel, bulkEnabled, deviceModes })`: submenú `Tools > Hardware >`.
+- `iconHtml`: propiedad opcional en cualquier ítem de menú para anteponer un icono SVG inline.
 
 ```javascript
-import { createSynthNavBar } from '@abdsynths/shared/components';
+import {
+  createSynthNavBar,
+  createHistoryManager,
+  NAV_UNDO_SVG,
+  NAV_REDO_SVG,
+  buildStandardViewMenu,
+  buildStandardHelpMenu,
+} from '@abdsynths/shared/components';
+
+const history = createHistoryManager({ onApply: (snap) => host.applySnapshot(snap) });
 
 const navBar = createSynthNavBar({
   container: document.getElementById('navbar-container'),
-  brand: 'ABD CZ-101',
+  brand: { title: 'ABD PRO-800', subtitle: '8-Voice Polyphonic' },
   menus: [
     {
       name: 'File',
       items: [
         { label: 'New Patch', action: 'newPatch', shortcut: 'Ctrl+N' },
-        { label: 'Open .syx...', action: 'openSyx', shortcut: 'Ctrl+O' },
-        { label: 'Save Preset', action: 'savePreset', shortcut: 'Ctrl+S' },
-      ]
+        { label: 'Save...', action: 'savePatch', shortcut: 'Ctrl+S' },
+        { label: 'Panic', action: 'panic', shortcut: 'Ctrl+Q' },
+      ],
     },
     {
-      name: 'View',
+      name: 'Edit',
       items: [
-        { label: 'Live SysEx Inspector...', action: 'liveSysExInspector', shortcut: 'Ctrl+I' },
-        { label: 'Oscilloscope / Spectrum', action: 'toggleScope', shortcut: 'Ctrl+Shift+S' },
-      ]
+        { label: 'Undo', action: 'undo', shortcut: 'Ctrl+Z', iconHtml: NAV_UNDO_SVG },
+        { label: 'Redo', action: 'redo', shortcut: 'Ctrl+Y', iconHtml: NAV_REDO_SVG },
+        { label: 'Settings...', action: 'settings', shortcut: 'Ctrl+,' },
+      ],
     },
-    {
-      name: 'Help',
-      items: [
-        { label: 'Check for Updates...', action: 'checkForUpdates' },
-        { label: 'About ABD CZ-101...', action: 'about' },
-      ]
-    }
+    buildStandardViewMenu({ toggleKeyboard: true }),
+    buildStandardHelpMenu({ aboutLabel: 'About ABD PRO-800...', includeUpdates: true }),
   ],
-  onAction: (action) => {
-    console.log('Comando ejecutado:', action);
-  }
+  activeValues: () => ({ colorMode: state.themeMode, lang: state.locale }),
+  actions: {
+    undo: () => history.undo(),
+    redo: () => history.redo(),
+    panic: () => host.allNotesOff(),
+    settings: () => host.openSettings(),
+  },
 });
 ```
 
-## 12. Helpers Canónicos, Overflow (`data-nav-pin`), `iconHtml` y ARIA (`2026-12-19`)
+---
 
-- **Helpers reutilizables** (exportados desde `@abdsynths/shared/components` y `./SynthNavBar/index.js`):
-  - `NAV_UNDO_SVG`, `NAV_REDO_SVG` — iconos estándar de deshacer/rehacer para el HUD derecho.
-  - `buildStandardViewMenu({ toggleKeyboard, extraItems })` — `Color Theme >` (`THEME_FAMILIES` + polaridad), `Language >` (`ES`/`EN`), `Toggle Keyboard`.
-  - `buildStandardHelpMenu({ aboutLabel, aboutLabelEs, includeUpdates, extraItems })` — `Check for Updates...` + `About...`.
-  - `buildStandardHardwareSubmenu({ deviceLabel, bulkEnabled, deviceModes })` — submenú canónico `Hardware > [Detect Hardware, MIDI Bulks >, Device Modes >]`.
-- **`data-nav-pin` y `data-nav-priority` en `rightSlot`**:
-  - `data-nav-pin` mantiene un control siempre visible fuera del menú overflow `...`.
-  - `data-nav-priority="1..6"` define el orden de colapso (números mayores se ocultan antes).
-- **`iconHtml`**: cualquier ítem de menú acepta `iconHtml` (SVG inline) renderizado antes de la etiqueta.
-- **ARIA y teclado**:
-  - `role="menuitemcheckbox"` + `aria-checked` en ítems con `value` o `checked`; `aria-disabled="true"` en ítems/submenús deshabilitados.
-  - `aria-labelledby` en `.nav-dropdown` enlazado al `id` del trigger activo.
-  - `ArrowDown`/`ArrowUp`/`Home`/`End`, `ArrowRight`/`ArrowLeft` para submenús, `Enter`/`Space` y `Escape` (con restauración de foco al trigger).
+## 7. Las 10 Reglas de Oro
+
+1. **Un solo componente canónico**: usar siempre `createSynthNavBar` de `@abdsynths/shared/components`.
+2. **Orden fijo de menús**: `File`, `Edit`, [`Tools`], `View`, `Help` (`Tools` siempre antes que `View`).
+3. **Submenús de 2 niveles para multi-formato**: `Import >` y `Export >` nunca planos si hay `> 1` variante.
+4. **Importador inteligente unificado**: preferir un `Import...` auto-detectable conectado a `FileDropRouter`.
+5. **i18n nativo**: cada ítem con `label` + `labelEs` o `i18nKey` y soporte de `setLocale()`.
+6. **Checkmarks reactivos**: pasar `activeValues` como función para evaluar estado en cada apertura.
+7. **Responsive por defecto**: `compactMenuBreakpoint: 860` y `data-nav-priority`/`data-nav-pin` en `rightSlot`.
+8. **HW Route `INT/EXT/A+B`**: patrón unificado para sintes con hardware MIDI externo.
+9. **Diagnóstico `440,0 Hz` único**: un solo punto de sonda activo a la vez.
+10. **Pánico global**: `Panic (All Notes Off)` siempre visible y accesible.

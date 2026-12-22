@@ -6,8 +6,8 @@
  */
 
 import fs from 'node:fs';
-import path from 'node:path';
 import process from 'node:process';
+import { isCliMain } from '../lib/cliUtils.mjs';
 
 export const DEFAULT_REQUIRED_MARKERS = Object.freeze(['assets/index.js', 'assets/index.css']);
 
@@ -47,18 +47,22 @@ export function verifyEmbeddedBinary(
 }
 
 function parseArgs(argv) {
-  const out = { binary: '', required: [], forbidden: [] };
+  const out = { binary: '', required: [], forbidden: [], help: false };
   for (let i = 0; i < argv.length; ++i) {
-    if ((argv[i] === '--binary' || argv[i] === '--binario') && argv[i + 1]) out.binary = argv[++i];
+    if (argv[i] === '--help' || argv[i] === '-h') out.help = true;
+    else if ((argv[i] === '--binary' || argv[i] === '--binario') && argv[i + 1]) out.binary = argv[++i];
     else if (argv[i] === '--require' && argv[i + 1]) out.required.push(argv[++i]);
     else if (argv[i] === '--forbid' && argv[i + 1]) out.forbidden.push(argv[++i]);
   }
   return out;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-if (isMain) {
+if (isCliMain(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    console.log('Usage: verify_embedded_bundle.mjs --binary <path> [--require <marker>...] [--forbid <marker>...]');
+    process.exit(0);
+  }
   if (!args.binary) {
     console.error('Usage: verify_embedded_bundle.mjs --binary <path> [--require <marker>...] [--forbid <marker>...]');
     process.exit(1);

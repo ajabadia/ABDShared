@@ -1,14 +1,12 @@
-# Checklist Canónico de Promoción a `SynthCore`
+# Checklist Canónico de Promoción a `ABDShared` (`DspCore` / `SynthCore` / `DspEffects`)
 
-> **Documento:** Protocolo Estándar de Extracción y Promoción DSP  
-> **Destino compartido:** `Code/SynthCore` (`ABDShared::SynthCore`)  
-> **Espacio de nombres canónico:** `abd::synth`  
-> **Estándar:** C++20 puro (sin dependencias de JUCE, GUI ni SO)  
-> **Propósito:** Guía de ejecución paso a paso para promover módulos DSP desde cualquier sintetizador donante (ABDEep, ABDMS2000, ABDCZ101, etc.) hacia el núcleo compartido sin regresiones sonoras ni duplicidad de código.
+> **Tipo:** Procedimiento · **Alcance:** Promoción de módulos DSP hacia `ABDShared` (`DspCore`, `SynthCore`, `DspEffects`) · **Estado:** ✅ Vigente (`2026-12-21`)
+
+Protocolo paso a paso para promover bloques DSP desde un sintetizador donante hacia `Code/DspCore/` (`INTERFACE`, `abd::dsp`), `Code/SynthCore/` (`STATIC`, `abd::synth`) o `Code/DspEffects/` (`INTERFACE`, `abd::dsp`/`abd::fx`) en C++20 puro (0 % JUCE, sin GUI ni dependencias de SO).
 
 ---
 
-## 📋 Resumen del Flujo de Trabajo
+## Resumen del Flujo de Trabajo
 
 ```
 [1. Auditoría & Extracción] ──▶ [2. Registro CMake] ──▶ [3. Shim en Donante]
@@ -24,10 +22,10 @@
 - [ ] **1.1. Inspección del archivo donante:**
   - Identificar la clase DSP original (ej. `Source/DSP/MiModulo.h` y `.cpp`).
   - Separar la **lógica algorítmica matemática** de la **política del sintetizador** (parámetros de panel, presets, tipos de framework).
-- [ ] **1.2. Crear cabecera e implementación en `Code/SynthCore/`:**
-  - Ruta de cabecera: `Code/SynthCore/MiModulo.h`.
-  - Ruta de implementación: `Code/SynthCore/MiModulo.cpp` (o solo `.h` si es estrictamente *header-only*).
-  - Envolver todo en `namespace abd::synth`.
+- [ ] **1.2. Crear cabecera e implementación según destino:**
+  - **Filtro / primitiva header-only (`DspCore`):** `Code/DspCore/MiModulo.h` (`namespace abd::dsp`).
+  - **Efecto / procesador (`DspEffects`):** `Code/DspEffects/MiEfecto.h` (`namespace abd::dsp`).
+  - **Bloque de síntesis con `.cpp` (`SynthCore`):** `Code/SynthCore/MiModulo.h` + `.cpp` (`namespace abd::synth`).
 - [ ] **1.3. Purga estricta de dependencias (100% C++20 agnóstico):**
   - [ ] Eliminar cualquier `#include <JuceHeader.h>` o cabeceras `juce_*`.
   - [ ] Reemplazar `juce::AudioBuffer<float>` por punteros crudos (`float*`, `const float*`) o referencias a arrays de tamaño fijo.
@@ -44,82 +42,36 @@
 
 ---
 
-## Fase 2: Registro en el Build System (CMake)
+## Fase 2: Registro en el Build System (`Code/CMakeLists.txt`)
 
-- [ ] **2.1. Registrar fuentes en `CMakeLists.txt`:**
-  - Si el módulo tiene archivo `.cpp`, añadirlo a la lista de fuentes del target `ABDShared_SynthCore`:
-    ```cmake
-    # En CMakeLists.txt:
-    add_library(ABDShared_SynthCore STATIC
-        ...
-        SynthCore/MiModulo.cpp
-        ...
-    )
-    ```
-  - Si es *header-only* (como `ModMatrix.h`), verificar que la carpeta `SynthCore/` esté en los `target_include_directories(ABDShared_SynthCore PUBLIC ...)`.
+- [ ] **2.1. Registrar fuentes según el tipo de target:**
+  - **`ABDShared_DspCore` (`INTERFACE`) o `ABDShared_DspEffects` (`INTERFACE`):** añadir cabeceras a `target_sources(... INTERFACE ...)`.
+  - **`ABDShared_SynthCore` (`STATIC`):** añadir `.cpp` a `add_library(ABDShared_SynthCore STATIC ...)` y cabeceras públicas a `target_sources(ABDShared_SynthCore PUBLIC ...)`.
 - [ ] **2.2. Verificar enlace downstream:**
-  - Asegurar que el sintetizador consumidor enlace `ABDShared::SynthCore` en modo `PRIVATE`:
-    ```cmake
-    target_link_libraries(TuSintetizador PRIVATE ABDShared::SynthCore)
-    ```
+  - Enlazar `ABDShared::DspCore`, `ABDShared::SynthCore` o `ABDShared::DspEffects` desde `Code/SynthEngines/<Modelo>/` o el target del plugin.
 
 ---
 
-## Fase 3: Shim / Adaptador en el Sintetizador Donante
+## Fase 3: Adaptación en `ISoundEngine` / `PluginWrapper`
 
-- [ ] **3.1. Convertir la cabecera original en un Shim ligero:**
-  - Localización: `Source/DSP/MiModulo.h` en el proyecto donante (ej. ABDEep).
-  - Incluir la cabecera canónica de `SynthCore`:
-    ```cpp
-    #pragma once
-    #include "SynthCore/MiModulo.h"
-
-    namespace MiSynth
-    {
-        class MiModulo : public abd::synth::MiModulo
-        {
-        public:
-            // Reenvío de constructores canónicos:
-            using abd::synth::MiModulo::MiModulo;
-
-            // CRÍTICO: Si se añaden sobrecargas de funciones existentes (ej. generate con juce::MidiBuffer),
-            // usar 'using' explícito para evitar ocultamiento de funciones miembro en C++ (name hiding):
-            using abd::synth::MiModulo::generate;
-
-            // Sobrecargas de conveniencia para el framework del plugin (JUCE):
-            void generate(juce::MidiBuffer& out, int numSamples);
-        };
-    }
-    ```
-- [ ] **3.2. Reducir la unidad de traducción `.cpp` en el donante:**
-  - **Regla:** No duplicar algoritmos ni definiciones de funciones.
-  - Si el proyecto donante usa listas de fuentes estáticas (ej. `DspSources.cmake` en ABDEep), mantener el archivo `.cpp` conteniendo solo la inclusión de la cabecera local y las sobrecargas específicas del framework:
-    ```cpp
-    #include "MiModulo.h"
-
-    namespace MiSynth
-    {
-        // Solo sobrecargas dependientes de JUCE o tipos del plugin.
-        // La implementación algorítmica canónica reside en abd::synth::MiModulo.
-    }
-    ```
-- [ ] **3.3. Eliminar PIMPL en el Heap (Alojamiento por valor):**
-  - Si el componente se instanciaba dinámicamente mediante `std::unique_ptr<MiModulo>` solo por ocultamiento de compilación, sustituirlo por instanciación directa por valor de la clase en el motor de voz (`SynthVoice` o `SynthEngine`).
-  - Esto elimina indirecciones de punteros y asignaciones dinámicas en tiempo de ejecución.
+- [ ] **3.1. Consumo directo o adaptador fino en `ISoundEngine` / `IPluginEngine`:**
+  - Eliminar la copia local en el donante y consumir `abd::synth::MiModulo` / `abd::dsp::MiModulo` directamente desde `ISoundEngine` (`Code/SynthEngines/<Modelo>/`) o `PluginAdapter` (`dry/Source/`).
+  - Si un producto legacy requiere compatibilidad temporal de firma, mantener únicamente un shim mínimo en el donante usando `using abd::synth::MiModulo::MiModulo;` sin duplicar lógica.
+- [ ] **3.2. Alojamiento por valor:**
+  - Instanciar por valor dentro de la voz o motor (evitar `std::unique_ptr` PIMPL en heap cuando no sea polimórfico).
 
 ---
 
 ## Fase 4: Matriz de Adopción por Sintetizador de la Suite
 
-Antes de dar por cerrado el módulo, documentar cómo consumirá cada miembro del ecosistema la nueva pieza:
+Documentar el consumo en los motores y hosts activos (`PluginWrapper`, `ISoundEngine`, `WASM`):
 
-| Sintetizador | Entorno / Framework | Perfil de Consumo | Mapeo Específico de Parámetros |
+| Consumidor | Entorno / Runtime | Perfil de Consumo | Mapeo de Parámetros |
 |---|---|---|---|
-| **ABDEep** | JUCE / Desktop C++ | Shim en `Source/DSP/` | Mapeo a enums DeepMind 12 (`ModSource`, `ModDestination`). Escala unificada `/128.0f`. |
-| **ABDMS2000** | JUCE / Desktop C++ | Shim o consumo directo | Mapeo a SysEx / Virtual Patch (6 slots fijos, 8 fuentes, 8 destinos Korg). |
-| **ABDCZ101** | C++ puro / JUCE | Consumo directo `abd::synth` | Modulación de etapas de síntesis PD (DCA, DCW, DCO). |
-| **ABDNeural** | C++ propio / JUCE | Consumo directo `abd::synth` | Uso de `ModDestinationDescriptor` (política de reemplazo `replaces`). |
-| **WASM / WebAudio** | Emscripten / AudioWorklet | Consumo directo sin shims | Cero dependencias de JUCE. Compilación directa en Float32Array loop. |
+| **Motores en `Code/SynthEngines/`** (`AbyssMind`, `LinearArithmetic`, `Mc303`, `Pro008`, etc.) | C++20 puro (`ISoundEngine` + `PluginWrapper`) | Consumo directo `abd::synth` / `abd::dsp` | `FlatParamStore` / `ParamDescriptor[]` |
+| **`ABDMCX0X` (Host multi-motor)** | C++20 puro (`ISoundEngine`) | Vía `McxEngineRegistry` | `TrackModRouter` + `semanticRole` |
+| **WASM / AudioWorklet** | Emscripten (`WasmPluginBridge`) | Consumo directo sin shims | Bucle `Float32` determinista |
+| **Mantenimiento legacy JUCE** | Repositorios previos a `ADR-010` | Shim mínimo temporal | Adaptación a `APVTS` mientras migran a `dry/` |
 
 ---
 
@@ -143,19 +95,12 @@ Antes de dar por cerrado el módulo, documentar cómo consumirá cada miembro de
 
 ## Fase 6: Documentación y Registro Canónico
 
-- [ ] **6.1. Actualizar `Docs/integration/INTEGRATION_GUIDE.md`:**
-  - Añadir el nuevo archivo al árbol de fuentes de `SynthCore/`.
-  - Crear la sección `## Módulo: SynthCore — <Nombre>` con snippet de enlace CMake y consumo mínimo.
-- [ ] **6.2. Actualizar `ABDShared/README.md`:**
-  - Incorporar el módulo y sus capacidades a la fila correspondiente de la tabla de módulos disponibles.
-- [ ] **6.3. Guía técnica de integración (si aplica):**
-  - Si el componente presenta complejidad algorítmica, tablas métricas o curvas no triviales, crear:  
-    `Docs/integration/<MODULO>_INTEGRATION_GUIDE.md`.
-- [ ] **6.4. Commit atómico:**
-  - Registrar los cambios en `ABDShared` y en el sintetizador donante con mensajes descriptivos bajo convención Conventional Commits:
-    - `feat(SynthCore): promote <Componente> to shared C++20 engine`
-    - `refactor(DSP): convert <Componente> to shim over abd::synth::<Componente>`
-    - `docs(SynthCore): add integration guide for <Componente>`
+- [ ] **6.1. Registrar en `MODULE_CATALOG.md` y `PIEZAS_ESTANDAR_ABDSHARED.md`:**
+  - Añadir el módulo en [`MODULE_CATALOG.md`](MODULE_CATALOG.md) §1 y [`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md).
+- [ ] **6.2. Documentación técnica DSP (si aplica):**
+  - Si el componente introduce topologías, curvas o algoritmos complejos, documentarlo en `Docs/dsp/` y enlazarlo desde [`INTEGRATION_GUIDE.md`](../integration/INTEGRATION_GUIDE.md).
+- [ ] **6.3. Commit atómico:**
+  - Registrar los cambios con Conventional Commits (`feat(SynthCore): ...`, `feat(DspCore): ...`, `docs(dsp): ...`).
 
 ---
 

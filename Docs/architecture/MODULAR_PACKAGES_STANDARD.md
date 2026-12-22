@@ -1,6 +1,6 @@
-# 📦 Estándar de Modularización y Subpaquetes — ABDShared
+# Estándar de Modularización y Subpaquetes — ABDShared
 
-> **Propósito:** Esta norma de arquitectura define cómo se estructuran, publican y consumen los paquetes modulares dentro de **`ABDShared`**, evitando tanto el sobrepeso innecesario de dependencias (*"monolito de 72 MB"*) como la duplicación y riesgo de forks (*política Zero-Copy / Zero-Fork*).
+> **Tipo:** Estándar · **Alcance:** Subpaquetes npm y modularización de `ABDShared` · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -105,13 +105,14 @@ Para atomizar un nuevo módulo (ejemplo: `@abdsynths/<nombre>`):
 | **`@abdsynths/midi-keyb`** | `Code/MidiKeyboard/` | **Activo** | **~100 KB** | Teclado virtual interactivo multi-plataforma. |
 | **`@abdsynths/contracts`** | `Contracts/` | **Activo** | **61 KB** | Schemas JSON, perfiles SysEx y specs de modelos (SSOT). |
 | **`@abdsynths/scope`** | `Code/Scope/WebUI/` | **Activo** | **~45 KB** | Visualizador universal lock-free (Oscilloscope, FFT, Lissajous, PhaseMeter, VuMeter, Spectrogram). |
+| **`@abdsynths/bank-manager-workspace`** | `Code/BankManager/` + `Components/BankManager/` | **Activo** | **~85 KB** | Workspace Disk-First (`BanksWorkspaceService`), `UnifiedBankModal` y contratos `ModelContract`. |
 | **`@abdsynths/ui`** | `Components/` | *Candidato Fase 2* | ~400 KB | Componentes UI Web (Knobs, Sliders, FitStage, etc.). |
 | **`@abdsynths/assets`** | `Assets/` | *Candidato Fase 3* | ~65 MB | Fondos, skins completas y fuentes tipográficas. |
 
 ### Nota sobre la Arquitectura Dual de Scope
 Scope posee una estructura desacoplada en dos capas:
-1. **C++ Real-Time Core (`ABDShared::ScopeCore` / `ScopeCoreHeaders`):** Motor lock-free en C++20 que reside en `Code/Scope/` y se enlaza mediante CMake a los sintetizadores JUCE para capturar el buffer de audio en el audio thread sin bloqueos ni asignaciones dinámicas.
-2. **Frontend WebUI (`@abdsynths/scope`):** Paquete ESM autónomo publicado desde `Code/Scope/WebUI/` que renderiza las señales en Canvas 2D/WebGL en el browser o en la WebView de JUCE. Puede consumirse directamente en cualquier aplicación web o herramienta de análisis sin necesidad del backend C++.
+1. **C++ Real-Time Core (`ABDShared::ScopeCore` / `ScopeCoreHeaders`):** Motor lock-free en C++20 que reside en `Code/Scope/` y se enlaza mediante CMake a `PluginWrapper` y motores `ISoundEngine` para capturar el buffer de audio en el audio thread sin bloqueos ni asignaciones dinámicas.
+2. **Frontend WebUI (`@abdsynths/scope`):** Paquete ESM autónomo publicado desde `Code/Scope/WebUI/` que renderiza las señales en Canvas 2D/WebGL en el browser o en la WebView de `CHOC` (`ChocWebViewHost`). Puede consumirse directamente en cualquier aplicación web o herramienta de análisis sin necesidad del backend C++.
 
 ---
 
@@ -121,7 +122,7 @@ Scope posee una estructura desacoplada en dos capas:
 
 Se ha propuesto cargar componentes compartidos de la WebUI desde una caché de módulos en tiempo de ejecución. Se rechaza para la UI de un plugin:
 
-- **El plugin debe funcionar sin red.** La UI se sirve desde el binario (`juce_add_binary_data` sobre `WebUI/dist`); un módulo remoto o cacheado añade un modo de fallo que el usuario percibe como "el plugin arranca en blanco".
+- **El plugin debe funcionar sin red.** La UI se sirve desde el binario (`embed_resources.py` vía `abd_add_synth_plugin` sobre `WebUI/dist`); un módulo remoto o cacheado añade un modo de fallo que el usuario percibe como "el plugin arranca en blanco".
 - **Contenido determinista.** Dos builds del mismo tag deben producir el mismo bundle. Un módulo compartido versionado aparte rompe esa garantía y hace irreproducible cualquier bug reportado.
 - **Superficie de ataque.** La WebView2 ya ejecuta contenido privilegiado que habla con el puente nativo; añadir carga dinámica de código amplía el *supply chain* sin ganancia funcional.
 - **La alternativa ya existe:** subpaquetes npm versionados (`@abdsynths/*`) resueltos en build. El peso se reparte con `exports` y `files`, no en runtime.

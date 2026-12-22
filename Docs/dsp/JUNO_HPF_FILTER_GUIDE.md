@@ -1,12 +1,8 @@
 # Guía de Diseño e Integración — JunoHPF (`abd::dsp`)
 
-> **Módulo:** `DspCore`  
-> **Espacio de nombres:** `abd::dsp`  
-> **Target CMake:** `ABDShared::DspCore`  
-> **Cabecera Canónica:** `Code/DspCore/DspJunoHPF.h`  
-> **Estándar C++:** C++17 / C++20  
-> **Dependencias:** Ninguna (100% C++ puro estándar, `<cmath>`, `<algorithm>`, libre de JUCE)  
-> **Garantía de Tiempo Real:** Zero-alloc, noexcept, `double` para acumuladores bilineales, determinismo bit-exacto por muestra.
+> **Tipo:** Guía de diseño · **Alcance:** `ABDShared/Code/DspCore/DspJunoHPF.h` (`ABDShared::DspCore`, namespace `abd::dsp`) · **Estado:** ✅ Vigente (`2026-12-21`, suavizado ~5 ms en `JunoHPFContinuous`)
+>
+> **Estándar:** C++17 / C++20 puro sin JUCE, *zero-alloc*, `noexcept`, acumuladores `double` y determinismo bit-exacto por muestra.
 
 ---
 

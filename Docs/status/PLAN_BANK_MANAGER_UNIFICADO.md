@@ -1,8 +1,8 @@
 # Plan Maestro Ejecutable: Bank Manager Unificado Zero-Iframe + Workspace Compartido
 
-> **Estado:** Fases `B0–B3`, `B4` parcial (`ABDEep`, `ABDMS2000`; `ABDMCX0X` Capa 1 opt-in lista), `B5` parcial (`ABDCZ101`, `ABDModular`; `ABDJUNiO601` Capa 1 opt-in + FSK C++ mejorado), `ABDMikroVius` Capa 1 opt-in lista, `B6` cerrado definitivamente (`index.html` único, retirados `legacy.html`/`root.html`/`app.js`) y `Post-B6 + Pasos 1–5` (Codecs CZ/D-50/Juno-106/DX7, atajos `?`/`Ctrl+V`, comparador `A vs B`, MIDI Send/Fetch y Backup/Restore CAS) **completados** (`2026-12-11`). Pendientes: enlazar disparadores UI finales en `ABDMCX0X`, `ABDJUNiO601`, `ABDMikroVius` y puente C++/WASM FSK de `ABDJUNiO601`.  
-> **Fecha de diseño:** `2026-12-09` · **Última actualización:** `2026-12-11`  
-> **Objetivo:** Sustituir las 4 implementaciones paralelas actuales de gestión de bancos por **un único motor headless** + **una única UI componible Zero-Iframe en `ABDShared`** + **un directorio de trabajo compartido (`banksRootDir`)**, preservando los bancos existentes y capacidades especiales como el lector de cintas FSK de `ABDJUNiO601`.
+> **Tipo:** Seguimiento · **Alcance:** Ejecución y migración por fases del Bank Manager Unificado Zero-Iframe y Workspace Compartido en `ABDShared`, `ABDBankManager` y los sintetizadores de la suite · **Estado:** 📋 Activo (`2026-12-21`)
+> **Avance:** Fases `B0–B3`, `B4` parcial (`ABDEep`, `ABDMS2000`; `ABDMCX0X` Capa 1 opt-in lista), `B5` parcial (`ABDCZ101`, `ABDModular`; `ABDJUNiO601` Capa 1 opt-in + FSK C++ mejorado), `ABDMikroVius` Capa 1 opt-in lista, `B6` cerrado definitivamente (`index.html` único, retirados `legacy.html`/`root.html`/`app.js`) y `Post-B6 + Pasos 1–5` completados (`2026-12-11`). Pendientes: enlazar disparadores UI finales en `ABDMCX0X`, `ABDJUNiO601`, `ABDMikroVius` y puente C++/WASM FSK de `ABDJUNiO601`.  
+> **Fecha de diseño:** `2026-12-09` · **Última actualización:** `2026-12-21`
 
 ---
 
@@ -35,127 +35,9 @@
 
 ---
 
-## 3. Especificación Técnica del Workspace y Metadatos
+## 3. Especificación Técnica del Workspace y Metadatos (SSOT)
 
-### 3.1. Configuración global de suite (`%APPDATA%/ABDSynths/suite_config.json`)
-En Windows: `%APPDATA%\ABDSynths\suite_config.json` (macOS: `~/Library/Application Support/ABDSynths/suite_config.json`; Linux: `~/.config/ABDSynths/suite_config.json`), compartida con los `*_standalone.json` de `StandaloneHost.cpp`:
-```json
-{
-  "schemaVersion": 1,
-  "banksRootDir": "C:/Users/<usuario>/Documents/ABDSynths/Banks",
-  "autoScanOnOpen": true,
-  "preserveOriginalOnClassify": false,
-  "recentTags": ["pads", "bass", "leads", "fx", "acid", "trance"]
-}
-```
-- **Regla de resolución en C++ (`BanksWorkspaceService`):** prioridad `env ABDSYNTHS_BANKS_DIR` (tests) → `suite_config.json` (`banksRootDir`) → default `<Documents>/ABDSynths/Banks` (creándolo si no existe al primer acceso de lectura/escritura).
-
-### 3.2. Árbol físico en `<BanksRoot>`
-```text
-<BanksRoot>/
-  ├── <Marca>/                          # Hardware real: Access Music, Behringer, Casio, Korg, Roland, Yamaha
-  │   └── <Modelo>/                     # Ej: Roland/MC-303, Roland/D-50, Access Music/Access Virus B C Indigo (ABDMikroVius VA)
-  │       ├── Banks/{Official,Factory,Commercial,Community,User}/
-  │       ├── Presets/User/singles.abdbank  # Presets sueltos (1 solo patch en ingesta)
-  │       └── Tapes|Exports|MidiLearn|Modules/
-  ├── ABDSynths/                        # Instrumentos propios / extensiones Pro de la suite (ABDEep, ABDModular, etc.)
-  │   └── <Producto>/
-  │       └── Banks/{Official,Factory,Commercial,Community,User}/
-  ├── _originals/                       # Almacén CAS: <sourceHash>.syx|.mid|.wav (copia única en disco)
-  ├── _covers/                          # Almacén CAS: <coverHash>.webp (portadas deduplicadas, no descargables)
-  ├── _inbox/                           # Bandeja de entrada procesada automáticamente al escanear
-  └── _meta/
-      ├── index.cache.json              # Índice incremental (relPath, sizeBytes, mtimeMs, decoded)
-      └── user_prefs.json               # Favoritos cross-instancia y últimas etiquetas usadas
-```
-- Los nombres `Official`, `Commercial`, `Community`, `User`, `Tapes` son orígenes estándar sugeridos en el desplegable de la UI, pero también se permiten nombres de colección personalizados creados desde la propia UI.
-
-### 3.3. Esquemas JSON sin edición manual
-
-#### A) Dentro de `.abdbank` (ZIP): `manifest.json` + `patches/bank.json` + `cover.webp`
-Compatible con `McxAbdbankParser.ts` (extiende `version: 2`). En disco usa `"packaging": "workspace"` (ligero, originales en `_originals/`); al pulsar **Exportar `.abdbank`** se hidrata con los binarios de `_originals/` dentro de `source/*` y `"packaging": "portable"`:
-```json
-{
-  "schemaVersion": 2,
-  "packaging": "workspace",
-  "bankId": "virus-b-custom-pads",
-  "bankName": "Ambient Pads 01",
-  "modelId": "access-virus-b",
-  "brand": "Access Music",
-  "modelName": "Access Virus B / C",
-  "kind": "Banks",
-  "origin": "user",
-  "libraryName": "Mis Pads",
-  "author": "Usuario",
-  "description": "Colección de pads modulados para directo",
-  "tags": ["pads", "ambient", "lush"],
-  "contentHash": "6e37ad4b...",
-  "baseContentHash": "6e37ad4b...",
-  "revision": 1,
-  "sources": [
-    { "fileName": "a-b init bank.syx", "ext": ".syx", "sizeBytes": 68352, "sourceHash": "cddd07a4..." },
-    { "fileName": "a-b init bank.mid", "ext": ".mid", "sizeBytes": 69146, "sourceHash": "c904bbb1..." }
-  ],
-  "cover": "cover.webp",
-  "createdAt": "2026-12-09T18:00:00Z",
-  "updatedAt": "2026-12-09T18:30:00Z"
-}
-```
-
-#### B) En carpetas de librería/colección: `library.json` + `cover.webp`
-Generado automáticamente por la UI al editar una carpeta/colección o clasificar bancos dentro de ella:
-```json
-{
-  "schemaVersion": 1,
-  "name": "Vengeance Virus Collection",
-  "modelId": "access-virus-b",
-  "origin": "commercial",
-  "author": "Vengeance Sound",
-  "description": "Librería trance/electro",
-  "tags": ["trance", "leads"],
-  "cover": "cover.webp"
-}
-```
-
-#### C) Sidecar para archivos crudos (`.syx`, `.mid`, `.wav`, `.json`, `.bnk`): `<archivo>.meta.json` + `<archivo>.webp`
-Se crea **únicamente** cuando el usuario edita etiquetas, portada, descripción o asigna manualmente un equipo a un archivo no reconocido sin querer convertirlo aún a `.abdbank`:
-```json
-{
-  "schemaVersion": 1,
-  "displayName": "Juno-60 Tape Side A",
-  "modelId": "roland-juno60",
-  "origin": "tapes",
-  "libraryName": "Roland Tape Archive",
-  "author": "Roland",
-  "description": "Volcado restaurado 1983",
-  "tags": ["factory", "tape", "vintage"],
-  "cover": "Cinta_A.webp",
-  "manualOverride": true
-}
-```
-
-### 3.4. Contrato Host ↔ WebUI (`hostInfo` + `banksFs.*`)
-En el handshake inicial emitido por el host C++ (`PluginWrapper` y `ABDBankManager/dry`):
-```json
-{
-  "action": "hostInfo",
-  "data": {
-    "modelId": "roland-juno60",
-    "compatibleModels": ["roland-juno6", "roland-juno106"],
-    "banksRootDir": "C:/Users/usuario/Documents/ABDSynths/Banks",
-    "supportsNativeFs": true,
-    "capabilities": ["tape-fsk-import", "tape-fsk-export", "hardware-syx"]
-  }
-}
-```
-Acciones RPC `banksFs.*` en el puente (`choc::ui::WebView::bind` / `PluginWrapper`):
-- `banksFs.getConfig` → `{ banksRootDir, defaultDir, exists }`
-- `banksFs.pickBanksRootDir` → abre diálogo nativo de carpeta, actualiza `suite_config.json` y devuelve el nuevo `banksRootDir`.
-- `banksFs.listTree` `{ scopeModels?: string[], includeUnclassified?: boolean }` → lista recursiva ligera (`relPath`, `name`, `ext`, `sizeBytes`, `mtimeMs`, `hasLibraryMeta`, `hasSidecarMeta`).
-- `banksFs.readFile` `{ relPath, encoding: 'base64'|'utf8' }` → contenido seguro validando que `canonical(banksRootDir + '/' + relPath)` empieza por `canonical(banksRootDir)`.
-- `banksFs.writeFileAtomic` `{ relPath, content, encoding }` → crea directorios padre si no existen, escribe `.tmp` y renombra atómicamente.
-- `banksFs.moveItem` `{ fromRelPath, toRelPath, overwrite?: boolean }` → mueve archivo + su sidecar `.meta.json`/`.webp` asociado (creando carpeta destino si no existe); limpia directorios vacíos opcionalmente.
-- `banksFs.deleteItem` `{ relPath }` → elimina dentro de `<BanksRoot>` (con sidecars opcionales).
+> **SSOT normativo:** La especificación técnica vigente de `suite_config.json`, estructura de `<BanksRoot>`, esquemas JSON (`.abdbank`, `library.json`, sidecars `.meta.json`) y contrato Host <-> WebUI (`hostInfo` + `banksFs.*`) reside exclusivamente en [`../architecture/WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) y [`../integration/BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md).
 
 ---
 

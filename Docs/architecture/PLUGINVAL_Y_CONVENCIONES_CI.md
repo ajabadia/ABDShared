@@ -1,6 +1,8 @@
 # `pluginval` a strictness 10 y convenciones de merge del CI
 
-> **Alcance y estado (2026-11-08).** Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en `master`. El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.1 (**criterio 16** de la matriz comparativa); aquí se registra el criterio vigente, cómo lo aplica el workflow y el procedimiento de merge, para que ambos no se separen.
+> **Tipo:** Criterio de CI · **Alcance:** Validación `pluginval` (strictness 10) y convenciones de merge CI en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
+
+Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en `master`. El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.
 
 Los workflows no viven en este repositorio: el estándar es transversal, la ejecución es por proyecto (`ABDAxionikVS/.github/workflows/pluginval.yml`). La taxonomía canónica de CI comprende **8 jobs**: `schema-validation` (JSON vs gen), `registry-generation` (idempotencia), `vitest` (WebUI), `cpp-unit-tests` (headless + C++), `wasm-build` (`emcmake` + `AudioWorklet`), `pluginval` (strictness 10), `allocation-audit` (`0 allocs` en RT audio) y `security-scan` (XSS/sanitización).
 
@@ -51,19 +53,19 @@ Todo sintetizador / plugin debe cubrir antes de release:
 
 ---
 
-## 2. Cómo lo aplica el workflow
+## 2. Cómo lo aplica el workflow (`PluginWrapper` CI)
 
-`ABDAxionikVS/.github/workflows/pluginval.yml`, job `pluginval` (`windows-latest`, `timeout-minutes: 60`):
+Los workflows por proyecto ejecutan la compilación `PluginWrapper` (`CLAP` / `VST3` / `AUv2` en macOS / `Standalone`) sobre los SDKs vendoreados offline en `ABDShared/SDKs/`:
 
 | Paso | Qué garantiza |
 | :--- | :--- |
-| Clonar `ABDShared` y JUCE `8.0.12` en `RUNNER_TEMP` | Ni `ABDShared/Code` ni JUCE están vendorizados: CMake los busca fuera del repo (`ABDSHARED_CODE_DIR`, `JUCE_PATH`) y se clonan fuera del árbol para no ensuciarlo. |
-| Instalar WebView2 `1.0.3485.44` por NuGet | JUCE enlaza WebView2 estáticamente (`NEEDS_WEBVIEW2` + `*_WITH_STATIC_LINKING`) y el runner no trae el SDK. |
-| `cmake -B build -DCMAKE_BUILD_TYPE=Release` + target `ABDAxionikVS_VST3` | El artefacto validado es exactamente el que se compila en el runner, no una copia local. |
-| Descargar el release de `pluginval` y validar con los argumentos de §1 | CLI 1.0.4: `--validate` + ruta, sin subcomando `validate` ni `--junit-xml`. |
-| `Start-Process -Wait -PassThru` y comprobar `ExitCode` | `pluginval.exe` es un ejecutable de subsistema GUI: con `&` PowerShell vuelve antes y `$LASTEXITCODE` queda vacío (`$null -ne 0` es cierto), así que se espera y se lee el código. |
-| Compuerta sobre el informe | El exit code no basta: `pluginval` puede terminar en `0` sin haber validado nada. Si no hay `.txt` en `reports/` o están todos vacíos, el job falla. |
-| Subir `reports/` como artefacto (`if: always()`) | El informe queda adjunto también cuando el job falla, que es cuando hace falta. |
+| Clonar `ABDShared` con `SDKs/` vendoreados | `PluginWrapper` (`clap`, `clap-wrapper`, `vst3sdk`, `choc`, `miniaudio`, `libremidi`) compila **100 % offline** sin descargar JUCE ni NuGet en el runner. |
+| `node ABDShared/Scripts/webui/verify_embedded_bundle.mjs` | Verifica que `WebUI/dist/` esté embebido sin fugas ni `*.abdbank` pesados dentro del binario nativo. |
+| `python ABDShared/Scripts/docs/sync_obsidian_docs.py --check` | Verifica sincronización e integridad documental cuando el PR toca `Docs/`. |
+| `cmake -S dry -B build-dry -DCMAKE_BUILD_TYPE=Release` + `ctest` | Compila los targets `CLAP`, `VST3`, `AUv2` (macOS) y `Standalone` y ejecuta los tests C++ headless. |
+| Descargar `pluginval` y validar con los argumentos de §1 | CLI 1.0.4: `--validate` + ruta al `.vst3`, sin subcomando `validate` ni `--junit-xml`. |
+| `Start-Process -Wait -PassThru` y comprobar `ExitCode` | `pluginval.exe` es subsistema GUI: con `&` PowerShell vuelve antes y `$LASTEXITCODE` queda vacío, así que se espera y se lee el código. |
+| Compuerta sobre el informe y subida de `reports/` | Si no hay `.txt` en `reports/` o están vacíos, el job falla; el artefacto se sube siempre (`if: always()`). |
 
 ---
 

@@ -36,12 +36,13 @@ def get_mime(path: str) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 3:
-        print(f"Usage: {sys.argv[0]} <dist_dir> <out_cpp>", file=sys.stderr)
+    if len(sys.argv) < 3:
+        print(f"Usage: {sys.argv[0]} <dist_dir> <out_cpp> [--exclude-wasm]", file=sys.stderr)
         return 1
 
     dist_dir = os.path.abspath(sys.argv[1])
     out_cpp = os.path.abspath(sys.argv[2])
+    exclude_wasm = "--exclude-wasm" in sys.argv[3:]
 
     files = []
     seen_paths = set()
@@ -52,6 +53,8 @@ def main() -> int:
                     continue
                 full = os.path.join(root, name)
                 rel = os.path.relpath(full, dist_dir).replace("\\", "/")
+                if exclude_wasm and (rel.startswith("wasm/") or name.lower().endswith(".wasm")):
+                    continue
                 url_path = f"/{rel}"
                 files.append((url_path, full, get_mime(full)))
                 seen_paths.add(url_path)

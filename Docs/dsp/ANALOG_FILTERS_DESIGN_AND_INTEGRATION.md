@@ -1,22 +1,11 @@
 # Guía de Diseño e Integración — Filtros Analógicos Modelados (`abd::dsp`)
 
-> **Módulo:** `DspCore`  
-> **Espacio de nombres:** `abd::dsp`  
-> **Target CMake:** `ABDShared::DspCore`  
-> **Cabeceras Canónicas:**  
-> • `Code/DspCore/DspJunoVCF.h`  
-> • `Code/DspCore/DspVcfVoicing.h`  
-> • `Code/DspCore/DspVAOnePole.h`  
-> • `Code/DspCore/DspMoogLadder.h`  
-> • `Code/DspCore/DspKorgMS20.h`  
-> • `Code/DspCore/DspTb303DiodeLadder.h`  
-> • `Code/DspCore/DspEmaxHChipFilter.h`  
-> • `Code/DspCore/DspCem3320Vcf.h` (`abd::dsp::Cem3320Vcf`, 4 polos OTA-C CEM3320 2x TPT/ZDF)  
-> **Estándar C++:** C++17 / C++20  
-> **Dependencias:** Ninguna (100% C++ puro estándar, `<cmath>`, `<algorithm>`, libre de JUCE)  
-> **Garantía de Tiempo Real:** Zero-alloc en lazo de audio, noexcept/RT-safe, precisión `double` en estados integradores, modelado no lineal de saturación analógica.
+> **Tipo:** Guía de diseño · **Alcance:** `ABDShared/Code/DspCore/` (`ABDShared::DspCore`, namespace `abd::dsp`) · **Estado:** 🟡 Vigente con deuda ADR-002 (`2026-12-21`)
+>
+> **Estándar:** C++17 / C++20 puro (sin JUCE), *zero-alloc*, `noexcept`/RT-safe, acumuladores `double` y modelado no lineal de saturación analógica.
+> **Cabeceras principales:** `DspJunoVCF.h`, `DspVcfVoicing.h`, `DspVAOnePole.h`, `DspMoogLadder.h`, `DspKorgMS20.h`, `DspTb303DiodeLadder.h`, `DspEmaxHChipFilter.h`, `DspCem3320Vcf.h`, `DspProphetVCF.h`, `DspCz101Filter.h`, `DspRolandTc6116.h`.
 
-> **Estado de revisión (2026-11-07).** Los cuatro filtros de este documento **ya son ZDF/TPT**: la crítica que pedía “migrar de bilineal Direct Form a Zero-Delay Feedback” describe un estado del que este módulo ya salió. Las marcas de esta revisión señalan los tres puntos donde la implementación **sí** simplifica el circuito. Plan y prioridades: [`ADR-002-2026-dsp-filtros-oversampling.md`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.1. Nada de lo marcado se ha borrado: el texto sigue describiendo lo que el código hace hoy.
+> **Estado de revisión:** Los filtros de este documento ya operan en topología ZDF/TPT (incluidos `MoogLadderVCF` y `KorgMS20VCF`, cuyo lazo resonante implícito ya está resuelto). Plan y prioridades vigentes: [`ADR-002-2026-dsp-filtros-oversampling.md`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) §2.1.
 
 ---
 
@@ -25,9 +14,9 @@
 Dentro del ecosistema ABDSynths (especialmente en **ABDEep** y extensiones multi-modelo para **ABDJUNiO601**, **ABDMS2000** y **ABDCZ101**), los sintetizadores incorporan modelos avanzados de filtrado analógico virtual:
 1. **Filtro OTA IR3109 / 80017A en Cascada ZDF (`JunoVCF_ZDF` + `VcfVoicing`):** Emulación de la clásica topología de 4 polos OTA con sobremuestreo polifásico IIR (2x/4x), aproximación Padé 3/3 de saturación $\tanh$, solucionador no lineal Newton-Raphson de 1 paso y perfiles de sonoridad inyectados (Juno-106 vs DeepMind).
 2. **Filtro CEM3320 4-Pole OTA-C ZDF (`Cem3320Vcf`, `DspCem3320Vcf.h`):** Promovido desde `ABDPro008` (`Pro008Vcf3320.h` actúa como shim). Topología TPT/ZDF de 4 polos con sobremuestreo interno 2x, ganancia DC con fuga de polo (`0.5 Hz`), compensación de graves en realimentación (`OUT4 - [0.70·OUT2 + 0.30·LP(OUT2)]`) tras paso alto de acoplamiento `1.6 Hz`, y saturación OTA suave Padé 3/3.
-2. **Filtro de Escalera de Transistores Moog (`MoogLadderVCF`):** Emulación de la clásica topología de escalera de 4 polos con saturación no lineal diferencial y compensación de pérdida de graves por resonancia.
-3. **Filtro Sallen-Key Korg MS-20 (`KorgMS20VCF`):** Emulación de la topología Korg35 basada en pares Sallen-Key con saturación en el lazo de realimentación modelada mediante recorte por diodos.
-4. **Bloque Primario TPT ZDF de 1 Polo (`VAOnePoleFilter`):** El bloque integrador elemental utilizado para construir las topologías Moog y MS-20.
+3. **Filtro de Escalera de Transistores Moog (`MoogLadderVCF`):** Emulación de la clásica topología de escalera de 4 polos con lazo ZDF resuelto, saturación no lineal diferencial y compensación de pérdida de graves por resonancia.
+4. **Filtro Sallen-Key Korg MS-20 (`KorgMS20VCF`):** Emulación de la topología Korg35 basada en pares Sallen-Key con solucionador implícito Newton-Raphson de 4 pasos y acoplamiento AC en el lazo de realimentación.
+5. **Bloque Primario TPT ZDF de 1 Polo (`VAOnePoleFilter`):** El bloque integrador elemental utilizado para construir las topologías Moog y MS-20.
 
 Originalmente estos componentes residían localmente en `ABDEep/Source/DSP/`. El objetivo de esta promoción es:
 * Elevar estos bloques a **`Code/DspCore`** como parte del sustrato analógico compartido.
@@ -122,57 +111,46 @@ Basado en la transformada conservadora de topología (*Topology-Preserving Trans
 
 ---
 
-### 3.2. Filtro de Escalera Moog (`MoogLadderVCF`)
+### 3.3. Filtro de Escalera Moog (`MoogLadderVCF`)
 
-* **Estructura:** Cuatro etapas `VAOnePoleFilter` conectadas en serie con realimentación global desde la última etapa.
+* **Estructura:** Cuatro etapas `VAOnePoleFilter` conectadas en serie con lazo ZDF resuelto desde la cuarta etapa.
 * **Ganancia de realimentación y resonancia:**
-  $$k = 3.88 \times \text{resonance} \quad (k \in [0, 3.88])$$
+  $$k = 4.20 \times \text{resonance} \quad (k \in [0, 4.20])$$
 * **Compensación de paso de banda (Bass Compensation):**
-  A diferencia del circuito lineal ideal donde la resonancia debilita drásticamente las frecuencias bajas, se aplica ganancia de normalización de entrada:
   $$\text{inputGain} = \frac{1}{1 + k}$$
-* **Saturación no lineal transistorizada:**
-  Para modelar el comportamiento suave del par diferencial de transistores de entrada y estabilizar el lazo:
-  $$x = \tanh(\text{sample})$$
-  $$in = \text{inputGain} \cdot (x + k \cdot \text{inputGain} \cdot lp_4)$$
-* **Salidas y Modos:**
+* **Lazo ZDF sin retardo y saturación diferencial:**
+  Con $a = \alpha$, $G = a^4$ y $S = (1 - a)(a^3 z_1 + a^2 z_2 + a z_3 + z_4)$, siendo $x = \tanh(\text{sample})$:
+  $$y_4 = \frac{G \cdot \text{inputGain} \cdot x + S}{1 + k \cdot G}$$
+  $$in = \text{inputGain} \cdot x - k \cdot \tanh(y_4)$$
+* **Salidas y Modos (`poleMode` `0..3`):**
   * **Pole Mode 0 (4 polos, 24 dB/oct):** Salida de la etapa 4 ($lp_4$).
   * **Pole Mode 1 (2 polos, 12 dB/oct):** Salida de la etapa 2 ($lp_2$).
+  * **Pole Mode 2 (1 polo, 6 dB/oct):** Salida de la etapa 1 ($lp_1$).
+  * **Pole Mode 3 (3 polos, 18 dB/oct):** Salida de la etapa 3 ($lp_3$).
   * **SubMode 0 (Lowpass):** Salida de polos seleccionada.
   * **SubMode 1 (Bandpass):** $lp_2 - lp_4$ (énfasis en banda media).
-  * **SubMode 2 (Highpass):** $x - lp_4$ (sustractivo).
+  * **SubMode 2 (Highpass):** $\text{sample} - lp_4$ (sustractivo).
 
-> **🟠 Marca de revisión (2026-11-07) — saturación en un solo punto.**
-> La saturación se aplica **solo en la entrada** (`tanh(sample)`) y la compensación de graves es un escalar `1/(1+k)`. La escalera real satura en **cada par diferencial**, y esa diferencia es audible a resonancia alta: el timbre se endurece antes que en el hardware.
-> **Alternativa:** `tanh` polinómico (Padé [3/3], el mismo de `JunoVCF_ZDF`) **por etapa** dentro del bucle ZDF, o resolución implícita por etapa si se quiere el comportamiento de auto-oscilación exacto. Empezar por la versión polinómica: 4 multiplicaciones por muestra en lugar de 4 `std::tanh`.
-> **Prioridad:** media (cambia timbre, no estabilidad). Ver `ADR-002-2026-dsp-filtros-oversampling.md` §2.1 y §4.
+> **Marca de revisión — saturación en un solo punto:**
+> La saturación se aplica en la entrada (`tanh(sample)`) y en la salida del lazo (`tanh(y4)`), sin saturación por cada etapa intermedia. Sustituir por Padé [3/3] por etapa dentro del lazo ZDF si se busca el comportamiento armónico exacto de los 4 pares diferenciales. Ver `ADR-002-2026-dsp-filtros-oversampling.md` §2.1 y §4.
 
 ---
 
-### 3.3. Filtro Sallen-Key Korg MS-20 K35 (`KorgMS20VCF`)
+### 3.4. Filtro Sallen-Key Korg MS-20 K35 (`KorgMS20VCF`)
 
-* **Estructura:** Parejas en cascada de etapas pasa-bajos y pasa-altos.
+* **Estructura:** Parejas en cascada de etapas pasa-bajos (`lp1`, `lp2`) y pasa-altos (`hp1`, `hp2`) con acoplamiento capacitivo AC en el camino de realimentación.
 * **Ganancia de resonancia y auto-oscilación:**
   $$k = 0.1 + 6.0 \times \text{resonance} \quad (k \in [0.1, 6.1])$$
   En valores altos de $k$, el filtro entra en auto-oscilación agresiva característica del circuito K35.
-* **Saturación en el lazo por par de diodos:**
-  La realimentación no se aplica directamente a la entrada sino que se conforma no linealmente mediante un modelado de diodos con $\tanh$:
-  $$\text{feedback} = \tanh(k \cdot \text{tap})$$
+* **Solucionador implícito Newton-Raphson (`solveLoop`) y acoplamiento AC (`fbLpState`):**
+  Para evitar el retardo de una muestra en el lazo y el enganche en continua (*DC latch-up* cuando $k > 1$), `solveLoop` resuelve de forma implícita la ecuación $x = u + \tanh(k \cdot \text{ac} \cdot (c x + d - \text{fbLpState}))$ mediante **4 iteraciones de Newton-Raphson** (acotando el nodo a $\pm 32.0$), donde $\text{ac} = 1 - \text{fbLpCoef}$ modela el paso alto de realimentación con polo sintonizado en `cutoffHz`.
 * **Modos de Operación:**
-  * **SubMode 0 (K35 Lowpass):**  
-    Entrada $x = \text{sample} + \tanh(k \cdot lp_2)$. Se procesa $lp_1$ y $lp_2$.  
-    Pole mode 1 selecciona $lp_1$ (12 dB/oct); pole mode 0 selecciona $lp_2$ (24 dB/oct).
-  * **SubMode 1 (K35 Highpass):**  
-    Entrada $x = \text{sample} + \tanh(k \cdot hp_2)$. Se procesa $hp_1$ y $hp_2$ con frecuencia sintonizada a $2 \times f_c$ (convención MS-20).  
-    Pole mode 1 selecciona $hp_1$ (12 dB/oct); pole mode 0 selecciona $hp_2$ (24 dB/oct).
-
-> **🔴 Marca de revisión (2026-11-07) — lazo resonante con retardo de una muestra.**
-> En K35 LP y HP la realimentación se aplica de forma **explícita**: `x = sample + tanh(k · lp2)` usa la salida de la muestra anterior, así que el lazo resonante no se resuelve, se aproxima. Con `k` alto y corte cercano a Nyquist el comportamiento deja de ser físico (oscilación no senoidal, dependencia del sample rate); el clipper de diodos mantiene el valor acotado (≤ 10) pero **no** corrige el lazo.
-> **Alternativa:** Newton sobre el mismo `tanh` (1–2 iteraciones) o evaluar la realimentación en el dominio sobremuestreado, que es lo que hace el circuito real al no tener retardo.
-> **Prioridad:** alta — es el único filtro del módulo con realimentación no resuelta. Ver `ADR-002-2026-dsp-filtros-oversampling.md` §3 (P1).
+  * **SubMode 0 (K35 Lowpass):** Procesa `lp1` y `lp2` vía `solveLoop`. `poleMode == 1` selecciona `lp1` (12 dB/oct); `poleMode == 0` selecciona `lp2` (24 dB/oct).
+  * **SubMode 1 (K35 Highpass):** Procesa `hp1` y `hp2` sintonizados a $2 \times f_c$ (convención MS-20, acotado a $0.48 f_s$). `poleMode == 1` selecciona `hp1` (12 dB/oct); `poleMode == 0` selecciona `hp2` (24 dB/oct).
 
 ---
 
-### 3.4. Escalera de Diodos TB-303 (`Tb303DiodeLadderFilter` — `DspTb303DiodeLadder.h`)
+### 3.5. Escalera de Diodos TB-303 (`Tb303DiodeLadderFilter` — `DspTb303DiodeLadder.h`)
 
 * **Estructura:** Modelo TeeBee de 4 polos en escalera de diodos ejecutado a **sobremuestreo 2x** con diezmador elíptico polifásico de media banda en 6 etapas all-pass (`decimHb1`), conforme al rasgo `abd::dsp::IsFilterStage<Tb303DiodeLadderFilter>`.
 * **Acondicionamiento y realimentación:** HPF de acoplamiento AC de entrada (`44.486 Hz`), HPF de lazo resonante (`150 Hz`), cadena post-filtro (`all-pass 14.008 Hz`, `HPF 24.167 Hz` y rechazo `4.7 oct @ 7.5164 Hz`).
@@ -180,11 +158,21 @@ Basado en la transformada conservadora de topología (*Topology-Preserving Trans
 
 ---
 
-### 3.5. Filtro H-Chip E-mu (`EmaxHChipFilter` — `DspEmaxHChipFilter.h`)
+### 3.6. Filtro H-Chip E-mu (`EmaxHChipFilter` — `DspEmaxHChipFilter.h`)
 
 * **Estructura:** Dos secciones biquad de 2 polos en cascada en coma fija `Q2.14` referenciadas a `39.0625 kHz`, conforme a `abd::dsp::IsFilterStage<EmaxHChipFilter>`. Compartido por Emax II y EOS.
 * **Parametrización polar logarítmica:** Tabla de 512 entradas `cos(theta)` en formato `Q1.15` con desplazamiento escalonado de polos (`±36` índices por etapa). Se codifican `1-a2` (distancia al círculo unitario) y `1+a1+a2` (energía angular) en Q8.8 `log2`, ley propia inspirada en US5170369A / ARMAdillo; `measured=false`.
 * **Suavizado y saturación:** *Slewing* entero `current += (target - current) >> 6` por muestra **en el dominio codificado**, descodificando con `exp2` antes de cada muestra; `b0=b1/2=b2=(1+a1+a2)/4` mantiene ganancia DC unitaria. Saturación asimétrica de 16 bits (`softSaturate` + `quantize16`) entre ambas etapas. `DualState` se comparte por voz/capa en `EmaxSoundEngine` y por parte en `RomplerFilterBank`.
+
+---
+
+### 3.7. Otros Filtros en `DspCore` y Tablas Medidas (`LutDSP`)
+
+- `Code/DspCore/DspCem3320Vcf.h`: filtro OTA-C de 4 polos CEM3320 (2x TPT/ZDF, compensación de graves en realimentación).
+- `Code/DspCore/DspProphetVCF.h`: filtro analógico Prophet (CEM3320/SSM2040).
+- `Code/DspCore/DspCz101Filter.h`: filtro digital de fase/resonancia estilo Casio CZ-101.
+- `Code/DspCore/DspRolandTc6116.h`: filtro digital TVF estilo Roland TC6116.
+- **Filtros calibrados por LUT medida:** véase [LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md](LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md) (`ABDShared::LutDSP`).
 
 ---
 

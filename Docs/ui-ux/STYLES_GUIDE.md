@@ -1,9 +1,6 @@
-# GUIA DEL SISTEMA DE DISENO Y ESTILOS — ABDShared
+# Guía del Sistema de Diseño y Estilos — ABDShared
 
-> **Tipo:** Estándar  
-> **Alcance:** Tokens CSS, paletas temáticas y contratos de estilo en toda la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-11-28` — alineado con `UnitKit` y capas `@layer abd.kit.*`)  
-> **Propósito:** Especificación de tokens de diseño, paletas temáticas y contratos de estilo para toda la suite `ABDSynths`.
+> **Tipo:** Estándar · **Alcance:** Tokens CSS, paletas temáticas (`THEME_FAMILIES`), `@abdsynths/shared/rack-kit` y contratos de estilo en toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -58,9 +55,14 @@ Jerarquía canónica en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)
 
 ---
 
-## 3. Temas Predefinidos (`styles/themes/`, 11+ Familias Claro/Oscuro)
+## 3. Temas Predefinidos (`Assets/styles/themes/`, 18 Familias — 36 Archivos)
 
-Cada instrumento aporta su pareja `<modelo>.css` (oscuro) y `<modelo>-light.css` (claro) mediante `data-theme` aplicado en `<html>` y `<body>` simultáneamente (`themeCatalog.js` -> `THEME_FAMILIES`: `ms2000`, `cz101`, `deepmind`, `juno`, `audiolab`, `virus-snow`, etc.; polaridad Dark/Light independiente de la familia).
+La suite cuenta con **18 familias temáticas** (36 archivos `.css` en `Assets/styles/themes/`), cada una con variante oscura y clara aplicables vía `data-theme` en `<html>` y `<body>` (`themeCatalog.js` -> `THEME_FAMILIES`):
+
+- **16 parejas estándar (`<modelo>.css` + `<modelo>-light.css`):** `advanced`, `audiolab`, `cz101`, `d110`, `d50`, `deepmind`, `dr5`, `emulator1`, `juno`, `jv880`, `mc303`, `microkorg`, `ms2000`, `mt32`, `pro800`, `u220`.
+- **2 familias con sufijo explícito `-dark.css`:**
+  - `neuron-dark.css` + `neuron-light.css`
+  - `virus-snow-dark.css` + `virus-snow.css` (base clara + variante `-dark.css`)
 
 Cada tema overridea: 4 bg, 3 bordes, accent+hover+active+dim, 3 text, LCD, 3 scrollbar y tokens `--kbd-*`. El principio de separación es **`Skin` cambia FORMA (`registerSkin`), `Theme` cambia COLOR (tokens CSS)**.
 
@@ -70,9 +72,9 @@ Nota (2026-09-05): los modulos (scope, keyboard) ya NO embeben paletas por tema 
 
 ---
 
-## 4. Componentes Compartidos (styles/components/)
+## 4. Componentes Compartidos (`Assets/styles/components/` y `Styles/rack-kit/`)
 
-### 4.1 Panels & Layout (panels.css)
+### 4.1 Panels & Layout (`panels.css`) — `[LEGACY — usar UnitKit .abd-kit-* en código nuevo]`
 
 - .chassis: Contenedor principal tipo hardware, borde fuerte, elevacion
 - .panel: Panel interior, flex column, padding y gap automatico
@@ -84,7 +86,7 @@ Nota (2026-09-05): los modulos (scope, keyboard) ya NO embeben paletas por tema 
 - .module-header--muted: Variante con color muted
 - .panel-divider: Separador horizontal 1px
 
-### 4.2 Buttons (buttons.css)
+### 4.2 Buttons (`buttons.css`) — `[LEGACY — usar UnitKit .abd-kit-* en código nuevo]`
 
 - .btn: Boton base
 - .btn-xs / .btn-sm: Tamannos pequenos
@@ -98,13 +100,13 @@ Nota (2026-09-05): los modulos (scope, keyboard) ya NO embeben paletas por tema 
 - .led-btn: Boton LED estilo step sequencer
 - .led-btn.active: LED encendido con glow
 
-### 4.3 Controls (controls.css)
+### 4.3 Controls (`controls.css`) — `[LEGACY — usar UnitKit .abd-kit-* en código nuevo]`
 
 - .abd-select: Select dropdown tematico
 - input[type="range"].abd-slider: Range slider tematico
 - .param-val: Valor de parametro (fuente LCD)
 
-### 4.4 Navbar (navbar.css)
+### 4.4 Navbar (`navbar.css`) — `[LEGACY — usar UnitKit .abd-kit-* en código nuevo]`
 
 - .navbar: Barra de navegacion principal con backdrop-filter
 - .nav-left / .nav-right: Secciones izquierda/derecha
@@ -120,45 +122,11 @@ Nota (2026-09-05): los modulos (scope, keyboard) ya NO embeben paletas por tema 
 - .lcd-line-2: Segunda linea (subtitulo/pequena)
 - .lcd-nav-btn: Boton de navegacion LCD
 
-### 4.6b Knob bipolar (widgets.css)
+### 4.6 Knob Bipolar y Envelope (`widgets.css`, `envelope.css`)
+La especificación visual, clases `.abd-knob__rest` / `.abd-envpad*` y reglas de geometría (bipolar `0..1` con marca cero, caption obligatorio y pintado en unidades reales) viven en [`CONTROLS_CATALOG_REFERENCE.md`](CONTROLS_CATALOG_REFERENCE.md) (§1 y §4).
 
-El knob de la familia acepta `bipolar: true`, y entonces el arco se llena desde el
-centro del recorrido en vez de desde el extremo izquierdo.
-
-- `.abd-knob__rest`: la marca del reposo, el punto que dice donde esta el cero. Solo
-  existe en el DOM cuando el mando es bipolar (la skin `vector` la pinta), asi que no
-  hay ninguna regla que la esconda. Va en el hueco entre la punta del puntero y el borde
-  interior del arco: encima del arco desapareceria justo en el valor que la hace util.
-
-El wrapper lleva `data-bipolar="true|false"` para que un tema o una skin propia (que no
-sean la `vector`) puedan enterarse sin tener que preguntar al control.
-
-Un knob bipolar **sigue siendo 0..1**: el puntero, el `aria-valuenow` y el gesto no
-cambian. Lo que cambia es de donde crece el relleno. El `format` que lo muestre con
-signo es del host, que es quien sabe el rango real. La interacción JS y especificación de geometría viven en [`CONTROLS_CATALOG_REFERENCE.md`](CONTROLS_CATALOG_REFERENCE.md).
-
-### 4.6 Envelope (envelope.css)
-
-La curva ADSR y su aguja. La misma hoja sirve para el **control** (con asas) y para la
-**vista** de solo lectura, por eso las reglas del `svg` son de descendiente y no de clase:
-quien las monte no necesita saber en que modo esta.
-
-- .abd-envpad: contenedor del editor
-- .abd-envpad--view: la variante de solo lectura (sin asas, sin captura)
-- .abd-envpad__stage: el lienzo donde caen las coordenadas del gesto
-- .abd-envpad__line / __area: el trazo y su relleno
-- .abd-envpad__needle: la aguja de nivel (la que lee el needle-probe de NEURONiK)
-- .abd-envpad__handle: las tres asas arrastrables
-- .abd-envpad__values: la lectura de los cuatro tramos
-- .abd-envpad__caption: el titulo de la curva
-
-Dos cosas que el host tiene que respetar, y que se midieron:
-
-- **El caption se monta siempre**, aunque este vacio. Un `span` sin texto mide 0, pero el
-  `gap` de su contenedor flex-column no; si el consumidor lo quita "porque no tiene texto",
-  el alto del `svg` baja 2 px y la referencia visual se aparta.
-- **La vista se pinta en unidades reales**, no normalizadas: el host que pinte con 0..1
-  dibujara una forma distinta sin que nada falle.
+### 4.7 Rack Kit (`@abdsynths/shared/rack-kit`)
+Para racks modulares 3U (`UnitRackShell`, `PortSocket` y faceplates HP en `ABDModular`), importar `@abdsynths/shared/rack-kit` (`ABDShared/Styles/rack-kit/index.css`), construido sobre los mismos tokens `--color-*` sin literales `#hex`.
 
 ---
 
@@ -302,6 +270,6 @@ Para visualizar todos los componentes, abre demo/demo.html en un navegador.
 
 ## 8. UnitKit & Shells (Sintetizadores y Efectos)
 
-La especificación completa de `UnitKit v2` (`unit-kit.css` con `@layer abd.kit.*`, shells, tallas de knob `xs..lg`, `@container` y overrides) vive en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) (plan de adopción histórico en [`MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)).
+La especificación completa de `UnitKit v2` (`unit-kit.css` con `@layer abd.kit.*`, shells, tallas de knob `xs..lg`, `@container` y overrides) vive en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) (plan de adopción histórico archivado en [`../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)).
 
 

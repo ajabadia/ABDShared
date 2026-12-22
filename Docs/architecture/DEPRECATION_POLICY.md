@@ -1,4 +1,6 @@
-# 🛑 Política de Deprecación (Deprecation Policy) — ABDShared
+# Política de Deprecación (Deprecation Policy) — ABDShared
+
+> **Tipo:** Política · **Alcance:** Toda la suite `ABDSynths` y `ABDShared` · **Estado:** ✅ Vigente (`2026-12-21`)
 
 Este documento define la política oficial para marcar y retirar funciones, módulos o arquitecturas obsoletas en la suite **ABD Synths**.
 
@@ -49,12 +51,14 @@ export function legacyUiHelper() {
 
 | Elemento | Ubicación Anterior | Sustituto Oficial | Estado / Retirada |
 |---|---|---|---|
-| **`ABDScope` (Repo Raíz)** | `d:/desarrollos/ABDSynths/ABDScope` | `ABDShared/Code/Scope/` y `ABDShared/Components/Scope/` | 🔴 **Completado.** Archivado en `_Deprecados/ABDScope`. Directorio raíz eliminado. |
-| **`ABDSharedCode`** | `d:/desarrollos/ABDSynths/ABDSharedCode` | `ABDShared/Code/` | 🟢 **Migración completada en la suite.** Consumido canónicamente por `ABDAudioLab`, `ABDEep`, `ABDCZ101`, `ABDMS2000`, `ABDNeural` y `ABDJUNiO601`. Listo para archivar en `_Deprecados/`. |
-| **`ABDSharedAssets`** | `d:/desarrollos/ABDSynths/ABDSharedAssets` | `ABDShared/Assets/` y `ABDShared/Contracts/` | 🟢 **Migración completada en la suite.** Consumido canónicamente por `ABDAudioLab`, `ABDEep`, `ABDCZ101`, `ABDMS2000`, `ABDNeural` y `ABDJUNiO601`. Listo para archivar en `_Deprecados/`. |
-| **`convertSysExToCutoffHz`** | Global | `conversion::normToCutoffHz` | 🔴 Retirado |
-| **JUCE (`juce_*`, `APVTS`, `juce_add_plugin`, `juce_add_binary_data`, `juce::WebBrowserComponent`)** | `CMakeLists.txt` raíz de plugins y cabeceras legacy | [`ABDShared::PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md) (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi` + `embed_resources.py`) y `FlatParamStore` / `IPluginEngine` | 🟡 **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Prohibido en nuevos desarrollos; targets legacy congelados en transición. |
-| **`Code/WebView2Bridge/`** | `ABDShared/Code/WebView2Bridge/` | `Code/PluginWrapper/ChocWebViewHost.cpp` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) | 🟡 **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Solo para mantenimiento de editores JUCE legacy. |
+| **`ABDScope` (Repo Raíz)** | `ABDSynths/ABDScope` | `ABDShared/Code/Scope/` y `ABDShared/Components/Scope/` | **Completado.** Archivado en `_Deprecados/ABDScope`. Directorio raíz eliminado. |
+| **`ABDSharedCode`** | `ABDSynths/ABDSharedCode` | `ABDShared/Code/` | **Completado.** Consolidado en `ABDShared/Code/`. |
+| **`ABDSharedAssets`** | `ABDSynths/ABDSharedAssets` | `ABDShared/Assets/` y `ABDShared/Contracts/` | **Completado.** Consolidado en `ABDShared/Assets/` y `Contracts/`. |
+| **`convertSysExToCutoffHz`** | Global | `conversion::normToCutoffHz` | **Retirado.** |
+| **`_Deprecados/Code_JUCE/*`** (`AudioComparator`, `LcdDisplay` C++, `ScopeWebAssets`, `StudioTopologyAssets`, `MidiKeyboardCpp`, `HardwareMidiPickerAssets`, `ABDBankManagerCore`, `Pro800Midi`) | `ABDShared/Code/*` | `Code/AudioAnalytics/`, `Components/LcdDisplay/`, `Components/Scope/`, `Code/MidiKeyboard/`, `Code/HardwareMidiDetect/`, `Code/BankManager/`, `Code/SynthEngines/Pro008/` | **Archivado (`2026-12-09`).** Prohibido referenciarlos como targets activos. |
+| **`iframe` `bankwebui://`** | `ABDBankManager` embebido por `iframe` | `UnifiedBankModal` + `BanksWorkspaceService` (`ADR-011`) | **Deprecado (`2026-12-11`, [`ADR-011`](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md)).** Sustituido por modal nativo en el mismo DOM. |
+| **JUCE (`juce_*`, `APVTS`, `juce_add_plugin`, `juce_add_binary_data`, `juce::WebBrowserComponent`)** | `CMakeLists.txt` raíz de plugins y cabeceras legacy | [`ABDShared::PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md) (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi` + `embed_resources.py`) y `FlatParamStore` / `IPluginEngine` | **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Prohibido en nuevos desarrollos; targets legacy congelados en transición. |
+| **`Code/WebView2Bridge/`** | `ABDShared/Code/WebView2Bridge/` | `Code/PluginWrapper/ChocWebViewHost.cpp` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) | **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Solo para mantenimiento de editores JUCE legacy. |
 
 > **Estado de la documentación (2026-11-10):** toda la documentación del repositorio usa ya las rutas actuales (`Code/`, `Assets/`, `Contracts/`, `Components/`). Los nombres `ABDSharedCode` y `ABDSharedAssets` sólo sobreviven en esta tabla, en las actas (`Docs/decisions/`), en los changelogs y en el informe de evaluación de la fusión.
 
@@ -62,30 +66,29 @@ export function legacyUiHelper() {
 
 ## 5. Compatibilidad de estado en el DAW: parámetros retirados y capa de alias
 
-Eliminar un parámetro del APVTS no es un cambio interno: **rompe el *recall* de las canciones ya guardadas**. El DAW escribe el estado con los IDs de la versión con la que se guardó y lo relee con la versión instalada. Esto cubre lo que el ciclo de §3 no alcanza.
+Eliminar un parámetro del registro (`FlatParamStore` / `ParamDescriptor[]`) **rompe el *recall* de las canciones ya guardadas**. El DAW guarda el estado con las claves de la versión instalada y lo relee con la nueva versión.
 
 ### 5.1. Reglas
 
-1. **Un ID retirado no se reutiliza jamás con otro significado.** Reciclar `filter.cutoff` para `filter.drive` convierte cada proyecto antiguo en otro sonido sin ningún error visible.
-2. **Todo ID retirado deja una entrada de alias** (`oldId → newId`, o `oldId → valor por defecto`) en una tabla versionada del proyecto.
-3. **`setStateInformation` migra antes de aplicar.** Se lee `schemaVersion` del XML; si es anterior, se aplica la tabla de alias y se escriben los IDs nuevos antes de `state.replaceState()`. Si es más nuevo que el plugin, se ignoran las claves desconocidas y se registra un aviso, sin fallar.
-4. **La tabla de alias es código, no documentación.** Vive junto al registro de parámetros (`ParameterAliases.gen.h` o equivalente) y tiene su propio test; una tabla en un `.md` no se ejecuta.
-
-> **Nota (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)):** El ejemplo siguiente ilustra el patrón **Legacy JUCE (deprecado)**. En el estándar actual `ABDShared::PluginWrapper`, la migración de `schemaVersion` y alias de parámetros se aplica en `IPluginEngine::deserializeStateJson()` usando `<choc/text/choc_JSON.h>`.
+1. **Un ID/clave retirado no se reutiliza jamás con otro significado.** Reciclar `filter.cutoff` para `filter.drive` convierte proyectos antiguos en otro sonido sin error visible.
+2. **Todo ID retirado deja una entrada de alias** (`oldId -> newId`, o `oldId -> valor por defecto`) en una tabla versionada del proyecto (`ParameterAliases.gen.h`).
+3. **`IPluginEngine::deserializeStateJson()` migra antes de aplicar.** Se lee `schemaVersion` del JSON vía `<choc/text/choc_JSON.h>`; si es anterior, se aplica la tabla de alias y se escriben las claves nuevas antes de actualizar `FlatParamStore`. Si es superior, se ignoran claves desconocidas con aviso estructurado sin fallar.
+4. **La tabla de alias es código, no documentación.** Vive junto al registro de parámetros y tiene su propio test sobre el corpus de estados.
 
 ```cpp
-// [Legacy JUCE — deprecado] Orden correcto en setStateInformation()
-auto xml = juce::parseXML(static_cast<const char*>(data), sizeInBytes);
-if (xml == nullptr) return;                          // estado corrupto: mantener el actual
-const int version = xml->getIntAttribute("schemaVersion", 1);
-if (version < kCurrentSchemaVersion)
-    migrateStateXml(*xml, version);                  // aplica alias y defaults
-state.replaceState(juce::ValueTree::fromXml(*xml));  // ya con IDs actuales
+// Orden correcto en IPluginEngine::deserializeStateJson(std::string_view json)
+const auto root = choc::json::parse(json);
+if (!root.isObject()) return false; // estado corrupto: mantener el actual
+
+const int version = root.hasObjectMember("schemaVersion")
+    ? root["schemaVersion"].getWithDefault<int>(1) : 1;
+auto migrated = (version < kCurrentSchemaVersion)
+    ? migrateStateJson(root, version) : root; // aplica alias y defaults
+return applyValidatedParams(migrated);       // sanitiza std::isfinite + clamp
 ```
 
 ### 5.2. Verificación obligatoria
 
-- **Corpus de estados reales:** `tests/state/v<schemaVersion>/*.xml`, con al menos un estado por versión publicada. El test carga cada uno y compara los valores esperados de los parámetros que sobrevivieron.
-- **Test de parámetro retirado:** un estado con un ID eliminado carga sin excepción, con el valor por defecto declarado y con una entrada de log estructurada.
-- **Test de estado más nuevo:** un XML con `schemaVersion` superior no debe corromper el estado actual.
-- **Gate de PR:** retirar un parámetro sin entrada de alias rompe el test del corpus; es el único mecanismo que impide que el olvido llegue al usuario.
+- **Corpus de estados reales:** `tests/state/v<schemaVersion>/*.json`, con al menos un estado por versión publicada.
+- **Test de parámetro retirado y estado futuro:** un JSON con ID eliminado o `schemaVersion` superior carga sin excepción, conservando valores válidos.
+- **Gate de PR:** retirar un parámetro sin entrada de alias rompe el test del corpus.

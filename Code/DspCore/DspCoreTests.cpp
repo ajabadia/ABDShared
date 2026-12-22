@@ -2107,6 +2107,30 @@ void testJunoHPF()
         float worst = 0.0f;
         for (int i = 0; i < 32; ++i) worst = std::max(worst, std::abs(bBuf[i] - sBuf[i]));
         check(worst < 1.0e-6f, "JunoHPFContinuous processBlock coincide con process muestra a muestra");
+
+        // Suavizado ~5ms sin clicks al cambiar cutoff en caliente
+        abd::dsp::JunoHPFContinuous sweep;
+        sweep.prepare(44100.0);
+        sweep.setCutoff(20.0f);
+        float prevY = 0.0f;
+        for (int i = 0; i < 64; ++i)
+            prevY = sweep.process(0.8f);
+
+        sweep.setCutoff(720.0f);
+        float maxDelta = 0.0f;
+        for (int i = 0; i < 256; ++i)
+        {
+            const float y = sweep.process(0.8f);
+            maxDelta = std::max(maxDelta, std::abs(y - prevY));
+            prevY = y;
+        }
+        check(maxDelta < 0.05f, "JunoHPFContinuous suaviza cambios de cutoff en caliente sin salto brusco");
+
+        sweep.setCutoff(0.0f);
+        check(!sweep.bypassed(), "JunoHPFContinuous no hace bypass inmediato antes de terminar la rampa a 0");
+        for (int i = 0; i < 4096; ++i)
+            (void)sweep.process(0.8f);
+        check(sweep.bypassed(), "JunoHPFContinuous alcanza bypassed() tras completar la rampa a 0 Hz");
     }
 }
 

@@ -1,6 +1,8 @@
 # Integración del Motor Linear Arithmetic (`ABDShared::LinearArithmetic` / `la50_synth` / `cm32_synth` / `d110_synth`)
 
-> **Mapa Obsidian:** [[00_MAPA_DOCUMENTACION_OBSIDIAN]] · **Relacionados:** [[GUIA_CREACION_SINTETIZADORES]] · [[PLUGIN_WRAPPER_DRY_STANDARD]] · [[WORKSPACE_DISK_FIRST_STANDARD]] · [[LCD_GUIDE]] · [[FX_RACK_CHASSIS_STANDARD]] · [[ABDAUDIOLAB_CLI_GUIDE]]
+> **Tipo:** Guía · **Alcance:** `ABDShared::LinearArithmetic`, `ABDRD50`, `ABDRMT32`, `ABDRD110` y `ABDMCX0X` · **Estado:** ✅ Vigente (`2026-12-21`)
+
+> **Mapa y relacionados:** [`00_MAPA_DOCUMENTACION_OBSIDIAN.md`](../00_MAPA_DOCUMENTACION_OBSIDIAN.md) · [`PLUGIN_WRAPPER_DRY_STANDARD.md`](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) · [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) · [`LCD_GUIDE.md`](../ui-ux/LCD_GUIDE.md) · [`FX_RACK_CHASSIS_STANDARD.md`](../architecture/FX_RACK_CHASSIS_STANDARD.md) · [`ABDAUDIOLAB_CLI_GUIDE.md`](ABDAUDIOLAB_CLI_GUIDE.md)
 
 Guía canónica de arquitectura, contratos SysEx/LUT, efectos reutilizables `DspEffects`, cobertura histórica de modelos LA32 vs PCM-ROM y receta de extracción a plugins standalone (`ABDRD50`, `ABDRMT32` y `ABDRD110`) dentro de la suite `ABDSynths`.
 
@@ -57,16 +59,17 @@ En grooveboxes multitímbricas con 64 partes pre-asignadas (`McxEngineRegistry::
 
 ---
 
-## 5. Receta para Extraer `ABDLA50` como Plugin Independiente (VST3 / AU / Standalone)
+## 5. Receta para Plugins Independientes (`ABDRD50`, `ABDRMT32`, `ABDRD110` con `PluginWrapper`)
 
-`ABDShared::LinearArithmetic` incluye la clase envoltorio `StandaloneLa50SoundEngine` pensada para separar un plugin individual sin tocar el código DSP ni la UI compartida:
+`ABDShared::LinearArithmetic` incluye `StandaloneLa50SoundEngine` para instanciar plugins independientes (CLAP, VST3, AUv2, Standalone) sobre `PluginEngineBase` sin duplicar código DSP ni UI:
 
-1. **CMake del nuevo plugin (`ABDLA50/CMakeLists.txt`):**
-   - Vincular `ABDShared::LinearArithmetic`, `ABDShared::SynthCore` y `ABDShared::StructuredRompler` (para `RomplerWavePool`).
-2. **AudioProcessor (`PluginProcessor`):**
-   - Instanciar `abd::engines::StandaloneLa50SoundEngine` (expone `engine()` y `wavePool()` directamente).
-   - En `prepareToPlay(sr, bs)`: cargar el `.abdbank` local de `roland_d50` en `wavePool()` y llamar `engine().prepare(sr, bs)`.
-   - Exponer `APVTS` mapeado mediante `setParamByKey` / `getParamByKey` y `loadSysexBytes` para arrastrar archivos `.syx` reales del D-50 o timbres `.syx` del MT-32.
-3. **WebView Frontend (`ABDRD50/WebUI/`, `ABDRMT32/WebUI/`, `ABDRD110/WebUI/`):**
-   - Montar `createLa50EnginePanel` (`engineTypeId: 'la50_synth'`, `'cm32_synth'` o `'d110_synth'`) desde `@abdsynths/shared/components/synth-engines` enlazado a `createDisplayStateBus` (`LCD bidireccional`, ver [[LCD_GUIDE]]), `.abd-boot-splash` con faceplate del modelo y `FxRackChassisPanel` (`roland_mt32_reverb` en `ABDRMT32`/`ABDRD110`; `roland_tone_eq` + `roland_multi_chorus` + `roland_boss_reverb` en `ABDRD50`).
-   - **Disk-First en `embed_resources.py`:** `WebUI/dist/` se embebe en el binario nativo para ejecución 100 % offline, pero `embed_resources.py` excluye `*.abdbank` para no duplicar bancos PCM dentro del `.exe`/`.vst3` (los `.abdbank` se siembran vía `FactoryBanks/<MODEL>/` + `ensureModelWorkspace`, ver [[WORKSPACE_DISK_FIRST_STANDARD]]).
+### 5.1 CMake (`abd_add_synth_plugin`) y Adaptador `PluginEngineBase`
+1. **CMake del plugin (`CMakeLists.txt`):** usar `abd_add_synth_plugin(...)` (`ABDShared::PluginWrapper`) vinculando `ABDShared::LinearArithmetic`, `ABDShared::SynthCore` y `ABDShared::StructuredRompler` (para `RomplerWavePool`).
+2. **Adaptador C++ (`PluginEngineBase`):**
+   - Instanciar `abd::engines::StandaloneLa50SoundEngine` (expone `engine()` y `wavePool()`).
+   - En `prepare(sr, bs)`: cargar el `.abdbank` PCM desde el workspace (`BanksWorkspaceSeeder::findFactoryBankInWorkspace`) en `wavePool()` y llamar `engine().prepare(sr, bs)`.
+   - Exponer `ParamDescriptor` mapeado mediante `setParamByIndex` / `getParamByIndex` y `handleCustomBridgeCall` para cargar archivos `.syx` reales de D-50, MT-32/CM-32L o D-110.
+
+### 5.2 WebView Frontend (`ABDRD50/WebUI/`, `ABDRMT32/WebUI/`, `ABDRD110/WebUI/`)
+- Montar `createLa50EnginePanel` (`engineTypeId: 'la50_synth'`, `'cm32_synth'` o `'d110_synth'`) desde `@abdsynths/shared/components/synth-engines` enlazado a `createDisplayStateBus` (`LCD bidireccional`, ver [`LCD_GUIDE.md`](../ui-ux/LCD_GUIDE.md)), `.abd-boot-splash` con faceplate del modelo y `FxRackChassisPanel` (`roland_mt32_reverb` en `ABDRMT32`/`ABDRD110`; `roland_tone_eq` + `roland_multi_chorus` + `roland_boss_reverb` en `ABDRD50`).
+- **Disk-First en `embed_resources.py`:** `WebUI/dist/` se embebe en el binario nativo para ejecución 100 % offline, excluyendo `*.abdbank` para no duplicar bancos PCM dentro del `.exe`/`.vst3`/`.clap` (los `.abdbank` se siembran vía `FactoryBanks/<MODEL>/` + `ensureModelWorkspace`, ver [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md)).

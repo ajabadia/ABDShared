@@ -108,7 +108,7 @@ En la documentación de Roland y en varios sintetizadores de su gama clásica, l
   * **Bit 2:** VCA Control Mode (0 = Env/ADSR, 1 = Gate/Steady)
   * **Bits 3-4:** HPF Frequency (00 = Cut 2, 01 = Cut 1, 10 = Flat, 11 = Bass Boost) — codificado como `3 - hpfPos`.
 
-En nuestra implementación previa de [JunoProtocol.h](file:///d:/desarrollos/ABDJUNiO601/Source/Core/JunoProtocol.h), se invirtieron accidentalmente los bits 1 y 2:
+En nuestra implementación previa de `ABDJUNiO601/Source/Core/JunoProtocol.h`, se invirtieron accidentalmente los bits 1 y 2:
 * Se asoció Bit 1 a VCA Mode y Bit 2 a VCF Polarity.
 * Esto provocaba que cualquier patch importado desde volcados de SysEx reales de hardware tuviera invertido el modo de disparo del VCA (Gate vs ADSR) y la polaridad del filtro (Positivo vs Invertido).
 
@@ -769,104 +769,107 @@ Se han implementado con éxito las siguientes prioridades:
 
 ---
 
-757: ### 9.I Análisis de ADSR y Actualizaciones Staggered por Voz (Próxima Fase)
-758: 
-759: Para la siguiente fase del desarrollo, abordaremos la fidelidad temporal del sintetizador enfocándonos en las envolventes y la sincronización de control.
-760: 
-761: #### 1. Aritmética de Ticks de 4.2ms (D7811G)
-762: En el hardware real del Juno-106, la CPU de control calcula las envolventes una vez cada iteración de su bucle de programa principal, lo que define una tasa de actualización (tick) de aproximadamente **~4.23ms** (~234.2 Hz).
-763: * La envolvente se calcula usando lógica de enteros de 14 bits (`0..16383`).
-764: * El ataque es un incremento lineal (`mAtkInc`).
-765: * El decaimiento y la relajación son exponenciales mediante multiplicación truncada (`CalcDecay`).
-766: * Aunque el cálculo ocurre por ticks, las voces interpolan linealmente entre los límites del tick actual y el siguiente para evitar escalones perceptibles (clics) en las señales CV del VCA y VCF.
-767: 
-768: #### 2. Actualización Secuencial Desfasada (Staggered updates)
-769: El multiplexor DAC del Juno-106 actualiza los voltajes de control de las 6 voces físicas secuencialmente en lugar de todas a la vez. Esto crea pequeños desfases de tiempo (fases relativas en ms) por cada slot de voz:
-770: * **Fases del VCF** (desde el inicio del tick):
-771:   * Voz 0 (slot 0): 0.0000 ms
-772:   * Voz 1 (slot 1): 0.2874 ms
-773:   * Voz 2 (slot 2): 0.5748 ms
-774:   * Voz 3 (slot 3): 0.8622 ms
-775:   * Voz 4 (slot 4): 1.1497 ms
-776:   * Voz 5 (slot 5): 1.4371 ms
-777: * **Fases del VCA**:
-778:   * Voz 0 (slot 0): 0.1253 ms
-779:   * Voz 1 (slot 1): 0.4127 ms
-780:   * Voz 2 (slot 2): 0.7002 ms
-781:   * Voz 3 (slot 3): 0.9876 ms
-782:   * Voz 4 (slot 4): 1.2750 ms
-783:   * Voz 5 (slot 5): 1.8396 ms
-784: 
-785: En la implementación, el acumulador de ticks de firmware por muestra (`mFwTickAccum`) comparará su nivel contra la fase asignada a cada voz (`mVcfPhase` y `mVcaPhase`) para disparar el cambio de valor interpolado de corte y envolvente en el instante exacto del sub-tick físico. Esto emula el shimmer temporal en los acordes y arpegios propio de la CPU NEC uPD7811G original.
-786: 
-787: ---
-788: 
-789: ### 9.J Auditoría Detallada: VCA, Ruido Analógico/Mains Ripple y Portamento/Voice Variance
-790: 
-791: Se ha completado la auditoría de los tres módulos finales de emulación del Juno-106 frente a la referencia `temp_ultramaster`:
-792: 
-793: #### 1. Módulo VCA (Amplificador Controlado por Voltaje)
-794: * **Slew de Voltaje de Control en Cascada (CV Slew):** En el Juno-106 real, la constante de tiempo RC pasiva del circuito del VCA ($\tau = 687\ \mu\text{s}$) se aplica a la señal de control de la envolvente o puerta **antes** de alimentar al convertidor exponencial no lineal (transistor TR17). El motor previo aplicaba el slew de forma lineal sobre la ganancia resultante, lo cual es físicamente incorrecto.
-795: * **Modelo de Control en Compuerta (Gate Mode):** En modo GATE, la puerta es un valor binario discreto (1.f cuando el gate está activo, 0.f en note-off o release). Esta señal se filtra con el slew del VCA y luego se mapea a través de la tabla de hardware.
-796: * **Ecuación del Slew del VCA:**
-797:   $$vcaRaw = \begin{cases} (isGateOn ? 1.0 : 0.0) & \text{si } vcaMode = \text{GATE} \\ envVal & \text{si } vcaMode = \text{ENV} \end{cases}$$
-798:   $$mVcaSlew \leftarrow mVcaSlew + c_{\text{slewVca}} \cdot (vcaRaw - mVcaSlew)$$
-799:   $$vcaGain = \text{getVCAMappedGain}(mVcaSlew, \text{vcaCurveType}) \cdot vcaLevelNorm \cdot \text{velScale} \cdot \text{vcaGainScale}$$
-800: * **Valores de Calibración a Publicar:**
-801:   * `vcaSlewMs` (Default: `0.687` ms)
-802:   * `vcaCurveType` (Default: `0` para Juno-106 HW Boaris)
-803:   * Tabla `kVCATableHW` (256 valores) accesible desde la interfaz de calibración.
-804: 
-805: #### 2. Módulo de Ruido Analógico & Mains Ripple
-806: El ruido de fondo físico del Juno-106 se divide en dos componentes: ruido rosa térmico y zumbido de red rectificado (Mains Ripple a 120Hz/240Hz/360Hz).
-807: * **Inyección de Ruido Seco (Pre-VCA & Pre-Chorus):**
-808:   * Se inyecta ruido rosa filtrado por el método de Kellet a un nivel base de $-76.3\text{ dBFS}$ (`kDryBroadbandGain = 0.0015f`).
-809:   * Se añade zumbido de fuente (Rail Ripple) con armónicos a 120Hz, 240Hz y 360Hz con amplitudes calibradas:
-810:     $$\text{DryRipple}_{120} = 1.8 \times 10^{-5}$$
-811:     $$\text{DryRipple}_{240} = 8.9 \times 10^{-6}$$
-812:     $$\text{DryRipple}_{360} = 6.3 \times 10^{-6}$$
-813:   * Esta señal de ruido y zumbido seco se añade al bus mono de mezcla antes de pasar por el atenuador de volumen del patch `mVcaLevelSmooth` y el filtro post-VCA.
-814: * **Inyección de Ruido Húmedo (Wet Chorus Noise):**
-815:   * Inyectado directamente en el procesador del Chorus BBD.
-816:   * Ruido rosa base (`kWetBroadbandGain = 0.0018f`) pasado por un filtro High Shelf a 3.0 kHz con $+6.0\text{ dB}$ de realce para imitar el "tilt" de alta frecuencia del hardware.
-817:   * Zumbido húmedo post-BBD inyectado en modo común en ambos canales (L y R):
-818:     $$\text{WetRipple}_{120} = 7.9 \times 10^{-5}$$
-819:     $$\text{WetRipple}_{240} = 2.2 \times 10^{-5}$$
-820:     $$\text{WetRipple}_{360} = 9.8 \times 10^{-6}$$
-821: * **Valores de Calibración a Publicar:**
-822:   * `kDryBroadbandGain` (Default: `0.0015f`)
-823:   * `kWetBroadbandGain` (Default: `0.0018f`)
-824:   * `kWetShelfCornerHz` (Default: `3000.0f`)
-825:   * `kWetShelfBoostDb` (Default: `6.0f`)
-826:   * Armónicos de rizado seco/húmedo configurables como multiplicadores de calibración globales.
-827: 
-828: #### 3. Módulo Portamento & Voice Variance (Desviación Analógica)
-829: * **Curva del Portamento uPD7811G:**
-830:   Recreada mediante tres segmentos matemáticos continuos basados en el firmware original de Roland para el slider mapeado a un delta de octavas por muestra (`mPortaStep`):
-831:   * Si $i \le 25$: $\text{coeff} = 255 - 8(i - 1)$
-832:   * Si $i \le 47$: $\text{coeff} = 63 - 2(i - 25)$
-833:   * Si $i \ge 48$: $\text{coeff} = \text{round}(18 \times 0.9625^{i - 48})$
-834:   * Conversión a velocidad:
+### 9.I Análisis de ADSR y Actualizaciones Staggered por Voz (Próxima Fase)
+
+Para la siguiente fase del desarrollo, abordaremos la fidelidad temporal del sintetizador enfocándonos en las envolventes y la sincronización de control.
+
+#### 1. Aritmética de Ticks de 4.2ms (D7811G)
+En el hardware real del Juno-106, la CPU de control calcula las envolventes una vez cada iteración de su bucle de programa principal, lo que define una tasa de actualización (tick) de aproximadamente **~4.23ms** (~234.2 Hz).
+* La envolvente se calcula usando lógica de enteros de 14 bits (`0..16383`).
+* El ataque es un incremento lineal (`mAtkInc`).
+* El decaimiento y la relajación son exponenciales mediante multiplicación truncada (`CalcDecay`).
+* Aunque el cálculo ocurre por ticks, las voces interpolan linealmente entre los límites del tick actual y el siguiente para evitar escalones perceptibles (clics) en las señales CV del VCA y VCF.
+
+#### 2. Actualización Secuencial Desfasada (Staggered updates)
+El multiplexor DAC del Juno-106 actualiza los voltajes de control de las 6 voces físicas secuencialmente en lugar de todas a la vez. Esto crea pequeños desfases de tiempo (fases relativas en ms) por cada slot de voz:
+* **Fases del VCF** (desde el inicio del tick):
+  * Voz 0 (slot 0): 0.0000 ms
+  * Voz 1 (slot 1): 0.2874 ms
+  * Voz 2 (slot 2): 0.5748 ms
+  * Voz 3 (slot 3): 0.8622 ms
+  * Voz 4 (slot 4): 1.1497 ms
+  * Voz 5 (slot 5): 1.4371 ms
+* **Fases del VCA**:
+  * Voz 0 (slot 0): 0.1253 ms
+  * Voz 1 (slot 1): 0.4127 ms
+  * Voz 2 (slot 2): 0.7002 ms
+  * Voz 3 (slot 3): 0.9876 ms
+  * Voz 4 (slot 4): 1.2750 ms
+  * Voz 5 (slot 5): 1.8396 ms
+
+En la implementación, el acumulador de ticks de firmware por muestra (`mFwTickAccum`) comparará su nivel contra la fase asignada a cada voz (`mVcfPhase` y `mVcaPhase`) para disparar el cambio de valor interpolado de corte y envolvente en el instante exacto del sub-tick físico. Esto emula el shimmer temporal en los acordes y arpegios propio de la CPU NEC uPD7811G original.
+
+---
+
+### 9.J Auditoría Detallada: VCA, Ruido Analógico/Mains Ripple y Portamento/Voice Variance
+
+Se ha completado la auditoría de los tres módulos finales de emulación del Juno-106 frente a la referencia `temp_ultramaster`:
+
+#### 1. Módulo VCA (Amplificador Controlado por Voltaje)
+* **Slew de Voltaje de Control en Cascada (CV Slew):** En el Juno-106 real, la constante de tiempo RC pasiva del circuito del VCA ($\tau = 687\ \mu\text{s}$) se aplica a la señal de control de la envolvente o puerta **antes** de alimentar al convertidor exponencial no lineal (transistor TR17). El motor previo aplicaba el slew de forma lineal sobre la ganancia resultante, lo cual es físicamente incorrecto.
+* **Modelo de Control en Compuerta (Gate Mode):** En modo GATE, la puerta es un valor binario discreto (1.f cuando el gate está activo, 0.f en note-off o release). Esta señal se filtra con el slew del VCA y luego se mapea a través de la tabla de hardware.
+* **Ecuación del Slew del VCA:**
+  $$vcaRaw = \begin{cases} (isGateOn ? 1.0 : 0.0) & \text{si } vcaMode = \text{GATE} \\ envVal & \text{si } vcaMode = \text{ENV} \end{cases}$$
+  $$mVcaSlew \leftarrow mVcaSlew + c_{\text{slewVca}} \cdot (vcaRaw - mVcaSlew)$$
+  $$vcaGain = \text{getVCAMappedGain}(mVcaSlew, \text{vcaCurveType}) \cdot vcaLevelNorm \cdot \text{velScale} \cdot \text{vcaGainScale}$$
+* **Valores de Calibración a Publicar:**
+  * `vcaSlewMs` (Default: `0.687` ms)
+  * `vcaCurveType` (Default: `0` para Juno-106 HW Boaris)
+  * Tabla `kVCATableHW` (256 valores) accesible desde la interfaz de calibración.
+
+#### 2. Módulo de Ruido Analógico & Mains Ripple
+El ruido de fondo físico del Juno-106 se divide en dos componentes: ruido rosa térmico y zumbido de red rectificado (Mains Ripple a 120Hz/240Hz/360Hz).
+* **Inyección de Ruido Seco (Pre-VCA & Pre-Chorus):**
+  * Se inyecta ruido rosa filtrado por el método de Kellet a un nivel base de $-76.3\text{ dBFS}$ (`kDryBroadbandGain = 0.0015f`).
+  * Se añade zumbido de fuente (Rail Ripple) con armónicos a 120Hz, 240Hz y 360Hz con amplitudes calibradas:
+    $$\text{DryRipple}_{120} = 1.8 \times 10^{-5}$$
+    $$\text{DryRipple}_{240} = 8.9 \times 10^{-6}$$
+    $$\text{DryRipple}_{360} = 6.3 \times 10^{-6}$$
+  * Esta señal de ruido y zumbido seco se añade al bus mono de mezcla antes de pasar por el atenuador de volumen del patch `mVcaLevelSmooth` y el filtro post-VCA.
+* **Inyección de Ruido Húmedo (Wet Chorus Noise):**
+  * Inyectado directamente en el procesador del Chorus BBD.
+  * Ruido rosa base (`kWetBroadbandGain = 0.0018f`) pasado por un filtro High Shelf a 3.0 kHz con $+6.0\text{ dB}$ de realce para imitar el "tilt" de alta frecuencia del hardware.
+  * Zumbido húmedo post-BBD inyectado en modo común en ambos canales (L y R):
+    $$\text{WetRipple}_{120} = 7.9 \times 10^{-5}$$
+    $$\text{WetRipple}_{240} = 2.2 \times 10^{-5}$$
+    $$\text{WetRipple}_{360} = 9.8 \times 10^{-6}$$
+* **Valores de Calibración a Publicar:**
+  * `kDryBroadbandGain` (Default: `0.0015f`)
+  * `kWetBroadbandGain` (Default: `0.0018f`)
+  * `kWetShelfCornerHz` (Default: `3000.0f`)
+  * `kWetShelfBoostDb` (Default: `6.0f`)
+  * Armónicos de rizado seco/húmedo configurables como multiplicadores de calibración globales.
+
+#### 3. Módulo Portamento & Voice Variance (Desviación Analógica)
+* **Curva del Portamento uPD7811G:**
+  Recreada mediante tres segmentos matemáticos continuos basados en el firmware original de Roland para el slider mapeado a un delta de octavas por muestra (`mPortaStep`):
+  * Si $i \le 25$: $\text{coeff} = 255 - 8(i - 1)$
+  * Si $i \le 47$: $\text{coeff} = 63 - 2(i - 25)$
+  * Si $i \ge 48$: $\text{coeff} = \text{round}(18 \times 0.9625^{i - 48})$
+  * Conversión a velocidad:
      $$\text{semiPerSec} = \frac{\text{coeff} \cdot 234.2}{256.0}$$
      $$mPortaStep = \frac{\text{semiPerSec}}{12.0 \cdot f_s}\text{ (octavas por muestra)}$$
-835: * **Varianza Tolerancia de Componentes (Voice Variance):**
-836:   Offsets deterministas sembrados por LCG en función del índice de la voz para modelar componentes fijos:
-837:   * VCF Cutoff trim offset (`mVcfFrqTrim`): $\pm 10$ DAC counts.
-838:   * VCF V/Oct width trim offset (`mVcfWidthTrim`): $\pm 10$ cents/octava.
-839:   * VCA Voice Gain scale (`mVcaGainScale`): $\pm 2.4\%$ de ganancia.
-840: * **Deriva Dinámica Aleatoria (Drift Walk):**
-841:   Tres LFOs lentos por voz con frecuencias fijas no armónicas ($0.07\text{ Hz}$, $0.13\text{ Hz}$, $0.31\text{ Hz}$) sumados para modelar fluctuaciones de temperatura de $\pm 3\text{ cents}$ en pitch a máxima intensidad (`driftAmount`).
-842: * **Valores de Calibración a Publicar:**
-843:   * `voiceVcfFrqSpread` (Default: `10.0` DAC counts)
-844:   * `voiceVcfWidthSpread` (Default: `10.0` cents/oct)
-845:   * `voiceVcaGainSpread` (Default: `0.024` gain)
-846:   * Frecuencias y profundidades del Drift Walk expuestas en General Settings > Calibration.
+* **Varianza Tolerancia de Componentes (Voice Variance):**
+  Offsets deterministas sembrados por LCG en función del índice de la voz para modelar componentes fijos:
+  * VCF Cutoff trim offset (`mVcfFrqTrim`): $\pm 10$ DAC counts.
+  * VCF V/Oct width trim offset (`mVcfWidthTrim`): $\pm 10$ cents/octava.
+  * VCA Voice Gain scale (`mVcaGainScale`): $\pm 2.4\%$ de ganancia.
+* **Deriva Dinámica Aleatoria (Drift Walk):**
+  Tres LFOs lentos por voz con frecuencias fijas no armónicas ($0.07\text{ Hz}$, $0.13\text{ Hz}$, $0.31\text{ Hz}$) sumados para modelar fluctuaciones de temperatura de $\pm 3\text{ cents}$ en pitch a máxima intensidad (`driftAmount`).
+* **Valores de Calibración a Publicar:**
+  * `voiceVcfFrqSpread` (Default: `10.0` DAC counts)
+  * `voiceVcfWidthSpread` (Default: `10.0` cents/oct)
+  * `voiceVcaGainSpread` (Default: `0.024` gain)
+  * Frecuencias y profundidades del Drift Walk expuestas en General Settings > Calibration.
 
 ---
 
 ## 8. Integración de Deshacer/Rehacer (Undo/Redo) y Verificación de Modo Manual
 
 ### A. Seguimiento de Gestos (Undo/Redo Gesture Tracking)
+
+> **Nota (`ADR-010`, `2026-12-08`):** Esta sección documenta el seguimiento de gestos en el host JUCE inicial (`WebViewEditor.cpp` / `window.juce`), superado en la suite por `ABDShared::PluginWrapper` (`CHOC`) y `createHistoryManager` (`@abdsynths/shared/components`). Se conserva como registro histórico de implementación.
+
 Para posibilitar que el host DAW agrupe los movimientos continuos de controles deslizantes (sliders) y perillas (knobs) en transacciones únicas de deshacer:
 * Se implementaron los hooks de inicio y fin de gesto en la interfaz Javascript (`window.juce.beginGesture` / `window.juce.endGesture`).
 * Se mapearon funciones nativas C++ en `WebViewEditor.cpp` para recuperar el parámetro correspondiente vía APVTS y ejecutar:

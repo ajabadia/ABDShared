@@ -5,17 +5,23 @@
  */
 
 import { createGenericEnginePanel } from './genericEnginePanel.js';
-import { DEFAULT_ENGINE_METADATA } from './engineMetadata.js';
+import { DEFAULT_ENGINE_METADATA, ENGINE_CATEGORIES } from './engineMetadata.js';
 import { getThemeFamily } from '../Theme/themeCatalog.js';
 
-export { DEFAULT_ENGINE_METADATA };
+export { DEFAULT_ENGINE_METADATA, ENGINE_CATEGORIES };
 
 const panelFactories = new Map();
 const engineDefinitions = new Map();
 const engineMetadataMap = new Map(Object.entries(DEFAULT_ENGINE_METADATA));
 
 export function registerEngineMetadata(typeId, meta) {
-  if (typeId && meta) engineMetadataMap.set(typeId, { ...meta, typeId });
+  if (!typeId || !meta) return;
+  const canonical = DEFAULT_ENGINE_METADATA[typeId];
+  // Canonical SSOT in engineMetadata.js wins on name, badge, category and artwork.
+  const merged = canonical
+    ? { ...meta, ...canonical, iconSvg: canonical.iconSvg || meta.iconSvg, defaultImage: canonical.defaultImage || meta.defaultImage, typeId }
+    : { ...meta, typeId };
+  engineMetadataMap.set(typeId, merged);
 }
 
 export function getEngineMetadata(typeId) {

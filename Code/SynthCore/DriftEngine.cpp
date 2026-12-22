@@ -4,6 +4,17 @@
 
 namespace abd::synth
 {
+namespace
+{
+inline float fastTanh(float x) noexcept
+{
+    if (x <= -3.0f) return -1.0f;
+    if (x >= 3.0f) return 1.0f;
+    const float x2 = x * x;
+    return x * (27.0f + x2) / (27.0f + 9.0f * x2);
+}
+} // namespace
+
 DriftEngine::DriftEngine()
 {
     // Initialize to silent state — no random offsets.
@@ -46,6 +57,18 @@ void DriftEngine::setDriftParams(float voiceDriftNorm, float paramDriftNorm, flo
     }
 }
 
+void DriftEngine::setSeed(std::uint32_t seed) noexcept
+{
+    driftSeed = (seed != 0u) ? seed : 1u;
+}
+
+void DriftEngine::setSharedBoardDrift(float sharedPitch, float sharedParam, float correlationWeight) noexcept
+{
+    sharedPitchDrift_        = std::clamp(sharedPitch, -1.0f, 1.0f);
+    sharedParamDrift_        = std::clamp(sharedParam, -1.0f, 1.0f);
+    sharedCorrelationWeight_ = std::clamp(correlationWeight, 0.0f, 1.0f);
+}
+
 double DriftEngine::computeTargetInterval() const
 {
     // driftRate mapea:
@@ -76,14 +99,14 @@ void DriftEngine::resetForNote(float /*voiceIndex*/)
 void DriftEngine::nextSample()
 {
     // Cada oscilador de drift se actualiza una muestra
-    updateOscillator(osc1Pitch, voiceDriftAmount, osc1PitchDrift);
-    updateOscillator(osc2Pitch, voiceDriftAmount, osc2PitchDrift);
-    updateOscillator(vcfCutoff, paramDriftAmount, vcfCutoffDrift);
-    updateOscillator(vcfResonance, paramDriftAmount, vcfResonanceDrift);
-    updateOscillator(envTime, paramDriftAmount, envTimeDrift);
+    updateOscillator(osc1Pitch, voiceDriftAmount, sharedPitchDrift_, osc1PitchDrift);
+    updateOscillator(osc2Pitch, voiceDriftAmount, sharedPitchDrift_, osc2PitchDrift);
+    updateOscillator(vcfCutoff, paramDriftAmount, sharedParamDrift_, vcfCutoffDrift);
+    updateOscillator(vcfResonance, paramDriftAmount, sharedParamDrift_, vcfResonanceDrift);
+    updateOscillator(envTime, paramDriftAmount, sharedParamDrift_, envTimeDrift);
 }
 
-void DriftEngine::updateOscillator(DriftOsc& osc, float amplitudeScale, float& output)
+void DriftEngine::updateOscillator(DriftOsc& osc, float amplitudeScale, float sharedValue, float& output)
 {
     // When amplitudeScale is zero, no drift is requested — hold at zero
     // deterministically.  This makes drift=0 useful for calibration.
@@ -119,11 +142,14 @@ void DriftEngine::updateOscillator(DriftOsc& osc, float amplitudeScale, float& o
     float diff = osc.targetValue - osc.currentValue;
     osc.currentValue += diff * osc.slewFactor;
 
-    // 3. currentValue already scaled by amplitudeScale in pickNewTarget
-    //    (removed double-scaling that produced amplitudeScale² output)
+    // 3. Mezcla opcional con deriva compartida de placa madre (ADR-002 P5)
+    const float localOrBlended = (sharedCorrelationWeight_ > 0.0f)
+        ? ((1.0f - sharedCorrelationWeight_) * osc.currentValue +
+           sharedCorrelationWeight_ * (sharedValue * amplitudeScale))
+        : osc.currentValue;
 
-    // 4. Saturación suave para evitar valores extremos
-    output = std::tanh(osc.currentValue * 2.0f) / 2.0f;
+    // 4. Saturación suave Padé [3/3] sin std::tanh en el audio thread
+    output = fastTanh(localOrBlended * 2.0f) * 0.5f;
 }
 
 float DriftEngine::nextRandomFloat()

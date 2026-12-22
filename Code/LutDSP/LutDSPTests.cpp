@@ -30,6 +30,7 @@
 
 #include "DspCore/DspFilterFamily.h"
 #include "LutDSP/LutFilter.h"
+#include "LutDSP/VoiceDispersionModel.h"
 #include "LutDSP/models/lut_mock_va_synth_moog_ladder.h"
 
 #include <cmath>
@@ -277,6 +278,34 @@ void testLutFilterFilters()
           "y el corte medido no cambia: es un ajuste, no estado");
 }
 
+void testVoiceDispersionDeterminism()
+{
+    abd::lutdsp::VoiceDispersionModel<8> a, b, c;
+    a.reseed(106u);
+    b.reseed(106u);
+    c.reseed(999u);
+
+    bool identical = true;
+    bool differs   = false;
+    for (int step = 0; step < 64; ++step)
+    {
+        a.stepThermalDrift(2.5f, 0.05f);
+        b.stepThermalDrift(2.5f, 0.05f);
+        c.stepThermalDrift(2.5f, 0.05f);
+        for (size_t v = 0; v < 8; ++v)
+        {
+            const float da = a.getVoiceOffset(v).dynamicThermalPitchCents;
+            const float db = b.getVoiceOffset(v).dynamicThermalPitchCents;
+            const float dc = c.getVoiceOffset(v).dynamicThermalPitchCents;
+            if (da != db) identical = false;
+            if (std::abs(da - dc) > 1.0e-5f) differs = true;
+        }
+    }
+
+    check(identical, "VoiceDispersionModel::stepThermalDrift es determinista bit a bit con misma semilla");
+    check(differs, "VoiceDispersionModel::stepThermalDrift diverge con semillas distintas");
+}
+
 } // namespace
 
 //==============================================================================
@@ -286,6 +315,7 @@ int main()
     testLutFilterReadsTheMeasuredTable();
     testLutFilterWithoutTable();
     testLutFilterFilters();
+    testVoiceDispersionDeterminism();
 
     if (gFailures == 0)
     {

@@ -23,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { isCliMain } from '../lib/cliUtils.mjs';
 
 export const DEFAULT_FORBIDDEN_INTERPOLATIONS = [
   /\$\{[^}]*\.(name|title|label|author|bankName|fileName)[^}]*\}/,
@@ -131,27 +132,38 @@ export function scanDir(dirPath, { extensions = ['.js', '.mjs', '.ts'], extraPat
   return findings;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-if (isMain) {
-  const args = process.argv.slice(2);
-  let targetDir = process.cwd();
-  let jsonMode = false;
-  let includeDist = false;
-  for (let i = 0; i < args.length; ++i) {
-    if (args[i] === '--dir' && args[i + 1]) targetDir = path.resolve(args[++i]);
-    else if (args[i] === '--json') jsonMode = true;
-    else if (args[i] === '--include-dist') includeDist = true;
+export function parseSecurityArgs(argv) {
+  const out = { targetDir: process.cwd(), jsonMode: false, includeDist: false, help: false };
+  for (let i = 0; i < argv.length; ++i) {
+    const a = argv[i];
+    if (a === '--help' || a === '-h') out.help = true;
+    else if ((a === '--dir' || a === '--root') && argv[i + 1]) out.targetDir = path.resolve(argv[++i]);
+    else if (a === '--json') out.jsonMode = true;
+    else if (a === '--include-dist') out.includeDist = true;
   }
-  const findings = scanDir(targetDir, { includeDist });
-  if (jsonMode) {
-    console.log(JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2));
+  return out;
+}
+
+export function runSecurityScanCli(argv, io = { log: console.log, error: console.error }) {
+  const args = parseSecurityArgs(argv);
+  if (args.help) {
+    io.log('Usage: security_scan.mjs [--dir <path> | --root <path>] [--include-dist] [--json]');
+    return 0;
+  }
+  const findings = scanDir(args.targetDir, { includeDist: args.includeDist });
+  if (args.jsonMode) {
+    io.log(JSON.stringify({ ok: findings.length === 0, count: findings.length, findings }, null, 2));
   } else if (findings.length > 0) {
     for (const f of findings) {
       const donde = f.line != null ? `:${f.line}` : `@${f.offset}`;
-      console.error(`${f.file}${donde} [${f.code}] ${f.text}`);
+      io.error(`${f.file}${donde} [${f.code}] ${f.text}`);
     }
   } else {
-    console.log(`security_scan: 0 violations in ${targetDir}${includeDist ? ' (fuente + dist)' : ''}`);
+    io.log(`security_scan: 0 violations in ${args.targetDir}${args.includeDist ? ' (fuente + dist)' : ''}`);
   }
-  process.exitCode = findings.length === 0 ? 0 : 1;
+  return findings.length === 0 ? 0 : 1;
+}
+
+if (isCliMain(import.meta.url)) {
+  process.exitCode = runSecurityScanCli(process.argv.slice(2));
 }

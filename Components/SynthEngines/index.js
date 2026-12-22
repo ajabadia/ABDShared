@@ -6,7 +6,7 @@
 
 export {
   registerEnginePanel, getEnginePanelFactory, listRegisteredEnginePanels,
-  mountEnginePanel, EnginePanelHost, DEFAULT_ENGINE_METADATA,
+  mountEnginePanel, EnginePanelHost, DEFAULT_ENGINE_METADATA, ENGINE_CATEGORIES,
   registerEngineMetadata, getEngineMetadata, renderEngineCoverHtml,
   registerEngineDefinition, getEngineFactoryPresets, isRegisteredAlgorithmicEngine,
   resolveEngineThemeId,
@@ -19,6 +19,7 @@ export {
 } from './Common/unifiedEngineControlSpecs.js';
 
 export { StructuredRomplerPanel, createStructuredRomplerPanel, createJv880EnginePanel, createU220EnginePanel, createD70EnginePanel } from './StructuredRompler/structuredRomplerPanel.js';
+export { ROMPLER_MANIFESTS, buildStructuredRomplerBlocks } from './StructuredRompler/structuredRomplerBlocks.js';
 export { JV880_FACTORY_NAMES, JV880_WAVE_NAMES, parseJv880SyxBuffer, encodeJv880PatchToDt1Syx } from './StructuredRompler/jv880SysexCodec.js';
 export { createJv880BrowserBridge, registerImportedJv880Bank } from './StructuredRompler/jv880SysexBankStore.js';
 
@@ -26,6 +27,7 @@ export { Mcs48EnginePanel, createMcs48EnginePanel } from './Mcs48/Mcs48EnginePan
 export { MCS48_PARAMETERS_SPEC, MCS48_PARAM_LOOKUP, MCS48_VOICE_PARAMS, MCS48_TELEMETRY_KEYS } from './Mcs48/mcs48ParamSpecs.js';
 
 export { La50EnginePanel, createLa50EnginePanel } from './LinearArithmetic/La50EnginePanel.js';
+export { LA50_MANIFEST, LA50_MANIFESTS, buildLa50ToneBlockRows } from './LinearArithmetic/la50Blocks.js';
 export { LA50_PARAM_SPECS, LA50_I18N, LA50_TONES, LA50_KEY_MODES, LA50_PROFILES, LA50_FACTORY_NAMES } from './LinearArithmetic/la50ParamSpecs.js';
 export { D50_NAME_CHARS, parseD50SyxBuffer, encodeD50HexToDt1Syx, unpackLa50SyxHexToFlatParams } from './LinearArithmetic/la50SysexCodec.js';
 export { CM32_TONES, CM32_FACTORY_NAMES, parseCm32SyxBuffer, encodeCm32HexToDt1Syx, unpackCm32HexToFlatParams } from './LinearArithmetic/cm32SysexCodec.js';

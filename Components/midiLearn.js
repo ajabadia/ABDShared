@@ -17,5 +17,6 @@ export {
   createMidiLearnAutoDetector,
   mergeMidiLearnMappings,
   createMidiLearnPersistence,
+  createStandaloneMidiLearn,
 } from './MidiLearn/index.js';
 

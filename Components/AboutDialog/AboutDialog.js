@@ -27,6 +27,18 @@ const MODEL_ARTWORK_MAP = [
   [/abyssmind/i, 'abyssmind.webp'],
   [/dx-?7|abdx7/i, 'yamaha-dx7.webp'],
   [/la-?50|d-?50/i, 'roland-d50.webp'],
+  [/d-?70|abdrd70/i, 'roland-d70.webp'],
+  [/d-?110|abdrd110/i, 'roland-d110.webp'],
+  [/jv-?880|abdrjv880/i, 'roland-jv880.webp'],
+  [/mt-?32|cm-?32|abdrmt32/i, 'roland-cm32.webp'],
+  [/u-?220|abdru220/i, 'roland-u220.webp'],
+  [/abdeep|deepmind|dm-?12/i, 'behringer-deepmind12.webp'],
+  [/abdneumodmakr|model\s*maker/i, 'abd-neumodmakr.webp'],
+  [/abdmodular|abdaxmodular/i, 'abd-modular.webp'],
+  [/abdmcs48|mcs-?48/i, 'abd-mcs48se.webp'],
+  [/axionik/i, 'abd-axionikvs.webp'],
+  [/abdneural|neuronik/i, 'neuronik.webp'],
+  [/mcx-?0x|abdmcx0x/i, 'abd-mcx0x.webp'],
   [/tb-?303/i, 'roland-tb303.webp'],
   [/tr-?808/i, 'roland-tr808.webp'],
   [/tr-?909/i, 'roland-tr909.webp'],
@@ -34,16 +46,12 @@ const MODEL_ARTWORK_MAP = [
   [/s-?7xx/i, 'roland-s7xx.webp'],
 ];
 
-const MODEL_WEBP_LOADERS = typeof import.meta?.glob === 'function'
-  ? import.meta.glob('../../Assets/models/*.webp', { query: '?url', import: 'default' })
-  : {};
-
 function resolveDefaultAboutArtwork(options = {}) {
   if (options.imageSrc) return options.imageSrc;
   if (options.faceplateSrc) return options.faceplateSrc;
   const hay = `${options.modelId || ''} ${options.repo || ''} ${options.appName || options.name || ''}`;
   const hit = MODEL_ARTWORK_MAP.find(([re]) => re.test(hay));
-  return hit ? `../../Assets/models/${hit[1]}` : '';
+  return hit ? `./assets/models/${hit[1]}` : '';
 }
 
 export class AboutDialog {
@@ -81,15 +89,6 @@ export class AboutDialog {
     this._boundOnLocaleChange = (e) => this.setLocale(e?.detail?.locale);
 
     this._mount();
-    const rawImgKey = this.options.imageSrc;
-    if (rawImgKey && MODEL_WEBP_LOADERS[rawImgKey]) {
-      void MODEL_WEBP_LOADERS[rawImgKey]().then((url) => {
-        if (!url) return;
-        this.options.imageSrc = url;
-        const img = this.rootEl?.querySelector('.abd-about-img');
-        if (img) img.src = url;
-      }).catch(() => {});
-    }
     this._unbindListeners = bindAboutDialogListeners(this);
     if (typeof window !== 'undefined') window.addEventListener('abd:locale-change', this._boundOnLocaleChange);
     if (typeof this.options.themeManager?.onChange === 'function') {

@@ -1,11 +1,9 @@
 # Guía de Integración — LfoAnalog (`abd::synth::LfoAnalog`)
 
-> **Módulo:** `SynthCore`  
-> **Espacio de nombres:** `abd::synth`  
-> **Target CMake:** `ABDShared::SynthCore`  
-> **Estándar C++:** C++20  
-> **Dependencias:** Ninguna (100% C++ puro, libre de JUCE, libre de GUI)  
-> **Garantía de Tiempo Real:** Zero-alloc en el render loop de audio (`nextSample`), sin bloqueos ni excepciones, determinismo bit a bit.
+> **Tipo:** Guía de integración · **Alcance:** `ABDShared/Code/SynthCore/LfoAnalog.h` (`ABDShared::SynthCore`, namespace `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Estándar:** C++20 puro sin JUCE/GUI, *zero-alloc* y determinista en `nextSample()`.
+> **Referencias relacionadas:** `Code/DspCore/DspProphetLFO.h` y [`GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md`](../ui-ux/GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md).
 
 ---
 
@@ -15,10 +13,11 @@ El motor `abd::synth::LfoAnalog` es un oscilador de baja frecuencia multionda de
 
 Fue extraído y promovido a `Code/SynthCore` para estar a disposición de toda la suite **ABDSynths** (ABDEep, ABDMS2000, ABDCZ101, ABDNeural, WASM o nuevas arquitecturas).
 
-### Coexistencia con `SynthCore/LFO.h` (Korg MS-2000)
-`SynthCore` contiene intencionadamente dos implementaciones de LFO por perfil de máquina:
+### Coexistencia con otros LFOs (`SynthCore/LFO.h` y `DspCore/DspProphetLFO.h`)
+`ABDShared` mantiene implementaciones diferenciadas por perfil de hardware:
 - **`abd::synth::LFO` (`SynthCore/LFO.h`):** Emulación digital del Korg MS-2000 (formas LFO1/LFO2, `SquarePlus` con ancho aleatorio por ciclo, y tabla fija de divisiones métricas SysEx Korg).
-- **`abd::synth::LfoAnalog` (`SynthCore/LfoAnalog.h`):** Emulación analógica con 8 formas (`0..7`, incluyendo `kPulse25`), retardo de fade-in no lineal, limitador de pendiente analógica (*slew*) y rango extendido hasta banda de audio (1280 Hz).
+- **`DspProphetLFO` (`Code/DspCore/DspProphetLFO.h`):** LFO específico para la arquitectura Prophet/Pro-800 en `DspCore`.
+- **`abd::synth::LfoAnalog` (`SynthCore/LfoAnalog.h`):** Emulación analógica con 8 formas (`0..7`, incluyendo `kPulse25`), retardo de fade-in no lineal, limitador de pendiente analógica (*slew*) y rango extendido hasta banda de audio (1280 Hz). Para su interfaz modal compartida, véase [`GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md`](../ui-ux/GLOBAL_LFO_MODAL_INTEGRATION_GUIDE.md).
 
 Sigue el principio rector de diseño de `ABDShared/Code`:
 > **«El motor expone la muestra y el suceso; la política permanece en el consumidor.»**
@@ -233,40 +232,32 @@ private:
 };
 ```
 
-### Patrón B: Shim de compatibilidad en Plugins JUCE (Patrón ABDEep)
+### Patrón B: Shim Legacy JUCE (`ADR-010`)
 
-#### 1. Cabecera del Shim: `Source/DSP/LFO.h`
+> **Legacy (`ADR-010`):** En proyectos nuevos con `PluginWrapper` usar `abd::synth::LfoAnalog` directamente sin envoltorio JUCE. Para compatibilidad heredada en plugins existentes, consultar [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y el registro histórico [`SYNTHCORE_TRIAD_GUIDE.md`](../../_Deprecados/Docs/SYNTHCORE_TRIAD_GUIDE.md).
+
+---
+
+## 6B. Perfiles Header-Only Juno (`JunoLfoProfile.h` y `JunoDcoLfoDepth.h`)
+
+`Code/SynthCore/` expone dos cabeceras *header-only* medidas sobre hardware Roland Juno (no declaran target CMake propio; se incluyen directamente al enlazar `ABDShared::SynthCore`):
 
 ```cpp
-#pragma once
-#include "SynthCore/LfoAnalog.h"
+#include "SynthCore/JunoLfoProfile.h"
 
-namespace MiSynth
-{
-    /**
-     * @brief Shim de compatibilidad para el LFO en el plugin.
-     * Hereda el motor canónico C++20 de abd::synth::LfoAnalog.
-     */
-    class LFO : public abd::synth::LfoAnalog
-    {
-    public:
-        using abd::synth::LfoAnalog::LfoAnalog;
-        using Shape = abd::synth::LfoAnalog::Shape;
-    };
-}
+const auto& perfil = abd::synth::kJunoLfoProfileJ6; // o kJunoLfoProfileJ60
+const float hz     = perfil.rateHz(rate01);          // 0.14 .. 21.1 Hz
+const float tau    = perfil.delayTauSeconds(delay01);
+const float secs   = perfil.delaySeconds(delay01);
 ```
 
-#### 2. Unidad de Traducción del Shim: `Source/DSP/LFO.cpp`
-
 ```cpp
-#include "LFO.h"
+#include "SynthCore/JunoDcoLfoDepth.h"
 
-namespace MiSynth
-{
-    // La implementación algorítmica canónica reside en abd::synth::LfoAnalog.
-    // Este archivo se mantiene como unidad de traducción para coherencia con
-    // las listas estáticas de compilación CMake (DspSources.cmake).
-}
+// model: 0 = Juno-6, 1 = Juno-60, 2 = Juno-106
+const float st = abd::synth::junoDcoLfoDepthSemitones(1, slider01);
+// Juno-6 / Juno-60: tabla de 11 puntos (kJunoDcoLfoDepth6Table, máx 2.526 st)
+// Juno-106: taper del potenciómetro con shunt (kJunoDcoLfoMaxSemitones106 = 4 st)
 ```
 
 ---

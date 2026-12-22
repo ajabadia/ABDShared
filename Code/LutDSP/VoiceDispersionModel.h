@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <random>
 
 namespace abd::lutdsp
@@ -66,6 +67,7 @@ public:
             offsets[v].dynamicThermalPitchCents = 0.0f;
             thermalWalkTarget[v]                = 0.0f;
         }
+        thermalRngState_ = (seed != 0u) ? (seed ^ 0x9E3779B9u) : 0x106A55E5u;
     }
 
     /**
@@ -80,8 +82,13 @@ public:
             // If near target, pick a new random target within [-maxDriftCents, maxDriftCents]
             if (std::abs(offsets[v].dynamicThermalPitchCents - thermalWalkTarget[v]) < 0.05f)
             {
-                float unitRnd        = static_cast<float>(rand()) / static_cast<float>(RAND_MAX);
-                thermalWalkTarget[v] = (unitRnd * 2.0f - 1.0f) * maxDriftCents;
+                std::uint32_t x = thermalRngState_;
+                x ^= x << 13;
+                x ^= x >> 17;
+                x ^= x << 5;
+                thermalRngState_ = (x != 0u) ? x : 0x106A55E5u;
+                const float bipolar = static_cast<float>(thermalRngState_ & 0x00FFFFFFu) * (2.0f / 16777215.0f) - 1.0f;
+                thermalWalkTarget[v] = bipolar * maxDriftCents;
             }
 
             // Smooth migration towards target (exponential decay / 1st order lag)
@@ -130,6 +137,7 @@ public:
 private:
     std::array<VoiceOffset, NumVoices> offsets;
     std::array<float, NumVoices> thermalWalkTarget;
+    std::uint32_t thermalRngState_ { 0x106A55E5u };
 };
 
 } // namespace abd::lutdsp

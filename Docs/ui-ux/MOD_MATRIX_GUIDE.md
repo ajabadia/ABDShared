@@ -1,8 +1,6 @@
-# GUÍA TÉCNICA Y DE INTEGRACIÓN: `ModMatrix v2` (`ABDShared`)
+# Guía Técnica y de Integración: `ModMatrix v2` (`ABDShared`)
 
-> **Tipo:** Guía de componente y estándar  
-> **Alcance:** Todos los sintetizadores y motores DSP de la suite `ABDSynths` con matriz de modulación  
-> **Estado:** Vigente (`2026-12-01`)
+> **Tipo:** Guía de componente · **Alcance:** Todos los sintetizadores y motores DSP de la suite `ABDSynths` con matriz de modulación (`Components/ModMatrix/`, `Code/SynthCore/ModMatrix.h`) · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
@@ -15,8 +13,9 @@
 | `Components/ModMatrix/ModMatrix.js` | Clase principal `ModMatrix`: cabecera, contador `Active`, conmutador `List / Graph`, paginador `B1..B4`, acciones `Compact` / `Reset`, `paint()`, `setLive()` y ciclo de vida. |
 | `Components/ModMatrix/modMatrixHelpers.js` | Normalización (`normalizeRoute`), regla de ruta viva (`isRouteLive`), formato (`formatModAmount`, `describeRoute`), compactado puro (`compactRoutes`), mapa de tokens `CATEGORY_TOKEN` y constructores de cabecera/páginas. |
 | `Components/ModMatrix/modMatrixRows.js` | Constructores de filas en modo solo lectura (`<button>`) y modo edición inline (`Source`, deslizador bipolar `-128..+127` o `-1..+1`, `Destination`), más pintor de tiras y barra `setLive`. |
-| `Components/ModMatrix/modMatrixGraphCanvas.js` | Lienzo `<canvas>` (`ModMatrixGraphCanvas`): curvas Bezier dobles por lane con grosor proporcional a `|amount|`, polaridad por token (`--color-accent` / `--color-danger`), pulso animado en *hover* y clic por zona. |
-| `Components/ModMatrix/index.js` | Barrel público (`@abdsynths/shared/components/mod-matrix` y reexportado en `@abdsynths/shared/components`). |
+| `Components/ModMatrix/modMatrixGraphCanvas.js` | Lienzo `<canvas>` (`ModMatrixGraphCanvas`): gestión del canvas, *hover* y clic por zona. |
+| `Components/ModMatrix/modMatrixGraphDraw.js` | Primitivas de dibujo del grafo Bezier doble por lane, grosor por `|amount|` y polaridad tokenizada (`--color-accent` / `--color-danger`). |
+| `Components/ModMatrix/index.js` | Barrel público (`@abdsynths/shared/components` y `@abdsynths/shared/components/mod-matrix`). |
 | `Components/modMatrix.js` | Shim de compatibilidad retrocompatible (1 línea reexportando `./ModMatrix/index.js`). |
 | `Assets/styles/components/mod-matrix.css` | Hoja CSS 100% tokenizada con `@container (max-width: 560px)`. |
 | `Components/SynthEngines/AbyssMind/abyssMindModMatrixView.js` | Adaptador fino para `AbyssMind` / `ABDEep` sobre `ModMatrix v2` y `Contracts/abdeep_modulation_matrix.json`. |
@@ -70,7 +69,7 @@ Una ruta se considera activa **exactamente** cuando el motor la evalúa (`abd::s
 
 - `paint(routes)`: actualiza rutas, recuento vivo, badges de página `B1..B4` (`B3 (1)`), lista y grafo.
 - `setLive(contributions)`: recibe un objeto `{ [destIndex]: valorNormalizado }` o `Map` (telemetría ~15 Hz) y pinta la barra firmada `.mod-matrix__live` (`data-side="positive"|"negative"|"none"`) sin reconstruir filas.
-- `setViewMode('list' | 'graph')`, `setPage(pageIndex)`, `reset()`, `destroy()`.
+- `setViewMode('list' | 'graph')`, `setPage(pageIndex)`, `setSlotCount(nextCount)` (actualiza dinámicamente el número de slots y recalcula páginas `B1..Bk`), `reset()`, `destroy()`.
 
 ---
 

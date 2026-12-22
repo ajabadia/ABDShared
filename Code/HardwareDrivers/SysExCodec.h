@@ -1,6 +1,7 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 namespace abd::hw
@@ -92,6 +93,30 @@ public:
      * are decoded, not dropped. Mirrors TS `unpack7to8` / `unpack7to8Tolerant`.
      */
     static bool unpack7to8Korg(const uint8_t* src, size_t srcLen, std::vector<uint8_t>& dest) noexcept;
+
+    /** Maximum encoded bytes required for `unpackedLen` raw bytes (padded worst case). */
+    static constexpr size_t maxPackedSize(size_t unpackedLen) noexcept
+    {
+        return ((unpackedLen + 6u) / 7u) * 8u;
+    }
+
+    /** Maximum decoded bytes produced from `packedLen` 7-bit bytes. */
+    static constexpr size_t maxUnpackedSize(size_t packedLen) noexcept
+    {
+        const size_t fullGroups = packedLen / 8u;
+        const size_t rem        = packedLen % 8u;
+        return fullGroups * 7u + (rem > 1u ? (rem - 1u) : 0u);
+    }
+
+    /** Zero-allocation RT-safe overloads writing into caller-owned std::span buffers. */
+    static bool pack8to7(std::span<const uint8_t> src, std::span<uint8_t> dst,
+                         size_t& outWritten, bool padFinalGroup = false) noexcept;
+    static bool unpack7to8(std::span<const uint8_t> src, std::span<uint8_t> dst,
+                           size_t& outWritten) noexcept;
+    static bool pack8to7Korg(std::span<const uint8_t> src, std::span<uint8_t> dst,
+                             size_t& outWritten, bool padFinalGroup = false) noexcept;
+    static bool unpack7to8Korg(std::span<const uint8_t> src, std::span<uint8_t> dst,
+                               size_t& outWritten) noexcept;
 };
 
 } // namespace abd::hw

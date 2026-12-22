@@ -1,6 +1,7 @@
 # Guía de Integración — Componente `CoverPopup` (Hover Preview y Visor Ampliado)
 
-> **Ubicación:** `ABDShared/Docs/integration/COVER_POPUP_INTEGRATION.md`  
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`EngineHeaderBar`, `EnginePresetBrowser`, `MultiBusFxRackModal`, `FxPickerModal`, `UnifiedBankModal`) · **Estado:** ✅ Vigente (`2026-12-21`)
+
 > **Código Fuente:** `ABDShared/Components/CoverPopup/coverPopup.js`, `ABDShared/Components/CoverPopup/coverPopup.d.ts`  
 > **Estilos CSS:** `ABDShared/Assets/styles/components/cover-popup.css` (reexportado por `Assets/styles/index.css` y `synth-engine-browser-overlays.css`)  
 > **Consumidores:** `EngineHeaderBar`, `EnginePresetBrowser`, `MultiBusFxRackModal`, `FxPickerModal` (`ABDShared`); `McxTrackCoverPopup`, `McxRackColumn` (`ABDMCX0X`); `fx_faceplate_modal.js` (`ABDEep`).  

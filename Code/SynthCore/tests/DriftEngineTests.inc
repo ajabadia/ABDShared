@@ -117,4 +117,27 @@ static void testDriftEngineAmplitudeScaling()
           "el mismo proceso a 44,1 y 88,2 kHz coincide en el tiempo real (invariante al SR)");
     check(std::abs(a44.getOsc1PitchDrift()) > 0.01f,
           "el drift de afinación se ha movido de verdad (la comparación no es 0 vs 0)");
+
+    // ── setSeed y setSharedBoardDrift (ADR-002 P5) ──
+    abd::synth::DriftEngine v1, v2, vZero;
+    v1.setSampleRate(44100.0);
+    v2.setSampleRate(44100.0);
+    vZero.setSampleRate(44100.0);
+    v1.setSeed(101u);
+    v2.setSeed(202u);
+    v1.setDriftParams(0.8f, 0.6f, 0.5f);
+    v2.setDriftParams(0.8f, 0.6f, 0.5f);
+    vZero.setDriftParams(0.0f, 0.0f, 0.5f);
+
+    v1.setSharedBoardDrift(0.75f, -0.5f, 1.0f);
+    v2.setSharedBoardDrift(0.75f, -0.5f, 1.0f);
+    vZero.setSharedBoardDrift(0.75f, -0.5f, 1.0f);
+    v1.nextSample();
+    v2.nextSample();
+    vZero.nextSample();
+    check(std::abs(v1.getOsc1PitchDrift() - v2.getOsc1PitchDrift()) < 1.0e-6f &&
+          std::abs(v1.getVcfCutoffDrift() - v2.getVcfCutoffDrift()) < 1.0e-6f,
+          "setSharedBoardDrift con weight=1.0 correlaciona voces con semillas distintas");
+    check(vZero.getOsc1PitchDrift() == 0.0f && vZero.getVcfCutoffDrift() == 0.0f,
+          "amplitud 0 sigue produciendo cero exacto aunque haya drift compartido");
 }

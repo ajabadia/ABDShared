@@ -120,5 +120,8 @@ private:
     float steps[32]    = {};
     float currentValue = 0.0f;
     float targetValue  = 0.0f;
+    float randomSmoothCoef_    = 0.0f;
+    float cachedEffectiveSlew_ = -1.0f;
+    float cachedSlewCoef_      = 1.0f;
 };
 } // namespace abd::synth

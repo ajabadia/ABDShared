@@ -1,8 +1,7 @@
 # Patrón Dual-Engine Sanctuary — motor clásico intocable y motor expandido
 
-> **Tipo:** estándar de arquitectura · **Alcance:** separación entre el motor de emulación vintage (matemática intocable) y el motor expandido con componentes transversales de `ABDShared`, más las reglas de tiempo real y de paridad nativa ↔ WASM que los acompañan.
-> **Estado:** vigente. Las decisiones que lo respaldan están en [`ADR-001`](../decisions/ADR-001-2026-arquitectura-modernizacion.md).
-> **Plan de un producto concreto:** los pasos de `ABDCZ101` se trasladaron a [`projects/ABDCZ101/PLAN_ESTANDARIZACION.md`](../projects/ABDCZ101/PLAN_ESTANDARIZACION.md); este documento no contiene hojas de ruta.
+> **Tipo:** Patrón · **Alcance:** Separación entre motor de emulación vintage intocable y motor expandido con `ABDShared`, más paridad nativa <-> WASM · **Estado:** ✅ Vigente (`2026-12-21`, [`ADR-001`](../decisions/ADR-001-2026-arquitectura-modernizacion.md))
+> **Plan de un producto concreto:** el plan histórico de `ABDCZ101` se archivó en [`PLAN_ESTANDARIZACION.md`](../../_Deprecados/Docs/PLAN_ESTANDARIZACION.md); este documento no contiene hojas de ruta.
 
 ## 1. Pilar 4 — Arquitectura DSP híbrida y seguridad en tiempo real
 
@@ -22,18 +21,15 @@ Al añadir nuevas funciones a un sintetizador clásico, se corre el riesgo de "r
      - `abd::synth::ADSREnvelope`: Curvas analógicas exponenciales para pads y leads modernos.
      - `abd::synth::LFO`: Modulación sincronizada al tempo del host (BPM Sync) con formas aleatorias Sample & Hold.
      - `DspEffects`: Cadena de efectos compartida (Chorus BBD analógico del CZ-5000, Reverb y Delay).
-   - **Motor de Envelope y DAC Compartido (Nuevas Integraciones):**
-     - `Code/DspCore/DspEnvelope.h`: Estructuras SSOT `Envelope8StageData` y `AuthenticCZ1Envelope` compartidas entre Voice.cpp, DspCz1.cpp y futuros sintetizadores. Incluye `ConvertSysExToEnvelope8Stage()`, `ConvertAuthenticToStandardEnvelope()` y `GetSafeEnvelopeDefaults()`.
-     - `Code/DspCore/Dsp12BitDAC.h`: Cuantización fija de 12 bits vintage `CzQuantize12BitVintage()` e `inline` `CzQuantize12BitVintageBlock()`, migración desde `DspCz101Filter.h` para eliminar duplicación y garantizar consistencia en todos los sintetizadores.
-     - `Code/BankManager/CzBankManagerAdapter.h/cpp`: Adaptador que conecta `ABD::BankManager::Patch` genérico al motor DSP CZ-101, inyectando `gEnvelope8StageData` y soportando carga desde SysEx (`cz1-factory.syx`) y desde estructura genérica. Proporciona `CzLoadPatchAndInject()`, `CzIsCurrentPatchAuthentic()` y `CzGetCurrentEnvelopeParams()`.
-     - `Components/LcdDisplay`: Pantalla LCD de 2 líneas C++ configurable (`setWidthChars()`, `setColours()`, `setLine()`). Inicialmente oculta, togglable, muestra nombre del preset y parámetros principales (cutoff/resonance) como overlay secundario a la Web UI.
-
-> **Comprobación de rutas (2026-11-10):** en este repositorio existen `Code/DspCore/DspEnvelope.h`, `Code/DspCore/DspCz101Filter.h` —donde vive hoy `CzQuantize12BitVintage()`— y `Components/LcdDisplay`. `Dsp12BitDAC.h` y `CzBankManagerAdapter.*` no aparecen en el árbol: o no llegaron a promoverse o siguen en `ABDCZ101`; confírmalo antes de citarlos como ruta de este repositorio.
+   - **Motor de Envelope y DAC Compartido (Integraciones Activas):**
+     - `Code/DspCore/DspEnvelope.h`: Estructuras SSOT `Envelope8StageData` y `AuthenticCZ1Envelope` compartidas entre `Voice.cpp`, `DspCz1.cpp` y futuros sintetizadores. Incluye `ConvertSysExToEnvelope8Stage()`, `ConvertAuthenticToStandardEnvelope()` y `GetSafeEnvelopeDefaults()`.
+     - `Code/DspCore/DspCz101Filter.h`: Cuantización fija de 12 bits vintage `CzQuantize12BitVintage()` compartida en `DspCore`.
+     - `Components/LcdDisplay/`: Pantalla LCD compartida WebUI (`mountUniversalLcd` + `createDisplayStateBus`).
 
 2. **Directrices de Real-Time DSP Safety:**
    - Cero llamadas a `malloc`, `free`, `new`, `delete` en el hilo de audio.
-   - Cero uso de `std::string`, `juce::String` o contenedores de tamaño dinámico (`std::vector::resize`, `std::vector::push_back`) dentro de `processBlock()`.
-   - Pre-asignación de todos los buffers y tablas en `prepareToPlay()`.
+   - Cero uso de `std::string` o contenedores de tamaño dinámico (`std::vector::resize`, `std::vector::push_back`) dentro de `renderBlock()`.
+   - Pre-asignación de todos los buffers y tablas en `prepare()`.
 
 ---
 
@@ -44,67 +40,53 @@ Falta de uniformidad visual, uso de scripts no estandarizados y riesgo de regres
 
 ### Solución estandarizada
 1. **Vanilla CSS Estricto:**
-   - Prohibido el uso de frameworks pesados (Tailwind, Bootstrap). Toda la interfaz se estiliza mediante CSS nativo y tokens declarados en variables CSS de la suite (`--accent-color`, `--bg-surface`, etc.).
+   - Prohibido el uso de frameworks pesados (Tailwind, Bootstrap). Toda la interfaz se estiliza mediante CSS nativo y tokens declarados en variables CSS de la suite (`--color-accent`, `--color-bg-surface`, etc.).
 2. **Batería de Pruebas Automatizadas (CI/CD Local):**
-   - **Tests C++:** Verificación de roundtrip APVTS (`Cz101ParamsTests.cpp`), garantizando ratio de conversión 1.0 en todo el rango.
+   - **Tests C++:** Verificación de roundtrip `FlatParamStore` (`Cz101ParamsTests.cpp`), garantizando ratio de conversión 1.0 en todo el rango.
    - **Tests JS / Vitest:** Ejecución de `npm run test` validando contratos de esquemas, exportación, normalización de datos y teclado interactivo.
 
 ---
 
 ## 3. Integraciones compartidas ya disponibles (caso ABDCZ101)
 
-Tras completar la migración de componentes críticos a `ABDShared`, el proyecto ha incorporado los siguientes módulos estándar:
-
-- **`DspEnvelope.h`**: Estructuras SSOT `Envelope8StageData` y `AuthenticCZ1Envelope` en `Code/DspCore/`. Funciones de conversión `ConvertSysExToEnvelope8Stage()` y `ConvertAuthenticToStandardEnvelope()`. Valores auténticos extraídos del análisis de `cz1-factory.syx` (64 tonos reales). Fallback a defaults seguros cuando `isValid == false`.
-
-- **`Dsp12BitDAC.h`**: Cuantización fija de 12 bits vintage `CzQuantize12BitVintage()` e `inline` `CzQuantize12BitVintageBlock()`. Eliminación de duplicación de código desde `DspCz101Filter.h`. Garantiza consistencia en el sonido vintage en todos los sintetizadores de la suite.
-
-- **`CzBankManagerAdapter.h/cpp`**: Adaptador que conecta `ABD::BankManager::Patch` genérico al motor DSP CZ-101. Funciones clave: `CzLoadPatchAndInject()` (carga SysEx e inyecta envelope global), `CzLoadPatchFromBankManagerAdapter()` (adapta patches genéricos), `CzIsCurrentPatchAuthentic()` (verifica fidelidad factory), `CzGetCurrentEnvelopeParams()` (parámetros para depuración). Incluye inyección a `gEnvelope8StageData` definido en `DspCz1.cpp`.
-
-- **`ui::LcdDisplay`**: Pantalla LCD de 2 líneas C++ configurable. Features: `setWidthChars(16)`, `setColours(bg, text, border)`, `setLine(0, text)`, `setLine(1, text)`, `setScrollStepMs()`, `setScrollPauseMs()`, `setPreviewDurationMs()`. Inicialmente oculto (`setVisible(false)`), togglable mediante bandera, muestra nombre del preset y valores de cutoff/resonance. Overlay secundario a la Web UI WebView2.
+- **`DspEnvelope.h`**: Estructuras SSOT `Envelope8StageData` y `AuthenticCZ1Envelope` en `Code/DspCore/`, con `ConvertSysExToEnvelope8Stage()`, `ConvertAuthenticToStandardEnvelope()` y fallback seguro cuando `isValid == false`.
+- **`DspCz101Filter.h`**: Cuantización fija de 12 bits vintage `CzQuantize12BitVintage()` para garantizar consistencia sonora en la suite.
+- **`Components/LcdDisplay/`**: Pantalla LCD WebUI compartida (`mountUniversalLcd` + `createDisplayStateBus`).
 
 ---
 
 ## 4. Ejecución por proyecto
 
-Un patrón no se ejecuta: se aplica. El plan detallado de `ABDCZ101` (fases, pasos y criterios de cierre) vive en
-[`projects/ABDCZ101/PLAN_ESTANDARIZACION.md`](../projects/ABDCZ101/PLAN_ESTANDARIZACION.md). Cada producto que
+Un patrón no se ejecuta: se aplica. El plan histórico de `ABDCZ101` vive en
+[`PLAN_ESTANDARIZACION.md`](../../_Deprecados/Docs/PLAN_ESTANDARIZACION.md). Cada producto que
 adopte este patrón mantiene su propio plan en `Docs/projects/<producto>/`.
 
 ---
 
-## 5. Guía de Transferencia para ABDNeural y Futuros Sintetizadores
+## 5. Guía de Transferencia para Nuevos Sintetizadores (`PluginWrapper`)
 
-Una vez estandarizado ABDCZ101, la integración de **`ABDNeural`** (sintetizador de capturas neuronales y 56 efectos de audio) seguirá exactamente la misma plantilla técnica:
-
-```
-                  PLANTILLA DE TRANSFERENCIA A ABDNEURAL
-                  ══════════════════════════════════════
+```text
+                  PLANTILLA DE TRANSFERENCIA (PluginWrapper)
+                  ==========================================
 1. CONTRATO JSON:
-   Crear `Contracts/abd_neural_parameter_spec.json`
-   con metadatos de CCs, curvas y grupos para los parámetros de síntesis y efectos.
+   Crear `Contracts/<modelo>_parameter_spec.json` y `Contracts/<modelo>.json`.
 
 2. GENERADOR SSOT:
-   Instanciar `Scripts/registry_generator.js` en ABDNeural con flag `--check`.
+   Ejecutar `node ABDShared/Scripts/registry/cli.mjs` con `--check` en CI.
 
 3. CMAKE MODULAR:
-   add_subdirectory(../ABDShared) enlazando:
-   - ABDShared::DspCore
-   - ABDShared::DspEffects  (crucial para el catálogo de 56 efectos)
-   - ABDShared::WebView2BridgeCpp
-   - ABDShared::SynthCore
+   Enlazar `ABDShared::PluginWrapper`, `ABDShared::DspCore`,
+   `ABDShared::SynthCore` y `ABDShared::DspEffects`.
 
 4. PUENTE NATIVO:
-   JuceWebView2Component + WebView2ResourceProvider (desacoplamiento IPC y audio thread).
+   `IPluginEngine` + `ChocWebViewHost` (`window.__ABD_BRIDGE__`).
 
 5. INTERFAZ WEBUI:
-   @abdsynths/midi-keyb + @abdsynths/shared + fitStage.js en Vanilla CSS estricto.
+   `UnitKit v2` (`@abdsynths/shared`) + `@abdsynths/midi-keyb` en CSS tokenizado.
 
 6. BATERÍA CI/CD:
-   Suite de pruebas C++ (inferencia/DSP) y Vitest (WebUI/contratos) automatizadas.
+   Suite de pruebas C++ (`ctest`) y Vitest (`npm test`) automatizadas.
 ```
-
-Siguiendo este blueprint, cualquier nuevo instrumento añadido a la suite heredará de forma inmediata la robustez, seguridad en tiempo real y calidad de ingeniería que definen a **ABDMS2000** y **ABDEep**.
 
 ---
 
@@ -119,7 +101,7 @@ Siguiendo este blueprint, cualquier nuevo instrumento añadido a la suite hereda
 | `std::sin` / `std::cos` / `std::pow` / `std::exp` de `libm` | Implementaciones distintas en MSVC, libc++ y Emscripten: 1–2 ULP de diferencia |
 | Contracción FMA (`-ffp-contract`) | Clang/Emscripten fusionan `a*b+c` por defecto; MSVC no: cambia el redondeo intermedio |
 | `-ffast-math` / `-ffinite-math-only` | Reordena y asume ausencia de NaN/Inf: resultados distintos, no solo imprecisos |
-| Denormales | x64 los apaga con `ScopedNoDenormals` (FTZ/DAZ); **WASM no tiene FTZ** |
+| Denormales | x64 los apaga con FTZ/DAZ hardware; **WASM no tiene FTZ** |
 
 Reglas:
 

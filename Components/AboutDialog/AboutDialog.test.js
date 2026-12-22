@@ -44,7 +44,7 @@ describe('AboutDialog Component (ABDShared)', () => {
 
   it('respeta el subtitle y description del hospedador en español cuando no pasa subtitleEs ni descriptionEs', () => {
     const dialog = createAboutDialog({
-      appName: 'ABDAXModular',
+      appName: 'ABDSynthDemo',
       subtitle: 'Sintetizador Modular Eurorack Virtual',
       description: 'Sistema modular de síntesis por parches.',
       version: '0.1.0-alpha',
@@ -292,7 +292,7 @@ describe('AboutDialog Component (ABDShared)', () => {
     }));
 
     const dialog = new AboutDialog({
-      appName: 'ABDAXModular',
+      appName: 'ABDSynthDemo',
       version: '0.1.0-alpha',
       manifestUrl,
       locale: 'en',
@@ -322,7 +322,7 @@ describe('AboutDialog Component (ABDShared)', () => {
     }));
 
     const dStableOnly = new AboutDialog({
-      appName: 'ABDAXModular',
+      appName: 'ABDSynthDemo',
       version: '0.1.0',
       manifestUrl,
       locale: 'en',
@@ -334,7 +334,7 @@ describe('AboutDialog Component (ABDShared)', () => {
     dStableOnly.destroy();
 
     const dBeta = new AboutDialog({
-      appName: 'ABDAXModular',
+      appName: 'ABDSynthDemo',
       version: '0.1.0',
       manifestUrl,
       allowPrerelease: true,

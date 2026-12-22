@@ -1,6 +1,9 @@
 # Roadmap de `ABDShared` — Infraestructura Transversal y Unificación UI (`UnitKit` + Dual-Kit)
 
-> **Tipo:** Seguimiento (plan maestro del repositorio `ABDShared`)  
+> [!IMPORTANT]
+> **Documento histórico de los Bloques 0–8 (unificación `UnitKit`).** Las referencias tempranas a JUCE o fases previas han sido superadas por [`ADR-010`](Docs/decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y [`ADR-011`](Docs/decisions/ADR-011-2026-deprecacion-definitiva-juce-y-arquitectura-dry-unified.md). Para el estado vivo de la modernización de la suite, consulta [`Docs/status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](Docs/status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md).
+
+> **Tipo:** Seguimiento (histórico de bloques fundacionales del repositorio `ABDShared`)  
 > **Alcance:** Suite `ABDSynths` (`ABDMCX0X`, `ABDOmegaUnified`, `ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`)  
 > **Estado (`2026-12-02`):** Unificación `UnitKit` **completa** (Bloques 0–3, `T0.0`..`T3.6`) · **Bloque 4 (`T4.0`..`T4.6`) completado** · **Bloque 5 (`T5.1`..`T5.7`) en curso** · **Bloque 8 (`T8.0`..`T8.2`) completado, `T8.3`..`T8.5` planificados**  
 > **Documentos de referencia:** [`Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md`](Docs/ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) · [`Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md`](Docs/decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) · [`Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](Docs/status/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)

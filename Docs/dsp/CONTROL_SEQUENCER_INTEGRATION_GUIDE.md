@@ -1,11 +1,8 @@
 # Guía de Integración — ControlSequencer (`abd::synth::ControlSequencer`)
 
-> **Módulo:** `SynthCore`  
-> **Espacio de nombres:** `abd::synth`  
-> **Target CMake:** `ABDShared::SynthCore`  
-> **Estándar C++:** C++20  
-> **Dependencias:** Ninguna (100% C++ puro, libre de JUCE, libre de GUI)  
-> **Garantía de Tiempo Real:** Zero-alloc en el render loop de audio (`nextSample`), sin bloqueos, procesamiento determinista de punto flotante por muestra.
+> **Tipo:** Guía de integración · **Alcance:** `ABDShared/Code/SynthCore/ControlSequencer.h` (`ABDShared::SynthCore`, namespace `abd::synth`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Estándar:** C++20 puro sin JUCE/GUI, *zero-alloc* y determinista en `nextSample()` / `advanceBlock()`.
 
 ---
 
@@ -46,13 +43,18 @@ En tus archivos fuente C++:
 
 ---
 
-## 3. Divisores de Reloj y Sincronización Métrica (NRPN 0..15)
+## 3. Duración Métrica, Modos y Sincronización
 
-El método `setClockDivider(int div)` acepta un índice entero de $0$ a $15$. La duración del paso se calcula en función del tempo maestro (`setMasterBpm`):
+El motor admite dos modos de base temporal:
+- **Sincronización métrica (`setStepQuarters(float quarters)`):** fija la duración del paso en negras (p. ej. `0.25f` = semicorchea `1/16`, defecto) y limpia `directStepRateHz`.
+- **Frecuencia directa (`setStepRateHz(float hz)`):** si `hz > 0`, anula el cálculo por BPM/negras (`0.01..500.0 Hz`); si `hz <= 0`, vuelve al modo síncrono.
+- **Compatibilidad heredada (legacy):** `setClockDivider(int div)` mapea índices `0..15` mediante `quartersPerStep(div)` hacia `setStepQuarters`.
 
-$$\text{duraciónBase} = \text{quartersPerStep}(\text{div}) \times \frac{60.0}{\text{BPM}} \times F_s$$
+$$\text{duraciónBase} = \begin{cases} F_s / \text{directStepRateHz} & \text{si } \text{directStepRateHz} > 0 \\ \text{stepQuarters} \times \frac{60.0}{\text{BPM}} \times F_s & \text{en modo síncrono} \end{cases}$$
 
-| Índice (`div`) | Razón musical | Negras por paso (`quartersPerStep`) | Equivalencia rítmica |
+Direcciones (`ControlSeqDirection`: `Forward`, `Backward`, `Bounce`, `Random`) y modos de interpolación (`ControlSeqMotion`: `SlewExponential`, `Step`, `SmoothLinear`).
+
+| Índice (`div` legacy) | Razón musical | Negras por paso (`quartersPerStep`) | Equivalencia rítmica |
 |:---:|:---|:---:|:---|
 | **0** | 4 notas enteras | $16.0$ | 4 Redondas (cuadrante lento) |
 | **1** | 3 notas enteras | $12.0$ | 3 Redondas |
@@ -138,51 +140,38 @@ void setLength(int steps);
 Define el número de pasos activos ($1 \le \text{length} \le 32$).
 
 ```cpp
-void setClockDivider(int div);
+void setStepQuarters(float quarters) noexcept;
+float getStepQuarters() const noexcept;
+void setStepRateHz(float hz) noexcept;
+float getStepRateHz() const noexcept;
+void setDirection(ControlSeqDirection dir) noexcept;
+void setMotion(ControlSeqMotion m) noexcept;
+void setOneShot(bool enableOneShot, bool holdLastValue = true) noexcept;
+void setSwing(float swing) noexcept;
+void setStraightSwing(bool straightAtZero) noexcept;
+// Legacy:
+void setClockDivider(int div) noexcept; // Mapea 0..15 vía quartersPerStep(div)
+void setKeyLoopMode(int mode) noexcept; // 0=loop, 1=one-shot a 0, 2=loop
 ```
-Ajusta el divisor métrico ($0 \le \text{div} \le 15$).
+Control de base temporal (`stepQuarters` o `directStepRateHz`), dirección (`Forward`/`Backward`/`Bounce`/`Random`), movimiento (`SlewExponential`/`Step`/`SmoothLinear`), one-shot con retención opcional del último valor y swing (`straightAtZero=true` produce paso `1.0x` recto con `swing=0`). `setClockDivider` y `setKeyLoopMode` se conservan únicamente por compatibilidad heredada.
 
 ```cpp
-void setMasterBpm(float bpm);
+void setMasterBpm(float bpm) noexcept;
+void setSlewRate(float rate) noexcept;
+void setSlewModulation(float m) noexcept;
+void setRandomSeed(std::uint32_t seed) noexcept;
 ```
-Tempo maestro en pulsos por minuto (clamp mínimo de 20.0 BPM).
-
-```cpp
-void setSwing(float swing);
-```
-Cantidad de swing ($0.0f \le \text{swing} \le 1.0f$).
-
-```cpp
-void setKeyLoopMode(int mode);
-```
-Modo de reproducción y bucle:
-- `0`: Bucle continuo (*Loop*).
-- `1`: Un solo pase (*One-Shot* / *Key Sync On* — se reinicia con la tecla y se detiene en 0 tras completar los pasos).
-- `2`: Bucle continuo con reinicio por tecla.
-
-### Parámetros de Deslizamiento (Slew)
-
-```cpp
-void setSlewRate(float rate);
-```
-Velocidad de glide manual fijada desde el panel del sinte ($0.0f \le \text{rate} \le 1.0f$).
-
-```cpp
-void setSlewModulation(float m);
-```
-Cantidad de modulación adicional inyectada por la matriz de modulación hacia el parámetro de slew.
+Tempo maestro (`>= 20.0` BPM), velocidad de glide manual ($0..1$), modulación externa de slew desde la matriz y semilla del RNG Xorshift32.
 
 ### Renderizado y Consulta
 
 ```cpp
-float nextSample();
+float nextSample() noexcept;
+float advanceBlock(int numSamples) noexcept;
+int   getCurrentStep() const noexcept;
+float getCurrentValue() const noexcept;
 ```
-Genera y avanza una muestra en el lazo de audio. Devuelve el valor bipolar actual con la curva de slew aplicada.
-
-```cpp
-int getCurrentStep() const;
-```
-Devuelve el índice base 0 del paso actual ($0 \le \text{step} < \text{length}$).
+`nextSample()` avanza 1 muestra; `advanceBlock(numSamples)` avanza un bloque completo en *control-rate* (RT-safe, *zero-alloc*). `getCurrentStep()` devuelve el índice base 0 ($0 \le \text{step} < \text{length}$).
 
 ---
 
@@ -226,62 +215,31 @@ private:
 };
 ```
 
-### Patrón B: Shim de compatibilidad para Plugins JUCE (Patrón ABDEep)
+### Patrón B: Shim Legacy JUCE (`ADR-010`)
 
-En plugins basados en JUCE, el motor compartido se consume heredando de `abd::synth::ControlSequencer` dentro del namespace del plugin.
-
-#### 1. Cabecera del Shim: `Source/DSP/ControlSequencer.h`
-
-```cpp
-#pragma once
-#include "SynthCore/ControlSequencer.h"
-
-namespace MiSynth
-{
-    /**
-     * @brief Shim de compatibilidad para ControlSequencer en el sintetizador.
-     * Hereda el motor canónico C++20 de abd::synth::ControlSequencer.
-     */
-    class ControlSequencer : public abd::synth::ControlSequencer
-    {
-    public:
-        using abd::synth::ControlSequencer::ControlSequencer;
-    };
-}
-```
-
-#### 2. Unidad de Traducción del Shim: `Source/DSP/ControlSequencer.cpp`
-
-```cpp
-#include "ControlSequencer.h"
-
-namespace MiSynth
-{
-    // La implementación algorítmica canónica reside en abd::synth::ControlSequencer
-    // (Code/SynthCore). Este archivo se mantiene como unidad de traducción
-    // para coherencia con la lista de fuentes CMake de MiSynth (DspSources.cmake).
-}
-```
+> **Legacy (`ADR-010`):** En proyectos nuevos con `PluginWrapper` usar `abd::synth::ControlSequencer` directamente sin envoltorio JUCE. Para compatibilidad heredada en plugins existentes, consultar [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y el registro histórico [`SYNTHCORE_TRIAD_GUIDE.md`](../../_Deprecados/Docs/SYNTHCORE_TRIAD_GUIDE.md).
 
 ---
 
-## 7. Interacción con la Matriz de Modulación (`ModMatrixT`)
+## 7. Interacción en la Tríada de Modulación (`ControlSequencer` <-> `ModMatrixT` <-> `Arpeggiator`)
 
-El secuenciador de control participa simultáneamente como **fuente** y como **destino** en la matriz de modulación:
+El secuenciador de control participa en el lazo de realimentación de la tríada de `SynthCore` (`ControlSequencer` <-> `ModMatrixT` <-> `Arpeggiator`):
+- **Entrada desde `ModMatrixT`:** `modMatrix.get(ModDestination::kSeqSlew)` modula el slew del secuenciador (`setSlewModulation(...)`), y el reloj/pulso del `Arpeggiator` puede sincronizar o disparar `reset()` (*Key Sync*).
+- **Salida hacia `ModMatrixT`:** `nextSample()` o `advanceBlock(numSamples)` alimenta la fuente de la matriz (`ModSource::kControlSequencer`), que a su vez puede modular destinos del `Arpeggiator` (p. ej. gate/swing/rate) o del motor de voz.
 
 ```cpp
-// En el bucle de procesamiento por muestra (sample-rate) o por bloque (control-rate):
-
 // 1. Inyectar modulación externa HACIA el Slew del secuenciador
 const float slewFromMatrix = modMatrix.get(ModDestination::kSeqSlew);
 controlSequencer.setSlewModulation(slewFromMatrix);
 
-// 2. Extraer la muestra generada por el secuenciador
+// 2. Extraer la muestra (o bloque) generada por el secuenciador
 const float seqSample = controlSequencer.nextSample();
 
 // 3. Alimentar el secuenciador como FUENTE para otros destinos de la matriz
 modSources[(int)ModSource::kControlSequencer] = seqSample;
 ```
+
+> **Optimización aplicada (`ControlSequencer.cpp`):** `prepare()` precalcula `randomSmoothCoef_` y `nextSample()` cachea el coeficiente exponencial de slew (`cachedEffectiveSlew_`/`cachedSlewCoef_`), evitando llamadas a `std::exp(...)` en estado estacionario. Para modular a *control-rate* también está disponible `advanceBlock(numSamples)`.
 
 ---
 

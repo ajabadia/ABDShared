@@ -97,7 +97,8 @@ void StructuredRomplerEngine::clearWaveHandleBindings() noexcept
 
 abd::engines::EngineDescriptor StructuredRomplerEngine::getDescriptor() const noexcept
 {
-    return { getEngineTypeId(), getEngineDisplayName(), !jv880Mode_, !jv880Mode_, 16 };
+    // JV-880 disables drum mode, NOT bank archives (supports .syx DT1 / ROM preset banks).
+    return { getEngineTypeId(), getEngineDisplayName(), !jv880Mode_, true, 16 };
 }
 
 void StructuredRomplerEngine::configureAsJv880() noexcept

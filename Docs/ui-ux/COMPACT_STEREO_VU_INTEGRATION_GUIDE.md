@@ -1,11 +1,8 @@
-# COMPACT_STEREO_VU_INTEGRATION_GUIDE — Guía Canónica de Integración
+# `CompactStereoVu` — Guía Canónica de Integración
 
-> **Módulo UI:** `ABDShared/Components/Controls/compactStereoVu.js`  
-> **Estilos:** `ABDShared/Assets/styles/components/compact-stereo-vu.css`  
-> **Contrato TypeScript:** `ABDShared/Components/Controls/compactStereoVu.d.ts`  
-> **Tests Unitarios:** `ABDShared/tests/compactStereoVu.test.js` (Vitest)  
-> **Componente Medidor Base:** `ABDShared/Components/stereoVuMeter.js`  
-> **Nota de vigencia (`2026-12-09`):** `CompactStereoVu` / `StereoVuMeter` unifica el medidor maestro de la suite (calibración de clip estándar `-0.5 dBFS` equivalente al `VuMeter` de `DESIGN_SYSTEM_GUIDE.md`); el diálogo modeless debe usar [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`) frente a `attachDialogDrag` directo.
+> **Tipo:** Guía de componente · **Alcance:** Medidor estéreo compacto (`ABDShared/Components/Controls/compactStereoVu.js`, `StereoVuMeter`, `AnalogStereoVuMeter`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Estilos:** `ABDShared/Assets/styles/components/compact-stereo-vu.css` · **Contrato TS:** `compactStereoVu.d.ts` · **Tests:** `ABDShared/tests/compactStereoVu.test.js`
 
 ---
 
@@ -54,9 +51,13 @@ const vu = new CompactStereoVu(mountPoint, {
   title: 'Nivel Estéreo Master (Clic para abrir medidor de estudio)',
   dialogTitle: 'MEDIDOR ESTÉREO MASTER',
   dialogSubtitle: 'TRUE PEAK / dBFS',
+  initialView: 'led', // 'led' | 'analog'
   segments: 24,
   onNotice: (msg) => console.log('LCD Notice:', msg),
 });
+
+// Cambio programático de vista:
+vu.setViewMode('analog');
 
 // 2. Alimentación en el bucle de telemetría de audio (60 FPS)
 function onTelemetry(peakL: number, peakR: number) {
@@ -79,6 +80,7 @@ function onTelemetry(peakL: number, peakR: number) {
 | `dialogTitle` | `string` | `'MEDIDOR ESTÉREO MASTER'` | Título en la cabecera de la ventana modal. |
 | `dialogSubtitle` | `string` | `'TRUE PEAK / dBFS'` | Insignia superior de la modal. |
 | `segments` | `number` | `24` | Cantidad de segmentos LED discretos en la modal. |
+| `initialView` | `'led' \| 'analog'` | `'led'` | Vista inicial del diálogo (`StereoVuMeter` LED o `AnalogStereoVuMeter`); conmutable en vivo con `setViewMode(mode)`. |
 | `scale` | `string[]` | `['CLIP', '0 dB', ...]` | Marcas de la regla central de decibelios. |
 | `showModal` | `boolean` | `true` | Si es `false`, actúa como pastilla LED pura sin diálogo. |
 | `onNotice` | `function` | `null` | Callback informativo hacia la LCD principal del sinte. |

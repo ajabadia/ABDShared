@@ -357,8 +357,11 @@ struct JunoHPFContinuous
     BassBoostFilter bassBoost;
 
     // 1-pole TPT state
-    float hpState = 0.f;
-    float hpG     = 0.f;
+    float hpState     = 0.f;
+    float hpG         = 0.f;
+    float targetHpG_  = 0.f;
+    float smoothCoef_ = 1.f;
+    bool hasProcessed_ = false;
 
     float currentFreqHz  = 0.f;
     float sampleRate     = 44100.f;
@@ -368,6 +371,7 @@ struct JunoHPFContinuous
     void prepare(double sr) noexcept
     {
         sampleRate = static_cast<float>(sr);
+        smoothCoef_ = (sampleRate > 0.f) ? (1.f - std::exp(-1.f / (0.005f * sampleRate))) : 1.f;
         bassBoost.init(static_cast<float>(sr));
         reset();
     }
@@ -375,14 +379,27 @@ struct JunoHPFContinuous
     void prepare(float sr) noexcept
     {
         sampleRate = sr;
+        smoothCoef_ = (sampleRate > 0.f) ? (1.f - std::exp(-1.f / (0.005f * sampleRate))) : 1.f;
         bassBoost.init(sr);
         reset();
     }
 
     void reset() noexcept
     {
-        hpState = 0.f;
+        hpState       = 0.f;
+        hpG           = targetHpG_;
+        hasProcessed_ = false;
         bassBoost.reset();
+    }
+
+    void snapCutoff() noexcept
+    {
+        hpG = targetHpG_;
+    }
+
+    bool bypassed() const noexcept
+    {
+        return hpG == 0.f && targetHpG_ == 0.f && !bassBoostActive;
     }
 
     // Set HPF cutoff directly in Hz (0 = FLAT/bypass)
@@ -418,18 +435,30 @@ struct JunoHPFContinuous
     {
         if (currentFreqHz > 0.f)
         {
-            float fc = std::min(currentFreqHz / sampleRate, 0.49f);
-            hpG      = std::tan(MathConstants<float>::pi * fc);
+            float fc   = std::min(currentFreqHz / sampleRate, 0.49f);
+            targetHpG_ = std::tan(MathConstants<float>::pi * fc);
         }
         else
         {
-            hpG = 0.f;
+            targetHpG_ = 0.f;
         }
+        if (!hasProcessed_)
+            hpG = targetHpG_;
     }
 
     // Process one sample
     float process(float x) noexcept
     {
+        hasProcessed_ = true;
+        if (hpG != targetHpG_)
+        {
+            hpG += (targetHpG_ - hpG) * smoothCoef_;
+            if (targetHpG_ == 0.f && hpG < 1.0e-6f)
+                hpG = 0.f;
+            else if (std::fabs(targetHpG_ - hpG) < 1.0e-7f)
+                hpG = targetHpG_;
+        }
+
         float y = x;
 
         // 1-pole TPT HPF (active when cutoff > 0)

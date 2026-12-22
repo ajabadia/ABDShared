@@ -98,6 +98,8 @@ public:
     bool mountBankFromMemory(const void* data, std::size_t sizeBytes);
     void unmountBank() noexcept;
     [[nodiscard]] bool isBankMounted() const noexcept { return bankIndex_.isValid(); }
+    bool loadPartialWaveOnDemand(std::size_t partialIdx, std::uint16_t waveIndex) noexcept;
+    bool loadDrumWaveOnDemand(int midiNote, std::uint16_t waveIndex) noexcept;
 
     [[nodiscard]] int getActiveVoiceCount() const noexcept;
     [[nodiscard]] std::uint32_t getVoiceActivityMask() const noexcept;

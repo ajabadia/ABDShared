@@ -1,8 +1,6 @@
-# Web Frontend Framework (`@abdsynths/shared/WebFrame`)
+# Web Frontend Framework (`@abdsynths/shared/components/webframe`)
 
-> **Tipo:** Estándar normativo de componente y UI/UX  
-> **Alcance:** Marco de ventanas, barras superiores y cajones (`Components/WebFrame/`) en toda la suite `ABDSynths`  
-> **Estado:** ✅ Vigente (`2026-12-01` — `WebFrame v2`, complementa a [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md), que rige las carcasas y controles internos de sintetizadores y efectos)
+> **Tipo:** Estándar · **Alcance:** Marco de ventanas, barras superiores y cajones (`Components/WebFrame/`) en toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
 
 Guía canónica de arquitectura e integración de frontales web compartidos para todos los proyectos de la suite ABDSynths (`ABDMCX0X`, `ABDNeuModMakr`, `ABDAudioLab`, `ABDBankManager` y plugins VST3/Web).
 
@@ -33,16 +31,18 @@ import {
   createModalDialog,
   MODAL_ICON_CLOSE,
   attachDialogDrag,
+  attachDialogResize,
   bringToFront,
+  registerFloatingDialog,
   createSynthNavBar,
   createDrawer,
 } from '@abdsynths/shared/components/webframe';
-import '@abdsynths/shared/components/webframe/modal-dialog.css';
+// Nota: @abdsynths/shared/styles/core ya incluye modal-dialog.css
 ```
 
-- **`ModalDialog` (`createModalDialog`):** Diálogo flotante o modal sobre `<dialog>` nativo con cabecera estándar (`.abd-modal-head`), badge mono, subtítulo, acciones contextuales y botón de cierre universal de 26×26px con SVG monocromático.
+- **`ModalDialog` (`createModalDialog`):** Diálogo flotante o modal sobre `<dialog>` nativo con cabecera estándar (`.abd-modal-head`), badge mono, subtítulo, acciones contextuales y botón de cierre universal de 26×26px con SVG monocromático (`closeLabel` configurable para i18n).
 - **`SynthNavBar` (`createSynthNavBar`):** Barra superior compartida con menús de aplicación, gestión de presets, marca/modelo y dock de transporte (especificación detallada en [`SYNTH_NAVBAR.md`](SYNTH_NAVBAR.md)).
-- **`DialogDragCore` (`attachDialogDrag` / `bringToFront`):** Arrastre desacoplado por Pointer Events con *clamp* a los bordes del viewport y elevación automática de `z-index`.
+- **`DialogDragCore` & `DialogResizeCore` (`attachDialogDrag`, `attachDialogResize`, `bringToFront`, `registerFloatingDialog`):** Arrastre y redimensionado (`resizable`) desacoplados por Pointer Events con *clamp* al viewport, elevación de `z-index` y registro en la pila LIFO de `Escape` (`registerFloatingDialog`).
 - **`Drawer` (`createDrawer`):** Cajón deslizante modeless acoplado al workspace.
 
 ---
@@ -68,7 +68,7 @@ Para evitar que los menús desplegables queden cortados por drawers o ventanas f
 ### A. Creación Básica y Opciones (`ModalDialogOptions`)
 ```javascript
 import { createModalDialog } from '@abdsynths/shared/components/webframe';
-import '@abdsynths/shared/components/webframe/modal-dialog.css';
+// modal-dialog.css ya viene incluido en @abdsynths/shared/styles/core
 
 const modal = createModalDialog({
   id: 'my-studio-tool',
@@ -108,7 +108,9 @@ modal.destroy();
 | `mode` | `'modeless'\|'modal'` | `'modeless'` | `'modal'` abre bloqueante (`showModal()` + top-layer + `inert`); `'modeless'` abre flotante (`show()`). |
 | `closedby` | `'any'\|'closerequest'\|'none'` | `'closerequest'` | Descarte en `mode: 'modal'` (`'any'` añade light-dismiss con fallback de puntero). |
 | `draggable` | `boolean` | `true` | Habilita arrastre con ratón/táctil desde cabecera y doble clic para centrar. |
-| `closeOnEsc` | `boolean` | `true` | Cierra la modal al pulsar Escape (LIFO en `modeless`). |
+| `resizable` | `boolean` | `false` | Habilita redimensionado por bordes/esquinas vía `dialogResizeCore.js` (`attachDialogResize`). |
+| `closeLabel` | `string` | `'Close'` | Etiqueta accesible (`aria-label`) del botón de cierre. |
+| `closeOnEsc` | `boolean` | `true` | Cierra la modal al pulsar Escape (LIFO vía `registerFloatingDialog` en `modeless`). |
 | `width` / `maxWidth` | `number\|string` | `auto` | Override explícito solo si no aplica `size`. |
 | `onOpen` / `onClose` | `Function` | `null` | Callbacks de ciclo de vida (`onClose(returnValue)` limpia `dialog.returnValue`). |
 

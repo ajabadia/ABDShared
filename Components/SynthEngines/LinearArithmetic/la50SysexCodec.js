@@ -14,10 +14,10 @@ const PARTIAL_MAP = [
   ['coarse', 0, 72], ['fine', 1, 100], ['keyfollow', 2, 16], ['wgLfoMode', 3, 3], ['wgPenvMode', 4, 2],
   ['wgBendMode', 5, 2], ['waveform', 6, 1], ['pcmWave', 7, 255], ['pulseWidth', 8, 100], ['pwVelocity', 9, 14],
   ['pwLfoSelect', 10, 5], ['pwLfoDepth', 11, 100], ['pwAftertouch', 12, 14], ['tvfCutoff', 13, 100],
-  ['tvfResonance', 14, 30], ['tvfKeyfollow', 15, 14], ['tvfBiasPoint', 16, 255], ['tvfBiasLevel', 17, 14],
+  ['tvfResonance', 14, 30], ['tvfKeyfollow', 15, 14], ['tvfBiasPoint', 16, 127], ['tvfBiasLevel', 17, 14],
   ['tvfEnvDepth', 18, 100], ['tvfEnvVelo', 19, 100], ['tvfEnvDepthKf', 20, 4], ['tvfEnv.timeKf', 21, 4],
   ['tvfLfoSelect', 32, 5], ['tvfLfoDepth', 33, 100], ['tvfAftertouch', 34, 14], ['tvaLevel', 35, 100],
-  ['tvaVeloRange', 36, 100], ['tvaBiasPoint1', 37, 255], ['tvaBiasLevel1', 38, 12],
+  ['tvaVeloRange', 36, 100], ['tvaBiasPoint1', 37, 127], ['tvaBiasLevel1', 38, 12],
   ['tvaEnv.velKf', 49, 4], ['tvaEnv.timeKf', 50, 4], ['tvaLfoSelect', 51, 5], ['tvaLfoDepth', 52, 100], ['tvaAftertouch', 53, 14],
 ];
 const COMMON_MAP = [

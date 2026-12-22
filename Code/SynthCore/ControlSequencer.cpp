@@ -22,6 +22,9 @@ void ControlSequencer::prepare(double rate) noexcept
     bounceForward = true;
     targetValue   = steps[0];
     currentValue  = steps[0];
+    randomSmoothCoef_    = 1.0f - std::exp(-1.0f / (0.035f * static_cast<float>(sampleRate)));
+    cachedEffectiveSlew_ = -1.0f;
+    cachedSlewCoef_      = 1.0f;
 }
 
 void ControlSequencer::setStepQuarters(float quarters) noexcept
@@ -52,6 +55,9 @@ void ControlSequencer::reset() noexcept
     bounceForward = true;
     targetValue   = steps[0];
     currentValue  = steps[0];
+    randomSmoothCoef_    = 1.0f - std::exp(-1.0f / (0.035f * static_cast<float>(sampleRate)));
+    cachedEffectiveSlew_ = -1.0f;
+    cachedSlewCoef_      = 1.0f;
 }
 
 double ControlSequencer::computeStepDuration(int stepIdx) const noexcept
@@ -208,8 +214,7 @@ float ControlSequencer::nextSample() noexcept
     {
         if (direction == ControlSeqDirection::Random)
         {
-            const float coef = 1.0f - std::exp(-1.0f / (0.035f * static_cast<float>(sampleRate)));
-            currentValue += (targetValue - currentValue) * coef;
+            currentValue += (targetValue - currentValue) * randomSmoothCoef_;
         }
         else
         {
@@ -228,8 +233,12 @@ float ControlSequencer::nextSample() noexcept
         }
         else
         {
-            const float coef = 1.0f - std::exp(-1.0f / (s * static_cast<float>(sampleRate)));
-            currentValue += (targetValue - currentValue) * coef;
+            if (s != cachedEffectiveSlew_)
+            {
+                cachedSlewCoef_      = 1.0f - std::exp(-1.0f / (s * static_cast<float>(sampleRate)));
+                cachedEffectiveSlew_ = s;
+            }
+            currentValue += (targetValue - currentValue) * cachedSlewCoef_;
         }
     }
 

@@ -1,6 +1,6 @@
 # Documentación de producto
 
-> **Tipo:** proyecto · **Alcance:** documentos que describen **un sintetizador o aplicación concreta** de la suite, no una regla compartida.
+> **Tipo:** Índice · **Alcance:** Documentos que describen un sintetizador o aplicación concreta de la suite, no una regla compartida · **Estado:** ✅ Vigente (`2026-12-21`)
 > **Regla:** si un documento de esta carpeta contradice un estándar de `architecture/`, `integration/`, `specs/` o `ui-ux/`, el estándar manda y el documento de producto está desactualizado.
 
 ---
@@ -17,12 +17,13 @@ Un documento de producto **sí** puede citar estándares; lo que no debe es *ser
 
 | Producto | Documento | Qué es | Estado |
 |---|---|---|---|
-| `ABDMCS48SE` | [HEADLESS_CORE_ARCHITECTURE.md](ABDMCS48SE/HEADLESS_CORE_ARCHITECTURE.md) | Arquitectura del core headless MCS-48: capas, machine profiles, firmware package, contrato temporal y protocolo de UI | Diseño en evolución; las decisiones abiertas están en el propio documento |
-| `ABDJUNiO601` | [ANALOG_MODELING_RESEARCH_KR106.md](ABDJUNiO601/ANALOG_MODELING_RESEARCH_KR106.md) | Investigación de modelado del Juno-106 y comparación con el Ultramaster KR-106: DCO, VCF OTA, ADSR, coro BBD | Referencia de diseño; no verificado contra hardware en esta revisión |
-| `ABDJUNiO601` | [HARDWARE_CALIBRATION_REFERENCE.md](ABDJUNiO601/HARDWARE_CALIBRATION_REFERENCE.md) | Referencia de los parámetros de **General Settings → Calibration** y de las tablas CSV exportables | Referencia de producto |
-| `ABDCZ101` | [PLAN_ESTANDARIZACION.md](ABDCZ101/PLAN_ESTANDARIZACION.md) | Plan por fases de la estandarización del CZ-101 sobre `ABDShared` | Plan transcrito; pasos no revalidados contra el repositorio del producto |
+| `ABDAudioLab` | [HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md](ABDAudioLab/HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md) | Protocolos de captura hardware y señales de excitación para caracterización y modelado | Referencia de producto |
 | `ABDCZ101` | [CZ101_PD_SYSEX_REFERENCE.md](ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md) | Referencia hardware Casio CZ-101 (PD DCO/DCW/DCA, 8-stage EG, SysEx nibble) | Referencia de producto |
-| `ABDNeural` (NEURONiK) | [mz950-reaprovechamiento.md](mz950-reaprovechamiento.md) | Investigación de lo que el emulador Akai S950 (`Mz950`, AGPLv3) ya resuelve y cómo lo reutilizan el motor y la WebUI de NEURONiK | Investigación de referencia; no es una lista de pendientes |
+| `ABDJUNiO601` | [ANALOG_MODELING_RESEARCH_KR106.md](ABDJUNiO601/ANALOG_MODELING_RESEARCH_KR106.md) | Investigación de modelado del Juno-106 y comparación con el Ultramaster KR-106: DCO, VCF OTA, ADSR, coro BBD | Referencia de diseño |
+| `ABDJUNiO601` | [HARDWARE_CALIBRATION_REFERENCE.md](ABDJUNiO601/HARDWARE_CALIBRATION_REFERENCE.md) | Referencia de los parámetros de **General Settings → Calibration** y de las tablas CSV exportables | Referencia de producto |
+| `ABDMCS48SE` | [HEADLESS_CORE_ARCHITECTURE.md](ABDMCS48SE/HEADLESS_CORE_ARCHITECTURE.md) | Arquitectura del core headless MCS-48: capas, machine profiles, firmware package, contrato temporal y protocolo de UI | Diseño en evolución |
+| `ABDMS2000` | [MS2000_NATIVE_SYSEX_V2.md](ABDMS2000/MS2000_NATIVE_SYSEX_V2.md) | Referencia de protocolo SysEx nativo v2 del Korg MS2000 / microKORG | Referencia de producto |
+| `ABDNeural` (NEURONiK) | [MZ950_REAPROVECHAMIENTO.md](ABDNeural/MZ950_REAPROVECHAMIENTO.md) | Investigación de lo que el emulador Akai S950 (`Mz950`, AGPLv3) ya resuelve y cómo lo reutilizan el motor y la WebUI de NEURONiK | Investigación de referencia |
 
 ---
 

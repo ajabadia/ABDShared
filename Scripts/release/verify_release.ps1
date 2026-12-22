@@ -6,8 +6,14 @@ param(
     [switch]$SkipLineLimits,
     [switch]$SkipTests,
     [switch]$DryRun,
-    [switch]$Json
+    [switch]$Json,
+    [switch]$Help
 )
+
+if ($Help) {
+    node (Join-Path $PSScriptRoot "verify_release.mjs") --help
+    exit 0
+}
 
 $scriptPath = Join-Path $PSScriptRoot "verify_release.mjs"
 $nodeArgs = @($scriptPath, "--root", $Root)

@@ -18,7 +18,7 @@ LAYER_MAP = (
 def main() -> int:
     default_out = Path(__file__).resolve().parents[2] / "Assets" / "assets" / "vumeter"
     parser = argparse.ArgumentParser(description="Resize & convert VU meter PNG layers to WebP.")
-    parser.add_argument("--input-dir", default=r"C:\Users\ajaba\Downloads\vumeter", help="Source PNG folder")
+    parser.add_argument("--input-dir", required=True, help="Source PNG folder containing fondo-000.png, aguja-001.png, cristal-002.png, carcasa-003.png")
     parser.add_argument("--out-dir", default=str(default_out), help="Destination WebP folder")
     parser.add_argument("--size", type=int, default=512, help="Square output dimension in px (default: 512)")
     parser.add_argument("--quality", type=int, default=88, help="WebP quality 0..100 (default: 88)")

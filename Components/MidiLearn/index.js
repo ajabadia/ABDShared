@@ -22,4 +22,5 @@ export {
   mergeMidiLearnMappings,
   createMidiLearnPersistence,
 } from './midiLearnPersistence.js';
+export { createStandaloneMidiLearn } from './createStandaloneMidiLearn.js';
 

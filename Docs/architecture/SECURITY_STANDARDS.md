@@ -1,9 +1,7 @@
 # Estándares de Seguridad ABDSynths — Todos los proyectos
 
-> **Ámbito:** todo software ABDSynths (apps web, bridges locales Python, formatos, plugins JUCE/C++).
-> **Origen:** auditoría 2026-10-30 de ABDNeuModMakr (XSS, SSRF, path traversal, DoS ZIP/sesión).
-> **Ubicación canónica:** `ABDShared/Docs/architecture/SECURITY_STANDARDS.md`. Los proyectos pueden espejarlo en su `DOCS/SECURITY_STANDARDS.md`; no se versiona dentro de `vendor/`.
-> **No encajaba en ningún doc existente** (los de `architecture/` cubren calidad VST3, DSP thread-safety, headless, i18n, catálogo — ninguno es normativa de seguridad app/web) → documento nuevo.
+> **Tipo:** Estándar · **Alcance:** Todo software `ABDSynths` (apps web, bridges locales Python, formatos, plugins `PluginWrapper` C++20) · **Estado:** ✅ Vigente (`2026-12-21`)  
+> **Origen:** Auditoría `2026-10-30` (XSS, SSRF, path traversal, DoS ZIP/sesión) y actualización `PluginWrapper` (`ADR-010`).
 
 ---
 
@@ -91,67 +89,43 @@ WAV truncado, SF2 con `subSize` absurdo (<2 s), ZIP bomba (caps), SFZ oversize +
 
 Sanitizar solo en el frontend no protege nada: con las DevTools de WebView2 abiertas, cualquiera puede llamar a `window.chrome.webview.postMessage()` con un JSON arbitrario y saltarse por completo §2. El puente nativo es la frontera de confianza.
 
-- [ ] **S10.1** El handler nativo (`BridgeActions` / `WebView2Bridge`) valida estructuralmente antes de parsear: objeto, claves en allowlist, tipo por campo, rango numérico contra el `ParameterRegistry`, longitud máxima de strings y tamaño máximo del mensaje.
-- [ ] **S10.2** Un valor fuera de rango se recorta o se descarta; nunca llega a `setValueNotifyingHost()` ni al XML de persistencia.
+- [ ] **S10.1** El handler nativo (`ChocWebViewHost` / `IPluginEngine::handleCustomBridgeCall`) valida estructuralmente antes de parsear: objeto, claves en allowlist, tipo por campo, rango numérico contra `ParamDescriptor[]`, longitud máxima de strings y tamaño máximo del mensaje.
+- [ ] **S10.2** Un valor fuera de rango se recorta o se descarta; nunca llega a `setParamByIndex()` ni al JSON de persistencia.
 - [ ] **S10.3** Los mensajes desconocidos se ignoran en silencio y se registran sin volcar el payload (S2.5 / S5.5).
 - [ ] **S10.4** Un XSS en la UI puede no romper el DSP, pero sí corromper el estado que el DAW guarda y relee: la validación nativa no es opcional.
 
 ## 11. Filesystem local: enlaces simbólicos y memoria
 
 - [ ] **S11.1 (corrige S5.3)** `commonpath` sobre `abspath` no protege frente a symlinks: un enlace dentro de la librería que apunta a `/etc/passwd` resuelve como si estuviera dentro. Resolver con `pathlib.Path.resolve(strict=True)` **antes** de validar la pertenencia, y rechazar lo que escape.
-- [ ] **S11.2** En C++ la equivalencia es resolver el enlace (`juce::File::getLinkedTarget()`) sobre `getFullPathName()` y comparar con el prefijo canónico de la librería; rechazar también rutas que no existan en disco.
-- [ ] **S11.3** Las reservas de memoria para buffers de samples se dimensionan con el tamaño real del fichero (`os.path.getsize()` / `juce::File::getSize()`), nunca con lo declarado en el header: un WAV que declara 4 GB y ocupa 2 KB provoca un OOM DoS si se hace `resize()` antes de leer.
+- [ ] **S11.2** En C++20 la equivalencia es resolver con `std::filesystem::weakly_canonical(path, ec)` y comprobar que comienza por `std::filesystem::weakly_canonical(libraryRoot, ec)` (rechazando si `ec` o si no existe en disco).
+- [ ] **S11.3** Las reservas de memoria para buffers de samples se dimensionan con el tamaño real del fichero (`os.path.getsize()` / `std::filesystem::file_size()`), nunca con lo declarado en el header: un WAV que declara 4 GB y ocupa 2 KB provoca un OOM DoS si se hace `resize()` antes de leer.
 - [ ] **S11.4** El header se valida además por coherencia: nº de canales acotado (≤ 8), `bitsPerSample` en allowlist, chunk `data` que quepa en el fichero real y duración declarada acotada.
 
-### 11.5 Patrón C++ Canónico: Blindaje de `juce::AudioFormatReader` contra Bombas DoS
+### 11.5 Patrón C++20 Canónico: Blindaje contra Bombas DoS (`SafeSampleLoader.h` / `MinimalWavCodec.h`)
+
+En `ABDShared`, usar [`Code/SamplerFormats/SafeSampleLoader.h`](../../Code/SamplerFormats/SafeSampleLoader.h) y [`Code/DspCore/MinimalWavCodec.h`](../../Code/DspCore/MinimalWavCodec.h) siguiendo este patrón sin dependencias externas:
 
 ```cpp
-// C++20 - Rutina canónica de carga segura contra bombas DoS de samples
-std::unique_ptr<juce::AudioBuffer<float>> loadSampleSafely(
-    juce::AudioFormatManager& formatManager,
-    const juce::File& file,
-    int64_t maxAllowedBytes = 256 * 1024 * 1024) // Techo estricto: 256 MB
+// C++20 - Carga segura de WAV contra bombas DoS y path traversal
+std::optional<DecodedWav> loadSampleSafely(
+    const std::filesystem::path& filePath,
+    const std::filesystem::path& libraryRoot,
+    std::uintmax_t maxAllowedBytes = 256ull * 1024ull * 1024ull)
 {
-    // 1. Validar tamaño real en disco antes de tocar el formato
-    const auto physicalFileSize = file.getSize();
-    if (physicalFileSize <= 0 || physicalFileSize > maxAllowedBytes)
-    {
-        DBG("Seguridad: Archivo rechazado por tamaño físico no admisible.");
-        return nullptr;
-    }
+    std::error_code ec;
+    const auto canonicalFile = std::filesystem::weakly_canonical(filePath, ec);
+    const auto canonicalRoot = std::filesystem::weakly_canonical(libraryRoot, ec);
+    if (ec || !std::filesystem::exists(canonicalFile, ec) ||
+        canonicalFile.lexically_relative(canonicalRoot).native().starts_with(u".."))
+        return std::nullopt;
 
-    // 2. Abrir lector de formato
-    std::unique_ptr<juce::AudioFormatReader> reader(formatManager.createReaderFor(file));
-    if (!reader)
-        return nullptr;
+    const auto physicalSize = std::filesystem::file_size(canonicalFile, ec);
+    if (ec || physicalSize == 0 || physicalSize > maxAllowedBytes)
+        return std::nullopt;
 
-    // 3. Validar coherencia estructural del header
-    if (reader->numChannels == 0 || reader->numChannels > 8 ||
-        reader->sampleRate <= 0.0 || reader->sampleRate > 192000.0)
-    {
-        DBG("Seguridad: Header con canales o frecuencia fuera de límites.");
-        return nullptr;
-    }
-
-    // 4. Protección contra Bomba DoS (Header falsificado vs. Tamaño real en disco)
-    // El tamaño de PCM en memoria no puede superar desproporcionadamente el tamaño físico
-    // (factor máximo de descompresión admisible para formatos estándar, ej. ratio 4x)
-    const int64_t rawPcmBytesNeeded = reader->lengthInSamples * reader->numChannels * sizeof(float);
-    const int64_t maxPlausibleBytes = physicalFileSize * 4 + 1024; // Margen para cabeceras y expansión float
-
-    if (rawPcmBytesNeeded > maxAllowedBytes || rawPcmBytesNeeded > maxPlausibleBytes)
-    {
-        DBG("Seguridad: Detección de Bomba DoS en sample. Reserva cancelada.");
-        return nullptr;
-    }
-
-    // 5. Asignación segura con tamaño validado
-    auto buffer = std::make_unique<juce::AudioBuffer<float>>(
-        static_cast<int>(reader->numChannels),
-        static_cast<int>(reader->lengthInSamples));
-
-    reader->read(buffer.get(), 0, static_cast<int>(reader->lengthInSamples), 0, true, true);
-    return buffer;
+    // Leer bytes físicos (<= physicalSize), validar header (<= 8 canales,
+    // sampleRate <= 192000) y comprobar que rawPcmBytes <= physicalSize * 4 + 1024.
+    return MinimalWavCodec::decodeChecked(canonicalFile, physicalSize, maxAllowedBytes);
 }
 ```
 

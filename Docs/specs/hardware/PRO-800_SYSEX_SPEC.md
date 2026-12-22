@@ -1,14 +1,8 @@
-# Behringer Pro-800 — Referencia del formato SysEx
+# Behringer Pro-800 — Referencia del formato SysEx (`Pro008SoundEngine` / `ABDPro008`)
 
-> Documento de ingeniería inversa para un futuro proyecto de emulación del Pro-800.
-> Las afirmaciones marcadas **✅ están verificadas empíricamente** contra dumps reales de fábrica y
-> **cruzadas** entre fuentes independientes: el **"Preset Structure Document" oficial de
-> Behringer** (extraído por `steinachim/pro800_manager_plugin`), la probe del hardware de
-> **samstaton** (`pro800syx.md`), las **notas extendidas de Defros** contra firmware **1.4.6**
-> (`defros/pro800syx-defros.md` + `defros/firmware-1.4.6-defros.md`) y la herramienta **llamamusic**.
-> La tabla de CC se cruzó adicionalmente con la base **pencilresearch/midi** (`Pro 800.csv`).
-> Lo que **no** ha podido verificarse localmente (no hay hardware ni dump) se indica expresamente
-> (p. ej. el §7 de ajustes globales: sondeo de Defros).
+> **Tipo:** Especificación · **Alcance:** Formato SysEx Behringer Pro-800 (`0x77`/`0x78`), `Pro008SoundEngine` (`ABDPro008`) y contratos en `Code/BankManager/Contracts/` · **Estado:** 🟡 Vigente con deuda ADR-004 (`2026-12-21`)
+>
+> Las afirmaciones marcadas como verificadas están contrastadas empíricamente contra dumps reales de fábrica y **cruzadas** entre fuentes independientes: el **"Preset Structure Document" oficial de Behringer** (extraído por `steinachim/pro800_manager_plugin`), la probe del hardware de **samstaton** (`pro800syx.md`), las **notas extendidas de Defros** contra firmware **1.4.6** (`defros/pro800syx-defros.md` + `defros/firmware-1.4.6-defros.md`) y la herramienta **llamamusic**. La tabla de CC se cruzó adicionalmente con **pencilresearch/midi** (`Pro 800.csv`). Lo que **no** ha podido verificarse localmente se indica expresamente.
 
 ---
 
@@ -22,7 +16,7 @@
 | **Defros (Eindhoven)** [fw 1.4.6, Abr 2026] | `defros/pro800syx-defros.md`: mapa detallado, decode del **System Settings dump**, tabla CC completa 0–123, ejemplos de afinación; `defros/firmware-1.4.6-defros.md`: bugs/obs. del firmware |
 | **pencilresearch/midi** (GitHub) | `Pro 800.csv`: base de datos de CC (rango "fine"/LSB 80–116), cross-check de la tabla CC |
 | **llamamusic PRO-800 Reader** | `https://llamamusic.com/behringer/` (código en `DOCS\LECTOR\INDEX.html`); paramapping de nombres del parche |
-| Dumps locales | `PRO-800_Presets_v1-4-4.syx` (firmware v1.4.4) y `Behringer_Pro-800_Factory_Presets.syx` (firmware antiguo) en `D:\desarrollos\ABDPro008\DOCS\` |
+| Dumps locales | `PRO-800_Presets_v1-4-4.syx` (firmware v1.4.4) y `Behringer_Pro-800_Factory_Presets.syx` (firmware antiguo) en `ABDShared/Assets/banks/pro008/` |
 | Electra One forum + ELX-OMA | Address de parche en SysEx y comentarios de parsing (`forum.electra.one/t/behringer-pro-800/2378`) |
 
 ---
@@ -540,11 +534,9 @@ Conflictos / bugs (firmware 1.4.6, Defros):
 
 ---
 
-## 11. Notas para el emulador
+## 11. Notas para el emulador (`Pro008SoundEngine` / `ABDPro008`)
 
-> 🟠 **Marcado 2026-11-07 — falta validación normativa de los valores decodificados.** Este documento describe el formato, pero no impone ninguna; y el consumidor real `ABDShared/Code/BankManager/Pro800Midi.cpp` no contiene `clamp`, `std::min/max` ni `isfinite` sobre lo que desempaca. La mejora de sanear tras decodificar es correcta, siempre en la frontera `decode → motor` y no dentro del parser, porque los rangos ya viven en el registro.
-> **Alternativa:** sección normativa con rango por parámetro, rechazo de `NaN`/`Inf` y reset al default si el byte cae fuera de cota.
-> **Prioridad:** media. Ver [acta 2026](../../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
+> **Deuda abierta (`ADR-004`):** Este documento describe el formato binario pero el consumidor real (`Pro008SoundEngineParams.cpp` y `Code/BankManager/Contracts/Adapters/behringerPro800Adapter.ts`) debe garantizar validación normativa en la frontera `decode -> motor` (rango por parámetro, rechazo de `NaN`/`Inf` y reset al default si el byte cae fuera de cota). Ver [`ADR-004`](../../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
 
 1. **Identificación**: `F0 00 20 32 00 01 24 00` + `0x78` + `F7`. Diferencia con el **DeepMind 12** (`0x0E` en byte 4, formato distinto de 242 bytes).
 2. **Parser**: datos desde byte 11, desempaquetar 7→8, usar offsets decodificados `d` de la §5.
@@ -560,14 +552,13 @@ Conflictos / bugs (firmware 1.4.6, Defros):
 
 ---
 
-## 12. Implementación de referencia en ABDBankManager
+## 12. Implementación de referencia en `ABDShared/Code/BankManager/`
 
-- `Source/Contracts/Models/behringer-pro800.ts` — contrato canónico independiente del Pro-800
+- `ABDShared/Code/BankManager/Contracts/Models/behringer-pro800.ts` — contrato canónico independiente del Pro-800
   (header, `0x77`/`0x78`, slot LSB/MSB, banco 4×100, nombre en 0x96, `patchDataSize=173`).
-- `Source/Contracts/Models/behringer-dm12.ts` — solo DeepMind 12, sin spread.
-- `WebUI/src/core/sysexParser.js` — desambiguación por `bytes[4..6] = 00 01 24` → pro800.
-- `Source/Contracts/Adapters/behringerDm12Adapter.ts` — rama Pro-800.
-- Tests: `contractRoundtrip.test.js` y suite (248 tests, 0 fallos, resto de la suite green).
+- `ABDShared/Code/BankManager/Contracts/Models/behringer-dm12.ts` — solo DeepMind 12, sin spread.
+- `ABDShared/Code/BankManager/Contracts/Adapters/behringerPro800Adapter.ts` — adaptador Pro-800.
+- `ABDShared/Code/BankManager/Contracts/Adapters/behringerDm12Adapter.ts` — adaptador DeepMind 12.
 
 ```javascript
 const parsed = pro800.parsePatchSysEx(sysexMsg);       // { rawData: Uint8Array(173), slot }

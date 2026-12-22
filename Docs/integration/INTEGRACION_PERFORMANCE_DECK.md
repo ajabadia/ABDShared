@@ -65,7 +65,7 @@ Cada slot almacena:
 4. **Capa 4 — Presets portables (`.abdperf.json`) e importación entre proyectos:**
    - `serializePerformancePreset(map, name)` / `deserializePerformancePreset(rawJson, spec)` validan el formato `formatId: 'abdperf'` y filtran `paramId` inexistentes contra el contrato activo.
    - `extractPartMapsFromProjectJson(mcxprjRawJson, filterEngineId)` permite importar mapas desde otro proyecto sin cargarlo completo.
-   - En hosts JUCE, aislar lectura/escritura bajo `<WorkingDir>/PerformanceMaps/<engineId>/<slug>.abdperf.json` validando tokens de ruta (referencia: `ABDMCX0X/Source/Plugin/McxPerformanceMapBridgeHelpers.h`).
+   - En hosts nativos C++ (`PluginWrapper`), aislar lectura/escritura bajo `<WorkingDir>/PerformanceMaps/<engineId>/<slug>.abdperf.json` validando tokens de ruta (referencia: `ABDMCX0X/Source/Plugin/McxPerformanceMapBridgeHelpers.h`).
 
 ---
 

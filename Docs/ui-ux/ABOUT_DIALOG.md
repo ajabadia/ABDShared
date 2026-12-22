@@ -1,8 +1,8 @@
 # AboutDialog — Guía de Componente
 
-> **Ubicación:** `ABDShared/Components/AboutDialog/`  
-> **Exportación:** `@abdsynths/shared/components` (`AboutDialog`, `createAboutDialog`)  
-> **Estado (`2026-12-09`):** Implementación única unificada sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`). El antiguo shim `Components/aboutDialog.js` ha sido retirado definitivamente y `Components/AboutDialog/` es la única implementación.
+> **Tipo:** Guía de componente · **Alcance:** Diálogo modal universal de identidad, versión y actualizaciones (`ABDShared/Components/AboutDialog/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> Implementación única sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`).
 
 ---
 
@@ -30,7 +30,8 @@
 | `category` / `categoryEs` | `string` | Badge de cabecera (`ABOUT` por defecto) |
 | `version`, `buildNumber`, `buildDate`, `buildInfo` | `string \| number` | Metadatos de versión y compilación |
 | `author`, `copyright` | `string` | Pie de autoría/copyright |
-| `imageSrc`, `statusText` / `statusTextEs` | `string` | Activa el layout split con arte lateral |
+| `imageSrc`, `modelId`, `statusText` / `statusTextEs` | `string` | Activa el layout split con arte lateral (`MODEL_ARTWORK_MAP` resuelve artwork oficial por `modelId`/`repo`/`appName` si no se pasa `imageSrc`) |
+| `manualUrl` | `string` | Enlace opcional al manual del instrumento |
 | `repo` | `string` | Repositorio GitHub (`owner/repo`) para Releases heredado |
 | `manifestUrl` | `string` | URL de manifest JSON estático centralizado (prioritario sobre `repo`) |
 | `allowPrerelease` | `boolean` | Si `true`, acepta versiones marcadas con `"prerelease": true` en `manifestUrl` |
@@ -48,7 +49,7 @@ Métodos públicos: `open(triggerEl?)`, `close()`, `setLocale(locale)`, `setThem
 
 | Ruta | Quién consulta | Timeout |
 |---|---|---|
-| Nativa (JUCE / WebView2) | `ABDShared::AutoUpdater::fetchLatestRelease` | **4 s** por intento HTTP (`withConnectionTimeoutMs(4000)` + `fetchAttempts` reintentos) y **15 s** de guarda en el diálogo |
+| Nativa (`PluginWrapper` / `WinHTTP` / `curl`) | `ABDShared::AutoUpdater::fetchLatestRelease` | **4 s** por intento HTTP (`4000 ms` + reintentos) y **15 s** de guarda en el diálogo |
 | Web / WASM / fallback CHOC sin handler | `fetch` a `manifestUrl` o `api.github.com/.../releases/latest` con `AbortController` | **10 s** (`fetchTimeoutMs ?? 10000`) |
 
 Estados y contrato del updater:

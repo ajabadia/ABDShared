@@ -1,30 +1,30 @@
 # Guía de Iconografía Monocromática — ABDShared
 
-> **Propósito:** Estándar oficial de diseño, consumo y catálogo de iconos vectoriales monocromáticos para toda la suite ABDSynths (`ABDMS2000`, `ABDCZ101`, `ABDEep`, `ABDJUNiO601`, `ABDAudioLab`, `ABDScope`, `ABDMIDIKeyb`).
+> **Tipo:** Estándar · **Alcance:** Iconografía vectorial monocromática (`Assets/icons/*.svg`, `@abdsynths/shared/icons/*`) y glifos JS (`Components/Icons/`, `Components/icons.js`) en toda la suite ABDSynths · **Estado:** ✅ Vigente (`2026-12-21`)
 
 ---
 
 ## 1. Regla de Oro: Cero Emojis (Zero Emojis Policy)
 
-- **Prohibición Total:** NUNCA utilizar emojis Unicode (`📷`, `⚙️`, `🔴`, `❌`, `🎛️`) para botones, controles, estados o telemetría.
-- **Razón Técnica:** Los emojis se renderizan de forma inconsistente y con colores impredecibles según el sistema operativo (Windows, macOS, Linux, Android), no se pueden tintar con CSS y se pixelan en monitores HiDPI.
-- **Solución Obligatoria:** Usar iconos vectoriales SVG monocromáticos que hereden `currentColor` y los tokens de diseño (`--color-accent`, `--scope-text-muted`).
+- **Prohibición total:** Nunca utilizar emojis Unicode en botones, menús, controles, estados o telemetría de la interfaz.
+- **Razón técnica:** Los emojis varían según el sistema operativo, no heredan `currentColor` CSS y degradan en escalados HiDPI.
+- **Solución obligatoria:** Usar iconos SVG monocromáticos que hereden `currentColor` y tokens de diseño (`--color-accent`, `--text-muted`).
 
 ---
 
-## 2. Especificación Técnica de los Iconos (`icons/*.svg`)
+## 2. Especificación Técnica de los Iconos (`Assets/icons/*.svg`)
 
-Todos los archivos en `Assets/icons/` deben cumplir este estándar geométrico:
+Todos los archivos SVG en `Assets/icons/` cumplen este estándar geométrico:
 
 ```xml
-<svg xmlns="http://www.w3.org/2000/svg" 
-     viewBox="0 0 24 24" 
-     width="16" 
-     height="16" 
-     fill="none" 
-     stroke="currentColor" 
-     stroke-width="2" 
-     stroke-linecap="round" 
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 24 24"
+     width="16"
+     height="16"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
      stroke-linejoin="round">
   <!-- Trazos geométricos limpios -->
 </svg>
@@ -33,70 +33,45 @@ Todos los archivos en `Assets/icons/` deben cumplir este estándar geométrico:
 | Parámetro | Valor Estándar | Razón |
 |---|---|---|
 | `viewBox` | `0 0 24 24` | Cuadrícula simétrica universal |
-| `stroke` | `currentColor` | Se tiñe automáticamente con el color del texto o botón contenedor |
-| `fill` | `none` (o `currentColor` en glifos rellenos) | Permite renderizado de línea limpio y transparente |
-| `stroke-width` | `2` (ó `1.5` en tamaños compactos) | Proporción visual equilibrada |
+| `stroke` | `currentColor` | Se tiñe con el color del texto/botón contenedor |
+| `fill` | `none` (o `currentColor` en glifos rellenos) | Renderizado limpio y adaptable a temas claro/oscuro |
+| `stroke-width` | `2` (o `1.5` en tamaños compactos) | Proporción visual equilibrada |
 
 ---
 
-## 3. Formas de Uso en WebUI / CSS
+## 3. Formas de Consumo en WebUI
 
-Los iconos se consumen desde `Assets/icons/` (fuente única); cada aplicación/componente importa **solo los iconos que usa**. Para componentes web reutilizables se recomienda el **Método C** (módulo generado); los métodos A/B quedan para usos puntuales en hosts (nunca copiar SVG a mano dentro del código de un módulo).
+### 3.1 Importación desde `@abdsynths/shared` (recomendado)
+- **Assets SVG brutos:** `@abdsynths/shared/icons/<nombre>.svg` (mapeado a `./Assets/icons/*` en `package.json`).
+- **Módulos JS compartidos:**
+  - `Components/Icons/Icons.js` (`@abdsynths/shared/components` o `@abdsynths/shared/components/Icons/Icons.js`): exporta `WAVE_ICONS`, `FILTER_ICONS` y `FLAG_ICONS`.
+  - `Components/Icons/Waveforms.js`: exporta `WAVEFORM_GLYPHS`, `WAVEFORM_NAMES` y `waveformName(index)`.
+  - `Components/icons.js`: exporta `CONTROL_ICONS` (iconos inline estándar para `MidiLearn`, `CopilotShell` y controles compartidos).
 
-### Método A: SVG Inline (interactividad y hover)
-Permite que el icono herede los estados `:hover` y `:active` del botón de forma nativa sin CSS adicional:
-
-```html
-<button class="btn-action">
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-    <circle cx="12" cy="13" r="4"/>
-  </svg>
-  Snapshot
-</button>
-```
-
-### Método B: Máscara CSS (`mask-image` para botones sin DOM extra)
-Ideal para botones con icono exclusivo o pseudo-elementos:
-
-```css
-.icon-freeze {
-  display: inline-block;
-  width: 16px;
-  height: 16px;
-  background-color: var(--color-accent, #00c3ff);
-  mask: url('../../shared/icons/freeze.svg') no-repeat center / contain;
-  -webkit-mask: url('../../shared/icons/freeze.svg') no-repeat center / contain;
-}
-
-.icon-freeze:hover {
-  background-color: var(--color-accent-hover, #38d3ff);
-}
-```
-
-### Método C: Módulo de iconos generado (recomendado para componentes WebUI)
-
-El componente genera un pequeño módulo que incrusta el markup canónico de **los iconos que usa** (p. ej. ABDScope: `WebUI/src/icons.js` con `camera`, `close`, `freeze`) y lo mantiene sincronizado con un **test de paridad** contra estos ficheros (p. ej. `WebUI/tests/icons.test.js`, que compara contenido normalizando BOM/CRLF). El modo embed (binary data) queda autocontenido: el módulo se genera en desarrollo y nunca lee disco en runtime.
+### 3.2 Máscara CSS (`mask-image`) o SVG Inline
+- **SVG Inline:** permite heredar `:hover` / `:active` directamente sin DOM adicional.
+- **Máscara CSS:** útil para botones de solo icono o pseudo-elementos usando `mask: url('@abdsynths/shared/icons/freeze.svg') no-repeat center / contain;`.
 
 ---
 
-## 4. Catálogo de Iconos Disponibles
+## 4. Catálogo Completo de SVGs en `ABDShared/Assets/icons/` (61 archivos)
 
-| Archivo | Icono / Nombre | Uso Principal |
-|---|---|---|
-| `camera.svg` | Cámara fotográfica | Captura de imagen / Snapshot a PNG o portapapeles |
-| `freeze.svg` | Pausa vertical | Congelar fotograma / Freeze en osciloscopio |
-| `play.svg` | Triángulo Play | Reanudar osciloscopio / Iniciar audio |
-| `close.svg` | Aspa X | Cerrar modal o panel flotante |
-| `oscilloscope.svg` | Traza de pulso | Pestaña / modo de osciloscopio temporal |
-| `spectrum.svg` | Barras de ecualizador | Pestaña / modo analizador de espectro FFT |
+| Categoría | Archivos `.svg` |
+|---|---|
+| **Acciones y Edición (`12`)** | `check.svg`, `close.svg`, `copy.svg`, `edit.svg`, `plus.svg`, `redo.svg`, `repair.svg`, `reset.svg`, `scissors.svg`, `search.svg`, `trash.svg`, `undo.svg` |
+| **Navegación y UI (`10`)** | `chevron-down.svg`, `chevron-right.svg`, `chevron-up.svg`, `eye.svg`, `folder.svg`, `grid.svg`, `layers.svg`, `list.svg`, `lock.svg`, `settings.svg` |
+| **Transporte, Audio y Hardware (`16`)** | `bypass.svg`, `camera.svg`, `drum.svg`, `freeze.svg`, `mic.svg`, `oscilloscope.svg`, `pause.svg`, `piano.svg`, `play.svg`, `plug.svg`, `record.svg`, `spectrum.svg`, `stop.svg`, `volume-off.svg`, `volume-on.svg`, `wave.svg` |
+| **Estado, Sistema y Temas (`13`)** | `ai.svg`, `alert.svg`, `bell.svg`, `cpu.svg`, `database.svg`, `flag-en.svg`, `flag-es.svg`, `moon.svg`, `palette.svg`, `sparkle.svg`, `sun.svg`, `terminal.svg`, `zap.svg` |
+| **Parámetros Numerados (`10`)** | `param0.svg`, `param1.svg`, `param2.svg`, `param3.svg`, `param4.svg`, `param5.svg`, `param6.svg`, `param7.svg`, `param8.svg`, `param9.svg` |
+
+*(Total verificado en disco: `12 + 10 + 16 + 13 + 10 = 61` archivos SVG).*
 
 ---
 
 ## 5. Cómo Añadir Nuevos Iconos
 
-1. Diseñar o exportar el icono en una cuadrícula de **24x24 px**.
-2. Limpiar estilos embebidos (eliminar atributos `style="..."`, `class="..."`, colores fijos `#000` o `#fff`).
+1. Diseñar o exportar en cuadrícula **24×24 px**.
+2. Limpiar atributos embebidos (`style="..."`, `class="..."`, colores fijos `#000`/`#fff`).
 3. Asegurar `stroke="currentColor"` y `fill="none"`.
-4. Guardar en `D:\desarrollos\ABDSynths\ABDShared\Assets\icons/[nombre-en-ingles].svg` en kebab-case.
-5. Actualizar los módulos de iconos de los consumidores afectados (p. ej. `WebUI/src/icons.js` del scope) copiando el markup canónico, y mantener sus tests de paridad en verde.
+4. Guardar en `ABDShared/Assets/icons/<nombre-en-ingles>.svg` en `kebab-case`.
+5. Si el icono se usa en componentes JS compartidos, añadirlo a `Components/Icons/Icons.js` o `Components/icons.js` evitando duplicar SVG inline ad-hoc en repositorios de sintetizadores.

@@ -1,7 +1,8 @@
-# LiveSysExInspector — Guía de Componente
+# `LiveSysExInspector` — Guía de Componente
 
-> **Ubicación:** `ABDShared/Components/LiveSysExInspector/`  
-> **Exportación:** `@abdsynths/shared/components` (`LiveSysExInspector`, `createLiveSysExInspector`, `decodeSysExHeader`, `toHexByte`)
+> **Tipo:** Guía de componente · **Alcance:** Monitor y editor reactivo de tramas SysEx en tiempo real (`ABDShared/Components/LiveSysExInspector/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Exportación:** `LiveSysExInspector`, `createLiveSysExInspector`, `decodeSysExHeader`, `toHexByte`, `validateSysExByte`.
 
 ---
 
@@ -57,8 +58,12 @@ class LiveSysExInspector {
   copyHex(): this;              // Copia F0 44 01 ... F7
   copyArray(): this;            // Copia [0xF0, 0x44, ...]
   exportSyx(filename?): this;   // Descarga archivo binario .syx
+  // Ventana externa y limpieza
+  popout(): void;               // Desacopla a ventana externa multimonitor
+  dock(): void;                 // Reincorpora al viewport principal
+  togglePopout(): void;         // Alterna entre popout() y dock()
   toggleMinimize(): this;       // Colapsa a barra superior para no tapar el sinte
-  destroy(): void;              // Desmontaje y limpieza completa de eventos
+  destroy(): void;              // Desmontaje y limpieza completa de eventos (cierra popout si aplica)
 }
 ```
 
@@ -110,7 +115,7 @@ audioEngine.onSysExUpdated = (bytes) => {
 2. **Rejilla Hexagonal y ASCII:**
    * Numeración de offsets fija (`0000:`, `0010:`, ...) y resaltado semántico tokenizado (`F0`, fabricante, `F7`) conforme a [`STYLES_GUIDE.md`](STYLES_GUIDE.md) (`0 #hex`).
    * Micro-animación `sysex-pulse` (`--color-accent` / `--color-success`) con caída suave en 800 ms al mutar un parámetro.
-   * **Envoltorio modal (`WebFrame v2`):** la ventana flotante se alinea con [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, sin `data-theme` fijo).
+   * **Envoltorio modal (`WebFrame v2`):** la ventana flotante se alinea con [`createModalDialog`](WEB_FRONTEND_FRAMEWORK.md) (`mode: 'modeless'`, sin `data-theme` fijo) y registra su cierre LIFO con `registerFloatingDialog` (`liveSysExPopout.js`). Soporta `popout()` / `dock()` / `togglePopout()` para desacoplar a otra pantalla.
 3. **Modo Diff A/B:**
    * Permite capturar un "Snapshot A" antes de modificar el sonido.
    * Resalta en ámbar todos los bytes alterados con un tooltip explicativo `A (0x00) → B (0x0A)` y un contador `Δ N B`.

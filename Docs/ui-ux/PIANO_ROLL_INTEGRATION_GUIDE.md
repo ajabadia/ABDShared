@@ -1,10 +1,8 @@
-# PIANO_ROLL_INTEGRATION_GUIDE — ABDSynths Specification
+# `PianoRollModal` — Guía de Integración
 
-> **Módulo:** `ABDShared/Components/PianoRoll/pianoRollModal.js`  
-> **Motor C++:** `ABDShared/Code/SynthCore/PatternSequencerEngine.h`  
-> **Contrato Semántico:** `ABDShared/Contracts/abd_pattern.schema.json` & `abdPattern.ts`  
-> **Estilos:** `ABDShared/Assets/styles/components/piano-roll.css`  
-> **Estado:** Contrato vigente; el diálogo flotante (`attachDialogDrag`) debe envolverse en [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`) en nuevas integraciones/refactorizaciones (< 200 líneas por fichero).
+> **Tipo:** Guía de componente · **Alcance:** Editor musical modeless Piano Roll / Drum Grid (`ABDShared/Components/PianoRoll/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Motor C++:** `ABDShared/Code/SynthCore/PatternSequencerEngine.h` · **Contrato:** `ABDShared/Contracts/abd_pattern.schema.json` · **Estilos:** `ABDShared/Assets/styles/components/piano-roll.css` · **Ventana:** [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`).
 
 ---
 
@@ -35,10 +33,13 @@
 Todos los ficheros respetan el límite de tamaño de [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) §1 (`< 200` líneas):
 
 - `pianoRollContract.js`: Constantes, divisiones de rejilla, presets de swing, nombres MIDI y funciones auxiliares.
-- `pianoRollCanvas.js`: Renderizado del canvas de notas, interacción con ratón (añadir, arrastrar duración, borrar nota), líneas de compás y cabezal de lectura (*playhead*).
-- `pianoRollVelocityLane.js`: Renderizado del carril inferior, línea de umbral de acento, edición de velocidad y curvas de automatización.
-- `pianoRollViews.js`: Generación de la plantilla HTML y controles de la cabecera / barra de herramientas.
-- `pianoRollModal.js`: Controlador `modeless` sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`), gestión de estado y sincronización de datos.
+- `pianoRollCanvas.js`: Renderizado del canvas de notas, zoom horizontal/vertical, herramientas (lápiz/borrador/selección), líneas de compás y cabezal de lectura (*playhead*).
+- `pianoRollVelocityLane.js`: Renderizado del carril inferior, línea de umbral de acento, edición de velocidad y grabación/reproducción de curvas de automatización.
+- `pianoRollViews.js`: Generación de la plantilla HTML y controles de cabecera / barra de herramientas (transporte, grabación, zoom, herramientas e importación/exportación MIDI).
+- `pianoRollMidiImport.js`: Importación y exportación de ficheros `.mid` estándar hacia/desde el patrón del editor.
+- `pianoRollResize.js`: Gestión de redimensionado fluido del lienzo y sincronización de dimensiones del canvas.
+- `pianoRollWaveHelper.js`: Cálculo y normalización de picos de forma de onda (`wavePeaks`) para mostrar audio de fondo en filas de batería o pista.
+- `pianoRollModal.js`: Controlador `modeless` sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modeless'`), gestión de estado y sincronización de datos (`pianoRollWave.test.js` cubre los tests de waveform).
 
 ---
 
@@ -66,9 +67,11 @@ const modal = new PianoRollModal({
   onClose: () => { /* Limpieza al cerrar */ },
 });
 
-// Apertura y control
+// Apertura, waveform overlay y ciclo de vida
 modal.open();
 modal.setPlayhead(tick);
+modal.setWavePeaks(wavePeaks); // Muestra/oculta toggle de forma de onda de fondo
 modal.setLocale('en');
 modal.close();
+modal.destroy();
 ```

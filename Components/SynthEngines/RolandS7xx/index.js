@@ -7,6 +7,7 @@ export {
   RolandS7xxEnginePanel,
   createRolandS7xxEnginePanel,
 } from './RolandS7xxEnginePanel.js';
+export { ROLAND_S7XX_MANIFEST, buildRolandS7xxBlocks } from './rolandS7xxBlocks.js';
 
 export {
   ROLAND_S7XX_PARAM_SPECS,

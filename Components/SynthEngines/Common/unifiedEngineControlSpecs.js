@@ -58,6 +58,22 @@ const LA50_BINDINGS = {
   pan: { key: 'u.balance', min: 0, max: 100, defaultValue: 50, intStep: true },
 };
 
+const ROLAND_S7XX_BINDINGS = {
+  coarse: { key: 'coarseTune', min: -48, max: 48, defaultValue: 0, intStep: true },
+  fine: { key: 'fineTune', min: -50, max: 50, defaultValue: 0, intStep: true },
+  cutoffHz: { key: 'cutoff', label: 'Cutoff', labelEs: 'Corte TVF', min: 0, max: 127, defaultValue: 127, log: false, intStep: true },
+  resonance: { key: 'resonance', min: 0, max: 127, defaultValue: 0, intStep: true },
+  filterEnvOct: { key: 'tvfEnvDepth', min: -64, max: 63, defaultValue: 0, bipolar: true, intStep: true },
+  attack: { key: 'tvaT1', min: 0, max: 127, defaultValue: 127, log: false, intStep: true },
+  decay: { key: 'tvaT2', min: 0, max: 127, defaultValue: 80, log: false, intStep: true },
+  sustain: { key: 'tvaL3', min: 0, max: 127, defaultValue: 100, intStep: true },
+  release: { key: 'tvaT4', min: 0, max: 127, defaultValue: 75, log: false, intStep: true },
+  lfoRate: { key: 'lfoRate', min: 0, max: 127, defaultValue: 45, log: false, intStep: true },
+  lfoDepth: { key: 'lfoTvfDepth', min: -64, max: 63, defaultValue: 0, bipolar: true, intStep: true },
+  level: { key: 'patchLevel', min: 0, max: 127, defaultValue: 127, log: false, intStep: true },
+  pan: { key: 'patchPan', min: -64, max: 63, defaultValue: 0, bipolar: true, intStep: true },
+};
+
 export const ENGINE_BINDINGS = {
   ...TR_DRUM_UNIFIED_BINDINGS,
   structured_rompler: ROMPLER_BINDINGS,
@@ -65,7 +81,9 @@ export const ENGINE_BINDINGS = {
   d70_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
   u220_synth: { ...ROMPLER_BINDINGS, pulseWidth: null },
   la50_synth: LA50_BINDINGS,
+  d110_synth: { ...LA50_BINDINGS, pulseWidth: null },
   cm32_synth: { ...LA50_BINDINGS, pulseWidth: null, chorusSend: null },
+  roland_s7xx_synth: ROLAND_S7XX_BINDINGS,
   mcs48_synth: {
     fine: { key: 'tuningA4', min: 432, max: 448, defaultValue: 440, bipolar: false }, portaTime: { key: 'glide', min: 0, max: 2000, defaultValue: 0, log: false },
     attack: { key: 'attack', min: 0.2, max: 100, defaultValue: 4, log: false }, release: { key: 'release', min: 5, max: 500, defaultValue: 60, log: false },

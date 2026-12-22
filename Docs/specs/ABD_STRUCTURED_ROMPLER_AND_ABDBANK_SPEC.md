@@ -1,10 +1,10 @@
 # Especificación Canónica: Structured Rompler (4 Niveles), `.abdbank`, `.abdpreset` y CLI/MCP de ABDNeuModMakr
 
-**Estado:** Normativo (`v1.1.0`)  
-**Última actualización:** `2026-11-23`  
-**Esquema JSON:** [`Contracts/abd_structured_rompler.schema.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/abd_structured_rompler.schema.json)  
-**Tipos TypeScript:** [`Contracts/abdStructuredRompler.ts`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/abdStructuredRompler.ts)  
-**Motor C++ / WASM:** [`RomplerBankIndex.cpp`](file:///D:/desarrollos/ABDSynths/ABDShared/Code/SynthEngines/StructuredRompler/RomplerBankIndex.cpp) · [`RomplerBankParsers.h`](file:///D:/desarrollos/ABDSynths/ABDShared/Code/SynthEngines/StructuredRompler/RomplerBankParsers.h)
+> **Tipo:** Especificación · **Alcance:** Formato `.abdbank`/`.abdpreset` (`v1.1.0`), `StructuredRompler` y herramientas `ABDNeuModMakr` · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Esquema JSON:** [`Contracts/abd_structured_rompler.schema.json`](../../Contracts/abd_structured_rompler.schema.json)  
+> **Tipos TypeScript:** [`Contracts/abdStructuredRompler.ts`](../../Contracts/abdStructuredRompler.ts)  
+> **Motor C++ / WASM:** [`RomplerBankIndex.cpp`](../../Code/SynthEngines/StructuredRompler/RomplerBankIndex.cpp) · [`RomplerBankParsers.h`](../../Code/SynthEngines/StructuredRompler/RomplerBankParsers.h)
 
 ---
 
@@ -37,11 +37,11 @@ Biblioteca Externa (Usuario / Proyecto .abdmcx)
 - **Referencia PCM / VA**: `bankId` (opcional en `.abdbank`, obligatorio en `.abdpreset` si mezcla bancos), `waveId`, `vaShape` (`"saw" | "pulse" | "tri" | "sine" | "supersaw" | "noise"`), `pulseWidth` (`0.05..0.95`), `oneShotMode`, `pingPongLoop`.
 - **Tono, nivel y velocidad**: `coarseSemitones` (`-48..48`), `fineCents` (`-100..100`), `levelDb` (o `level`), `pan` (`-1..1`), `velLo` (`0..127`), `velHi` (`0..127`).
 - **Filtro TVF**: `filterModel` (`"svf_clean" | "roland_tvf_zdf" | "ms20_acid" | "ladder_drive" | "zplane_morph" | "roland_tc6116_tvf"`), `filterType` (`"lpf12" | "lpf24" | "bpf" | "hpf" | "morph"`), `cutoffHz` (`20..20000`), `resonance` (`0..0.98`), `zplaneMorph` (`0..1`), `drive` (`0..1`), `filterEnvOctaves` (`-8..8`).
-- **Envolventes 4T4L**: `ampEnv4T4L`, `filterEnv4T4L`, `pitchEnv4T4L` (o alias `ampEnv`/`filterEnv`/`pitchEnv`, y `attackMs`/`decayMs`/`sustain`/`releaseMs`). Si un `.abdbank` las omite, [`applyToneCategoryDefaults`](file:///D:/desarrollos/ABDSynths/ABDShared/Code/SynthEngines/StructuredRompler/RomplerBankParsers.h#L237) aplica valores musicales según `categoryId (0..9)` y `isLooping`.
+- **Envolventes 4T4L**: `ampEnv4T4L`, `filterEnv4T4L`, `pitchEnv4T4L` (o alias `ampEnv`/`filterEnv`/`pitchEnv`, y `attackMs`/`decayMs`/`sustain`/`releaseMs`). Si un `.abdbank` las omite, [`applyToneCategoryDefaults`](../../Code/SynthEngines/StructuredRompler/RomplerBankParsers.h#L237) aplica valores musicales según `categoryId (0..9)` y `isLooping`.
 
 ### 2.2 Golpe Individual de Batería (`McxDrumKeySlot` — Notas `0..127`)
-Cada tecla MIDI asignable en un `DrumKit` expone edición por golpe tanto en UI ([`romplerDrumView.js`](file:///D:/desarrollos/ABDSynths/ABDShared/Components/SynthEngines/StructuredRompler/romplerDrumView.js)) como en DSP ([`RomplerParamCodec.cpp`](file:///D:/desarrollos/ABDSynths/ABDShared/Code/SynthEngines/StructuredRompler/RomplerParamCodec.cpp)):
-- **Onda PCM**: `{ bankId, waveId }` seleccionable con [`RomplerWavePicker`](file:///D:/desarrollos/ABDSynths/ABDShared/Components/SynthEngines/StructuredRompler/romplerWavePicker.js).
+Cada tecla MIDI asignable en un `DrumKit` expone edición por golpe tanto en UI ([`romplerDrumView.js`](../../Components/SynthEngines/StructuredRompler/romplerDrumView.js)) como en DSP ([`RomplerParamCodec.cpp`](../../Code/SynthEngines/StructuredRompler/RomplerParamCodec.cpp)):
+- **Onda PCM**: `{ bankId, waveId }` seleccionable con [`RomplerWavePicker`](../../Components/SynthEngines/StructuredRompler/romplerWavePicker.js).
 - **Parámetros por golpe (`drum.<midiNote>.*`)**: `level`, `pan`, `cutoffHz` (`cutoffHzOverride`), `resonance` (`resonanceOverride`), `decayMs`, `muteGroup` (`0..31`), `coarseKey` (`0..127`), `pitchKeyTrack` (`0..1`), `reverbSend` (`0..1`), `chorusSend` (`0..1`), `triggerMode` (`"one_shot" | "gated"`).
 
 ---
@@ -75,7 +75,7 @@ Los Presets de Usuario viven **fuera** de los archivos `.abdbank` (en `userPrese
 ### Reglas de Reasignación Transversal entre Bancos (`restorePresetWaves`)
 Al importar o cargar un `.abdpreset` desde otro proyecto u otro banco:
 1. Se restauran primero **todos los parámetros de síntesis** (`params`).
-2. Para cada parcial PCM activo o slot de batería en `patchMeta`, [`restorePresetWaves`](file:///D:/desarrollos/ABDSynths/ABDShared/Components/SynthEngines/Common/engineUserPresetsStore.js) busca en este orden:
+2. Para cada parcial PCM activo o slot de batería en `patchMeta`, [`restorePresetWaves`](../../Components/SynthEngines/Common/engineUserPresetsStore.js) busca en este orden:
    - Banco original `entry.bankId` -> coincidencia exacta por `waveId` o insensible a mayúsculas por `waveName`.
    - Si ese banco no está montado o la onda no existe, cae al **banco activo** (`fallbackBankId`) o primer banco de ondas disponible, intentando `waveId` -> `waveName` -> fallback por índice módulo `waves.length`, y devolviendo la lista `remapped` / `unresolved` para que el usuario pueda afinar el mapeo manualmente desde `P1..P4` o `Pads del Kit`.
 
@@ -83,13 +83,13 @@ Al importar o cargar un `.abdpreset` desde otro proyecto u otro banco:
 
 ## 4. Contrato CLI y MCP para **ABDNeuModMakr**
 
-Cuando **ABDNeuModMakr** se exponga como CLI (`neumod-cli`) y servidor MCP (`abd-neumod-mcp`), todas las herramientas que emitan o manipulen bancos `.abdbank` y presets `.abdpreset` deben respetar estas operaciones y contratos deterministas:
+Cuando **ABDNeuModMakr** se expone como CLI (`neumod-cli`) y servidor MCP (`abdneumodmakr`, herramientas `nmm_*`), todas las herramientas que emitan o manipulen bancos `.abdbank` y presets `.abdpreset` deben respetar estas operaciones y contratos deterministas:
 
-| Comando CLI / Tool MCP | Entradas clave | Salida / Efecto garantizado |
-| :--- | :--- | :--- |
-| `abdbank.inspect` | `archivePath` | Devuelve resumen del ZIP (`ZIP_STORED`): `bankName`, `subBanks[]`, `waveCount`, `toneCount`, `drumKitCount`, presencia de carátula y validación contra `abd_structured_rompler.schema.json`. |
-| `abdbank.build` | `manifestJson`, `wavesDir`, `coverImage?`, `outPath` | Empaqueta un `.abdbank` válido (`ZIP_STORED`, `manifest.json` al inicio para streaming de catálogo + `samples/*.wav`), normaliza `subBank` y cubre al menos 1 parcial por tono. |
-| `abdbank.add_presets` | `bankPath`, `presets[]` (`.abdpreset` o patches LA/GS) | Añade nuevos presets (`tones[]`/`drumKits[]` con `subBank`) reutilizando las ondas inmutables de `wavePool[]` sin duplicar WAVs. |
-| `abdbank.extract_pcm` | `romZipPath \| sf2Path \| sfzPath`, `outDir` | Extrae ondas puras con `rootKey`, `fineTuneCents`, `loopStartFrame`, `loopEndFrame`, `playMode` (`oneshot`/`forward`/`pingpong`) separadas de los parámetros de síntesis del preset. |
-| `abdpreset.export` | `stateJson`, `patchMeta`, `subBank?`, `categoryId?`, `outPath` | Genera `.abdpreset` (`formatId: "abd_engine_preset"`, `schemaVersion: "1.1.0"`) conservando `{ bankId, waveId, waveName }` por parcial o nota MIDI. |
-| `abdpreset.remap` | `presetPath`, `targetBankPath`, `strategy: "id_or_name" \| "nearest_root"` | Remapea parciales/golpes de un `.abdpreset` a un `.abdbank` diferente e informa de los slots reasignados o pendientes. |
+| Operación / Comando CLI | Tool MCP (`abdneumodmakr`) | Entradas clave | Salida / Efecto garantizado |
+| :--- | :--- | :--- | :--- |
+| `abdbank.inspect` | `nmm_inspect`, `nmm_bank_validate` | `archivePath` | Devuelve resumen del ZIP (`ZIP_STORED`): `bankName`, `subBanks[]`, `waveCount`, `toneCount`, `drumKitCount`, presencia de carátula y validación contra `abd_structured_rompler.schema.json`. |
+| `abdbank.build` | `nmm_bank_build` | `manifestJson`, `wavesDir`, `coverImage?`, `outPath` | Empaqueta un `.abdbank` válido (`ZIP_STORED`, `manifest.json` al inicio para streaming de catálogo + `samples/*.wav`), normaliza `subBank` y cubre al menos 1 parcial por tono. |
+| `abdbank.add_presets` | `nmm_bank_build` / `nmm_convert` | `bankPath`, `presets[]` (`.abdpreset` o patches LA/GS) | Añade nuevos presets (`tones[]`/`drumKits[]` con `subBank`) reutilizando las ondas inmutables de `wavePool[]` sin duplicar WAVs. |
+| `abdbank.extract_pcm` | `nmm_bank_extract` | `romZipPath \| sf2Path \| sfzPath`, `outDir` | Extrae ondas puras con `rootKey`, `fineTuneCents`, `loopStartFrame`, `loopEndFrame`, `playMode` (`oneshot`/`forward`/`pingpong`) separadas de los parámetros de síntesis del preset. |
+| `abdpreset.export` | `nmm_convert` / `nmm_batch_convert` | `stateJson`, `patchMeta`, `subBank?`, `categoryId?`, `outPath` | Genera `.abdpreset` (`formatId: "abd_engine_preset"`, `schemaVersion: "1.1.0"`) conservando `{ bankId, waveId, waveName }` por parcial o nota MIDI. |
+| `abdpreset.remap` | `nmm_list_formats`, `nmm_convert` | `presetPath`, `targetBankPath`, `strategy: "id_or_name" \| "nearest_root"` | Remapea parciales/golpes de un `.abdpreset` a un `.abdbank` diferente e informa de los slots reasignados o pendientes. |

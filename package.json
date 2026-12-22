@@ -170,18 +170,31 @@
       "types": "./Components/LiveSysExInspector/index.d.ts",
       "default": "./Components/LiveSysExInspector/index.js"
     },
-    "./components/live-sysex-inspector/*": "./Components/LiveSysExInspector/*"
+    "./components/live-sysex-inspector/*": "./Components/LiveSysExInspector/*",
+    "./components/mod-matrix": "./Components/ModMatrix/index.js",
+    "./components/global-lfo": "./Components/GlobalLfo/index.js",
+    "./components/piano-roll": "./Components/PianoRoll/index.js",
+    "./components/about-dialog": "./Components/AboutDialog/index.js",
+    "./components/synth-navbar": "./Components/SynthNavBar/index.js",
+    "./components/lcd-display": "./Components/LcdDisplay/index.js"
   },
   "files": [
     "Code",
     "Contracts",
     "Components",
     "Assets",
+    "Styles",
+    "Scripts",
     "Utils",
     "Docs"
   ],
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "tools": "node Scripts/abd-tools.mjs",
+    "docs:check": "node Scripts/abd-tools.mjs docs:check",
+    "docs:sync": "node Scripts/abd-tools.mjs docs:sync",
+    "qa:security": "node Scripts/abd-tools.mjs qa:security --root .",
+    "hygiene:lines": "node Scripts/abd-tools.mjs hygiene:lines --root ."
   },
   "dependencies": {
     "@abdsynths/bank-manager-workspace": "workspace:*",

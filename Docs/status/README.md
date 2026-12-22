@@ -1,6 +1,6 @@
 # Seguimiento de trabajo — planes, hojas de ruta y matrices de estado
 
-> **Tipo:** seguimiento · **Alcance:** documentos que describen **en qué punto está** un trabajo, no **cómo debe hacerse**.
+> **Tipo:** Índice · **Alcance:** Documentos de seguimiento que describen en qué punto está un trabajo, no cómo debe hacerse · **Estado:** ✅ Vigente (`2026-12-21`)
 > **Regla:** aquí no vive ninguna norma. Si un documento de esta carpeta y uno de `architecture/`, `integration/`, `specs/` o `ui-ux/` se contradicen, manda el normativo y el de aquí está desactualizado.
 
 ---
@@ -21,13 +21,14 @@ Aquí van:
 
 ## 2. Documentos
 
-| Documento | Qué sigue | Estado (2026-11-10) | Referencia canónica |
+| Documento | Qué sigue | Estado (`2026-12-21`) | Referencia canónica |
 |---|---|---|---|
-| [ROADMAP_COMPONENTES_TRANSVERSALES.md](ROADMAP_COMPONENTES_TRANSVERSALES.md) | Adopción de los componentes compartidos (`Scope`, `AutoUpdater`, `BankManager`, `MidiKeyboard`, `FitStage`, `LiveSysExInspector`, `SynthNavBar`, `AboutDialog`, `LcdDisplay`, `ModMatrixGrid`) y siguientes pasos | Vivo. La matriz de adopción es una foto sin reverificar | Cada componente en `ui-ux/` e `integration/`; inventario C++ en [`MODULE_CATALOG.md`](../architecture/MODULE_CATALOG.md) |
-| [HOJA_RUTA_MIGRACION_EFECTOS_FX.md](HOJA_RUTA_MIGRACION_EFECTOS_FX.md) | Migración de los 56 efectos de `ABDEep` a `abd::dsp` | ✅ Fases 1–6 cerradas; cifra e identificadores en [`EFECTOS_CATALOGO_EMULACION.md` §3](../dsp/EFECTOS_CATALOGO_EMULACION.md) (medición `2026-12-01`, consolidación `2026-12-02`); `43/47` cabeceras `FX*.h` con inclusión directa | [`EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) y [`ADR-002`](../decisions/ADR-002-2026-dsp-filtros-oversampling.md) |
-| [HOJA_RUTA_CONSOLIDACION_SCOPE.md](HOJA_RUTA_CONSOLIDACION_SCOPE.md) | Consolidación de Scope en `Code/Scope` y registro de `ABDShared::Scope*` | Fases 2–4 ✅ completadas (2026-11-10) | [`EVALUATION_ABDSHAREDCODE_ASSETS.md`](../../Code/Scope/docs/EVALUATION_ABDSHAREDCODE_ASSETS.md) y [`HANDOFF.md`](../../Code/Scope/HANDOFF.md) |
-| [MASTER_EXECUTION_PLAYBOOK_UNITKIT.md](MASTER_EXECUTION_PLAYBOOK_UNITKIT.md) | Ordenación de temas, rescate de `_Deprecados/ABDSharedAssets` y migración de motores, faceplates FX y sintes standalone a `UnitKit` (`T0.1`..`T3.6`) | ✅ Completado (2026-11-30 — bloques T0.1 a T3.6 cerrados) | [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) y [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md) |
-| [CHECKLIST_MAESTRO_ESTANDARES_SUITE.md](CHECKLIST_MAESTRO_ESTANDARES_SUITE.md) | Inventario y auditoría transversal de estándares (`ABDShared/Docs` + `ABDSKILLS`), depuración Vigente/Legacy, revisión de `ABDMikroVius` y promoción desde sintes | Completado (Fases 1–4 cerradas 2026-12-09; pendientes promociones P0–P2) | [`README.md`](../README.md) y `Docs/architecture/` |
+| [ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md](ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) | Modernización integral de la suite ABDSynths (Fases 0–3: componentes transversales, migración `PluginWrapper`/`CHOC`, cierre CI y empaquetado) | 📋 Activo | [`SUITE_COMPLIANCE_CHECKLIST.md`](../architecture/SUITE_COMPLIANCE_CHECKLIST.md) y [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) |
+| [ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md](ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) | Auditoría de adopción por repositorio de `SynthNavBar`, utilidades y contratos WebUI | 📋 Activo | [`SYNTH_NAVBAR.md`](../ui-ux/SYNTH_NAVBAR.md) |
+| [PLAN_BANK_MANAGER_UNIFICADO.md](PLAN_BANK_MANAGER_UNIFICADO.md) | Plan de ejecución y migración por fases del Bank Manager Unificado Zero-Iframe | 📋 Activo | [`BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md) y [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) |
+| [PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md](PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md) | Motores de `DspEffects` sin módulo en `ABDModular` (52 headers) y revisión pendiente de módulos CV | 📋 Abierto | [`EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) |
+
+Para hojas de ruta y checklists cerrados y archivados, consultar [`../../_Deprecados/Docs/README.md`](../../_Deprecados/Docs/README.md).
 
 ---
 

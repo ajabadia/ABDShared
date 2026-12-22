@@ -4,6 +4,11 @@
  * Strictly < 150 lines. 0 #hex/rgb literals.
  */
 
+export const SYSEX_ICON_POPOUT = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="8" height="8" rx="1"/><path d="M7 3h6v6"/></svg>';
+export const SYSEX_ICON_DOCK = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h10"/><path d="M8 3v7M5.5 7.5 8 10l2.5-2.5"/></svg>';
+const SYSEX_ICON_MIN = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 8h10"/></svg>';
+const SYSEX_ICON_CLOSE = '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+
 function makeSpan(className, text = '') {
   const el = document.createElement('span');
   el.className = className;
@@ -64,13 +69,13 @@ export function buildSysExInspectorDom({ title, floating, handlers }) {
   if (floating) {
     popoutBtnEl = makeButton(
       'sysex-inspector__btn sysex-inspector__btn--icon sysex-inspector__btn--popout',
-      '&#x29C9;',
+      SYSEX_ICON_POPOUT,
       'Abrir en ventana externa / Desacoplar a otra pantalla',
       handlers.onPopout,
       true,
     );
-    const minBtn = makeButton('sysex-inspector__btn sysex-inspector__btn--icon', '&minus;', 'Minimizar / Restaurar', handlers.onMinimize, true);
-    const closeBtn = makeButton('sysex-inspector__btn sysex-inspector__btn--icon sysex-inspector__btn--close', '&times;', 'Cerrar (Esc)', handlers.onClose, true);
+    const minBtn = makeButton('sysex-inspector__btn sysex-inspector__btn--icon', SYSEX_ICON_MIN, 'Minimizar / Restaurar', handlers.onMinimize, true);
+    const closeBtn = makeButton('sysex-inspector__btn sysex-inspector__btn--icon sysex-inspector__btn--close', SYSEX_ICON_CLOSE, 'Cerrar (Esc)', handlers.onClose, true);
     actions.append(popoutBtnEl, minBtn, closeBtn);
   }
 

@@ -8,19 +8,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { writeIfChanged, isCliMain } from '../lib/cliUtils.mjs';
 
-const normalizeEol = (s) => String(s ?? '').replace(/\r\n/g, '\n');
-
-export function writeIfChanged(filePath, content) {
-  const norm = normalizeEol(content);
-  if (fs.existsSync(filePath)) {
-    const prev = normalizeEol(fs.readFileSync(filePath, 'utf8'));
-    if (prev === norm) return false;
-  }
-  fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  fs.writeFileSync(filePath, norm, 'utf8');
-  return true;
-}
+export { writeIfChanged };
 
 const BARE_IMPORT_RE = /(?:import|export)\s+(?:[^'"]*?\s+from\s+)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
 
@@ -82,17 +72,21 @@ export function verifyDistBundle(distDir, { requiredFiles = ['index.html'] } = {
 }
 
 function parseArgs(argv) {
-  const out = { dist: '', required: [] };
+  const out = { dist: '', required: [], help: false };
   for (let i = 0; i < argv.length; ++i) {
-    if (argv[i] === '--dist' && argv[i + 1]) out.dist = argv[++i];
+    if (argv[i] === '--help' || argv[i] === '-h') out.help = true;
+    else if (argv[i] === '--dist' && argv[i + 1]) out.dist = argv[++i];
     else if (argv[i] === '--require' && argv[i + 1]) out.required.push(argv[++i]);
   }
   return out;
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-if (isMain) {
+if (isCliMain(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    console.log('Usage: build_webui.mjs --dist <dir> [--require <relpath>...]');
+    process.exit(0);
+  }
   if (!args.dist) {
     console.error('Usage: build_webui.mjs --dist <dir> [--require <relpath>...]');
     process.exit(1);

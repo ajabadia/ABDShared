@@ -1,14 +1,8 @@
-# Especificación de Protocolos de Hardware — ABDAudioLab
+# Especificación SysEx y CC — Roland AIRA Modular
 
-**Proyecto:** ABDAudioLab  
-**Versión:** 1.0.0  
-**Fecha:** 2026-09-01  
-
----
-
-## 1. Protocolo Roland AIRA Modular (USB MIDI SysEx & CC)
-
-La serie Roland AIRA Modular (Bitrazer, Demora, Torcido, Scooper) comparte una arquitectura común de 6 slots y 31 submódulos internos.
+> **Tipo:** Especificación · **Alcance:** Protocolo USB MIDI SysEx (`RQ1`/`DT1`) y CC para la serie Roland AIRA Modular (`Bitrazer`, `Demora`, `Torcido`, `Scooper`) · **Estado:** ✅ Vigente (`2026-12-21`)
+>
+> **Protocolos de captura y excitación de `ABDAudioLab`:** [`HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md`](../../projects/ABDAudioLab/HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md).
 
 ### 1.1 Identificadores de Modelo (Model IDs)
 * **Bitrazer**: `0x15`
@@ -36,11 +30,9 @@ F0 41 10 00 00 00 [ModelID] 12 aa bb cc dd [Data...] [Checksum] F7
 * `Data`: Bytes de configuración a escribir.
 * `Checksum`: `(128 - (sum(aa..data) % 128)) & 0x7F`.
 
-### 1.3 Mapa de Direcciones de Memoria
+### 1.3 Mapa de Direcciones de Memoria y Validación Normativa de Checksum (RX)
 
-> 🟡 **Marcado 2026-11-07 — validación de checksum no exigida.** Se da la fórmula `(128 - (sum % 128)) & 0x7F` para RQ1/DT1, pero el documento no obliga a verificarla en recepción. Descartar una trama con checksum inválido antes de tocar el motor debería ser normativo, no opcional.
-> **Alternativa:** exigir la verificación en RX y documentar el comportamiento ante fallo.
-> **Prioridad:** media. Ver [acta 2026](../../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
+**Regla normativa de recepción (RX):** Todo mensaje `RQ1` (`0x11`) o `DT1` (`0x12`) recibido debe validar el checksum Roland `(128 - (sum(bytes_datos) % 128)) & 0x7F` **antes** de modificar el estado o el motor. Cualquier trama con checksum inválido o longitud truncada debe descartarse de forma silenciosa registrando el error en telemetría.
 
 | Dirección Hex | Descripción | Rango / Valores |
 |---|---|---|
@@ -71,67 +63,6 @@ F0 41 10 00 00 00 [ModelID] 12 aa bb cc dd [Data...] [Checksum] F7
 
 ---
 
-## 2. Protocolo de Control Genérico MIDI CC
+## 2. Protocolos Generales de Captura y Excitación (`ABDAudioLab`)
 
-Para sintetizadores y procesadores de efectos externos con control MIDI:
-* **Mensaje**: `juce::MidiMessage::controllerEvent(channel, ccNumber, rawValue)`.
-* **Canal**: 1 a 16 (configurable).
-* **Rango**: Valores normalizados `[0.0, 1.0]` mapeados a `[0, 127]`.
-
----
-
-## 3. Protocolo de Operador Manual (Eurorack Analógico)
-
-> 🔴 **Marcado 2026-11-07 — espera activa en el hilo de audio.** «El motor de audio se detiene en estado de espera activa» describe un busy-wait: CPU girando sin deadline y hilo bloqueado. No es aceptable para el operador manual ni para una prueba automatizada.
-> **Alternativa:** espera bloqueante con timeout sobre una condición observable, y estado «esperando operador» publicado en telemetría.
-> **Prioridad:** alta. Ver [acta 2026](../../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
-
-Para circuitos sin interfaz digital (módulos analógicos Doepfer, Moog, pedales vintage):
-1. El secuenciador posiciona el caso de prueba y llama a `ManualAnalogueController::setParameter`.
-2. El controlador activa un callback asíncrono que despliega un cartel de alta visibilidad en la consola GUI:
-   > **MANUAL ACTION REQUIRED:** Adjust [CUTOFF] to 0.75 (Raw: 95) and press SPACEBAR or click Confirm.
-3. El motor de audio se detiene en estado de espera activa.
-4. El operador humano gira el potenciómetro físico y pulsa la **Barra Espaciadora** en el teclado.
-5. El secuenciador aplica un retardo de estabilización mecánica/eléctrica (50 ms) y reanuda la inyección del estímulo.
-
----
-
-## 4. Protocolo de Respaldo por Audio FSK (Frequency Shift Keying)
-
-> 🔴 **Marcado 2026-11-07 — FSK generada en el hilo de audio.** Sintetizar la portadora bit a bit dentro del hilo de audio no tiene deadline garantizado y bloquea `processBlock`. La crítica de «matriz de conexiones monolítica» **no aplica** a este documento, que es un mapa de protocolo y no una estructura de datos del motor: aquí no hay ruteo que reconfigurar en caliente.
-> **Alternativa:** pre-renderizar la trama fuera del hilo de audio y reproducirla desde un búfer de capacidad fija; si se adopta `std::array<ModSlot, 32>`, que sea inmutable y sin reservas en caliente.
-> **Prioridad:** alta. Ver [acta 2026](../../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
-
-Para transferencia de parches por audio analógico a través del conector `REMOTE IN` de 3.5 mm:
-* **Portadoras audibles**: Conmutación continua de fase entre $f_0$ (bit 0) y $f_1$ (bit 1).
-* **Emisión**: Generada directamente en el hilo de audio de JUCE.
-* **Herramientas de análisis**: Repositorio auxiliar `docs/google ia research/alltheFSKs-master/` para demodulación y análisis de espectro en Python.
-
----
-
-## 5. Protocolo de Control y Excitación de Sintetizadores Digitales (Fase 20)
-
-Para instrumentos autónomos (sintetizadores digitales físicos y plugins VST3/AU), el protocolo de control se estructura mediante eventos de transporte desacoplados de la física del dispositivo:
-
-### 5.1 Secuencias de Excitación MIDI (`MidiExcitationSequence`)
-- **Eventos de Notas**:
-  - `NoteOn`: Nota (0..127), Velocity calibrada (1..127), Canal (1..16), Timestamp sample-accurate (`sampleOffset` dentro del bloque).
-  - `NoteOff`: Despachado tras la compuerta activa (*gate duration* nominal: 50 ms, 250 ms, 2.0 s).
-- **Protocolo de Reseteo Determinista**:
-  - Antes de cada bloque o ensayo con reset:
-    - CC 123 (`AllNotesOff`)
-    - CC 121 (`ResetAllControllers`)
-    - CC 120 (`AllSoundOff`)
-    - Espera de desvanecimiento acústico residual (`postSilenceSec`).
-
-### 5.2 Automatización y Perturbación de Parámetros
-- **Tipos de Binding de Transporte**:
-  - **CC Estándar (7-bit)**: Valores `[0.0, 1.0]` mapeados a `[0..127]`.
-  - **NRPN (14-bit)**: Secuencia de 4 mensajes CC (`CC 99 = MSB`, `CC 98 = LSB`, `CC 6 = Data MSB`, `CC 38 = Data LSB`) con resolución de 16.384 pasos.
-  - **SysEx Directo**: Inyección en el búfer de edición temporal (*Edit Buffer*) con cálculo dinámico de checksum de fabricante.
-- **Trazabilidad de 4 Estados**:
-  Todo cambio de parámetro se registra bajo la cadena de auditoría formal:
-  $$\text{Requested} \longrightarrow \text{AcceptedByHost} \longrightarrow \text{AppliedByTarget} \longrightarrow \text{ObservedInAudio}$$
-- **Pacing de Baud Rate y Settling Time**:
-  - Para hardware conectado vía DIN-5 clásico (31.25 kbaud, ~320 µs/byte), los eventos continuos se espacian para prevenir sobreflujo del buffer UART del microcontrolador.
-  - Se aplica un tiempo de asentamiento (`settlingTimeMs`) declarado en el contrato antes de registrar la respuesta acústica.
+Los protocolos genéricos de control MIDI CC, operador manual Eurorack, respaldo por audio FSK y secuencias de excitación de fase 20 viven en [`HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md`](../../projects/ABDAudioLab/HARDWARE_CAPTURE_AND_EXCITATION_PROTOCOLS.md).

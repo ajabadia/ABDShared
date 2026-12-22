@@ -41,6 +41,14 @@ export interface EngineDrawerCapabilities {
 export declare const ENGINE_DRAWER_CAPABILITIES: Readonly<Record<string, EngineDrawerCapabilities>>;
 export declare function getEngineDrawerCapabilities(engineTypeId: string, isExternalRoute?: boolean): EngineDrawerCapabilities;
 
+export interface EngineCategoryMeta {
+  id: string;
+  label: string;
+  shortLabel: string;
+  accentToken: string;
+}
+
+export declare const ENGINE_CATEGORIES: readonly EngineCategoryMeta[];
 export declare const DEFAULT_ENGINE_METADATA: Readonly<Record<string, EngineMetadata>>;
 export declare function registerEngineMetadata(typeId: string, meta: Partial<EngineMetadata>): void;
 export declare function getEngineMetadata(typeId: string): EngineMetadata;

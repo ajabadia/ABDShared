@@ -1,20 +1,18 @@
 # Diccionario de Datos Común y Guía de Integración Universal (`v2.0`) — Suite ABDSynths
 
-- **Esquema Normativo**: [`Contracts/parameter_dictionary.schema.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/parameter_dictionary.schema.json)
-- **Motor de Traducción TypeScript**: [`Contracts/MidiTranslationEngine.ts`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/MidiTranslationEngine.ts)
-- **Especificación de Voz de Sampler**: [`Contracts/sampler_voice_parameter_spec.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/sampler_voice_parameter_spec.json)
-- **Tablas LUT de Firmware**: [`Contracts/lut_tables.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lut_tables.json) + [`Contracts/lutRegistry.js`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lutRegistry.js)
-- **Contrato de Matriz de Modulación**: [`Contracts/modulation_matrix.schema.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/modulation_matrix.schema.json)
+> **Tipo:** Especificación · **Alcance:** `ABDShared/Contracts/` (`CDD v2.0`) y generación de registros C++/JS · **Estado:** ✅ Vigente (`2026-12-21`)
+
+- **Esquema Normativo**: [`Contracts/parameter_dictionary.schema.json`](../../Contracts/parameter_dictionary.schema.json)
+- **Motor de Traducción TypeScript**: [`Contracts/MidiTranslationEngine.ts`](../../Contracts/MidiTranslationEngine.ts)
+- **Especificación de Voz de Sampler**: [`Contracts/sampler_voice_parameter_spec.json`](../../Contracts/sampler_voice_parameter_spec.json)
+- **Tablas LUT de Firmware**: [`Contracts/lut_tables.json`](../../Contracts/lut_tables.json) + [`Contracts/lutRegistry.js`](../../Contracts/lutRegistry.js)
+- **Contrato de Matriz de Modulación**: [`Contracts/modulation_matrix.schema.json`](../../Contracts/modulation_matrix.schema.json)
 - **Catálogo *browser-safe*:** [`Contracts/parameterSpecCatalog.js`](../../Contracts/parameterSpecCatalog.js) (`@abdsynths/shared/contracts/parameter-catalog`)
 - **Acta y Decisión Wire/Bipolar:** [`ADR-004`](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md)
 
 ---
 
-## 1. Propósito y Alcance
-
-> 🟠 **Marcado 2026-11-07 — enrutado por identificadores.** La premisa de «IDs de texto evaluados en tiempo real» no describe este estándar: `ABDAxionikVS` genera `ParameterRegistry.gen.h` con 445 descriptores indexados por `size_t` y `semanticRole` como `std::string_view` resuelto en compilación, y el puente WebUI viaja con índices numéricos. Un typo en un nombre no rompe la compilación cruzada porque no hay nombres en el camino. Lo que el documento **no** garantiza es que ningún lookup por nombre (`findByParamId`) se ejecute en el hilo de audio, ni que `ParamDescriptor` sea `trivially copyable`.
-> **Alternativa:** declarar esa prohibición en §1 y añadir un `static_assert` en el registro generado.
-> **Prioridad:** media. Ver [acta 2026](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
+## 1. Propósito, Alcance y Regla RT-Safety
 
 Establecer un **Diccionario de Datos Común (Single Source of Truth — SSOT)** para todos los instrumentos de **ABDSynths** (sintetizadores analógicos/VA fijos, sintetizadores bitímbricos/vectoriales, herramientas de modelado neuronal y samplers multi-zona), de modo que:
 
@@ -22,46 +20,31 @@ Establecer un **Diccionario de Datos Común (Single Source of Truth — SSOT)** 
 2. **Transporte MIDI y Empaquetado Binario (`Wire`)**: CC (7 bits), NRPN (14 bits), SysEx y offsets de memoria de parche (`.syx`, `.akp`, `.xpm`, `SndDat`) se traduzcan de forma declarativa y reversible.
 3. **Unidades Físicas del Motor DSP (`Domain`)**: Los motores C++ y WebAssembly trabajen siempre en unidades físicas reales (`Hz`, `s`, `ms`, `dB`, `st`, `cents`, `BPM`, `%`, `pan`) mediante la misma matemática invertible (`normalized <-> physical <-> wire`).
 4. **Mapeo Transversal entre Sintetizadores y Samplers (`semanticRole`)**: Un preset, conversor de formato (`ABDNeuModMakr` / `ConvertWithMoss`) o perfilador de hardware (`ABDAudioLab`) pueda mapear parámetros equivalentes entre arquitecturas distintas (p. ej. `FilterCutoff`, `AmpEnvAttack`, `ZoneRootKey`).
+5. **Regla normativa RT-Safety (`ADR-004`):** El enrutado en tiempo real se realiza exclusivamente por índice numérico (`size_t` / `uint32_t`). Queda **prohibido** ejecutar búsquedas por cadena de texto (`findByParamId`) en el hilo de audio; todo descriptor generado debe cumplir `static_assert(std::is_trivially_copyable_v<ParamDescriptor>)`.
 
 ---
 
-## 2. Diagnóstico de Divergencias Actuales en la Suite (Auditoría 2026-11-02)
-
-Al auditar los contratos existentes en `ABDShared/Contracts/` y los repositorios de cada sintetizador, se detectaron **7 divergencias históricas** que este estándar unifica:
-
-| # | Divergencia Detectada | Estado Actual en los Proyectos | Solución Canónica en `parameter_dictionary.schema.json` (v2.0) |
-|---|---|---|---|
-| **1** | **Cabecera de documento inconsistente** | `korg_ms2000_parameter_spec.json` ya migrado a v2.0 (`id: "korg_ms2000"`, `topology: "multi_part"`, `parts: [t1, t2]`); `behringer_deepmind12`/`casio_cz101`/`roland_juno106` usan `model` y `schemaVersion: 1`; `s950_patch_fields.json` usa `id` y `fields`. | Cabecera unificada: `schemaVersion: "2.0.0"`, `id` (`snake_case`), `displayName`, `topology` (`"fixed" \| "multi_part" \| "hierarchical_sampler"`) y `parameters[]`. |
-| **2** | **Vocabulario dispar en `type` y `unit`** | `type` mezcla `"choice"`, `"discrete"`, `"integer"` y `"bipolar"`. `unit` mezcla español e inglés (`"semitonos"`, `"nota MIDI"`, `"wave"`, `"cents"`, `"Hz"`). | `type` restringido a 5 primitivos: `"continuous"`, `"bipolar"`, `"integer"`, `"choice"`, `"boolean"`. `unit` normalizado a símbolos estándar: `"Hz"`, `"s"`, `"ms"`, `"dB"`, `"st"`, `"cents"`, `"BPM"`, `"%"`, `"pan"`, `"midi_note"`, `"velocity"`, `"frames"`, `"enum"`, `"normalized"`. |
-| **3** | **Residuos de copy-paste en parámetros discretos** | En `casio_cz101_parameter_spec.json`, parámetros `type: "choice"` tienen `curve: "Linear", curveP0: 1, curveP1: 0.8`. | En `type: "choice" \| "integer" \| "boolean"`, `curve` es implícitamente `"Linear"` escalonado y no debe llevar coeficientes `curveP0`/`curveP1` de filtros continuos. |
-| **4** | **Simetría Bipolar Hardware (`wire = 64` -> `0.0` físico)** | `ABDMS2000` (`korg_ms2000_parameter_spec.json` con 34 parámetros `SymBipolar` + `wireZeroCenter: 64` y `Conversion.gen.h`) y `ABDAxionikVS` (`ParameterEngineBridge::remap`) implementan el centro exacto en C++, y `MidiTranslationEngine.ts` lo soporta nativamente. | Nuevo tipo de curva `"SymBipolar"` + propiedad `wireZeroCenter` (por defecto `64` cuando `[min..max] = [0..127]` o `0` cuando `[-64..+63]`), garantizando `0.0` exacto en JS y C++. |
-| **5** | **Curvas LUT de Firmware no declaradas en TS** | `ABDMS2000` ya declara `curve: "Lut"` (`lutId: "ms2000_lfo1_hz"` / `"ms2000_lfo2_hz"`) en `korg_ms2000_parameter_spec.json` y `Conversion.gen.h` (`case 3`). | Añadidos `'SymBipolar'`, `'PiecewiseLinear'` y `'Lut'` (con `lutId`) al contrato común; las tablas son datos en `Contracts/lut_tables.json` (128 valores por `lutId`, generados desde la ROM) y se resuelven en `MidiTranslationEngine` y en el lookup del teclado. Ver §4.5. |
-| **6** | **Separación entre Especificación de Parámetros y Offsets Binarios/SysEx** | `ABDMS2000` ya incluye los 245 descriptores `binaryPacking` y 39 `semanticRole` en `korg_ms2000_parameter_spec.json` sincronizados con `MS2000HardwareProgram.h`. `s950_patch_fields.json` define `byteOffset`, `bitMask` y `encoding` en un esquema distinto. | Bloque opcional `binaryPacking: { byteOffset, bitMask, bitShift, byteSize, encoding }` dentro de cada `ParameterEntry`, unificando control UI, dominio DSP y posición en el dump binario. |
-| **7** | **Sintetizadores sin `*_parameter_spec.json` en `ABDShared/Contracts`** | `ABDAxionikVS` (445 params en `SndDatStore.h`), `ABDPro008` (`Pro800ParameterSchema.ts` en `ABDBankManager`) y `ABDNeural` (70 params en `ParameterDefinitions.h`) aún no exportan su `*_parameter_spec.json` a `ABDShared/Contracts`. | Exportar `hartmann_neuron_parameter_spec.json`, `behringer_pro800_parameter_spec.json` y `neuronik_parameter_spec.json` bajo `parameter_dictionary.schema.json`. |
-
----
-
-## 3. Las 3 Topologías Soportadas por el Diccionario Común
+## 2. Las 3 Topologías Soportadas por el Diccionario Común
 
 No todos los instrumentos tienen la misma estructura de datos. El campo `"topology"` distingue tres modelos sin forzar un sampler dinámico dentro de un vector SysEx fijo:
 
-### 3.1 `topology: "fixed"` (Sintetizadores Monotímbricos: `ABDEep`, `ABDJUNiO601`, `ABDPro008`, `ABDNeural`)
+### 2.1 `topology: "fixed"` (Sintetizadores Monotímbricos: `ABDEep`, `ABDJUNiO601`, `ABDPro008`, `ABDNeural`)
 - Todos los parámetros tienen `scope: "global"` (o por voz interna transparente al usuario).
 - El estado de un preset es un vector plano de $N$ valores indexados por `id` o índice `0..N-1`.
 
-### 3.2 `topology: "multi_part"` (Sintetizadores Bitímbricos / Multilínea: `ABDMS2000`, `ABDCZ101`, `ABDAxionikVS`)
+### 2.2 `topology: "multi_part"` (Sintetizadores Bitímbricos / Multilínea: `ABDMS2000`, `ABDCZ101`, `ABDAxionikVS`)
 - Combina parámetros `scope: "global"` con bloques repetidos `scope: "part"` declarados en `parts[]`:
   - **`ABDMS2000`**: `Timbre 1` (`idPrefix: ""`) y `Timbre 2` (`idPrefix: "t2"`).
   - **`ABDCZ101`**: `Line 1` (`OSC1_*`) y `Line 2` (`OSC2_*`).
   - **`ABDAxionikVS`**: `Resynator 1` (`R1*`), `Resynator 2` (`R2*`), `Silver` (`Silver*`).
-- Los generadores (`registry_generator.js`) pueden expandir automáticamente las partes a una lista plana para `APVTS` / `SndDatStore` manteniendo una única definición de rangos y curvas DSP.
+- Los generadores (`registry_generator.js`) pueden expandir automáticamente las partes a una lista plana para `FlatParamStore` / `ClapPluginInstance` (con agrupación jerárquica vía `Code/PluginWrapper/ParamGrouping.h`) manteniendo una única definición de rangos y curvas DSP.
 
-### 3.3 `topology: "hierarchical_sampler"` (Samplers Multi-Zona y Conversores: `ABDNeuModMakr`, Akai S950/MPC, Futuro Sampler ABDSynths)
-- Un instrumento de sampler combina un **Grafo Estructural Variable** (`Program -> Group[1..G] -> Zone[1..Z] -> Loop[0..L] + AudioPool`) con el **Diccionario de Parámetros de Voz** ([`Contracts/sampler_voice_parameter_spec.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/sampler_voice_parameter_spec.json)):
+### 2.3 `topology: "hierarchical_sampler"` (Samplers Multi-Zona y Conversores: `ABDNeuModMakr`, Akai S950/MPC, Futuro Sampler ABDSynths)
+- Un instrumento de sampler combina un **Grafo Estructural Variable** (`Program -> Group[1..G] -> Zone[1..Z] -> Loop[0..L] + AudioPool`) con el **Diccionario de Parámetros de Voz** ([`Contracts/sampler_voice_parameter_spec.json`](../../Contracts/sampler_voice_parameter_spec.json)):
   1. **Nivel 1 — Parámetros de Síntesis y Articulación (`ParameterEntry`)**:
      - Cada `Program` (`scope: "global"`), `Group` (`scope: "group"`), `Zone` (`scope: "zone"`) y `Loop` (`scope: "loop"`) utiliza los descriptores de `sampler_voice_parameter_spec.json` (`filterCutoffHz`, `filterResonance`, `ampEnvAttackSec..ReleaseSec`, `lfo1RateHz`, `zoneRootKey`, `zoneGainDb`, `zonePan`, `zoneTuneCents`, etc.).
      - Las leyes de conversión de cada formato de sampler (p. ej. el tiempo de envolvente de Akai MPC $t = 0{,}001 \cdot 100000^v = 0{,}001 \cdot e^{11{,}512925 \cdot v}$, los *timecents* de SF2 o el cutoff de MPC) son instancias directas de las curvas `'Exp'`, `'Pow'` y `'Linear'` de `MidiTranslationEngine`.
-  2. **Nivel 2 — Matriz de Modulación ([`modulation_matrix.schema.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/modulation_matrix.schema.json))**:
+  2. **Nivel 2 — Matriz de Modulación ([`modulation_matrix.schema.json`](../../Contracts/modulation_matrix.schema.json))**:
      - Las rutas de modulación por grupo/programa (Velocity, Keytrack, ModWheel, Aftertouch, LFO, Envolventes, ejes X/Y de pad MPCe $\rightarrow$ `modDestId`) usan el contrato estándar de matriz de modulación de `ABDShared`.
   3. **Nivel 3 — Punteros de Muestra y Estructura (`UniversalSamplerInstrument`)**:
      - Los datos no paramétricos (nombres de archivo `.wav`, offsets de muestra en frames de 32 bits `sampleStart`, `sampleEnd`, `loopStart`, `loopEnd`, secuencias Round-Robin) viven en los nodos estructurales `UniversalZone` y `UniversalLoop`.
@@ -98,28 +81,21 @@ Esto garantiza que el centro físico del hardware (`64` en MIDI CC/SysEx o `0` e
 
 ### 4.4 Mapeo de Controladores Semánticos, Automatización DAW y Beneficios de Integración
 
-> ✅ **Resuelto 2026-11-08 — carpetas de automatización del DAW.** El 2026-11-07 esta nota marcaba el hueco: el texto promete que el DAW agrupa los parámetros en carpetas semánticas «usando los atributos de categoría de JUCE derivados del diccionario» y entonces **no existía ningún `AudioProcessorParameterGroup`** en `Source/`, así que el host mostraba una lista plana de 445 parámetros. **Ya está implementado:** `AxionikProcessor::createParameterLayout()` (`Source/PluginProcessor.cpp`) publica un `juce::AudioProcessorParameterGroup` por categoría del diccionario — `SoundHeader` → *Global*, `SoundName` → *Name*, `Synth`, `R1` → *Resynator 1*, `R2` → *Resynator 2*, `SoundMFX` → *Master FX* — con id `grp_<categoría>` y separador ` / `, y todos los parámetros cuelgan de su grupo.
-> **Cómo:** `Source/DSP/ParamGrouping.h` convierte el registro en cubos contiguos (`buildParamGroupBuckets()`), porque el árbol de JUCE solo muestra una carpeta si los hijos del grupo son consecutivos y en el registro los grupos están intercalados. Dentro de cada grupo se conserva el orden del registro; una categoría nueva en la spec entra sin tocar código, con su id como etiqueta.
-> **Verificado:** Test 19 de `tests/DspEngineFacadeTests.cpp` — 6 grupos cubren los 445 parámetros sin duplicados (`[PASS]`, 2026-11-08).
-> **Verificado en un host real (REAPER 7.85/x64, 2026-11-08):** las carpetas **existen en el host y REAPER las usa para agrupar**. (La comprobación es la API del propio host, no una captura de pantalla: REAPER expone la sección de cada parámetro y organiza sus menús por ella.) REAPER carga el VST3 como `VST3i: ABDAxionikVS (ABDSynths)` y asigna a cada uno de los 445 parámetros del diccionario una **sección/unidad** con el nombre que publica `AudioProcessorParameterGroup`: `Global` 6, `Name` 16, `Synth` 190, `Resynator 1` 109, `Resynator 2` 109, `Master FX` 15 — 445 en total y **ningún parámetro del registro fuera de sección**. REAPER 7.x ordena sus menús de parámetros (lista del menú *Param*, controles de pista y títulos de envolvente) por esa sección, así que en esos menús los parámetros aparecen agrupados en las seis secciones en lugar de en una lista plana.
-> **Cómo se comprobó:** `tools/reaper-param-groups/` de ABDAxionikVS (ReaScript + lanzador): inserta el FX en una pista desechable, lo deja en bypass —con el FX *offline* REAPER solo enumera 3 parámetros—, recorre `TrackFX_GetParamName` y `TrackFX_GetParamSectionName` de los `TrackFX_GetNumParams` devueltos, agrupa por sección y escribe `report.json`; la pista se borra dentro de un bloque de undo y el proyecto queda como estaba. Se repite tras cada cambio en `Source/PluginProcessor.cpp` o en el diccionario. REAPER no tiene modo «ejecutar script y salir»: pasarle un `.lua` abre una sesión normal, así que el lanzador arranca con `-newinst` una instancia propia y cierra solo ese proceso.
-> **Ojo con el recuento:** `TrackFX_GetNumParams` devuelve **2530**, no 445, porque REAPER añade pseudo-parámetros propios: `Bypass`, `Program`, `Wet`, `Delta` y 2080 entradas `MIDI CC canal|CC` (16 × 130). Esas son las **únicas** sin sección (2085); los 445 del diccionario son exactamente los que llevan unidad. Un host que cuente 2530 no ha duplicado nada.
-> **Pendiente:** confirmarlo en Cubase 14 y Bitwig, que no están instalados en esta máquina; y comprobar que la build de REAPER usada (7.85) es la que ya agrupa por sección, porque en builds anteriores a esa función los parámetros salían en lista plana aunque el plugin publicara las unidades. Ver [acta 2026](../decisions/ADR-004-2026-specs-cdd-wire-bipolar.md).
 Al implementar la especificación de parámetros canónica v2.0 (`parameter_dictionary.schema.json`) con `semanticRole` y `SymBipolar`, los sintetizadores y samplers de la suite adquieren tres ventajas directas:
 
 1. **En el DAW (Cubase, Ableton, Logic, Reaper, Bitwig, Pro Tools)**:
-   - **Centro muerto exacto en automatización**: Los 176+ parámetros con rango asimétrico (`[-64..+63]`, p. ej. pan, afinaciones finas, balance de osciladores/resynators) caen exactamente en `0` en el punto medio (`0.5` normalizado VST3), eliminando desafinaciones o desfases al dibujar automatizaciones.
-   - **Carpetas y Categorías de Automatización**: El DAW organiza los cientos de parámetros en carpetas semánticas legibles (`Filter`, `Envelope`, `Oscillator`, `Master`) usando los atributos de categoría de JUCE derivados del diccionario, en vez de desplegar listas planas inmanejables.
+   - **Centro muerto exacto en automatización**: Los 176+ parámetros con rango asimétrico (`[-64..+63]`, p. ej. pan, afinaciones finas, balance de osciladores/resynators) caen exactamente en `0` en el punto medio (`0.5` normalizado VST3/CLAP), eliminando desafinaciones o desfases al dibujar automatizaciones.
+   - **Carpetas y Categorías de Automatización (`Code/PluginWrapper/ParamGrouping.h`)**: `ParamGroupRegistry` (`ParamGroupDescriptor`, `ParamGroupMember`) y `ClapPluginInstance` organizan los parámetros en grupos jerárquicos para VST3 `UnitInfo` y rutas de módulo CLAP derivados directamente de las categorías del diccionario, en lugar de desplegar listas planas.
 2. **En Controladores Físicos y Teclados Maestros (MIDI Learn y Plantillas)**:
    - **Mapeo universal por `semanticRole`**: Asignar un knob de tu controlador a `FilterCutoff` funciona automáticamente en cualquier sintetizador o sampler de la familia sin remapear índices numéricos internos.
    - **NRPN de Alta Resolución (14-bit)**: Posibilidad de controlar filtros y parámetros críticos con 16.384 pasos sin efecto cremallera (*zipper noise*), utilizando los pares estándar `nrpnMsb / nrpnLsb`.
 3. **En la Interfaz Web y Ecosistema Multi-Instrumento (`ABDNeuModMakr`)**:
-   - **Iconografía e identificación clara**: Cajones de MIDI Learn muestran nombres canónicos e iconos de rol en lugar de abreviaturas crudas o crípticas del firmware original.
+   - **Iconografía e identificación clara**: Cajones de MIDI Learn muestran nombres canónicos e iconos de rol en lugar de abreviaturas crudas o críicas del firmware original.
    - **Roundtrip Rompler/Multisample coherente**: Cuando `ABDNeuModMakr` exporta un instrumento o modelo extendido con asignaciones de filtro o envolvente, el motor destino (`ABDAxionikVS` / sampler) las conecta automáticamente a sus parámetros DSP gracias a las claves canónicas compartidas.
 
 ### 4.5 Curva de Tabla de Firmware (`curve: "Lut"`)
 
-Cuando el hardware resuelve un parámetro con una tabla grabada en su ROM, el contrato **no** aproxima esa tabla con una fórmula: el parámetro declara `curve: "Lut"` + `lutId`, y la tabla se resuelve en [`Contracts/lut_tables.json`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lut_tables.json) mediante [`Contracts/lutRegistry.js`](file:///D:/desarrollos/ABDSynths/ABDShared/Contracts/lutRegistry.js).
+Cuando el hardware resuelve un parámetro con una tabla grabada en su ROM, el contrato **no** aproxima esa tabla con una fórmula: el parámetro declara `curve: "Lut"` + `lutId`, y la tabla se resuelve en [`Contracts/lut_tables.json`](../../Contracts/lut_tables.json) mediante [`Contracts/lutRegistry.js`](../../Contracts/lutRegistry.js).
 
 Para una tabla de $n$ entradas $T_0 \dots T_{n-1}$ en la unidad física declarada (`unit`), el índice normalizado es $k = x \cdot (n-1)$:
 $$y(x) = T_{\lfloor k \rfloor} + \big(k - \lfloor k \rfloor\big)\left(T_{\lfloor k \rfloor + 1} - T_{\lfloor k \rfloor}\right), \qquad x = \text{tramo por bisección} + \text{despeje lineal}$$
@@ -157,7 +133,7 @@ Cada `ParameterEntry` del contrato admite, además de los campos base:
 En la raíz del contrato, el bloque opcional **`"performanceDeck"`** asigna macros por defecto, `xyPad` y capas de stick (véase [`INTEGRACION_PERFORMANCE_DECK.md`](../integration/INTEGRACION_PERFORMANCE_DECK.md) §2.2 para esquema completo y fallback automático por `semanticRole`). Todo contrato v2.0 debe registrarse además en `Contracts/parameterSpecCatalog.js` (`@abdsynths/shared/contracts/parameter-catalog`), módulo sin `node:fs` que expone `getParameterSpec`, `resolveCanonicalSpecId`, `getGroupedParameters` y `getParameterAutomationInterp`.
 
 ### 5.2 Reglas del Generador de Registro y Artefactos
-- IDs estables (`sysex: false` para parámetros virtuales), tipos normalizados (`bool` -> `boolean`) y offsets SysEx secuenciales calculados automáticamente por el generador (prohibido fijar offsets a mano). El generador aborta en build-time ante IDs, CCs u offsets duplicados.
+- IDs estables (`sysex: false` para parámetros virtuales), tipos normalizados (`bool` -> `boolean`), offsets SysEx secuenciales calculados automáticamente por el generador (prohibido fijar offsets a mano) y prohibición de lookup por cadena (`findByParamId`) en el hilo de audio (`static_assert(std::is_trivially_copyable_v<ParamDescriptor>)`). El generador aborta en build-time ante IDs, CCs u offsets duplicados.
 - **Artefactos generados por proyecto:** `ParameterRegistry.gen.h`, `ParameterRegistry.gen.cpp` (`Source/State/`), `Conversion.gen.h`, `registry.gen.js` (`WebUI/src/contracts/`) y `parameter-registry.data.json` (`schemas/`).
 - **Otros esquemas transversales (`ajv`):** `Contracts/schemas/{audio-ab-manifest,calibration-run,patch-sysex}.schema*.json`.
 

@@ -5,7 +5,7 @@
 > **Ubicación:** movido desde `Docs/architecture/` el 2026-11-10 para separar la documentación de producto de los estándares transversales.
 
 > 🟠 **Marcado 2026-11-08 — tres enlaces apuntaban fuera de este repositorio.** `../ROADMAP.md` (cabecera y §Criterios de aceptación) y `FIRMWARE_PACKAGE.md` son documentos del proyecto BDMCS48SE: en `ABDShared/Docs` no existe ningún `ROADMAP.md` ni `FIRMWARE_PACKAGE.md`, así que los enlaces estaban rotos. Se dejan como texto, sin enlace, para no ofrecer un destino falso.
-> **Alternativas:** (a) si se quiere un roadmap dentro de la suite, el vigente para módulos transversales es `Docs/status/ROADMAP_COMPONENTES_TRANSVERSALES.md` (no es el de este core); (b) si los documentos se traen aquí, colocarlos en `Docs/projects/ABDMCS48SE/` y restaurar los enlaces; (c) mantenerlos en el repositorio de origen y citarlo explícitamente.
+> **Alternativas:** (a) si se quiere un roadmap dentro de la suite, el vigente para módulos transversales es [`Docs/status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) (no es el de este core); (b) si los documentos se traen aquí, colocarlos en `Docs/projects/ABDMCS48SE/` y restaurar los enlaces; (c) mantenerlos en el repositorio de origen y citarlo explícitamente.
 
 ## Propósito
 
@@ -147,6 +147,8 @@ El resultado es que un evento a mitad de bloque se aplica en el límite de
 segmento, no al principio del bloque entero.
 
 ### Contrato JUCE WebView
+
+> **Nota (`ADR-010`, `2026-12-08`):** Esta sección documenta el host JUCE inicial del proyecto, superado por `ABDShared::PluginWrapper` (`CLAP` + `clap-wrapper` + `CHOC`). Se conserva como referencia histórica de diseño.
 
 - Acciones frontend → C++: funciones nativas concretas registradas con `withNativeFunction`, invocadas mediante la API JUCE de frontend; C++ valida tipos/rangos/estado y despacha por el canal de host adecuado.
 - Notificaciones C++ → frontend: eventos del host, por ejemplo `emitEventIfBrowserIsVisible`, emitidos desde el contexto de UI después de que la página esté lista.

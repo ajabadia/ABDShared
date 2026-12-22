@@ -2,7 +2,7 @@
 
 > **Tipo:** Hoja de ruta viva de suite  
 > **Alcance:** Infraestructura transversal (`ABDShared`, `ABDAudioLab`, `ABDBankManager`) y modernización integral de los 11 sintetizadores (patrón de referencia: `ABDMikroVius`)  
-> **Estado:** Activo (`2026-12-15`) — basado en [`ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md`](ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) y [`CHECKLIST_MAESTRO_ESTANDARES_SUITE.md`](CHECKLIST_MAESTRO_ESTANDARES_SUITE.md)
+> **Estado:** 📋 Activo (`2026-12-21`) — basado en [`ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md`](ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) y [`SUITE_COMPLIANCE_CHECKLIST.md`](../architecture/SUITE_COMPLIANCE_CHECKLIST.md)
 
 ---
 
@@ -21,7 +21,10 @@
 - [x] `LiveSysExInspector` modular (`< 200` líneas) + coordinación LIFO Escape / `bringToFront` (`WebFrame v2`)
 - [x] Regla `SYNTH_NAVBAR.md §11` (submenús de 2 niveles para multi-formato; importador inteligente preferido)
 - [x] Reparación de `access_virus_bc.json` (`blockType`) + alta de 5 perfiles en `hardwareIdentityCatalog.js`
-- [ ] **`MidiMonitor` (Monitor MIDI transversal en `ABDShared`)** — Componente flotante reutilizable (patrón ventana arrastrable de `LiveSysExInspector` / `DiagnosticProbe`, accesible desde `SynthNavBar → View/Tools`) para inspeccionar tráfico MIDI en vivo (`IN`/`OUT`: Note On/Off, Velocity, CC, NRPN 14-bit, Program Change, Pitch Bend, Aftertouch, Clock y SysEx con decodificación opcional aséptica vía `ABDShared/Contracts/<modelo>_parameter_spec.json`, filtros por canal/tipo, pausa y exportación). *Referencia previa evaluada:* `ABDModular` ya incluye un módulo Eurorack básico de telemetría `midi_monitor` (`Source/DSP/Modules/Wave2Modules.h:99`, `IoUtilityModules.cpp:417`, `moduleCatalog.gen.ts:4162`: solo passthrough gate `IN→THRU`, escalar `last_note` y LED `activity`), que podrá sincronizarse o enriquecerse con el núcleo compartido de `ABDShared`.
+- [ ] **`MidiMonitor` (Monitor MIDI transversal en `ABDShared`)** — Componente flotante arrastrable en `ABDShared/Components/MidiMonitor/` (patrón `WebFrame v2` / `LiveSysExInspector` / `DiagnosticProbe`, accesible desde `SynthNavBar → View/Tools`) + ring-buffer lock-free SPSC en `ABDShared/Code/SynthCore/` para captura en tiempo real de tráfico MIDI `IN`/`OUT` (DAW, `@abdsynths/midi-keyb`, WebMIDI y `libremidi`).
+  - Decodificación completa: `Note On/Off`, `Poly/Channel Aftertouch`, `CC` 7-bit, pares `NRPN`/`RPN` 14-bit, `Program Change`, `Pitch Bend`, `MIDI Clock/Transport` y tramas `SysEx`.
+  - Resolución semántica aséptica vía `ABDShared/Contracts/<id>_parameter_spec.json` (mapea CC/NRPN/SysEx a nombre y valor de dominio sin acoplar lógica por modelo), filtros por dirección/canal/tipo, pausa/limpieza, tasa de eventos y exportación `.txt`/`.json`.
+  - *Antecedente evaluado:* `ABDModular` ya incluye un módulo Eurorack básico `midi_monitor` (`Source/DSP/Modules/Wave2Modules.h:99`, `IoUtilityModules.cpp:417`, `moduleCatalog.gen.ts:4162`: solo `IN→THRU`, `last_note` y LED `activity`), sincronizable con el núcleo compartido.
 
 ---
 
@@ -66,6 +69,23 @@ Antes de iniciar cada sintetizador se revisa el bloque técnico completo (JUCE-f
 9. [x] **`ABDMCX0X` y `ABDModular`** (`2026-12-15`) — WebUI Fase 2 + `dry/` JUCE-free certificado en ambos:
    - `ABDMCX0X` (`40/40` ficheros, `173/173` tests, `npm run build` OK): Capa 1 Zero-Iframe + `onOpenBackup`, desduplicados `McxHistoryManager`, `McxMidiExporter`, `McxWavExporter`, `McxWebMidiDiscovery`, `ThemeManager` (`11/11` `THEME_FAMILIES` L/D), `McxSettingsModal` (`createGlobalSettingsModal` + `<SuiteWorkspaceRoot>`), `main.ts` (`176` L) + `McxBootstrapUi.ts` (`183` L); `build-dry/Release/` certificado (`CLAP`/`VST3`/`VST2`/`Standalone`, `ABDAudioLab_Cli` `valid=true`, `maxAbsDiff=0.0`).
    - `ABDModular` (`762/762` tests, `npm run build` OK): `modularUnifiedBankBackup.mjs` + `UnitRackShell`/`PortSocket`, desduplicados `wavCodec.mjs`, `noticeService.mjs`, `msegEditor.mjs`, `abdmSettingsModal.mjs` (`<SuiteWorkspaceRoot>`, ES/EN, `11/11` L/D) + `createAboutDialog`; `build-dry/Release/` certificado (`CLAP`/`VST3`/`VST2`/`Standalone`, `ABDAudioLab_Cli` `valid=true`, `2.120` params, `maxAbsDiff=0.0`, `ALIVE=True`).
-10. [ ] **`ABDPro008`** — Arranque limpio directo sobre `ABDShared::PluginWrapper`, `StandaloneSynthShell` + `UnitKit v2`, `GlobalSettingsModal` + `<SuiteWorkspaceRoot>`, y alta de `behringer_pro800.json` + `behringer_pro800_parameter_spec.json` en `ABDShared/Contracts`. *(Auditoría confirmada: actualmente solo documentación + dumps `.syx` de referencia.)*
-11. [ ] **`ABDOmegaUnified`** — Para deprecar (sin migración prevista a Fase 2).
-12. [x] **`ABDBankManager` → Convergencia Bank Manager Unificado Zero-Iframe** (`2026-12-11`, `v0.3.0`) — **Fases `B0–B6` + Pasos 1–5 completados**: retirados `legacy.html`, `root.html` y `WebUI/src/app.js`; codecs DX7/CZ/D-50/Juno-106, atajos `?`/`Ctrl+V` Hex, comparador `A vs B`, envío/captura MIDI hardware (`Send`/`Fetch`) y Backup/Restauración CAS versionado (`workspaceBackup.js`) propagado a los 9 sintes. *(Pendientes de suite en `PLAN_BANK_MANAGER_UNIFICADO.md`: activar disparadores en vivo donde siguen en paralelo y puente FSK C++/WASM de `ABDJUNiO601`.)*
+10. [x] **`ABDRMC303`** (`2026-12-21`) — Migrado a `ABDShared::PluginWrapper` (`CLAP`/`VST3`/`VST2`/`Standalone`), `DspSources.cmake` + WASM y WebUI modular (`SynthNavBar`, `UnitKit`, `THEME_FAMILIES`); `build-dry` y tests en activo.
+11. [x] **`ABDEMLTR-I`** (`2026-12-21`) — Migrado a `ABDShared::PluginWrapper` (`CLAP`/`VST3`/`VST2`/`Standalone`), `DspSources.cmake` + WASM y WebUI sobre `ABDShared`; `build-dry` y tests en activo.
+12. [ ] **`ABDPro008`** (`2026-12-21`) — En progreso sobre `ABDShared::PluginWrapper` (`dry/`, `build-dry/`, `Source/`, `WebUI/`, `wasm/` creados); pendiente cierre de validación `ABDAudioLab_Cli` y paridad completa Fase 2.
+13. [ ] **`ABDOmegaUnified`** — Para deprecar (sin migración prevista a Fase 2).
+14. [x] **`ABDBankManager` → Convergencia Bank Manager Unificado Zero-Iframe** (`2026-12-11`, `v0.3.0`) — **Fases `B0–B6` + Pasos 1–5 completados**: retirados `legacy.html`, `root.html` y `WebUI/src/app.js`; codecs DX7/CZ/D-50/Juno-106, atajos `?`/`Ctrl+V` Hex, comparador `A vs B`, envío/captura MIDI hardware (`Send`/`Fetch`) y Backup/Restauración CAS versionado (`workspaceBackup.js`) propagado a los 9 sintes. *(Pendientes de suite en `PLAN_BANK_MANAGER_UNIFICADO.md`: activar disparadores en vivo donde siguen en paralelo y puente FSK C++/WASM de `ABDJUNiO601`.)*
+
+---
+
+## Fase 3 — Cierre Transversal CI y Empaquetado
+
+Tareas abiertas de higiene, desduplicación y CI/empaquetado heredadas de la auditoría transversal de suite:
+
+- [x] **Alineación de adaptadores `dry/` (`ABDMCX0X` y `ABDModular`):** `ABDMCX0X/dry/McxPluginAdapter.h` (`McxPluginEngine`) y `ABDModular/dry/ModularPluginEngine.h` (`ModularPluginEngine`) ya implementan `abd::plugin::IPluginEngine` (verificado `2026-12-21`).
+- [ ] **Purga de copias locales ya existentes en `ABDShared`:** retirar copias locales divergentes de `ParameterSmoother.h`, `HardwareMidiPipe.h` (superado por la vía bidireccional mientras convive en `Code/BankManager/HardwareMidiPipe.h`), `SynthTelemetry.h` y utilidades WebUI duplicadas (`paramGesture.js`, `HistoryManager.js`, perfiles `MidiLearn`, `wasm/juce_shim/` replicado entre sintes).
+- [ ] **Puertas CI y empaquetado de distribución (`0/9` o deriva):**
+  - Añadir puerta estática `dumpbin /DEPENDENTS` de DLLs en todos los repositorios de sintes.
+  - Estandarizar empaquetado WiX 4/5 (`.wxs`) en toda la suite.
+  - Subir `pluginval.yml` a `strictness 10` en los repos que quedaron en `5`.
+  - Convertir firma/notarización macOS de `ABDMS2000` en paso bloqueante (retirar `|| true`).
+  - Consolidar `prune_baselines.sh` y `.githooks/pre-commit` desde `ABDShared` en lugar de copiarlos por repo.

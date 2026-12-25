@@ -215,9 +215,9 @@ private:
 };
 ```
 
-### Patrón B: Shim Legacy JUCE (`ADR-010`)
+### Patrón B: Integración en `SynthFactory.cmake` y Motores `ISoundEngine`
 
-> **Legacy (`ADR-010`):** En proyectos nuevos con `PluginWrapper` usar `abd::synth::ControlSequencer` directamente sin envoltorio JUCE. Para compatibilidad heredada en plugins existentes, consultar [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) y el registro histórico [`SYNTHCORE_TRIAD_GUIDE.md`](../../_Deprecados/Docs/SYNTHCORE_TRIAD_GUIDE.md).
+> **Estándar vigente (`2026-12-25`):** Todos los sintes y hosts (`20/20`) consumen `abd::synth::ControlSequencer` en C++20 puro sobre `PluginWrapper` / `SynthFactory.cmake`, compatible con `abd::dsp::LegoConcepts` ([`03_CATALOGO_LEGO_DSP_Y_RUNTIME.md`](../factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md)).
 
 ---
 

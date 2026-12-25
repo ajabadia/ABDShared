@@ -1,6 +1,7 @@
 # Pendientes de revisión — Motores `DspEffects` y módulos CV
 
 > **Tipo:** Lista de revisión · **Alcance:** Motores de `ABDShared/Code/DspEffects` sin módulo en `ABDModular` y revisión de módulos CV de `ABDModular` · **Estado:** Abierto (`2026-12-21`)  
+> **Actualización (`2026-12-25`):** La sección 8 (`fx_rack_io` — chasis horizontal 8 bahías + `processMultiBus` + guardado `fxRack`) **ya está implementada, probada y medida en `ABDModular`**. Permanecen abiertas las secciones 2 (Grupo A) y 7 (revisión CV).
 > **Referencias canónicas:** [`EFECTOS_CATALOGO_EMULACION.md`](../dsp/EFECTOS_CATALOGO_EMULACION.md) · [`FX_RACK_CHASSIS_STANDARD.md`](../architecture/FX_RACK_CHASSIS_STANDARD.md) · [`MODULE_CATALOG.md`](../architecture/MODULE_CATALOG.md)
 
 ---

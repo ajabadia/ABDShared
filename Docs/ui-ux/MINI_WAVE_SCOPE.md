@@ -69,3 +69,11 @@ Esa onda cuadrada es **decorativa**: sale de `level`/`frequency`, no de ninguna 
 - Si el canvas no tiene contexto 2D (jsdom o entorno headless), `draw()` no pinta y **no lanza**.
 - Con `width` o `height` a cero no dibuja nada (sin división por cero).
 - `bufferLength: 1` no rompe la geometría (`sliceWidth` cae al ancho completo).
+
+---
+
+## Documentos Relacionados
+
+- [Guía de Integración Scope](../integration/SCOPE_INTEGRATION_GUIDE.md)
+- [Guía del Sistema de Diseño y Estilos](STYLES_GUIDE.md)
+- [Guía de UnitKit y Shells](UNIT_UI_KIT_AND_SHELL_GUIDE.md)

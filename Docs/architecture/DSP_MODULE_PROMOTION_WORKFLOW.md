@@ -1,6 +1,6 @@
 # Checklist Canónico de Promoción a `ABDShared` (`DspCore` / `SynthCore` / `DspEffects`)
 
-> **Tipo:** Procedimiento · **Alcance:** Promoción de módulos DSP hacia `ABDShared` (`DspCore`, `SynthCore`, `DspEffects`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Procedimiento · **Alcance:** Promoción de módulos DSP hacia `ABDShared` (`DspCore`, `SynthCore`, `DspEffects`) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Protocolo paso a paso para promover bloques DSP desde un sintetizador donante hacia `Code/DspCore/` (`INTERFACE`, `abd::dsp`), `Code/SynthCore/` (`STATIC`, `abd::synth`) o `Code/DspEffects/` (`INTERFACE`, `abd::dsp`/`abd::fx`) en C++20 puro (0 % JUCE, sin GUI ni dependencias de SO).
 
@@ -71,7 +71,7 @@ Documentar el consumo en los motores y hosts activos (`PluginWrapper`, `ISoundEn
 | **Motores en `Code/SynthEngines/`** (`AbyssMind`, `LinearArithmetic`, `Mc303`, `Pro008`, etc.) | C++20 puro (`ISoundEngine` + `PluginWrapper`) | Consumo directo `abd::synth` / `abd::dsp` | `FlatParamStore` / `ParamDescriptor[]` |
 | **`ABDMCX0X` (Host multi-motor)** | C++20 puro (`ISoundEngine`) | Vía `McxEngineRegistry` | `TrackModRouter` + `semanticRole` |
 | **WASM / AudioWorklet** | Emscripten (`WasmPluginBridge`) | Consumo directo sin shims | Bucle `Float32` determinista |
-| **Mantenimiento legacy JUCE** | Repositorios previos a `ADR-010` | Shim mínimo temporal | Adaptación a `APVTS` mientras migran a `dry/` |
+| **Thin-Shells y Clásicos `SynthFactory.cmake`** | C++20 `PluginWrapper` (`20/20` Zero-JUCE) | Consumo directo o `AudioPatchMailbox` | `FlatParamStore` + `CddParamTranslator.h` (`State Envelope v2`) |
 
 ---
 

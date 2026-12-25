@@ -136,3 +136,11 @@ std::optional<DecodedWav> loadSampleSafely(
 - [ ] El cargador de samples no reserva memoria a partir de los metadatos del header.
 - [ ] Los payloads que cruzan un ring buffer SPSC son trivially copyable.
 - [ ] Los contenedores (ZIP/SF2/SFZ/WAV) rechazan ratios de descompresión anómalos, no solo tamaños absolutos grandes (S6.5).
+
+---
+
+## Documentos Relacionados
+
+- [Checklist Maestro de Cumplimiento](SUITE_COMPLIANCE_CHECKLIST.md)
+- [Estándar Workspace Disk-First](WORKSPACE_DISK_FIRST_STANDARD.md)
+- [Guía de Scripts y Tooling](../integration/SCRIPTS_AND_TOOLING_GUIDE.md)

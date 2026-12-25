@@ -130,3 +130,11 @@ Se ha propuesto cargar componentes compartidos de la WebUI desde una caché de m
 ### 6.2. `OBJECT` libraries de CMake: fuera de alcance
 
 Fragmentar los targets C++ en librerías de objetos por familia pertenece a la capa **CMake** (`ABDShared/Code/CMakeLists.txt`), no a los subpaquetes npm que regula este documento. Se anota como candidata a medir —tiempo de compilación incremental y tamaño de artefacto— antes de tocarla: los targets ya están separados por familia (`DspCore`, `SynthCore`, `DspEffects`, `LutDSP`) y hoy no hay medida que demuestre que `OBJECT` libraries mejoren el ciclo.
+
+---
+
+## Documentos Relacionados
+
+- [Catálogo de Módulos Compartidos](MODULE_CATALOG.md)
+- [Estándar Dual-Host y Synth Suite Kit](SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md)
+- [Catálogo LEGO DSP y Runtime](../factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md)

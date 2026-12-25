@@ -1,6 +1,6 @@
 # Guía de Compilación, Firmado y Despliegue Multiplataforma
 
-> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`CLAP`, `VST3`, `AUv2`, `Standalone` vía `PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`CLAP`, `VST3`, `AUv2`, `Standalone` vía `PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Este documento describe el pipeline de compilación, empaquetado, firmado digital y generación de instaladores para los formatos **CLAP, VST3, AUv2 y Standalone** de la suite usando `ABDShared::PluginWrapper` (`ADR-010`) y CMake.
 
@@ -89,3 +89,10 @@ wix build Bundle.wxs -o ABD_Setup_Win.msi
 > - **Sonda 440 Hz y tabla de aislamiento de fallos:** [`DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md`](DIAGNOSTIC_PROBE_INTEGRATION_GUIDE.md).
 > - **Ciclo de vida WebAudio, auto-unlock y defaults audibles:** [`SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) §5.8.
 > - **QA Pre-Lanzamiento, `pluginval` nivel 10 y cold-scan `< 1.5 s`:** [`PLUGINVAL_Y_CONVENCIONES_CI.md`](../architecture/PLUGINVAL_Y_CONVENCIONES_CI.md) §1 y [`CALIDAD_Y_ESTANDARES_VST3.md`](../architecture/CALIDAD_Y_ESTANDARES_VST3.md).
+
+---
+
+## 4. Empaquetado Automatizado y CRT `/MT`
+
+- En Windows todos los binarios de plugin y standalone enlazan CRT estático (`/MT`), validado por `abd-tools binary:deps`.
+- El empaquetado de artefactos multi-OS para `ABDSynths-releases` y `ABDPluginManager` se ejecuta vía `abd-tools synth:package` y `.github/workflows/reusable-synth-release.yml` (véase [`11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md`](../factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) y [`AUTO_UPDATER_RELEASES.md`](AUTO_UPDATER_RELEASES.md)).

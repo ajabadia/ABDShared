@@ -1,3 +1,6 @@
+> **ARCHIVADO (2026-12-25):** Documento de diseño inicial (`2026-11-10`) previo a la promoción del motor a `ABDShared/Code/SynthEngines/Mcs48/` (`ABDShared::Mcs48Synth`) y a la migración Thin-Shell `SynthFactory.cmake` Zero-JUCE de `ABDMCS48SE`.
+> **Sustituto vigente:** [`Docs/projects/ABDMCS48SE/MCS48_ENGINE_ARCHITECTURE.md`](../../Docs/projects/ABDMCS48SE/MCS48_ENGINE_ARCHITECTURE.md).
+
 # BDMCS48SE — Arquitectura del proyecto
 
 > **Tipo:** proyecto · **Alcance:** arquitectura del core headless MCS-48 y de su host (`ABDMCS48SE`). Describe un producto, no una norma de la suite.

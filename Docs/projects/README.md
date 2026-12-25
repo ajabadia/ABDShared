@@ -21,7 +21,7 @@ Un documento de producto **sí** puede citar estándares; lo que no debe es *ser
 | `ABDCZ101` | [CZ101_PD_SYSEX_REFERENCE.md](ABDCZ101/CZ101_PD_SYSEX_REFERENCE.md) | Referencia hardware Casio CZ-101 (PD DCO/DCW/DCA, 8-stage EG, SysEx nibble) | Referencia de producto |
 | `ABDJUNiO601` | [ANALOG_MODELING_RESEARCH_KR106.md](ABDJUNiO601/ANALOG_MODELING_RESEARCH_KR106.md) | Investigación de modelado del Juno-106 y comparación con el Ultramaster KR-106: DCO, VCF OTA, ADSR, coro BBD | Referencia de diseño |
 | `ABDJUNiO601` | [HARDWARE_CALIBRATION_REFERENCE.md](ABDJUNiO601/HARDWARE_CALIBRATION_REFERENCE.md) | Referencia de los parámetros de **General Settings → Calibration** y de las tablas CSV exportables | Referencia de producto |
-| `ABDMCS48SE` | [HEADLESS_CORE_ARCHITECTURE.md](ABDMCS48SE/HEADLESS_CORE_ARCHITECTURE.md) | Arquitectura del core headless MCS-48: capas, machine profiles, firmware package, contrato temporal y protocolo de UI | Diseño en evolución |
+| `ABDMCS48SE` | [MCS48_ENGINE_ARCHITECTURE.md](ABDMCS48SE/MCS48_ENGINE_ARCHITECTURE.md) | Arquitectura vigente Zero-JUCE de `ABDShared::Mcs48Synth` y Thin-Shell `SynthFactory.cmake` (`Tier1Gate`, Dual-Host `UnitKit`) | Vigente (`2026-12-25`) |
 | `ABDMS2000` | [MS2000_NATIVE_SYSEX_V2.md](ABDMS2000/MS2000_NATIVE_SYSEX_V2.md) | Referencia de protocolo SysEx nativo v2 del Korg MS2000 / microKORG | Referencia de producto |
 | `ABDNeural` (NEURONiK) | [MZ950_REAPROVECHAMIENTO.md](ABDNeural/MZ950_REAPROVECHAMIENTO.md) | Investigación de lo que el emulador Akai S950 (`Mz950`, AGPLv3) ya resuelve y cómo lo reutilizan el motor y la WebUI de NEURONiK | Investigación de referencia |
 

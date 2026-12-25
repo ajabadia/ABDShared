@@ -137,6 +137,7 @@
       "types": "./Utils/Midi/index.d.ts",
       "default": "./Utils/Midi/index.js"
     },
+    "./utils/wasm/*": "./Utils/Wasm/*",
     "./utils/*": "./Utils/*",
     "./visualizers/*": "./Code/visualizers/*",
     "./scope": "./Code/Scope/WebUI/src/scope.js",
@@ -190,7 +191,7 @@
     "./standalone-host/certification": "./Components/StandaloneHost/runStandaloneSynthCertification.js",
     "./standalone-host": "./Components/StandaloneHost/index.js",
     "./standalone-host/*": "./Components/StandaloneHost/*",
-    "./wasm/universal-worklet": "./Utils/wasm/universalSynthWorklet.js"
+    "./wasm/universal-worklet": "./Utils/Wasm/universalSynthWorklet.js"
   },
   "files": [
     "Code",

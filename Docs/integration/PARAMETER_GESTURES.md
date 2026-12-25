@@ -115,3 +115,11 @@ En `ABDShared::PluginWrapper`:
 3. **Host real (DAW):** en modo *Write* y *Touch*, un arrastre continuo debe producir exactamente una rampa entre dos puntos y volver al valor original en *Touch* al soltar.
 
 > **Nota de mantenimiento legacy (JUCE / `APVTS`):** En plugins heredados aún no migrados a `PluginWrapper`, el procesador debe mantener un vector `openGestureFlags_` dimensionado en el constructor (`kNumTotalParameters`) para emparejar `RangedAudioParameter::beginChangeGesture()` / `endChangeGesture()` sin asertos en Debug.
+
+---
+
+## Documentos Relacionados
+
+- [Protocolo WebView Bridge](WEBVIEW_BRIDGE_PROTOCOL.md)
+- [Diccionario de Datos Común CDD v2.0](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md)
+- [Checklist Maestro de Cumplimiento](../architecture/SUITE_COMPLIANCE_CHECKLIST.md)

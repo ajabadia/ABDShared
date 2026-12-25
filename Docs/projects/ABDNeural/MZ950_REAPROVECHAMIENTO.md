@@ -756,3 +756,11 @@ degrada un renderer **no es** medir la máquina.
   han puesto rojas, y el diff de cada una es el arco que antes no se pintaba. Las
   referencias están sin regenerar a proposito, porque regenerarlas de golpe aceptaría
   también el trabajo de fx que está en curso.
+
+---
+
+## Documentos Relacionados
+
+- [Índice de Documentación de Producto](../README.md)
+- [Guía de Integración de Motores ISoundEngine](../../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md)
+- [Especificación Structured Rompler](../../specs/ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC.md)

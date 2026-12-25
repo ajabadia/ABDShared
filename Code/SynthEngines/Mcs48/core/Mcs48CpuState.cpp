@@ -1,5 +1,7 @@
 // Mcs48CpuState.cpp - Estado, registros, RAM, pila y operaciones base del CPU.
 
+#include <cstring>
+
 #include "core/Mcs48Cpu.h"
 #include "core/Mcs48CpuInternal.h"
 

@@ -15,6 +15,13 @@
       }
     },
     {
+      "query": "path:factory/",
+      "color": {
+        "a": 1,
+        "rgb": 16096779
+      }
+    },
+    {
       "query": "path:architecture/",
       "color": {
         "a": 1,

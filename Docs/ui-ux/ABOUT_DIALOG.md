@@ -1,6 +1,6 @@
 # AboutDialog — Guía de Componente
 
-> **Tipo:** Guía de componente · **Alcance:** Diálogo modal universal de identidad, versión y actualizaciones (`ABDShared/Components/AboutDialog/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Guía de componente · **Alcance:** Diálogo modal universal de identidad, versión y actualizaciones (`ABDShared/Components/AboutDialog/`, `@abdsynths/shared/components`) · **Estado:** ✅ Vigente (`2026-12-25`)
 >
 > Implementación única sobre [`WebFrame v2`](WEB_FRONTEND_FRAMEWORK.md) (`createModalDialog`, `mode: 'modal'`).
 
@@ -39,7 +39,7 @@
 | `theme` | `string \| null` | Familia o ID de tema (`ms2000`, `juno-light`, etc.) |
 | `mode` | `'light' \| 'dark' \| 'auto' \| null` | Esquema de color explícito o automático |
 | `themeManager` | `ThemeManager` | Suscripción automática a `onChange(family, scheme)` |
-| `getJuceBackend` | `() => Backend \| null` | Adaptador nativo JUCE / CHOC (`__ABD_BRIDGE__`) |
+| `bridge` / `window.__ABD_BRIDGE__` | `object` | Puente nativo `CHOC` (`StandaloneSynthRpc`) o fallback HTTP/fetch en Web/WASM |
 
 Métodos públicos: `open(triggerEl?)`, `close()`, `setLocale(locale)`, `setTheme(theme, mode?)`, `setMode(mode)`, `setAppearance({ theme, mode, locale })`, `checkForUpdates()`, `queryUpdateStatus()`, `renderUpdateResult(data)`, `renderUpdateError(reason)`, `destroy()`.
 

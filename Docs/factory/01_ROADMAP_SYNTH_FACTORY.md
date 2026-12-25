@@ -1,6 +1,6 @@
 # Hoja de Ruta Maestra — Construcción de `Synth Factory v3` (`F0–F6`)
 
-> **Tipo:** Hoja de ruta maestra · **Alcance:** Reestructuración DRY de `ABDShared`, gestión de bancos, fábrica declarativa de sintetizadores y despliegue en flota · **Estado:** 📋 Activo (`2026-12-25`) — sincronizado con [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md)
+> **Tipo:** Hoja de ruta maestra · **Alcance:** Reestructuración DRY de `ABDShared`, gestión de bancos, fábrica declarativa de sintetizadores y despliegue en flota · **Estado:** ✅ Completado (`F0–F6` cerradas, `2026-12-25`) — sincronizado con [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md)
 
 Plan ejecutable de extremo a extremo para transformar la suite hacia el estándar definido en [ADR-012](../decisions/ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos.md) y [Visión General Synth Factory v3](README.md).
 
@@ -10,7 +10,7 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
 
 - [x] **F0.1 Limpieza estructural interna de `ABDShared` (`2026-12-22`):**
   - Unificados `ABDShared/Styles/` y `ABDShared/Assets/styles/` en `Assets/styles/` (`rack-kit` movido y `unit-kit-tooltip.css` fusionado) manteniendo alias en `package.json`.
-  - Aplanado `Assets/assets/` -> `Assets/`, archivado `Assets.zip` y carpetas heredadas `ABDSharedCode/`/`ABDSharedAssets/` en `_Deprecados/`.
+  - Aplanado `Assets/assets/` -> `Assets/`, archivado `Assets.zip` y carpetas heredadas anteriores a la consolidación de `ABDShared/` en `_Deprecados/`.
 - [x] **F0.2 Registro maestro `Contracts/suite_products.json` (`2026-12-22`):**
   - Declarados los 23 productos (`dedicated_synth`, `workstation_host`, `modular_lab`, `suite_tool`) con `productId`, `engineTypeId`, `bundleId`, `vst3Tuid` (32 hex), `auSubtype`, `shortBadge` y `devPort`.
   - Corregidas colisiones reales (`ABDEMLTR-I` TUID 32-hex y puerto `5368`; `ABDMCX0X` TUID explícito y ruta relativa a `ABDMCS48SE`; `ABDJUNiO601` ruta relativa JUCE) y activado `Contracts/suiteProducts.test.js`.
@@ -39,7 +39,7 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
 - [x] **F2.1 Unificación de `parameters_schema.json` en `Contracts/` (`2026-12-22`):**
   - Ampliado `parameter_dictionary.schema.json` con `hostMin`, `hostMax`, `hostDefault`, `synth`, `version`, `engineId` y `modulationMatrixId`; creado el traductor aséptico centralizado `Code/SynthCore/CddParamTranslator.h` (`Wire <-> Normalized <-> Domain <-> Host`) y ampliado `modulation_matrix.schema.json` v1.1 + `ModCurveShaper.h` + `ModMatrix.h` (`viaSource`, curvas no lineales $C^1$ y `combineMode`).
   - Actualizado `Scripts/registry/cli.mjs` (`registry_core.mjs` + `registry_cpp_emit.mjs`) para emitir `kParamLaws` (`ParamLawEntry`) y consumir directamente `ABDShared/Contracts/<modelo>_parameter_spec.json`.
-  - Promovidos los generadores D-50 a `Contracts/generators/` y retirados `Source/State/parameters_schema.json` y `Scripts/sync_d50_contracts.mjs` en `ABDRD50`.
+  - Promovidos los generadores D-50 a `Contracts/generators/` y retirado el esquema JSON local duplicado y `Scripts/sync_d50_contracts.mjs` en `ABDRD50`.
 - [x] **F2.2 Esquema `Contracts/synth_manifest.schema.json` (`2026-12-22`):**
   - Formalizado `synth_manifest.schema.json` (`productId`, `archetype`, `theme`, `engine`, `banks`, `fxRack`, `hardwareBridge`, `tools`, `custom`) y creado `ABDRD50/synth.manifest.json`.
 - [x] **F2.3 Bloque declarativo `realtimeSync` en `hardware_profile.schema.json` (`2026-12-22`):**
@@ -72,7 +72,7 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
 - [x] **F4.3 Build, Hub Web y CI Declarativos ([07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md](07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md), `2026-12-22`):**
   - Implementados `abd-tools web:hub` (`serve_web_hub.mjs`, servidor único puerto `5300` con `COOP/COEP`), `abd-tools synth:build` (`synth_build.mjs`, multiplataforma + wrappers `build.bat`), `abd-tools synth:snapshot` (`snapshot_synth.mjs`, backups ZIP reproducibles en `_backups/`) y `.github/workflows/reusable-synth-ci.yml`.
 - [x] **F4.4 Prueba de Fuego Dual (`ABDRD50` + `ABDRJV880`, `2026-12-22`):**
-  - Migrado `ABDRJV880` a *Thin-Shell* lock-free (eliminado `std::mutex` en `renderBlock`/`handleRawMidi`, retirado `Source/State/parameters_schema.json`, ampliado de `7` a `66` tests Vitest, `3/3` CTest incluyendo `ABDRJV880_AudioThreadSafetyTests`, WASM y nativo `CLAP`/`VST3`/`VST2`/`Standalone` verificados).
+  - Migrado `ABDRJV880` a *Thin-Shell* lock-free (eliminado `std::mutex` en `renderBlock`/`handleRawMidi`, retirado el esquema JSON local duplicado, ampliado de `7` a `66` tests Vitest, `3/3` CTest incluyendo `ABDRJV880_AudioThreadSafetyTests`, WASM y nativo `CLAP`/`VST3`/`VST2`/`Standalone` verificados).
   - Migrado `ABDRD50` sobre `StandaloneSynthTelemetry`, `StandaloneSynthRpc`, `SynthFactory.cmake`, `universalSynthWorklet.js`, `createSynthViteConfig` y `runStandaloneSynthCertification` (`21/21` archivos Vitest, `94/94` tests, `5/5` CTest, WASM y nativo verificados).
 - **DoD F4:** `ABDRD50` y `ABDRJV880` en verde completo compartiendo el mismo *Standalone Host Runtime*.
 
@@ -86,7 +86,7 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
   - Implementados `abd-tools synth:verify-new --with-cpp` (`verify_synth_new.mjs`) y `.github/workflows/synth-factory-gate.yml`: generan un sinte efímero completo, pasan `Vitest`, `CTest` C++20 (`RtAllocationGuard`) e higiene, y eliminan la carpeta temporal sin ensuciar el workspace.
 - [x] **F5.3 `abd-tools suite:audit` / `synth:doctor [--fix]` ([08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md](08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md)) y despliegue de manifiestos (`2026-12-22`):**
   - Implementado el motor determinista por reglas (`Scripts/audit/{audit_rules.mjs,suite_audit.mjs,synth_doctor.mjs}`) y desplegado `synth.manifest.json` v1.0.0 en los `20/20` productos de instrumento/host de la flota (`web:hub` descubre `23` productos, `20` con manifiesto v3).
-  - La migración progresiva de los sintes clásicos restantes (`parameters_schema.json` locales y `CMakeLists.txt` JUCE raíz) queda gobernada de forma incremental por `abd-tools suite:audit` y `synth:doctor`.
+  - La migración progresiva de los sintes clásicos restantes (esquemas locales y CMake JUCE raíz ya retirados en el cierre Tier-1) queda gobernada de forma incremental por `abd-tools suite:audit` y `synth:doctor`.
 - **DoD F5:** generador `synth:new`, gate efímero `synth:verify-new`, auditor `suite:audit`/`synth:doctor` y `20/20` manifiestos v3 operativos en verde.
 
 ---
@@ -102,5 +102,5 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
   - `ABDPluginManager` (`v1.0.0`): gestor desktop C++20 + CHOC WebView2 tipo TUS para instalar/actualizar/desinstalar `CLAP`/`VST3`/`Standalone` y bancos.
 - [x] **F6.3 Promoción a Nivel Oro de los 6 sintes Roland Silver (`2026-12-25`):**
   - Migrados `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760` y `ABDRU220` a `SynthFactory.cmake`, `mountStandaloneSynthApp`, `createSynthViteConfig`/`createSynthVitestConfig`, `universalSynthWorklet.js` y `runStandaloneSynthCertification` (`66+` tests `Vitest`, `npm run build` OK y `*_DrySmoke.exe` Release OK).
-  - Flota Nivel Oro actual: **8/20** (`ABDRD50`, `ABDRJV880`, `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760`, `ABDRU220`).
+  - Flota Nivel Oro alcanzada tras `T6` (`12/20`): 8 Roland (`ABDRD50`, `ABDRJV880`, `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760`, `ABDRU220`) + 4 ligeros/VA (`ABDPro008`, `ABDEMLTR-I`, `ABDMikroVius`, `ABDMCS48SE`), más 6 Clásicos Certificados y 2 Hosts Zero-JUCE (`20/20`, `18/18` `Tier1Gate`).
 - **Siguientes hitos transversales:** consultar [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) para el estado de flota y [`12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md`](12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) para el plan de excelencia Tier-1 (`T1–T6`: adelgazamiento WebUI, *sub-block splitting*, persistencia CDD, Golden Audio y CI multiplataforma a coste 0 €) previo a los últimos despliegues.

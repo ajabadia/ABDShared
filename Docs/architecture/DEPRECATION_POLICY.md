@@ -1,6 +1,6 @@
 # Política de Deprecación (Deprecation Policy) — ABDShared
 
-> **Tipo:** Política · **Alcance:** Toda la suite `ABDSynths` y `ABDShared` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Política · **Alcance:** Toda la suite `ABDSynths` y `ABDShared` · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Este documento define la política oficial para marcar y retirar funciones, módulos o arquitecturas obsoletas en la suite **ABD Synths**.
 
@@ -57,10 +57,10 @@ export function legacyUiHelper() {
 | **`convertSysExToCutoffHz`** | Global | `conversion::normToCutoffHz` | **Retirado.** |
 | **`_Deprecados/Code_JUCE/*`** (`AudioComparator`, `LcdDisplay` C++, `ScopeWebAssets`, `StudioTopologyAssets`, `MidiKeyboardCpp`, `HardwareMidiPickerAssets`, `ABDBankManagerCore`, `Pro800Midi`) | `ABDShared/Code/*` | `Code/AudioAnalytics/`, `Components/LcdDisplay/`, `Components/Scope/`, `Code/MidiKeyboard/`, `Code/HardwareMidiDetect/`, `Code/BankManager/`, `Code/SynthEngines/Pro008/` | **Archivado (`2026-12-09`).** Prohibido referenciarlos como targets activos. |
 | **`iframe` `bankwebui://`** | `ABDBankManager` embebido por `iframe` | `UnifiedBankModal` + `BanksWorkspaceService` (`ADR-011`) | **Deprecado (`2026-12-11`, [`ADR-011`](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md)).** Sustituido por modal nativo en el mismo DOM. |
-| **JUCE (`juce_*`, `APVTS`, `juce_add_plugin`, `juce_add_binary_data`, `juce::WebBrowserComponent`)** | `CMakeLists.txt` raíz de plugins y cabeceras legacy | [`ABDShared::PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md) (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi` + `embed_resources.py`) y `FlatParamStore` / `IPluginEngine` | **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Prohibido en nuevos desarrollos; targets legacy congelados en transición. |
-| **`Code/WebView2Bridge/`** | `ABDShared/Code/WebView2Bridge/` | `Code/PluginWrapper/ChocWebViewHost.cpp` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) | **Deprecado (`2026-12-08`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Solo para mantenimiento de editores JUCE legacy. |
+| **JUCE (`juce_*`, `APVTS`, `juce_add_plugin`, `juce_add_binary_data`, `juce::WebBrowserComponent`)** | `CMakeLists.txt` raíz de plugins y cabeceras legacy | [`ABDShared::PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md) (`CLAP` + `clap-wrapper` + `CHOC` + `miniaudio` + `libremidi` + `embed_resources.py`) y `FlatParamStore` / `IPluginEngine` | **Erradicado (`2026-12-25`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** `0` dependencias JUCE en el `20/20` de instrumentos y hosts (`suite:audit = 0`). |
+| **`Code/WebView2Bridge/`** | `ABDShared/Code/WebView2Bridge/` | `Code/PluginWrapper/ChocWebViewHost.cpp` (`window.__ABD_BRIDGE__` + shim `__JUCE__`) | **Retirado (`2026-12-25`, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).** Sustituido íntegramente por `ChocWebViewHost`. |
 
-> **Estado de la documentación (2026-11-10):** toda la documentación del repositorio usa ya las rutas actuales (`Code/`, `Assets/`, `Contracts/`, `Components/`). Los nombres `ABDSharedCode` y `ABDSharedAssets` sólo sobreviven en esta tabla, en las actas (`Docs/decisions/`), en los changelogs y en el informe de evaluación de la fusión.
+> **Estado de la documentación (2026-11-10):** toda la documentación del repositorio usa ya las rutas actuales (`Code/`, `Assets/`, `Contracts/`, `Components/`). Los nombres anteriores a la unificación (`ABDSharedCode`, `ABDSharedAssets`) solo sobreviven en esta tabla, en las actas (`Docs/decisions/`), en los changelogs y en el informe de evaluación de la fusión.
 
 ---
 
@@ -73,7 +73,7 @@ Eliminar un parámetro del registro (`FlatParamStore` / `ParamDescriptor[]`) **r
 1. **Un ID/clave retirado no se reutiliza jamás con otro significado.** Reciclar `filter.cutoff` para `filter.drive` convierte proyectos antiguos en otro sonido sin error visible.
 2. **Todo ID retirado deja una entrada de alias** (`oldId -> newId`, o `oldId -> valor por defecto`) en una tabla versionada del proyecto (`ParameterAliases.gen.h`).
 3. **`IPluginEngine::deserializeStateJson()` migra antes de aplicar.** Se lee `schemaVersion` del JSON vía `<choc/text/choc_JSON.h>`; si es anterior, se aplica la tabla de alias y se escriben las claves nuevas antes de actualizar `FlatParamStore`. Si es superior, se ignoran claves desconocidas con aviso estructurado sin fallar.
-4. **La tabla de alias es código, no documentación.** Vive junto al registro de parámetros y tiene su propio test sobre el corpus de estados.
+4. **La tabla de alias es código generado (`kStableClapIds` FNV-1a + `aliases` en `State Envelope v2` con `domain: "physical"` vía `CddParamTranslator.h`) y se valida automáticamente en `Tier1Gate`.** Vive junto al registro de parámetros y tiene su propio test sobre el corpus de estados.
 
 ```cpp
 // Orden correcto en IPluginEngine::deserializeStateJson(std::string_view json)

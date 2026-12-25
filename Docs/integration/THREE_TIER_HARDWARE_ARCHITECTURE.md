@@ -73,3 +73,11 @@ Cada modelo de hardware se describe mediante `ABDShared/Contracts/<hardware_id>.
    - Cero lógica específica de modelo en `ABDAudioLab` o `PluginWrapper`; toda la semántica proviene del contrato.
    - Respetar `settlingTimeMs` tras cambios de parámetro o volcados SysEx antes de capturar audio.
    - Auditar determinismo (*DeterministicAfterReset* vs *Stochastic*) antes de calibrar LUTs.
+
+---
+
+## Documentos Relacionados
+
+- [Control Hardware Bidireccional por Contrato](../factory/06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md)
+- [Guía de Integración de Motores ISoundEngine](SYNTH_ENGINE_INTEGRATION_GUIDE.md)
+- [Especificación SysEx ABDSynths](../specs/ABDSYNTHS_SYSEX_SPEC.md)

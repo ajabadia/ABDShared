@@ -93,3 +93,11 @@ Cuando **ABDNeuModMakr** se expone como CLI (`neumod-cli`) y servidor MCP (`abdn
 | `abdbank.extract_pcm` | `nmm_bank_extract` | `romZipPath \| sf2Path \| sfzPath`, `outDir` | Extrae ondas puras con `rootKey`, `fineTuneCents`, `loopStartFrame`, `loopEndFrame`, `playMode` (`oneshot`/`forward`/`pingpong`) separadas de los parámetros de síntesis del preset. |
 | `abdpreset.export` | `nmm_convert` / `nmm_batch_convert` | `stateJson`, `patchMeta`, `subBank?`, `categoryId?`, `outPath` | Genera `.abdpreset` (`formatId: "abd_engine_preset"`, `schemaVersion: "1.1.0"`) conservando `{ bankId, waveId, waveName }` por parcial o nota MIDI. |
 | `abdpreset.remap` | `nmm_list_formats`, `nmm_convert` | `presetPath`, `targetBankPath`, `strategy: "id_or_name" \| "nearest_root"` | Remapea parciales/golpes de un `.abdpreset` a un `.abdbank` diferente e informa de los slots reasignados o pendientes. |
+
+---
+
+## Documentos Relacionados
+
+- [Estándar Workspace Disk-First](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md)
+- [Guía del Bank Manager Unificado](../integration/BANK_MANAGER_INTEGRATION.md)
+- [Arquitectura de Bancos y WORKING FOLDER](../factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md)

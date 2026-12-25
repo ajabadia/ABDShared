@@ -3,7 +3,7 @@
 > **Estado:** ✅ Adoptado  
 > **Fecha:** `2026-12-09`  
 > **Ámbito:** Gestión de bancos, presets, librerías, portadas, SysEx y formatos especiales (cintas FSK) en `ABDShared`, `ABDBankManager` y todos los sintetizadores de la suite `ABDSynths`  
-> **Documento de plan asociado:** [`PLAN_BANK_MANAGER_UNIFICADO.md`](../status/PLAN_BANK_MANAGER_UNIFICADO.md)
+> **Documento de plan asociado:** [`PLAN_BANK_MANAGER_UNIFICADO.md`](../../_Deprecados/Docs/PLAN_BANK_MANAGER_UNIFICADO.md)
 
 ---
 
@@ -30,7 +30,7 @@ Además, la persistencia estaba fragmentada (IndexedDB/Dexie aislado en `ABDBank
 
 ## 2. Decisión
 
-Se adopta la siguiente arquitectura unificada para toda la suite `ABDSynths`, ejecutada de forma progresiva sin romper integraciones existentes según [`PLAN_BANK_MANAGER_UNIFICADO.md`](../status/PLAN_BANK_MANAGER_UNIFICADO.md):
+Se adopta la siguiente arquitectura unificada para toda la suite `ABDSynths`, ejecutada de forma progresiva sin romper integraciones existentes según [`PLAN_BANK_MANAGER_UNIFICADO.md`](../../_Deprecados/Docs/PLAN_BANK_MANAGER_UNIFICADO.md):
 
 ### 2.1. Separación en dos capas (Motor Headless + UI Única Zero-Iframe)
 - **No se refactorizará el monolito `ABDBankManager/WebUI/src/app.js` para mantener embeds en `iframe`.**
@@ -81,10 +81,10 @@ Se adopta la siguiente arquitectura unificada para toda la suite `ABDSynths`, ej
 
 - **Sin regresiones durante la transición:** `ABDMS2000`, `ABDEep`, `ABDCZ101`, `ABDJUNiO601` y `ABDMCX0X` mantienen sus mecanismos actuales hasta que cada uno migre en su fase asignada (`B4`/`B5`), momento en el que se eliminarán sus copias espejo `WebUI/abdbank/`, scripts `sync_bankmanager*.js` y UIs locales redundantes.
 - **Preservación de bancos previos:** ROMs de fábrica permanecen intactas como solo lectura; archivos de usuario existentes (`.abdbank` v1/v2/v3, `.syx`, `.mid`, `.wav` FSK, `.json`, `.abdmodbank`) se leen sin conversión forzada; los bancos guardados en IndexedDB contarán con migración verificada a `<BanksRoot>`.
-- **Impacto en Roadmap:** sustituye el enfoque anterior del punto 12 de Fase 2 en [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) e introduce la arquitectura de workspace compartido documentada en [`PLAN_BANK_MANAGER_UNIFICADO.md`](../status/PLAN_BANK_MANAGER_UNIFICADO.md).
+- **Impacto en Roadmap:** sustituye el enfoque anterior del punto 12 de Fase 2 en [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) e introduce la arquitectura de workspace compartido documentada en [`PLAN_BANK_MANAGER_UNIFICADO.md`](../../_Deprecados/Docs/PLAN_BANK_MANAGER_UNIFICADO.md).
 
 ---
 
 ## Estado (2026-12-21)
 
-Decisión adoptada y en ejecución transversal. Las especificaciones normativas vigentes de workspace en disco e integración del Bank Manager residen en [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) y [`BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md); el seguimiento de tareas pendientes se mantiene en [`PLAN_BANK_MANAGER_UNIFICADO.md`](../status/PLAN_BANK_MANAGER_UNIFICADO.md).
+Decisión adoptada y en ejecución transversal. Las especificaciones normativas vigentes de workspace en disco e integración del Bank Manager residen en [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) y [`BANK_MANAGER_INTEGRATION.md`](../integration/BANK_MANAGER_INTEGRATION.md); el seguimiento de tareas pendientes se mantiene en [`PLAN_BANK_MANAGER_UNIFICADO.md`](../../_Deprecados/Docs/PLAN_BANK_MANAGER_UNIFICADO.md).

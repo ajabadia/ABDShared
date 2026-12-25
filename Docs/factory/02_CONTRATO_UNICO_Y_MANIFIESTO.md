@@ -46,7 +46,7 @@ Evita repetir los fallos detectados en auditoría (TUIDs de 16 hex o puertos dup
 
 ## 3. Parámetros SSOT Sin Duplicados (`<modelo>_parameter_spec.json`)
 
-En lugar de mantener un `Source/State/parameters_schema.json` local sincronizado a mano, `Scripts/registry/cli.mjs` consume directamente el diccionario `CDD v2.0` en `ABDShared/Contracts/`:
+En lugar de mantener esquemas JSON locales sincronizados a mano (ya retirados en la flota Oro), `Scripts/registry/cli.mjs` consume directamente el diccionario `CDD v2.0` en `ABDShared/Contracts/` y emite `kParamLaws` junto a `kStableClapIds` (FNV-1a 31-bit) y tabla de `aliases` para `State Envelope v2`:
 
 - Cuando el rango de host/UI coincide con el rango wire (`min`, `max`, `default`), no se añade nada extra.
 - Cuando el rango de host/UI difiere del wire (p. ej. `afterBend`: wire `0..24` con centro `12`, host `-12..+12` semitonos), el parámetro declara `hostMin`, `hostMax` y `hostDefault` junto a `domainMin`, `domainMax` y `wireZeroCenter`.

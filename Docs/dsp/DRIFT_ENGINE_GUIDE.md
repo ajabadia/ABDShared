@@ -112,3 +112,11 @@ namespace ABD
     using DriftEngine = abd::synth::DriftEngine;
 }
 ```
+
+---
+
+## Documentos Relacionados
+
+- [Catálogo de Módulos Compartidos](../architecture/MODULE_CATALOG.md)
+- [Catálogo LEGO DSP y Runtime](../factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md)
+- [Piezas Estándar Reutilizables](../integration/PIEZAS_ESTANDAR_ABDSHARED.md)

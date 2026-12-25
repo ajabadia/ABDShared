@@ -115,11 +115,11 @@ void processAudio(int numSamples) {
 
 ---
 
-## 4. Integración en CMake, Shim JUCE y WASM
+## 4. Integración en CMake, `SynthFactory.cmake` y WASM
 
 1. **En CMake Nativo:** enlaza contra `ABDShared::SynthCore` (que compila `Arpeggiator.cpp` y `GrooveArpeggiator.cpp` y propaga `ABDShared/Code` en `target_include_directories`).
 2. **En WASM (`wasm/CMakeLists.txt`):** como `ABDShared::SynthCore` no depende de JUCE, puedes enlazar directamente `target_link_libraries(<wasm_target> PRIVATE ABDShared::SynthCore)` tras incluir `add_subdirectory(.../ABDShared/Code ...)` con los targets JUCE apagados.
-3. **Patrón Shim Legacy para JUCE (`ADR-010`):** los wrappers heredados con `juce::MidiBuffer` (p. ej. `ABDMS2000/Source/DSP/Sequencer/Arpeggiator.h` o `ABDEep/Source/DSP/Arpeggiator.h`) se consideran **legacy** según [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md); en proyectos nuevos usar `PluginWrapper` directamente sin dependencias JUCE. Si se mantiene un shim legacy, envolver `abd::synth::GrooveArpeggiator` / `Arpeggiator` por composición/herencia (`using Base::generate;`) en lugar de duplicar relojes o arrays de notas.
+3. **Integración en `PluginWrapper` y Thin-Shells (`SynthFactory.cmake`):** en los 20/20 productos Zero-JUCE de la suite se consume `abd::synth::GrooveArpeggiator` / `Arpeggiator` / `ArpeggiatorJuno` directamente sin dependencias JUCE; en adaptadores existentes que conserven firma interna propia, envolver por composición (`using Base::generate;`) cumpliendo `abd::dsp::LegoConcepts` ([`03_CATALOGO_LEGO_DSP_Y_RUNTIME.md`](../factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md)).
 4. **Reglas de oro de tiempo real:**
    - **Nunca** uses `std::vector` en el hilo de audio si no es un buffer pre-reservado en `prepare()` para compatibilidad de firma; usa el template `generate(numSamples, callback)` siempre que sea posible (`0` alojamientos verificados por `GrooveArpeggiatorTests.inc`).
    - Llama `allNotesOff()` al cambiar de preset o desactivar `enabled`, o deja que el siguiente `generate()` ejecute el vaciado automático de `sounding_` para garantizar cero notas colgadas.

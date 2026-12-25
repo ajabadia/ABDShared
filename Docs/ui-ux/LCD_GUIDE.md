@@ -87,3 +87,11 @@ Todo texto compartido entre menú, LCD, drawer o bridge se compone **una vez** e
 - **Contratos locales del synth:** `WebUI/src/contracts/lcdNotices.js` (catálogos y modos propios del modelo).
 - **Contratos compartidos (`ABDShared/Components/lcdNotices.js`):** cuando un segundo sintetizador necesita el mismo aviso (caso aplicado: `buildWriteCompletedNotice`), el builder puro se promueve a `Components/lcdNotices.js`, se exporta en `Components/index.js` (`@abdsynths/shared/components`), cada synth borra su copia local manteniendo su guarda estructural de literales, y la prueba unitaria vive en `ABDShared/tests/lcdNotices.test.js`. Los catálogos con nombre propio de un motor nunca se promueven.
 - **Prioridad en standalone:** acción explícita del usuario (`P3`) > eco del motor (`engine_echo`); verificar siempre los avisos en standalone nativo.
+
+---
+
+## Documentos Relacionados
+
+- [Estándar Dual-Host y Synth Suite Kit](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md)
+- [Guía de UnitKit y Shells](UNIT_UI_KIT_AND_SHELL_GUIDE.md)
+- [Interfaces Visuales UnitKit v3](../factory/05_INTERFACES_VISUALES_UNITKIT_V3.md)

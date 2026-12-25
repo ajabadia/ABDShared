@@ -3,6 +3,8 @@
 > **Tipo:** proyecto (investigación/referencia) · **Alcance:** análisis comparativo DSP `ABDJUNiO601` vs Ultramaster KR-106 y decisiones de modelado orientadas al Roland Juno-106.
 > **Estado:** referencia de diseño en evolución; no verificada contra hardware en esta revisión. · **Última revisión:** 2026-11-10.
 
+> **Nota histórica Zero-JUCE (`2026-12-25`):** Las menciones comparativas a `juce::dsp::IIR` en este estudio pertenecen al análisis inicial de referencia. La implementación productiva actual de `ABDJUNiO601` es **100 % C++20 Zero-JUCE** (`DspJunoVCF.h`, `ChorusBBD.h`, `Code/TapeTools/JunoTapeDecoder.h`, `SynthFactory.cmake` en `dry/`).
+
 Este documento contiene el análisis exhaustivo del código fuente DSP de **Ultramaster KR-106** comparado con nuestro **ABDJUNiO601**. Se han fusionado los hallazgos y fórmulas matemáticas iniciales con el inventario completo del proyecto y las decisiones tomadas para optimizar la fidelidad al hardware original del **Roland Juno-106**.
 
 ---
@@ -928,5 +930,10 @@ Debido a la gran diferencia en el baud rate y el tono piloto inicial de las cint
 * Un Leader Tone de ~2.10 kHz (u otra frecuencia del 106) con periodos cortos indica una cinta de **Juno-106**.
 * **Propuesta de UI:** A pesar del detector automático, se ofrecerá un diálogo/selector de formato en la pestaña de carga/guardado de cintas para evitar falsos positivos por ruido en la señal analógica y dar control directo al usuario.
 
+---
 
+## Documentos Relacionados
 
+- [Índice de Documentación de Producto](../README.md)
+- [Referencia de Calibración Hardware](HARDWARE_CALIBRATION_REFERENCE.md)
+- [Guía del Filtro HPF Juno](../../dsp/JUNO_HPF_FILTER_GUIDE.md)

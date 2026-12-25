@@ -34,6 +34,16 @@ export function loadSdkPins(pinsPath = PINS_FILE) {
   return JSON.parse(fs.readFileSync(pinsPath, 'utf8'));
 }
 
+function patchLibremidiMsvc(sdksDir, io = console) {
+  const hdr = path.join(sdksDir, 'libremidi', 'include', 'libremidi', 'system_error2.hpp');
+  if (!fs.existsSync(hdr)) return;
+  const src = fs.readFileSync(hdr, 'utf8');
+  const pat = '#if !defined(_MSC_VER) || _MSC_VER < 1950';
+  if (!src.includes(pat)) return;
+  fs.writeFileSync(hdr, src.replaceAll(pat, '#if !defined(_MSC_VER)'), 'utf8');
+  io.log('[ci:bootstrap] Parche MSVC aplicado en libremidi/system_error2.hpp');
+}
+
 export function ensureSdks({ sharedRoot, pins, dryRun = false, check = false, io = console, execFn = execFileSync }) {
   const sdksDir = path.join(sharedRoot, 'SDKs');
   const missing = [];
@@ -56,6 +66,7 @@ export function ensureSdks({ sharedRoot, pins, dryRun = false, check = false, io
     }
     io.log(`[ci:bootstrap] SDK instalado: ${name} @ ${cfg.commit.slice(0, 10)}`);
   }
+  if (!check && !dryRun) patchLibremidiMsvc(sdksDir, io);
   return missing;
 }
 

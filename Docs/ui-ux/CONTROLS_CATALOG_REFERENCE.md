@@ -1,4 +1,4 @@
-﻿# Catálogo de Referencia: Familia de Controles Base (`ABDShared/Components/Controls` y `LcdDisplay`)
+# Catálogo de Referencia: Familia de Controles Base (`ABDShared/Components/Controls` y `LcdDisplay`)
 
 > **Tipo:** Referencia · **Alcance:** Contratos individuales de la familia de controles UI (`Components/Controls/*`, `LcdDisplay`, `UnitKit v2` como API principal de consumo) · **Estado:** ✅ Vigente (`2026-12-21`)
 

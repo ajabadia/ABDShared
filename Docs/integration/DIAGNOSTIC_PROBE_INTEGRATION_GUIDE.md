@@ -133,3 +133,11 @@ Todo instrumento complejo que implemente diagnóstico completo combina los 5 pun
 - [ ] Pasar el `sampleRate` real del `AudioContext` (WASM) o `IPluginEngine::prepare()` (host nativo `PluginWrapper`).
 - [ ] Enlazar `setTheme()` y `setLocale()` al cambiar tema (Claro/Oscuro) o idioma (ES/EN).
 - [ ] Comprobar que cerrar la modal detiene la animación (0 % CPU oculta) y que el botón `TODOS OFF` apaga inmediatamente la inyección.
+
+---
+
+## Documentos Relacionados
+
+- [Guía de Build y Empaquetado](BUILD_AND_PACKAGING_GUIDE.md)
+- [Calidad y Estándares VST3/RT](../architecture/CALIDAD_Y_ESTANDARES_VST3.md)
+- [Checklist de Verificación en Equipo Limpio](CLEAN_MACHINE_VERIFICATION_CHECKLIST.md)

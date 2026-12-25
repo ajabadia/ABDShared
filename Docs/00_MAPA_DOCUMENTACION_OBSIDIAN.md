@@ -7,12 +7,12 @@ tags:
   - moc
   - obsidian
   - arquitectura
-updated: 2026-12-22
+updated: 2026-12-25
 ---
 
 # Mapa Maestro de Documentación (`ABDShared/Docs`)
 
-> **Tipo:** Índice / Mapa MOC Obsidian · **Alcance:** Vault completo `ABDShared/Docs` · **Estado:** ✅ Vigente (`2026-12-22`)  
+> **Tipo:** Índice / Mapa MOC Obsidian · **Alcance:** Vault completo `ABDShared/Docs` · **Estado:** ✅ Vigente (`2026-12-25`)  
 > **Entrada rápida para LLMs:** [[00_LLM_ROUTER|00_LLM_ROUTER (Invariantes y Enrutador por Tarea)]] · **Grafo visual:** [[00_GRAFO_ARQUITECTURA.canvas|00_GRAFO_ARQUITECTURA.canvas]].
 
 ---
@@ -76,7 +76,7 @@ flowchart LR
 - [[ADR-003-2026-integration-puente-telemetria|ADR-003: Puente y Telemetría]] · [[ADR-004-2026-specs-cdd-wire-bipolar|ADR-004: CDD Wire Bipolar]] · [[ADR-009-2026-contrato-modulacion-abdeep|ADR-009: Contrato Modulación]] · [[ADR-011-2026-bank-manager-unificado-y-workspace-bancos|ADR-011: BankManager Unificado]]
 - [[COMMON_DATA_DICTIONARY_AND_INTEGRATION|Common Data Dictionary (CDD)]] · [[REGISTRY_CODEGEN|Registry Codegen]] · [[PARAMETER_GESTURES|Parameter Gestures]]
 - [[THREE_TIER_HARDWARE_ARCHITECTURE|Arquitectura Hardware 3 Capas]]
-- [[BANK_MANAGER_INTEGRATION|Integración BankManager]] · [[PLAN_BANK_MANAGER_UNIFICADO|Plan BankManager Unificado]] · [[WORKSPACE_DISK_FIRST_STANDARD|Estándar Workspace Disk-First]] · [[INTEGRACION_PERFORMANCE_DECK|Performance Deck]]
+- [[BANK_MANAGER_INTEGRATION|Integración BankManager]] · [[BANK_MANAGER_INTEGRATION|Integración BankManager]] · [[WORKSPACE_DISK_FIRST_STANDARD|Estándar Workspace Disk-First]] · [[INTEGRACION_PERFORMANCE_DECK|Performance Deck]]
 - [[ABDSYNTHS_SYSEX_SPEC|ABDSynths SysEx Spec]] · [[ABD_STRUCTURED_ROMPLER_AND_ABDBANK_SPEC|Structured Rompler & .abdbank]]
 - Hardware: [[PRO-800_SYSEX_SPEC|Pro-800 SysEx]] · [[JUNO-106_SYSEX_SPEC|Juno-106 SysEx]] · [[ROLAND_AIRA_MODULAR_SYSEX_SPEC|Roland AIRA SysEx]]
 
@@ -184,7 +184,7 @@ flowchart LR
 - [[CZ101_PD_SYSEX_REFERENCE]]
 - [[ANALOG_MODELING_RESEARCH_KR106]]
 - [[HARDWARE_CALIBRATION_REFERENCE]]
-- [[HEADLESS_CORE_ARCHITECTURE]]
+- [[MCS48_ENGINE_ARCHITECTURE]]
 - [[MS2000_NATIVE_SYSEX_V2]]
 - [[MZ950_REAPROVECHAMIENTO]]
 - [[projects/README|projects/README]]
@@ -197,10 +197,8 @@ flowchart LR
 - [[PRO-800_SYSEX_SPEC]]
 - [[ROLAND_AIRA_MODULAR_SYSEX_SPEC]]
 
-### `status/` — 5 documentos
-- [[ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE]]
+### `status/` — 3 documentos
 - [[PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV]]
-- [[PLAN_BANK_MANAGER_UNIFICADO]]
 - [[status/README|status/README]]
 - [[ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS]]
 
@@ -242,26 +240,26 @@ Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_doc
 | Carpeta | Documentos | Enlaces entrantes |
 |---|---:|---:|
 | `Docs/` | 2 | 4 |
-| `architecture/` | 16 | 105 |
-| `decisions/` | 13 | 47 |
-| `dsp/` | 10 | 26 |
-| `factory/` | 13 | 43 |
-| `integration/` | 23 | 117 |
-| `projects/` | 8 | 10 |
-| `specs/` | 6 | 24 |
-| `status/` | 5 | 17 |
-| `ui-ux/` | 19 | 108 |
+| `architecture/` | 16 | 121 |
+| `decisions/` | 13 | 42 |
+| `dsp/` | 10 | 31 |
+| `factory/` | 13 | 83 |
+| `integration/` | 23 | 135 |
+| `projects/` | 8 | 17 |
+| `specs/` | 6 | 27 |
+| `status/` | 3 | 13 |
+| `ui-ux/` | 19 | 111 |
 
 **Top 10 hubs (enlaces entrantes):**
 
-- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (20)
-- `ui-ux/WEB_FRONTEND_FRAMEWORK.md` (18)
-- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (14)
+- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (22)
+- `ui-ux/WEB_FRONTEND_FRAMEWORK.md` (17)
+- `ui-ux/STYLES_GUIDE.md` (16)
+- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (15)
 - `architecture/WORKSPACE_DISK_FIRST_STANDARD.md` (14)
-- `decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md` (14)
-- `ui-ux/STYLES_GUIDE.md` (14)
-- `specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md` (13)
-- `integration/PIEZAS_ESTANDAR_ABDSHARED.md` (12)
-- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (11)
-- `integration/BANK_MANAGER_INTEGRATION.md` (11)
+- `integration/PIEZAS_ESTANDAR_ABDSHARED.md` (14)
+- `specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md` (14)
+- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (13)
+- `architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md` (13)
+- `integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md` (13)
 <!-- AUTO-RELATIONS:END -->

@@ -1,6 +1,6 @@
 # Guía del Sistema de Diseño y Estilos — ABDShared
 
-> **Tipo:** Estándar · **Alcance:** Tokens CSS, paletas temáticas (`THEME_FAMILIES`), `@abdsynths/shared/rack-kit` y contratos de estilo en toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Estándar · **Alcance:** Tokens CSS, paletas temáticas (`THEME_FAMILIES`), `@abdsynths/shared/rack-kit` y contratos de estilo en toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-25`)
 
 ---
 
@@ -55,9 +55,9 @@ Jerarquía canónica en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)
 
 ---
 
-## 3. Temas Predefinidos (`Assets/styles/themes/`, 18 Familias — 36 Archivos)
+## 3. Temas Predefinidos (`Assets/styles/themes/`, 20 Familias — 40 Archivos)
 
-La suite cuenta con **18 familias temáticas** (36 archivos `.css` en `Assets/styles/themes/`), cada una con variante oscura y clara aplicables vía `data-theme` en `<html>` y `<body>` (`themeCatalog.js` -> `THEME_FAMILIES`):
+La suite cuenta con **20 familias temáticas** (40 archivos `.css` en `Assets/styles/themes/`), cada una con variante oscura y clara aplicables vía `data-theme` en `<html>` y `<body>` (`themeCatalog.js` -> `THEME_FAMILIES`):
 
 - **16 parejas estándar (`<modelo>.css` + `<modelo>-light.css`):** `advanced`, `audiolab`, `cz101`, `d110`, `d50`, `deepmind`, `dr5`, `emulator1`, `juno`, `jv880`, `mc303`, `microkorg`, `ms2000`, `mt32`, `pro800`, `u220`.
 - **2 familias con sufijo explícito `-dark.css`:**
@@ -272,4 +272,9 @@ Para visualizar todos los componentes, abre demo/demo.html en un navegador.
 
 La especificación completa de `UnitKit v2` (`unit-kit.css` con `@layer abd.kit.*`, shells, tallas de knob `xs..lg`, `@container` y overrides) vive en [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](UNIT_UI_KIT_AND_SHELL_GUIDE.md) (plan de adopción histórico archivado en [`../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md`](../../_Deprecados/Docs/MASTER_EXECUTION_PLAYBOOK_UNITKIT.md)).
 
+---
 
+## Documentos Relacionados
+
+- [Interfaces Visuales `UnitKit v3`](../factory/05_INTERFACES_VISUALES_UNITKIT_V3.md)
+- [Guía de Diseño y Sistema `UnitKit`](UNIT_UI_KIT_AND_SHELL_GUIDE.md)

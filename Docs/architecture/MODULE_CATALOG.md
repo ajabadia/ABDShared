@@ -1,6 +1,6 @@
 # Catálogo de Módulos Compartidos `ABDShared`
 
-> **Tipo:** Referencia · **Alcance:** Todos los módulos C++20, TypeScript/JS, contratos, assets y scripts de `ABDShared` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Referencia · **Alcance:** Todos los módulos C++20, TypeScript/JS, contratos, assets y scripts de `ABDShared` · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Inventario activo de `ABDShared` (100 % libre de `_Deprecados/Code_JUCE/`). Para reglas de integración CMake/npm véase [`INTEGRATION_GUIDE.md`](../integration/INTEGRATION_GUIDE.md) y [`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md).
 
@@ -12,10 +12,10 @@ Inventario activo de `ABDShared` (100 % libre de `_Deprecados/Code_JUCE/`). Para
 
 | Directorio | Target CMake (`ABDShared::*`) | Tipo | Rol principal |
 |---|---|---|---|
-| `Code/PluginWrapper/` | `ABDShared_PluginWrapper` | `OBJECT` | Host unificado `CLAP` -> `VST3`/`AUv2`/`VST2`/`Standalone` (`CHOC`, `miniaudio`, `libremidi`), `IPluginEngine`, `SpscQueue`, `BanksWorkspaceService`, `WasmPluginBridge.cpp` |
+| `Code/PluginWrapper/` | `ABDShared_PluginWrapper` | `OBJECT` | Host unificado `CLAP` -> `VST3`/`AUv2`/`VST2`/`Standalone` (`CHOC`, `miniaudio`, `libremidi`), `SynthFactory.cmake`, `PluginEngineBase`, `AudioPatchMailbox`, `StandaloneSynthRpc`, `StandaloneSynthTelemetry`, `ParamTextCodec`, `BanksWorkspaceService`, `WasmPluginBridge.cpp` |
 | `Code/DspCore/` | `ABDShared::DspCore` | `INTERFACE` | Primitivas matemáticas (`DspMath.h` sin `libm`), filtros (`JunoVCF_ZDF.h`, `MoogLadderVCF.h`, `KorgMS20VCF.h`, `DspCem3320Vcf.h`, `MultiModeFilter.h`), `MinimalWavCodec.h`, `LatencyCompensator.h` |
 | `Code/DspPrimitives/` | Headers C++20 | Header-only | Bloques modulares (`abd_morph_osc_3340.hpp`, `abd_bob_filter.hpp`, `abd_svf_moffatt_12db.hpp`, `abd_bbd_delay_mn3207.hpp`, `abd_low_pass_gate.hpp`, `abd_wavefolder.hpp`, `abd_analog_overdrive.hpp`, `abd_slew.hpp`, `abd_sample_and_hold.hpp`) |
-| `Code/SynthCore/` | `ABDShared::SynthCore` | `STATIC` | `PolyBLEP`, `OscVcoMinMg`, `ADSREnvelope`, `Envelope5Stage`, `LFO`, `LfoAnalog`, `PortamentoGlide`, `GrooveArpeggiator`, `ChordEngine`, `ControlSequencer`, `ModSequencer`, `DriftEngine`, `FlatParamStore.h`, `LinearSmoother.h`, `NrpnCodec.h`, `TuningManager.h`, `HardwareProfileHydrator` y subcarpeta `MidiEffects/` (`MidiFxChain.h`, `MidiHumanizer.h`, `MidiNoteRepeat.h`, `MidiScaleHarmonizer.h`, `MidiStrummer.h`, `MidiVelocityShaper.h`, `MidiChaseDelay.h`) |
+| `Code/SynthCore/` | `ABDShared::SynthCore` | `STATIC` | `PolyBLEP`, `OscVcoMinMg`, `ADSREnvelope`, `Envelope5Stage`, `LFO`, `LfoAnalog`, `PortamentoGlide`, `GrooveArpeggiator`, `ChordEngine`, `ControlSequencer`, `ModSequencer`, `DriftEngine`, `FlatParamStore.h`, `CddParamTranslator.h`, `MidiMonitorRingBuffer.h`, `PolyVoiceAssembler.h`, `ModCurveShaper.h`, `LinearSmoother.h`, `NrpnCodec.h`, `TuningManager.h`, `HardwareProfileHydrator` y subcarpeta `MidiEffects/` (`MidiFxChain.h`, `MidiHumanizer.h`, `MidiNoteRepeat.h`, `MidiScaleHarmonizer.h`, `MidiStrummer.h`, `MidiVelocityShaper.h`, `MidiChaseDelay.h`) |
 | `Code/DspEffects/` | `ABDShared::DspEffects` | `INTERFACE` | `FxEngine.h`, `FxSlot.h`, `FxRegistry.h`, `DspMultiBusFxRack.h`, `PolymorphicFxChassis` (chasis FX polimórfico), BBD choruses, delays (`DspAkaiS2000DelayEngine.h`, `DspAnalogTapeDelay.h`, `DspGranularDelay.h`), reverbs (`DspZitaReverb.h`, `DspFdnReverb.h`, `DspRolandJvReverb.h`), `MasterSafetyLimiter.h` |
 | `Code/LutDSP/` | `ABDShared::LutDSP` | `INTERFACE` | Evaluador SIMD de curvas medidas y filtros analógicos basados en LUT |
 
@@ -55,12 +55,12 @@ Target base `ABDShared::SynthEngines` (`ISoundEngine.h`, `TrackModRouter.h`), m�
 | `Code/NeuronFormats/` | TypeScript | Decodificadores de modelos, bancos y audio para síntesis neuronal (`NeuronTypes.ts`, `ZipArchive.ts`) |
 | `Code/AudioAnalytics/` | C++20 header-only | `DspMetrologicalProbes.h` (sondas metrológicas THD/alias/ruido) |
 | `Code/AiCore/` | TypeScript + Python | `CopilotOrchestrator.ts`, `CloudByokClient.ts`, `LocalLlmClient.ts`, `ModelRegistry.ts`, `ssrf.ts`, `abd_model_store.py` |
-| `Code/TapeTools/` | C++20 header-only | `TapeSignalRestorer.h` (restauración y análisis de cinta) |
+| `Code/TapeTools/` | C++20 header-only | `TapeSignalRestorer.h`, `JunoTapeDecoder.h`, `JunoTapeWavReader.h` (restauración y decodificación FSK cassette) |
 | `Code/DiagnosticProbe/` | `ABDShared::DiagnosticProbe` (`INTERFACE`) | `DiagnosticSignalProbe.h` (sonda diagnóstica 440 Hz de 5 puntos) |
 | `Code/AutoUpdater/` | `ABDShared::AutoUpdater` (`STATIC`) | Comprobación de versiones (`WinHTTP` / POSIX + `CHOC JSON`) |
 | `Code/Scope/` | `ABDShared::ScopeCore` | `ScopeTap` lock-free SPSC y telemetría de osciloscopio/espectro |
 | `Code/Certification/` | Python + JSON Schema | `CertificationAuditor.py` y `certification_manifest.schema.json` |
-| `Code/Testing/` | `ABDShared::Testing` (`INTERFACE`) | `RtAllocationGuard.h`, `ProcessBlockBenchmarkRunner.h`, `Vst3DiskContractTest.h` |
+| `Code/Testing/` | `ABDShared::Testing` (`INTERFACE`) | `RtAllocationGuard.h`, `ClapComplianceValidator.h`, `GoldenAudioRegression.h`, `SynthTier1GateMain.cpp`, `ProcessBlockBenchmarkRunner.h`, `Vst3DiskContractTest.h` |
 
 ---
 
@@ -68,7 +68,7 @@ Target base `ABDShared::SynthEngines` (`ISoundEngine.h`, `TrackModRouter.h`), m�
 
 Exportados vía `@abdsynths/shared` (workspace pnpm):
 
-- **Carcasas y Kit Declarativo (`UnitKit v2`):** `UnitKit/`, `SynthEngines/` (paneles canónicos por motor), `SynthNavBar/`, `Theme/`, `Icons/`, `NoticeService/`, `WebFrame/`, `OverlayFocus/`, `Drawer/`, `AboutDialog/`, `CoverPopup/`.
+- **Carcasas y Kit Declarativo (`UnitKit v2/v3`):** `UnitKit/`, `StandaloneHost/`, `SynthEngines/` (paneles canónicos por motor), `SynthNavBar/`, `Theme/`, `Icons/`, `NoticeService/`, `WebFrame/`, `OverlayFocus/`, `Drawer/`, `AboutDialog/`, `CoverPopup/`.
 - **Controles e Instrumentos:** `Controls/` (`Knob`, `Toggle`, `Select`, `Segmented`, `Slider`, `XYPad`), `Envelopes/`, `GlobalLfo/`, `ModMatrix/`, `PatchCables/`, `Pads/` (`MpcPadModal`/`MpcPadMatrix`), `PianoRoll/`, `Arpeggiator/`, `GrooveShuffle/`, `ControlSequencer/`, `ChordMemory/`, `PerformanceDeck/`, `WavetableBrowser/`, `LcdDisplay/`.
 - **FX, MIDI, Diagnóstico y Bancos:** `MultiBusFxRack/`, `FxFaceplates/`, `MidiFaceplates/`, `MidiLearn/`, `MidiMonitor/`, `LiveSysExInspector/`, `MicroTuning/`, `CalibrationLab/`, `Scope/`, `CopilotShell/`, `AudioMidiSettings/` (`GlobalSettingsModal.js`), `BankManager/` (`UnifiedBankModal`, `ensureWorkspaceGate`) y `bank/`, `FitStage/`.
 
@@ -82,10 +82,10 @@ Exportados vía `@abdsynths/shared` (workspace pnpm):
 
 ---
 
-## 4. Recursos Estáticos y Estilos (`Assets/` & `Styles/`)
+## 4. Recursos Estáticos, Estilos (`Assets/`) y Scripts (`Scripts/`)
 
-- **`Assets/`:** `assets/` (texturas como `bg_tile512.webp`), `banks/`, `brands/`, `calibration/`, `engines/`, `fonts/`, `fx/` (faceplates), `icons/` (`.ico`/`.rc` por modelo), `interfaces/`, `models/` (WebP + `thumbs/`), `modules/`, `styles/`, `themes/`, `wizard/`.
-- **`Styles/`:** `@abdsynths/shared/styles/core` + `components/` + `rack-kit/` + temas por modelo (`<modelo>.css` + `<modelo>-light.css`), 100 % tokenizados con `--color-*`.
+- **`Assets/`:** `banks/`, `brands/`, `calibration/`, `engines/`, `fonts/`, `fx/` (faceplates), `icons/` (`.ico`/`.rc` + 61 SVGs), `interfaces/`, `models/` (WebP + `thumbs/`), `modules/`, `themes/`, `wizard/` y `styles/` (`core/`, `components/`, `rack-kit/` y `20` familias de tema / `40` hojas Claro/Oscuro tokenizadas con `--color-*`, exportadas vía `@abdsynths/shared/styles/*`).
+- **`Scripts/`:** `abd-tools.mjs`, `audit/`, `assets/`, `banks/`, `ci/` (`sdk-pins.json`, `bootstrap_ci_workspace.mjs`, `sync_synth_workflows.mjs`), `cli/`, `contracts/`, `docs/`, `dsp/`, `factory/`, `hygiene/`, `i18n/`, `icons/`, `installer/`, `lib/`, `prompts/`, `qa/`, `registry/`, `release/`, `security/`, `styles/`, `web/`, `webui/admin/`.
 
 ---
 

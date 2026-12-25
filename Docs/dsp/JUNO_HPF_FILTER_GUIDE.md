@@ -269,3 +269,11 @@ using abd::dsp::getJuno6HPFFreqPCHIP;
    - Ejecución de `SynthEngineUnitTests_Drift` y `SynthEngineUnitTests_RapidSweep` sin fallos.
 3. **Batería de Tests en `ABDJUNiO601`:**
    - Ejecución de `ModelRoutingTests` (sección `JunoHPFModelTests`) sin fallos.
+
+---
+
+## Documentos Relacionados
+
+- [Diseño e Integración de Filtros Analógicos](ANALOG_FILTERS_DESIGN_AND_INTEGRATION.md)
+- [Catálogo de Módulos Compartidos](../architecture/MODULE_CATALOG.md)
+- [Piezas Estándar Reutilizables](../integration/PIEZAS_ESTANDAR_ABDSHARED.md)

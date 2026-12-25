@@ -1,6 +1,6 @@
 # Guía Maestra de Creación de Sintetizadores `ABDSynths`
 
-> **Tipo:** Blueprint · **Alcance:** Creación de sintetizadores, motores embebibles, efectos y aplicaciones de audio en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-22`)
+> **Tipo:** Blueprint · **Alcance:** Creación de sintetizadores, motores embebibles, efectos y aplicaciones de audio en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Blueprint reutilizable para crear instrumentos virtuales de la suite **`ABDSynths`** sobre **`ABDShared::PluginWrapper`** (`CLAP` + `clap-wrapper` VST3/AUv2 + `Vst2Wrapper` + `CHOC WebView` + `miniaudio` + `libremidi`), motores `ISoundEngine` en `ABDShared/Code/SynthEngines/<Modelo>/`, `UnitKit v2` en `WebUI/` y compilación `WASM` AudioWorklet (**0 % JUCE**, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).
 
@@ -64,36 +64,37 @@ Toda fase exige tests autocontenidos (0 skips silenciosos, sin rutas externas ni
 
 ---
 
-## 2. Estructura Canónica del Proyecto (`PluginWrapper`)
+## 2. Estructura Canónica del Proyecto *Thin-Shell* (`SynthFactory.cmake`)
+
+Generada automáticamente por `node ../ABDShared/Scripts/abd-tools.mjs synth:new` (referencia maestra: `ABDRD50`):
 
 ```text
 ABD<SYNTH_NAME>/
-├── build.bat / build.sh                 # Pipeline maestro (WebUI, Vitest, WASM, dry/, CTest)
-├── start.bat                            # Servidor Vite local (--strictPort, nobrowser)
-├── package.json / vitest.config.js      # Workspace scripts y tests
+├── synth.manifest.json                  # Manifiesto v1.0.0 (identidad, motor, tema, bancos, tools)
+├── build.bat                            # Wrapper 10 líneas -> `abd-tools.mjs synth:build`
+├── package.json / vite.config.js / vitest.config.js  # Usa createSynthViteConfig / createSynthVitestConfig
+├── CMakeLists.txt                       # Tests headless C++20 (`abd_add_synth_headless_test`)
+├── DspSources.cmake                     # Lista única de fuentes C++20 (compartida por dry/ y wasm/)
 ├── README.md / CHANGELOG.md / HANDOFF.md / ROADMAP.md
-├── DOCS/                                # Análisis hardware, SysEx spec, manuales
-├── schemas/                             # Contratos locales (si aplican)
 ├── dry/
-│   ├── CMakeLists.txt                   # Enlaza ABDShared::PluginWrapper + abd_add_synth_plugin()
-│   └── Source/
-│       ├── <Model>PluginAdapter.h/.cpp  # Implementa abd::plugin::IPluginEngine
-│       ├── <Model>PluginRpc.cpp         # handleCustomBridgeCall() + Bank/Preset RPC
-│       └── <Model>PluginParams.h        # ParamDescriptor[] + getPluginDescriptor()
+│   └── CMakeLists.txt                   # `abd_declare_synth_engine` + `abd_declare_synth_plugin_from_manifest` + `abd_add_synth_tier1_gate`
+├── Source/
+│   ├── Engine/                          # Voice Blueprint C++20 (o enlace a ABDShared::*Synth)
+│   ├── Generated/ParameterRegistry.gen.h# [GENERADO por ABDShared/Scripts/registry/cli.mjs desde Contracts/]
+│   └── Plugin/<Class>PluginAdapter.h/.cpp # Hereda PluginEngineBase + AudioPatchMailbox
+├── Tests/
+│   ├── fixtures/golden_audio.json       # Baseline determinista para Tier1Gate
+│   └── *Tests.cpp / *.test.js           # AdapterTests, AudioThreadSafety, DrySmoke, suiteCompliance
 ├── WebUI/
 │   ├── index.html                       # Incluye .abd-boot-splash + favicon.png
-│   ├── package.json                     # "@abdsynths/shared": "workspace:*"
-│   ├── vite.config.ts                   # Bundle determinista en WebUI/dist/
-│   ├── public/banks/                    # .abdbank Web/WASM (gitignored)
 │   └── src/
-│       ├── app.js                       # Bootstrap (< 150 L) -> StandaloneSynthShell
-│       ├── bridge/                      # detectHostKind(), __ABD_BRIDGE__ / WASM
+│       ├── main.js                      # Bootstrap (< 150 L) -> mountStandaloneSynthApp()
+│       ├── bridge/                      # createUniversalSynthBridge() / WASM
 │       ├── contracts/registry.gen.js    # [GENERADO por ABDShared/Scripts/registry/cli.mjs]
-│       ├── ui/                          # Manifiesto UnitKit v2 (< 200 L/archivo)
-│       └── styles/main.css              # @abdsynths/shared/styles/core + themes/<modelo>.css (0 #hex)
-├── wasm/
-│   ├── CMakeLists.txt / build_wasm.bat
-└── FactoryBanks/<Modelo>/               # Bancos pesados (>= 2 MB) para Disk-First seeding
+│       ├── panel/                       # Panel UnitKit v2/v3 (< 200 L/archivo)
+│       └── styles/<id>-standalone.css   # @abdsynths/shared/styles/core + themes/<modelo>.css (0 #hex)
+└── wasm/
+    └── CMakeLists.txt / build_wasm.bat  # Enlaza DspSources.cmake con `abd_add_wasm_plugin` (WasmWrapper.cmake)
 ```
 
 - **Motor DSP compartido:** vive en `ABDShared/Code/SynthEngines/<Modelo>/` cuando es reutilizable por `ABDMCX0X` y otros hosts; la UI canónica embebible vive en `ABDShared/Components/SynthEngines/<Modelo>/`.

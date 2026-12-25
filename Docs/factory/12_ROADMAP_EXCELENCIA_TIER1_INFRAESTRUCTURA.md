@@ -1,6 +1,6 @@
 # Roadmap de Excelencia Tier-1 — Infraestructura `ABDShared` (`T1–T6`)
 
-> **Tipo:** Hoja de ruta técnica de infraestructura · **Alcance:** Núcleo `ABDShared` (WebUI/IPC, `PluginWrapper`/`ClapPluginInstance`, persistencia CDD, verificación DSP, CI multiplataforma a coste 0 €) y despliegue ordenado a la flota · **Estado:** 📋 Activo (`2026-12-25`)
+> **Tipo:** Hoja de ruta técnica de infraestructura · **Alcance:** Núcleo `ABDShared` (WebUI/IPC, `PluginWrapper`/`ClapPluginInstance`, persistencia CDD, verificación DSP, CI multiplataforma a coste 0 €) y despliegue ordenado a la flota · **Estado:** ✅ Completado (`T1–T6` cerrados; rollout CI multi-OS activo, `2026-12-25`)
 
 Documento rector para llevar la fábrica de sintetizadores definida en [`01_ROADMAP_SYNTH_FACTORY.md`](01_ROADMAP_SYNTH_FACTORY.md) y [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) desde un 8/10 arquitectónico hacia un estándar de producción **Tier-1**, priorizando **cero desperdicio** y **cero retrabajo**.
 
@@ -73,3 +73,11 @@ Con `T1`–`T5` cerrados en `ABDShared` y validados en los 2 pilotos:
   - Unificados los 5 `dry/CMakeLists.txt` clásicos restantes sobre `SynthFactory.cmake` (**18/18 sintes dedicados pasando `Tier1Gate` al `18/18` con `rtAllocs=0`**): `ABDAxionikVS` (`18/18`, `16.72%`, `rtAllocs=0`), `ABDCZ101` (`18/18`, `6.41%`, `rtAllocs=0`), `ABDJUNiO601` (`18/18`, `10.41%`, `rtAllocs=0` tras corregir `CalibrationSettings::getValue(std::string_view)`), `ABDMS2000` (`18/18`, `5.38%`, `rtAllocs=0`) y `ABDNeural` (`18/18`, `24.73%`, `rtAllocs=0` tras corregir `kFxParamKeys[4][12]` y `std::string_view` en `NeuronikParamCatalog.h`, `ctest` `3/3`).
   - Implementado `abd-tools binary:deps` (`audit/binary_deps_check.mjs`, **62** binarios PE de sintes/hosts analizados: `0` JUCE, `0` CRT dinámico y `0` DLLs de terceros), integrado en `reusable-synth-ci.yml`.
   - Actualizados `pluginval.yml` (`ABDEep`, `ABDNeural`, `ABDMS2000`) y `ABDAudioLab/.github/workflows/ci.yml` a `strictness-level: 10` Zero-JUCE; firma macOS en `ABDMS2000/build-pipeline.yml` bloqueante sin `|| true`; `ABDOmegaUnified/DEPRECATED.md` creado.
+
+---
+
+## Documentos Relacionados
+
+- [Estado Maestro de la Suite](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md)
+- [Hoja de Ruta Synth Factory v3](01_ROADMAP_SYNTH_FACTORY.md)
+- [Convenciones de CI, `pluginval` y `Tier1Gate`](../architecture/PLUGINVAL_Y_CONVENCIONES_CI.md)

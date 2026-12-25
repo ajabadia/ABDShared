@@ -1,3 +1,6 @@
+> **ARCHIVADO (2026-12-25):** Plan de migración 100 % completado (`B0–B6`, `Post-B6`, puente FSK C++/WASM en `ABDJUNiO601` y WebUI standalone Zero-Iframe `/MT` en `ABDBankManager`).
+> **Sustituto vigente:** [`Docs/architecture/WORKSPACE_DISK_FIRST_STANDARD.md`](../../Docs/architecture/WORKSPACE_DISK_FIRST_STANDARD.md), [`Docs/integration/BANK_MANAGER_INTEGRATION.md`](../../Docs/integration/BANK_MANAGER_INTEGRATION.md) y [`Docs/factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md`](../../Docs/factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md).
+
 # Plan Maestro Ejecutable: Bank Manager Unificado Zero-Iframe + Workspace Compartido
 
 > **Tipo:** Seguimiento · **Alcance:** Ejecución y migración por fases del Bank Manager Unificado Zero-Iframe y Workspace Compartido en `ABDShared`, `ABDBankManager` y los sintetizadores de la suite · **Estado:** 📋 Activo (`2026-12-21`)

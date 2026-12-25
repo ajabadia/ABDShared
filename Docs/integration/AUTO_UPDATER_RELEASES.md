@@ -1,6 +1,6 @@
 # AutoUpdater y Releases Centralizadas (`ABDSynths-releases`)
 
-> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::AutoUpdater`, `AboutDialog`, `ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::AutoUpdater`, `AboutDialog`, `ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 > **Repositorio de releases (público):** `https://github.com/ajabadia/ABDSynths-releases`  
 > **Módulo C++ (sin JUCE):** [`ABDShared/Code/AutoUpdater/`](../../Code/AutoUpdater/AutoUpdater.h)  
@@ -91,7 +91,7 @@ const aboutDialog = createAboutDialog({
 });
 ```
 
-- Si el host también tiene backend nativo C++ (`window.__ABD_BRIDGE__` o `getJuceBackend`), el diálogo pregunta primero al backend nativo y usa `manifestUrl` cuando corre en web/WASM o en hosts CHOC sin handler nativo.
+- Si el host también tiene backend nativo C++ (`window.__ABD_BRIDGE__`), el diálogo pregunta primero al backend nativo y usa `manifestUrl` cuando corre en web/WASM o en hosts CHOC sin handler nativo.
 - Nota: `repo` sigue funcionando como modo heredado para repositorios públicos individuales con `/releases/latest`, pero para la suite consolidada debe usarse `manifestUrl`.
 
 #### En C++ (`ABDShared::AutoUpdater`, 100 % sin JUCE)
@@ -223,3 +223,10 @@ Campos opcionales de presentación admitidos en `manifests/<productId>.json` (ig
 - `formats`: lista de formatos incluidos, p. ej. `["Standalone", "VST3", "CLAP"]`
 - `image`: URL de captura/arte de portada para la tarjeta y OpenGraph
 - `accentColor`: color hex para el panel visual si no hay imagen externa
+
+---
+
+## 6. Gestor Desktop (`ABDPluginManager v1.0.0`) y CI Release
+
+- Los usuarios finales disponen de **`ABDPluginManager`** (gestor desktop C++20 + CHOC estilo TUS) que consume el catálogo publicado en `ABDSynths-releases` para instalar, actualizar o desinstalar `CLAP`, `VST3`, `AU` y `Standalone` junto a bancos de `WORKING FOLDER`.
+- Las publicaciones multi-OS se automatizan mediante `abd-tools synth:package` y `.github/workflows/reusable-synth-release.yml` (ver [`11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md`](../factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md)).

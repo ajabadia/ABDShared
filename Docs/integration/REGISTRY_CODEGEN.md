@@ -1,6 +1,6 @@
 # Generación Compartida de Registros de Parámetros (`REGISTRY_CODEGEN`)
 
-> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared/Scripts/registry/`, C++20 y WebUI) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared/Scripts/registry/`, C++20 y WebUI) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 > **SSOT de contratos relacionados:** [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md).
 
@@ -8,7 +8,7 @@
 
 Unifica en un único motor compartido (`Scripts/registry/registry_core.mjs` y `cli.mjs`) la validación de esquemas JSON de parámetros y la emisión determinista de:
 
-- Cabecera C++20 `ParamSpec` sin dependencias JUCE (`--cpp`).
+- Cabecera C++20 (`ParamSpec`, `kParamLaws` para `CddParamTranslator.h`, `kStableClapIds` FNV-1a y `resolveAliasIndex` para `State Envelope v2`) sin dependencias JUCE (`--cpp`).
 - Módulo ESM `PARAMETERS_SPEC` y `PARAM_LOOKUP` para WebUI (`--js`).
 
 ## 2. Reglas del esquema JSON de entrada
@@ -26,7 +26,7 @@ Generar archivos (solo escribe en disco si hay cambios reales):
 
 ```bash
 node ../ABDShared/Scripts/registry/cli.mjs \
-  --input Source/State/parameters_schema.json \
+  --input ../ABDShared/Contracts/<modelo>_parameter_spec.json \
   --cpp Source/Generated/ParameterRegistry.gen.h \
   --js WebUI/src/contracts/registry.gen.js \
   --namespace ABDMikroVius::Registry
@@ -36,7 +36,7 @@ Validar en CI o pre-commit que los archivos generados no tienen deriva:
 
 ```bash
 node ../ABDShared/Scripts/registry/cli.mjs \
-  --input Source/State/parameters_schema.json \
+  --input ../ABDShared/Contracts/<modelo>_parameter_spec.json \
   --cpp Source/Generated/ParameterRegistry.gen.h \
   --js WebUI/src/contracts/registry.gen.js \
   --namespace ABDMikroVius::Registry \
@@ -54,5 +54,5 @@ El `--check` valida forma y deriva, pero no semántica. Estas reglas se verifica
 3. **IDs neutrales y sin marca cruzada.** Un sinte no usa prefijos de otro modelo (`mt32*` en `ABDRD110`). Los sintes hermanos que comparten motor (`ABDRD110` / `ABDRMT32`) exponen **las mismas claves** para los mismos campos.
 4. **Capa de alias cuando el campo del motor tiene otro nombre.** La traducción vive en el repo consumidor y en dos espejos idénticos: `kEngineSuffixAliases` en `Source/Plugin/<Synth>ParamBridge.h` (C++) y `WebUI/src/bridge/<synth>ParamKeys.js` (JS, estado del bridge + mapa de índices WASM). El motor compartido no se renombra por un sinte.
 5. **Estabilidad de índices.** Nunca reordenar ni borrar parámetros publicados (la automatización CLAP/VST3 va por índice). Un slot obsoleto se convierte en `*_reservedN`: flags `kParamHidden | kParamReadOnly` en el adapter, `hidden: true` en el esquema y rango con `min < max` (nunca `min == max`, que provoca división por cero al normalizar).
-6. **Paridad con el contrato CDD.** `ABDShared/Contracts/<modelo>_parameter_spec.json` tiene el mismo recuento e IDs que `parameters_schema.json`, y cada modelo tiene su propio alias en `parameterSpecCatalog.js` (no apunta al spec de un hermano).
+6. **Paridad con el contrato CDD.** `ABDShared/Contracts/<modelo>_parameter_spec.json` es la fuente única de verdad (`<modelo>_parameter_spec.json`), sin esquemas JSON locales duplicados, y cada modelo tiene su propio alias en `parameterSpecCatalog.js` (no apunta al spec de un hermano).
 7. **Un solo generador.** Prohibidos los generadores paralelos (`Scripts/gen_<synth>_registry.mjs`): el esquema se edita a mano o por script y los artefactos salen solo de `cli.mjs`.

@@ -1,6 +1,6 @@
-﻿# Integración de Bank Manager Unificado y Workspace Compartido
+# Integración de Bank Manager Unificado y Workspace Compartido
 
-> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`PluginWrapper`, `ABDBankManager`, `ABDAudioLab` y sintetizadores individuales) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`PluginWrapper`, `ABDBankManager`, `ABDAudioLab` y sintetizadores individuales) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 > **SSOT normativos relacionados:** [`WORKSPACE_DISK_FIRST_STANDARD.md`](../architecture/WORKSPACE_DISK_FIRST_STANDARD.md) (reglas Disk-First obligatorias) y [`ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md`](../decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md) (decisión Zero-Iframe).
 
@@ -8,7 +8,7 @@
 
 ## 1. Principios de Arquitectura (Zero-Iframe + Disk-First)
 
-1. **UI única en DOM directo:** cada instrumento abre `UnifiedBankModal` (`Components/BankManager/unifiedBankModal.js`) o `openUniversalBankManager` desde `@abdsynths/shared` (`workspace:*`). Prohibido usar `<iframe>`, copias locales `WebUI/abdbank/` o scripts `sync_bankmanager.js`.
+1. **UI única en DOM directo:** cada instrumento abre `UnifiedBankModal` (`Components/BankManager/unifiedBankModal.js`) o `openUniversalBankManager` desde `@abdsynths/shared` (`workspace:*`). Prohibido usar `<iframe>`, carpetas embebidas heredadas de `abdbank/` o scripts `sync_bankmanager.js`. La app standalone `ABDBankManager` comparte además `SynthNavBar`, `NoticeService`, `MidiMonitorModal`, `GlobalSettingsModal` y `20` temas en `/MT`.
 2. **Almacenamiento Disk-First compartido:** todos los plugins, standalones y `ABDBankManager` leen y escriben sobre un mismo `<SuiteWorkspaceRoot>` en disco mediante `createWorkspaceStorageDriver()` (`NativeFsDriver` sobre `banksFs.*` en C++ / `WebFsAccessDriver` en navegador).
 3. **100% gobernado por contrato:** el catálogo en `Code/BankManager/Contracts/Models/` (31+ modelos hardware y propios) define capacidad de banco, sub-bancos, tamaño de patch, categorías y codecs SysEx/MIDI. Los instrumentos importan solo sus contratos; `ABDBankManager` y `ABDAudioLab` cargan el catálogo completo.
 4. **Cero edición manual de JSON ni carpetas:** la UI gestiona clasificación, etiquetas `tags[]`, metadatos y portadas deduplicadas (`_covers/`). Los volcados de 1 solo preset (`.syx`, `.mid`, `.abdmod`, `.abdpart`, `.abdmulti`) se enrutan a `Presets/<Origen>/singles.abdbank` con deduplicación por `patchHash`.

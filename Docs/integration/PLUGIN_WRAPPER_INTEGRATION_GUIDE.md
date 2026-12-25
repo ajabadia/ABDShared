@@ -1,6 +1,6 @@
 # Guía de Integración: Migrar un Sintetizador a `PluginWrapper`
 
-> **Tipo:** Procedimiento · **Alcance:** Sintetizadores de la suite `ABDSynths` (`ABDShared::PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Procedimiento · **Alcance:** Sintetizadores de la suite `ABDSynths` (`ABDShared::PluginWrapper`) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 ---
 
@@ -22,7 +22,7 @@ Véanse los pasos prácticos de `CMakeLists.txt` y compilación en §3–§5:
 
 ---
 
-## 3. Paso 2 — `CMakeLists.txt` declarativo con `abd_add_synth_plugin`
+## 3. Paso 2 — `dry/CMakeLists.txt` declarativo con `SynthFactory.cmake`
 
 ```cmake
 cmake_minimum_required(VERSION 3.22)
@@ -63,6 +63,9 @@ else()
 endif()
 target_link_libraries(misinte_engine PUBLIC ABDShared::SynthEngines ABDShared::SynthCore ABDShared::PluginWrapper)
 
+# Vía recomendada en sintes con synth.manifest.json: usar abd_declare_synth_engine() +
+# abd_declare_synth_plugin_from_manifest() + abd_add_synth_tier1_gate() desde SynthFactory.cmake.
+# Macro subyacente directa (usada en hosts especiales como ABDMCX0X/ABDModular):
 abd_add_synth_plugin(
     TARGET MiSinte
     OUTPUT_NAME "MiSinte"
@@ -106,7 +109,5 @@ pluginval.exe --strictness-level 10 --skip-gui-tests --timeout-ms 120000 --valid
 
 ## 5. Pilotos de referencia
 
-* `ABDEep/dry/CMakeLists.txt` + `ABDEep/Source/Plugin/ABDEepPluginAdapter.cpp`
-* `ABDMS2000/dry/CMakeLists.txt` + `ABDMS2000/Source/Plugin/ABDMS2000PluginAdapter.cpp`
-* `ABDJUNiO601/dry/CMakeLists.txt` + `ABDJUNiO601/dry/JunioPluginAdapter.cpp`
-* `ABDMCS48SE/dry/CMakeLists.txt` + `ABDMCS48SE/source/plugin/ABDMcs48PluginAdapter.cpp`
+* **Pilotos Nivel Oro (`SynthFactory.cmake` + `AudioPatchMailbox` + `Tier1Gate`):** `ABDRD50` (`dry/CMakeLists.txt`, `Source/Plugin/D50PluginAdapter.*`) y `ABDRMC303` (`dry/CMakeLists.txt`, `Source/Plugin/Mc303PluginAdapter.*`).
+* **Clásicos certificados (`dry/CMakeLists.txt` sobre `SynthFactory.cmake`):** `ABDEep`, `ABDMS2000`, `ABDJUNiO601`, `ABDNeural`, `ABDAxionikVS`, `ABDCZ101`.

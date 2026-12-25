@@ -110,3 +110,11 @@ build.bat 32 Release        :: Compila y entrega exclusivamente x86 (IA32)
 build.bat all Release       :: Compila ambas arquitecturas y ejecuta los tests de ambas
 build.bat --webui           :: Fuerza la reconstrucción del bundle Vite antes de compilar
 ```
+
+---
+
+## Documentos Relacionados
+
+- [Estándar DRY de `PluginWrapper`](PLUGIN_WRAPPER_DRY_STANDARD.md)
+- [Calidad y Estándares VST3/RT](CALIDAD_Y_ESTANDARES_VST3.md)
+- [Guía de Build y Empaquetado](../integration/BUILD_AND_PACKAGING_GUIDE.md)

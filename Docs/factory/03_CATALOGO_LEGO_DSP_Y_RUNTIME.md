@@ -1,6 +1,6 @@
 # Piezas LEGO DSP (`Voice Blueprint`) y *Standalone Host Runtime*
 
-> **Tipo:** Estándar arquitectónico · **Alcance:** Ensamblaje C++20 de voces DSP, Runtime Standalone (`PluginWrapper`/WebUI/WASM) y certificación automática · **Estado:** ✅ Vigente (`2026-12-22`)
+> **Tipo:** Estándar arquitectónico · **Alcance:** Ensamblaje C++20 de voces DSP, Runtime Standalone (`PluginWrapper`/WebUI/WASM) y certificación automática · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Define cómo se ensamblan las piezas DSP reutilizables sin perder rendimiento en tiempo real y cómo el *Runtime* de `ABDShared` absorbe todo el código de host, WebUI, WASM y pruebas. Complementa [CALIDAD_Y_ESTANDARES_VST3.md](../architecture/CALIDAD_Y_ESTANDARES_VST3.md) y [PLUGIN_WRAPPER_DRY_STANDARD.md](../architecture/PLUGIN_WRAPPER_DRY_STANDARD.md).
 
@@ -69,14 +69,14 @@ struct MyVaVoice {
 ## 3. *Standalone Host Runtime* en `ABDShared`
 
 ### 3.1 Capa C++20 (`ABDShared/Code/PluginWrapper/`)
-- **`StandaloneSynthAdapter<EngineT, PolicyT>`:** envuelve cualquier `ISoundEngine` con:
+- **Piezas C++20 reales en `Code/PluginWrapper/` (`PluginEngineBase` + `AudioPatchMailbox`):** el adaptador `<Synth>PluginAdapter` hereda de `abd::plugin::PluginEngineBase` (y su `ISoundEngine` / *Voice Blueprint*) combinando:
   - `AudioPatchMailbox<PatchT>`: triple-buffer lock-free (`0` mutex en el hilo de audio).
-  - `SpscQueue<UiCommand>` para notas, pitch bend, mod wheel, sustain y aftertouch desde UI.
+  - `StandaloneSynthCommands.h` (`SynthUiCommand` sobre `SpscQueue`) para notas, pitch bend, mod wheel, sustain y aftertouch desde UI.
   - `FlatParamStore` atómico + puente `ParameterRegistry.gen.h`.
   - `DiagnosticSignalProbe` (sonda 440 Hz), `MidiFxChain` y router CC/NRPN/SysEx guiado por contrato.
-  - `BanksWorkspaceSeeder` + endpoints RPC canónicos (`getStateJson`, `setStateJson`, `getTelemetryJson`, `getFactoryPresets`, `getBankStatus`).
-  - Hooks opcionales vía `PolicyT` (`handleCustomBridgeCall`, `handleCustomMidi`) para especialidades de un sinte concreto.
-- **CMake declarativo:** `abd_declare_synth_targets(MANIFEST synth.manifest.json ...)` registra `CLAP`, `VST3`, `VST2`, `AUv2`, `Standalone` y `WASM` desde una sola declaración.
+  - `StandaloneSynthTelemetry<128>` (`std::to_chars`), `BanksWorkspaceSeeder` y `StandaloneSynthRpc.h` (`handleCanonicalSynthRpc` con 19 métodos canónicos).
+  - Hooks opcionales sobreescribiendo `handleCustomBridgeCall` / `handleRawMidi` para especialidades de un sinte concreto.
+- **CMake declarativo (`Code/PluginWrapper/SynthFactory.cmake`):** `abd_declare_synth_engine(...)` + `abd_declare_synth_plugin_from_manifest(...)` leen `synth.manifest.json` y `Contracts/suite_products.json` para registrar `CLAP`, `VST3`, `AUv2` (macOS) y `Standalone` (`/MT`), mientras `wasm/CMakeLists.txt` usa `abd_add_wasm_plugin(...)` (`WasmWrapper.cmake`).
 
 ### 3.2 Capa WebUI & WASM (`@abdsynths/shared/standalone-host`)
 - **`mountStandaloneSynthApp(rootEl, manifest, customHooks?)`:** monta el ciclo de vida completo (`WorkspaceGateModal`, `ThemeManager`, `StandaloneSynthShell`, `SynthNavBar`, `TopLcdBar`, `NoticeService`, `FileDropRouter`, `HistoryManager` Undo/Redo, `Compare A/B`, `GlobalSettingsModal`, `UnifiedBankModal`, `createBlockDrawer`, `MultiBusFxRack`, `MidiLearn`, `HardwareDiscovery`, `ToolsModals` y `@abdsynths/midi-keyb`), garantizando limpieza determinista en `destroy()`.
@@ -88,6 +88,6 @@ struct MyVaVoice {
 ## 4. Certificación Automática como Librería
 
 Todo sinte que declara `synth.manifest.json` ejecuta sin copiar archivos de test:
-- **C++ (`abd_add_synth_certification_tests`):** `AdapterTests`, `RtAllocationGuard` (`0` allocs en 500 bloques), `DrySmoke` (audio finito, alias, RPC `*Json`, `unknown_method`), `NativeParity` y `FuzzRoundtrip`.
+- **C++ (`abd_add_synth_headless_test` + `abd_add_synth_tier1_gate`):** `AdapterTests`, `AudioThreadSafetyTests` (`RtAllocationGuard`, `0` allocs en 500 bloques), `DrySmoke` (audio finito, alias, RPC `*Json`, `unknown_method`) y `Tier1Gate` (`CLAP Strictness-10` + `State Envelope v2` + `GoldenAudioRegression` + CPU `< 65 %`).
 - **JS (`runStandaloneSynthCertification(manifest)`):** `suiteCompliance`, `i18n` (ES/EN), `a11y`, `bridgeProtocol`, `history`, `midiLearn`, `bankModal`, `wasmParity` y `0` colores literales.
 - **CI (`reusable-synth-ci.yml`):** `registry/cli.mjs --check`, `audit_line_limits --strict` (incluyendo `Scripts/`), `security_scan`, `ctest`, `vitest`, `verify_embedded_bundle.mjs` y `pluginval --strictness-level 10`.

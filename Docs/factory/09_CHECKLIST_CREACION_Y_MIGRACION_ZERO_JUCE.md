@@ -1,6 +1,6 @@
 # Checklist Operativo — Creación (`synth:new`) y Migración Zero-JUCE
 
-> **Tipo:** Runbook / Checklist Verificable · **Alcance:** Creación de nuevos sintes y migración de flota existente (`ADR-010` + `ADR-012`) · **Estado:** ✅ Vigente (`2026-12-23`)
+> **Tipo:** Runbook / Checklist Verificable · **Alcance:** Creación de nuevos sintes y migración de flota existente (`ADR-010` + `ADR-012`) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El detalle normativo de cada capa vive en [Visión General Synth Factory v3](README.md) y en [SUITE_COMPLIANCE_CHECKLIST.md](../architecture/SUITE_COMPLIANCE_CHECKLIST.md).
 
@@ -24,9 +24,11 @@ Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El de
    - Reglas duras: `< 300` líneas por `.h`/`.cpp`, `0` heap, `0` `std::mutex` en `renderBlock()`/`handleRawMidi()`.
 5. **Interfaz `UnitKit v3` + Especialidades (`custom/`):**
    - Declarar bloques/controles en `WebUI/src/` sobre `mountStandaloneSynthApp`, `SynthNavBar` canónica y tokens CSS (`0` `#hex`, `0` `rgb()`, `0` emojis, `< 200` líneas).
-6. **Gate de certificación obligatorio antes de darlo por listo:**
-   - `node Scripts/abd-tools.mjs synth:certify --repo abd<modelo> --with-cpp`
-   - Compilar bundle y probar WASM/WebUI vía `abd-tools web:hub` (`http://127.0.0.1:5300/`).
+6. **Baseline `golden_audio.json`, WASM, Promoción y Gate Final:**
+   - **Baseline de audio (`Tier1Gate`):** tras compilar `build-dry`, ejecutar `<Synth>_Tier1Gate.exe --write-golden Tests/fixtures/golden_audio.json` y comprobar que `ctest` pasa `18/18` (`rtAllocs = 0`).
+   - **WASM AudioWorklet:** añadir `wasm/CMakeLists.txt` con `abd_add_wasm_plugin` (`WasmWrapper.cmake`), compilar con `wasm/build_wasm.bat` y sellar con `node Scripts/abd-tools.mjs wasm:stamp --repo abd<modelo> --write`.
+   - **Promoción opcional a `ABDMCX0X`:** si el sinte se creó en `--mode incubate` y debe aparecer también dentro de `ABDMCX0X`, promover `ISoundEngine` + `<engine>Blocks.js` a `ABDShared` siguiendo [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md).
+   - **Gate de certificación obligatorio:** ejecutar `node Scripts/abd-tools.mjs synth:certify --repo abd<modelo> --with-cpp`, `binary:deps` y probar WebUI/WASM en `abd-tools web:hub` (`http://127.0.0.1:5300/`).
 
 ---
 
@@ -42,7 +44,7 @@ Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El de
 4. **Purga de wrappers muertos de JUCE:**
    - Confirmar que ningún build activo incluye `PluginProcessor*`, `PluginEditor*`, `APVTS`, `JuceHeader.h` ni tests ligados a JUCE, y eliminarlos del repositorio.
 5. **Convergencia *Thin-Shell* y Certificación:**
-   - Migrar adaptador a `AudioPatchMailbox` + `StandaloneSynthTelemetry` + `handleCanonicalSynthRpc`, retirar `Source/State/parameters_schema.json` local hacia `ABDShared/Contracts/` y mover `.abdbank` sueltos a `WORKING FOLDER` / `ABDFactoryBanks`.
+   - Migrar adaptador a `AudioPatchMailbox` + `StandaloneSynthTelemetry` + `handleCanonicalSynthRpc`, retirar cualquier esquema de parámetros JSON local heredado hacia `ABDShared/Contracts/` y mover `.abdbank` sueltos a `WORKING FOLDER` / `ABDFactoryBanks`.
    - Ejecutar `node Scripts/abd-tools.mjs synth:certify --repo <productId> --with-cpp` hasta obtener `ARCH-001 = 0`, `issues = 0` y `CTest = PASS`.
 
 ---
@@ -58,4 +60,4 @@ Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El de
 | Certificación integral | `node Scripts/abd-tools.mjs synth:certify --repo <id> --with-cpp` | Manifiesto + Zero-JUCE + Seguridad + CTest |
 | Semáforo de toda la flota | `node Scripts/abd-tools.mjs synth:doctor --all` | `20/20` instrumentos/hosts con `juce=0` |
 
-- **Frontera `suite_tool`:** los `20/20` instrumentos y hosts más `ABDBankManager` y `ABDNeuModMakr` operan `100 %` libres de JUCE. `ABDAudioLab` mantiene `ABDSHARED_ENABLE_LEGACY_WEBVIEW2_BRIDGE=ON` aislado únicamente para su host metrológico ARA/LV2 mientras converge su vía `dry/`.
+- **Frontera `suite_tool`:** `20/20` instrumentos/hosts y `ABDBankManager` + `ABDNeuModMakr` + `ABDPluginManager` operan `100 %` libres de JUCE y en `/MT` (`binary:deps` + `Tier1Gate` `18/18` en toda la flota de sintes); `ABDAudioLab_DryApp.exe` también compila en `/MT` Zero-JUCE (`Web Hub` `0` errores).

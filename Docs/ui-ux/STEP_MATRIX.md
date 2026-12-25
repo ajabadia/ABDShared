@@ -76,3 +76,11 @@ Cero colores literales en el componente: todo sale de tokens (`--color-accent`, 
 - El componente no secuencia nada: no hay reloj, transporte ni disparo automático. `triggerStep` solo enciende el LED cuando el host se lo pide.
 - No hay filas reordenables ni borrado desde la UI; el número de filas lo decide `rows`/`rowCount` y `setRows`.
 - La matriz no valida el rango de `value` contra `targetRange` al recibirlo de `setRows`: si el host manda `900` en un target `0..255`, el slider se recorta al pintarlo y `getRows()` devuelve el valor recortado.
+
+---
+
+## Documentos Relacionados
+
+- [Guía de Modales Compartidos](SHARED_MODALS_AND_PERFORMANCE_WIDGETS_GUIDE.md)
+- [Guía de Integración Piano Roll](PIANO_ROLL_INTEGRATION_GUIDE.md)
+- [Guía de Arpegiadores](../dsp/ARPEGGIATORS_GUIDE.md)

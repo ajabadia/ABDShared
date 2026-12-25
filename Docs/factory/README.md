@@ -12,7 +12,7 @@ Para alcanzar el 100 % de reutilización sin caer en un sistema rígido ni en un
 
 | Capa | Dónde vive | Qué contiene | Por qué |
 |---|---|---|---|
-| **1. Contrato Único** | `ABDShared/Contracts/` + `synth.manifest.json` | Identidad, TUID/puerto, parámetros, curvas/LUTs, CC/NRPN/SysEx, bloques UI y `FxRack` | Datos puros verificables por esquema, sin duplicar `parameters_schema.json` |
+| **1. Contrato Único** | `ABDShared/Contracts/` + `synth.manifest.json` | Identidad, TUID/puerto, parámetros, curvas/LUTs, CC/NRPN/SysEx, bloques UI y `FxRack` | Datos puros verificables por esquema, sin esquemas JSON locales duplicados |
 | **2. *Voice Blueprint* (DSP LEGO)** | `ABDShared/Code/SynthEngines/` (o `Source/Engine/` en incubación) | ~100 líneas C++20 cableando osciladores, filtros, envolventes y dispersión de `DspCore`/`SynthCore`/`LutDSP` | Mantiene velocidad nativa, SIMD, inlining y portabilidad MCU (`float32`, 0 heap) |
 | **3. *Standalone Host Runtime*** | `ABDShared/Code/PluginWrapper/` + `Components/StandaloneHost/` | Adaptador lock-free `AudioPatchMailbox`, `mountStandaloneSynthApp`, `UniversalWasmWorklet`, Vite/Vitest/CMake/CI y tests automáticos | Cero código de infraestructura copiado en repos de sintes; 0 deriva entre hermanos |
 | **4. Especialidades (`custom/`)** | `<Repo>/Source/Custom/` + `<Repo>/WebUI/src/custom/` | Solo mecánicas únicas del instrumento (joystick 2D, cinta FSK, menús LCD propios) | Aíslan lo excepcional sin ensuciar el estándar de los demás |
@@ -55,7 +55,7 @@ flowchart TD
 
 | Documento | Qué resuelve |
 |---|---|
-| [01_ROADMAP_SYNTH_FACTORY.md](01_ROADMAP_SYNTH_FACTORY.md) | Hoja de ruta ejecutable por fases (`F0–F5`) con criterios verificables de terminado |
+| [01_ROADMAP_SYNTH_FACTORY.md](01_ROADMAP_SYNTH_FACTORY.md) | Hoja de ruta ejecutada por fases (`F0–F6`) con criterios verificables de terminado |
 | [02_CONTRATO_UNICO_Y_MANIFIESTO.md](02_CONTRATO_UNICO_Y_MANIFIESTO.md) | Formato del contrato único SSOT, `suite_products.json` y `synth.manifest.json` |
 | [03_CATALOGO_LEGO_DSP_Y_RUNTIME.md](03_CATALOGO_LEGO_DSP_Y_RUNTIME.md) | Interfaz uniforme LEGO DSP, `StandaloneSynthAdapter`, Runtime WebUI/WASM y tests |
 | [04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md](04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md) | Bandeja `_pending/`, curación, `WORKING FOLDER` fuera de Git y semillas en 2 niveles |
@@ -64,8 +64,9 @@ flowchart TD
 | [07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md](07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md) | Hub Web único, compilación multiplataforma, `SynthFactory.cmake` y estrategia `Vitest` |
 | [08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md](08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md) | Motor declarativo de auditoría por reglas (`suite:audit`) y snapshots ZIP locales (`synth:snapshot`) |
 | [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md) | Checklist operativo paso a paso para creaciones nuevas (`synth:new`), migraciones Zero-JUCE y gate `synth:certify` |
-| [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Especificación de la futura interfaz Web administrativa (`web:hub /admin/`) para docs, auditor y backups |
-| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Portal `ABDSynthsWeb` por contratos, releases `alpha/beta/production` e instalador estilo TUS |
+| [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Arquitectura implementada de la Consola Web Administrativa (`web:hub /admin/`) para docs, auditor y backups |
+| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador desktop `ABDPluginManager` (TUS) |
+| [12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md](12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) | Roadmap de excelencia Tier-1 (`T1–T6`: tree-shaking, `State Envelope v2`, `Tier1Gate`, CI `0 €`) |
 | [00_SYNTH_FACTORY.canvas](00_SYNTH_FACTORY.canvas) | Grafo visual Obsidian de dependencias entre ADR-012 y las piezas de la fábrica |
 
 ---

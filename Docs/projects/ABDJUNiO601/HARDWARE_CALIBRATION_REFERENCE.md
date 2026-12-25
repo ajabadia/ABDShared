@@ -304,3 +304,11 @@ El sintetizador permite importar y exportar datos físicos de curvas y emulacion
   ...
   10,1.00000
   ```
+
+---
+
+## Documentos Relacionados
+
+- [Índice de Documentación de Producto](../README.md)
+- [Estudio de Modelado KR-106](ANALOG_MODELING_RESEARCH_KR106.md)
+- [Guía de LFO Analógico y Perfiles Juno](../../dsp/LFO_ANALOG_INTEGRATION_GUIDE.md)

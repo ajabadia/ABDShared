@@ -90,3 +90,11 @@ El metrónomo no depende de archivos de audio externos (`.wav` ni `.mp3`). Sinte
 - `transport.playMetroClick(isDownbeat?: boolean)`: Permite a un reloj externo o secuenciador disparar manualmente un clic de metrónomo.
 - `transport.setTempo(bpm)`: Actualiza el tempo y reajusta la periodicidad del metrónomo.
 - `transport.destroy()`: Libera los temporizadores y cierra el `AudioContext` de forma limpia.
+
+---
+
+## Documentos Relacionados
+
+- [Sistema de Diseño UnitKit](DESIGN_SYSTEM_GUIDE.md)
+- [Guía de UnitKit y Shells](UNIT_UI_KIT_AND_SHELL_GUIDE.md)
+- [Barra Superior SynthNavBar](SYNTH_NAVBAR.md)

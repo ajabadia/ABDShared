@@ -75,3 +75,11 @@ Todos los archivos SVG en `Assets/icons/` cumplen este estándar geométrico:
 3. Asegurar `stroke="currentColor"` y `fill="none"`.
 4. Guardar en `ABDShared/Assets/icons/<nombre-en-ingles>.svg` en `kebab-case`.
 5. Si el icono se usa en componentes JS compartidos, añadirlo a `Components/Icons/Icons.js` o `Components/icons.js` evitando duplicar SVG inline ad-hoc en repositorios de sintetizadores.
+
+---
+
+## Documentos Relacionados
+
+- [Guía del Sistema de Diseño y Estilos](STYLES_GUIDE.md)
+- [Catálogo de Controles Base](CONTROLS_CATALOG_REFERENCE.md)
+- [Interfaces Visuales UnitKit v3](../factory/05_INTERFACES_VISUALES_UNITKIT_V3.md)

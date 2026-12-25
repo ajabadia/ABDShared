@@ -294,3 +294,11 @@ void unpackCasioNibbles(const uint8_t* sysex, uint8_t* unpacked, size_t unpacked
 - [ ] **Velocity sensitivity** on DCW and DCA independently
 - [ ] **Glide/Portamento** with legato detection
 - [ ] **LFO** (1 per voice) with standard waveforms
+
+---
+
+## Documentos Relacionados
+
+- [Índice de Documentación de Producto](../README.md)
+- [Especificación SysEx ABDSynths](../../specs/ABDSYNTHS_SYSEX_SPEC.md)
+- [Checklist Maestro de Cumplimiento](../../architecture/SUITE_COMPLIANCE_CHECKLIST.md)

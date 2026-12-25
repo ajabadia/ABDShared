@@ -102,3 +102,11 @@ const matrix = new ModMatrix(hostEl, {
 matrix.paint(currentSlots);
 matrix.setLive({ 19: 0.42 }); // contribución viva en destino 19
 ```
+
+---
+
+## Documentos Relacionados
+
+- [Estándar Dual-Host y Synth Suite Kit](../architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md)
+- [Contrato Único y Matrices No Lineales](../factory/02_CONTRATO_UNICO_Y_MANIFIESTO.md)
+- [Guía de Integración Control Sequencer](../dsp/CONTROL_SEQUENCER_INTEGRATION_GUIDE.md)

@@ -55,6 +55,8 @@
   ==============================================================================
 */
 
+#include <cstring>
+
 #include "DspCore/DspCore.h"
 #include "DspEffects/CascadeShelfEq.h"
 #include "DspEffects/DspAnalogTapeDelay.h"

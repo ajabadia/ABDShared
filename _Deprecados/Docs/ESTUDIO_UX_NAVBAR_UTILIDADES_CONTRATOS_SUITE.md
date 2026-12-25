@@ -1,3 +1,6 @@
+> **ARCHIVADO (2026-12-25):** Auditoría puntual de 14 repositorios (`2026-12-19`) previa a la flota Roland y al cierre Zero-JUCE 20/20.
+> **Sustituto vigente:** [`Docs/ui-ux/SYNTH_NAVBAR.md`](../../Docs/ui-ux/SYNTH_NAVBAR.md), [`Docs/factory/05_INTERFACES_VISUALES_UNITKIT_V3.md`](../../Docs/factory/05_INTERFACES_VISUALES_UNITKIT_V3.md) y [`Docs/architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md`](../../Docs/architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md).
+
 # Estudio Transversal UX, Nav-Bar, Utilidades Compartidas y Contratos de la Suite
 
 > **Tipo:** Seguimiento y auditoría de suite  

@@ -1,6 +1,6 @@
 # Guía Normativa de Integración de Motores de Síntesis (`ISoundEngine`)
 
-> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-25`)
 
 ---
 
@@ -79,7 +79,7 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 1. [ ] Núcleo DSP C++20 compilado sin JUCE (`<synth>_core_pure`), RT-safe, auto-sleep verified, compatible `-fno-exceptions -fno-rtti` y `ABD_EMBEDDED_FLOAT32`/`ABD_FX_PROFILE`, componiendo bloques de `ABDShared::{SynthCore, DspCore, LutDSP, DspEffects}`, clean-room y `< 300` líneas por archivo.
 2. [ ] Filtros u osciladores de circuito propios promovidos a `Code/DspCore/` o `Code/SynthCore/` verificando `IsFilterStage<T>` / `IsOscillator<T>`.
 3. [ ] Tests C++ unitarios en `Code/SynthEngines/Tests/` verificando notas, silenciamiento, presets y serialización JSON.
-4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`), `<modelo>.json` y capa de abstracción SSOT (`parameters_schema.json` + `Scripts/registry/cli.mjs --check` + `MidiRouter` CC/NRPN/SysEx) creados y validados por esquema.
+4. [ ] Contratos `<modelo>_parameter_spec.json` (con `"performanceDeck"`, `automatable` y registro en `Contracts/parameterSpecCatalog.js`), `<modelo>.json` y capa de abstracción SSOT (`ABDShared/Contracts/<modelo>_parameter_spec.json` + `Scripts/registry/cli.mjs --check` + `MidiRouter` CC/NRPN/SysEx) creados y validados por esquema.
 5. [ ] `getControlInputDescriptors()` con `SemanticRoleHash` y alias físicos completos en `setParamByKey`/`getParamByKey`.
 6. [ ] `<motor>ParamSpecs.js` con capa `Wire ↔ Normalized ↔ Domain`, `<motor>Types.d.ts` y exports en `Components/SynthEngines/index.js`.
 7. [ ] `<Motor>EnginePanel.js` construido sobre `UnitEngineShell` / `createManifestEnginePanel` (`UnitKit`), paridad `N/N` y reglas UI/tokens ([`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md)).

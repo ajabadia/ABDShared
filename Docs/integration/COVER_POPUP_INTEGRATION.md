@@ -180,3 +180,11 @@ Cuando un diálogo padre o drawer se cierra (`close()`, `destroy()`) o se hace s
 ## 6. Referencias y Tests
 - Tests unitarios canónicos: `ABDShared/tests/coverPopup.test.js` y `ABDShared/tests/synthEnginePanel.test.js`.
 - Tests de integración multi-motor en host: `ABDMCX0X/WebUI/src/ui/McxInstrumentRouteModal.test.ts`.
+
+---
+
+## Documentos Relacionados
+
+- [Guía de Integración de Motores ISoundEngine](SYNTH_ENGINE_INTEGRATION_GUIDE.md)
+- [Guía del Bank Manager Unificado](BANK_MANAGER_INTEGRATION.md)
+- [Guía del Sistema de Diseño y Estilos](../ui-ux/STYLES_GUIDE.md)

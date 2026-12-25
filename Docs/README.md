@@ -1,6 +1,6 @@
 # Documentación técnica de ABDShared
 
-> **Tipo:** Índice maestro · **Alcance:** Infraestructura transversal de la suite `ABDSynths` (`ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDEMLTR-I`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`, `ABDPro008`, `ABDRD110`, `ABDRD50`, `ABDRMC303`, `ABDRMT32`) · **Estado:** ✅ Vigente (`2026-12-22`)
+> **Tipo:** Índice maestro · **Alcance:** Infraestructura transversal de la suite `ABDSynths` (`ABDShared`, 18 sintes dedicados `ABDAxionikVS`, `ABDCZ101`, `ABDEep`, `ABDEMLTR-I`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMikroVius`, `ABDMS2000`, `ABDNeural`, `ABDPro008`, `ABDRD50`, `ABDRD70`, `ABDRD110`, `ABDRJV880`, `ABDRMC303`, `ABDRMT32`, `ABDRS760`, `ABDRU220`, 2 hosts `ABDMCX0X`/`ABDModular`, 4 herramientas `ABDAudioLab`/`ABDBankManager`/`ABDNeuModMakr`/`ABDPluginManager` y plataforma `ABDFactoryBanks`/`ABDSynthsWeb`/`ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-25`)
 >
 > **Entrada rápida para LLMs / Agentes:** empieza por [`00_LLM_ROUTER.md`](00_LLM_ROUTER.md) (invariantes vigentes `0 % JUCE` / `Disk-First`, mapa de enrutamiento por tarea y lista negra de patrones deprecados).  
 > **Navegación en Obsidian:** abre `ABDShared/Docs` como Vault en Obsidian y entra por [`00_MAPA_DOCUMENTACION_OBSIDIAN.md`](00_MAPA_DOCUMENTACION_OBSIDIAN.md) o por [`00_GRAFO_ARQUITECTURA.canvas`](00_GRAFO_ARQUITECTURA.canvas).
@@ -63,17 +63,23 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 
 ## 3. Índice
 
-### 3.0 `factory/` — arquitectura declarativa `Synth Factory v3` (7 documentos + canvas)
+### 3.0 `factory/` — arquitectura declarativa `Synth Factory v3` (13 documentos + canvas)
 
 | Documento | Tipo | Estado | Nota |
 |---|---|---|---|
 | [factory/README.md](factory/README.md) | Arquitectura Maestra | ✅ | Visión general de `Synth Factory v3` y Frontera de Oro (`ADR-012`) |
-| [01_ROADMAP_SYNTH_FACTORY.md](factory/01_ROADMAP_SYNTH_FACTORY.md) | Hoja de ruta | 📋 | Fases `F0–F5` de reestructuración DRY, bancos y migración de flota |
+| [01_ROADMAP_SYNTH_FACTORY.md](factory/01_ROADMAP_SYNTH_FACTORY.md) | Hoja de ruta | ✅ | Fases `F0–F6` completadas: reestructuración DRY, bancos y flota Nivel Oro |
 | [02_CONTRATO_UNICO_Y_MANIFIESTO.md](factory/02_CONTRATO_UNICO_Y_MANIFIESTO.md) | Especificación | ✅ | `suite_products.json`, `<modelo>_parameter_spec.json` SSOT y `synth.manifest.json` |
 | [03_CATALOGO_LEGO_DSP_Y_RUNTIME.md](factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md) | Estándar | ✅ | Piezas LEGO DSP (`Voice Blueprint`), `StandaloneSynthAdapter`, Runtime WebUI/WASM y tests |
 | [04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md](factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md) | Estándar | ✅ | Taxonomía por marca, bandeja `_pending/`, graduación desde `ABDMCX0X` y semillas en 2 niveles |
 | [05_INTERFACES_VISUALES_UNITKIT_V3.md](factory/05_INTERFACES_VISUALES_UNITKIT_V3.md) | Estándar | ✅ | Jerarquía `UnitKit v3` (`Capas > Bloques > Elementos > Variaciones`) y utilidades transversales |
 | [06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md](factory/06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md) | Estándar | ✅ | Control bidireccional `Hardware <-> Sinte` (`TX`/`RX`, anti-eco y throttle DIN-5) por contrato |
+| [07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md](factory/07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md) | Estándar | ✅ | Hub Web único (`web:hub`), `SynthFactory.cmake`, `wasm:stamp`, CI `0 €` y `Vitest`/`CTest` |
+| [08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md](factory/08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md) | Gobernanza | ✅ | Auditor determinista por reglas (`suite:audit`) y snapshots ZIP locales (`synth:snapshot`) |
+| [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](factory/09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md) | Runbook | ✅ | Checklist operativo para creaciones `synth:new` y certificación `synth:certify` Zero-JUCE |
+| [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](factory/10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Arquitectura | ✅ | Consola web administrativa `http://127.0.0.1:5300/admin/` (docs Obsidian, auditor, snapshots, TUS) |
+| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Arquitectura | ✅ | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador `ABDPluginManager` (TUS) |
+| [12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md](factory/12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) | Hoja de ruta | ✅ | Excelencia Tier-1 (`T1–T6`): tree-shaking, `State Envelope v2`, `Tier1Gate`, `binary:deps` |
 
 ### 3.1 `architecture/` — normas, patrones e inventario (16 documentos)
 
@@ -157,7 +163,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 | [DESIGN_SYSTEM_GUIDE.md](ui-ux/DESIGN_SYSTEM_GUIDE.md) | Estándar | ✅ | Filosofía, layout `100vh` responsive por defecto (`StandaloneSynthShell`), `mountFitStage` acotado a réplicas 1:1 |
 | [UNIT_UI_KIT_AND_SHELL_GUIDE.md](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) | Estándar y guía | ✅ | `UnitKit v2` (`UnitEngineShell`, `UnitFxShell`, `StandaloneSynthShell`, `createBlockDrawer`, `mountKeyboardMasterStrip`, overrides) |
 | [WEB_FRONTEND_FRAMEWORK.md](ui-ux/WEB_FRONTEND_FRAMEWORK.md) | Guía de componente | ✅ | `WebFrame v2` (`@abdsynths/shared/components/webframe`, `<dialog>`, LIFO `Escape`, `z-index`, `dialogResizeCore`) |
-| [STYLES_GUIDE.md](ui-ux/STYLES_GUIDE.md) | Estándar | ✅ | Tokens CSS en cascada, 18 familias de tema (36 hojas), `@abdsynths/shared/rack-kit` y texturas |
+| [STYLES_GUIDE.md](ui-ux/STYLES_GUIDE.md) | Estándar | ✅ | Tokens CSS en cascada, 20 familias de tema (40 hojas), `@abdsynths/shared/rack-kit` y texturas |
 | [CONTROLS_CATALOG_REFERENCE.md](ui-ux/CONTROLS_CATALOG_REFERENCE.md) | Referencia | ✅ | Catálogo de los 42 controles y visualizadores base (`Components/Controls/*`) |
 | [ICONS_GUIDE.md](ui-ux/ICONS_GUIDE.md) | Estándar | ✅ | Regla cero emojis, `Components/Icons/` y catálogo de los 61 SVGs en `Assets/icons/` |
 | [SYNTH_NAVBAR.md](ui-ux/SYNTH_NAVBAR.md) | Guía y estándar | ✅ | `SynthNavBar` (`brand: { title, subtitle }`, `Undo/Redo`, orden fijo de menús, `Tools > Hardware`, `data-nav-pin`) |
@@ -176,15 +182,15 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 
 ### 3.6 `decisions/` — actas y ADR (inmutables)
 
-Índice detallado en [`decisions/README.md`](decisions/README.md) (`ADR-001` .. `ADR-011`).
+Índice detallado en [`decisions/README.md`](decisions/README.md) (`ADR-001` .. `ADR-012`).
 
 ### 3.7 `projects/` — documentación de producto
 
-Índice en [`projects/README.md`](projects/README.md): cubre `ABDAudioLab`, `ABDCZ101`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMS2000` y `ABDNeural`.
+Índice en [`projects/README.md`](projects/README.md): cubre `ABDAudioLab`, `ABDCZ101`, `ABDJUNiO601`, `ABDMCS48SE` (`MCS48_ENGINE_ARCHITECTURE.md`), `ABDMS2000` y `ABDNeural`.
 
 ### 3.8 `status/` — seguimiento activo de trabajo
 
-Índice en [`status/README.md`](status/README.md): [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md), [`ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md`](status/ESTUDIO_UX_NAVBAR_UTILIDADES_CONTRATOS_SUITE.md) y [`PLAN_BANK_MANAGER_UNIFICADO.md`](status/PLAN_BANK_MANAGER_UNIFICADO.md).
+Índice en [`status/README.md`](status/README.md): [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) y [`PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md`](status/PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md).
 
 ---
 
@@ -198,7 +204,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 6. **Fechas en ISO (`AAAA-MM-DD`).**
 7. **Tablas de referencia no se duplican.** Un catálogo vive en un solo documento; el resto lo enlaza.
 8. **Nombres de archivo:** `MAYUSCULAS_CON_GUIONES.md` para documentos; `ADR-NNN-AAAA-tema.md` para actas.
-9. **Repositorios fusionados:** el proyecto es `ABDShared` (`Code/`, `Assets/`, `Styles/`, `Contracts/`, `Components/`, `Utils/`, `Scripts/`). `ABDSharedCode` y `ABDSharedAssets` solo sobreviven en registros históricos.
+9. **Repositorios fusionados:** el proyecto es `ABDShared` (`Code/`, `Assets/` con `Assets/styles/`, `Contracts/`, `Components/`, `Utils/`, `Scripts/`). Los antiguos repositorios previos a la fusión solo sobreviven en registros históricos.
 
 ### 4.1 Propietario único por dominio (SSOT)
 
@@ -211,7 +217,7 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 | **Rack FX 19" y Catálogo FX** | [`FX_RACK_CHASSIS_STANDARD.md`](architecture/FX_RACK_CHASSIS_STANDARD.md) + [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](integration/FX_FACEPLATES_AND_MODAL_INTEGRATION.md) |
 | **Workspace Disk-First y Bank Manager Zero-Iframe** | [`WORKSPACE_DISK_FIRST_STANDARD.md`](architecture/WORKSPACE_DISK_FIRST_STANDARD.md) + [`BANK_MANAGER_INTEGRATION.md`](integration/BANK_MANAGER_INTEGRATION.md) + [`ADR-011`](decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md) |
 | **Contratos `CDD v2.0`, `SymBipolar`, Codegen y Gestos** | [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) + [`REGISTRY_CODEGEN.md`](integration/REGISTRY_CODEGEN.md) + [`PARAMETER_GESTURES.md`](integration/PARAMETER_GESTURES.md) |
-| **`UnitKit v2`, Shells, Límites CSS/JS y Overrides** | [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) + [`ADR-008`](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) |
+| **`UnitKit v2 / v3`, Shells, Límites CSS/JS y Overrides** | [`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md) + [`ADR-008`](decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md) |
 | **`WebFrame v2`, Primitivas `<dialog>`, NavBar y Modales** | [`WEB_FRONTEND_FRAMEWORK.md`](ui-ux/WEB_FRONTEND_FRAMEWORK.md) + [`SYNTH_NAVBAR.md`](ui-ux/SYNTH_NAVBAR.md) + [`SHARED_MODALS_AND_PERFORMANCE_WIDGETS_GUIDE.md`](ui-ux/SHARED_MODALS_AND_PERFORMANCE_WIDGETS_GUIDE.md) |
 | **Tokens, Temas, Iconografía (`0 #hex`, `0` emojis) e `i18n`** | [`STYLES_GUIDE.md`](ui-ux/STYLES_GUIDE.md) + [`ICONS_GUIDE.md`](ui-ux/ICONS_GUIDE.md) + [`I18N_MULTI_LANGUAGE_STANDARD.md`](architecture/I18N_MULTI_LANGUAGE_STANDARD.md) |
 | **Seguridad (`S1..S12`), QA (`pluginval` 10), Checklist y Equipo Limpio** | [`SECURITY_STANDARDS.md`](architecture/SECURITY_STANDARDS.md) + [`PLUGINVAL_Y_CONVENCIONES_CI.md`](architecture/PLUGINVAL_Y_CONVENCIONES_CI.md) + [`SUITE_COMPLIANCE_CHECKLIST.md`](architecture/SUITE_COMPLIANCE_CHECKLIST.md) + [`CLEAN_MACHINE_VERIFICATION_CHECKLIST.md`](integration/CLEAN_MACHINE_VERIFICATION_CHECKLIST.md) |

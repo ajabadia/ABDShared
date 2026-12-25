@@ -1,10 +1,10 @@
 # `pluginval` a strictness 10 y convenciones de merge del CI
 
-> **Tipo:** Criterio de CI · **Alcance:** Validación `pluginval` (strictness 10) y convenciones de merge CI en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Criterio de CI · **Alcance:** Validación `pluginval` (strictness 10) y convenciones de merge CI en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-25`)
 
 Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en `master`. El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.
 
-Los workflows no viven en este repositorio: el estándar es transversal, la ejecución es por proyecto (`ABDAxionikVS/.github/workflows/pluginval.yml`). La taxonomía canónica de CI comprende **8 jobs**: `schema-validation` (JSON vs gen), `registry-generation` (idempotencia), `vitest` (WebUI), `cpp-unit-tests` (headless + C++), `wasm-build` (`emcmake` + `AudioWorklet`), `pluginval` (strictness 10), `allocation-audit` (`0 allocs` en RT audio) y `security-scan` (XSS/sanitización).
+La infraestructura CI/Release transversal vive centralizada en `ABDShared/.github/workflows/` (`reusable-synth-ci.yml`, `reusable-synth-release.yml`, `synth-factory-gate.yml`) y se propaga a cada repositorio con `abd-tools ci:sync-workflows`. Ejecuta matriz gratuita (`0 €`) en `windows-latest`, `ubuntu-latest` (incluyendo `sanitize-linux` con ASan+UBSan) y `macos-latest` Universal (`arm64;x86_64`, firma ad-hoc `-`), combinando `ci:bootstrap` (`Scripts/ci/sdk-pins.json`), `suite:audit`, `Tier1Gate` (`CLAP Strictness-10` + `RtAllocationGuard` + `GoldenAudioRegression`), `clap-validator`, `pluginval` (strictness 10), `binary:deps` (`/MT`) y `Vitest`.
 
 ---
 
@@ -59,7 +59,8 @@ Los workflows por proyecto ejecutan la compilación `PluginWrapper` (`CLAP` / `V
 
 | Paso | Qué garantiza |
 | :--- | :--- |
-| Clonar `ABDShared` con `SDKs/` vendoreados | `PluginWrapper` (`clap`, `clap-wrapper`, `vst3sdk`, `choc`, `miniaudio`, `libremidi`) compila **100 % offline** sin descargar JUCE ni NuGet en el runner. |
+| `abd-tools ci:bootstrap` (`Scripts/ci/sdk-pins.json`) | Hidrata `ABDShared/SDKs/` (`clap`, `clap-wrapper`, `vst3sdk`, `choc`, `miniaudio`, `libremidi`) con commits fijados y `actions/cache` para compilar sin JUCE ni NuGet. |
+| `abd-tools binary:deps` | Verifica en PE Windows `0` JUCE, `0` CRT dinámico (`/MD`) y `0` DLLs de terceros. |
 | `node ABDShared/Scripts/webui/verify_embedded_bundle.mjs` | Verifica que `WebUI/dist/` esté embebido sin fugas ni `*.abdbank` pesados dentro del binario nativo. |
 | `python ABDShared/Scripts/docs/sync_obsidian_docs.py --check` | Verifica sincronización e integridad documental cuando el PR toca `Docs/`. |
 | `cmake -S dry -B build-dry -DCMAKE_BUILD_TYPE=Release` + `ctest` | Compila los targets `CLAP`, `VST3`, `AUv2` (macOS) y `Standalone` y ejecuta los tests C++ headless. |
@@ -143,7 +144,7 @@ Los workflows se disparan en `push` a `master` y en `pull_request`, no en cada r
 | :--- | :--- | :--- |
 | `ABDShared` | `Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md` §10.1 | Criterio técnico vigente (criterio 16) y justificación de cada parámetro. |
 | `ABDShared` | `Docs/architecture/PLUGINVAL_Y_CONVENCIONES_CI.md` | Este documento: criterio registrado y convenciones de merge. |
-| `ABDShared` | `.github/workflows/bridge-guard.yml`, `.github/workflows/publish-packages.yml` | CI de la librería compartida. |
+| `ABDShared` | `.github/workflows/reusable-synth-ci.yml`, `reusable-synth-release.yml`, `synth-factory-gate.yml` | Workflows reutilizables multi-OS (`0 €`), releases y gate efímero `synth:verify-new`. |
 | `ABDAxionikVS` | `.github/workflows/pluginval.yml` | Validación del VST3 con `pluginval`. |
 | `ABDAxionikVS` | `.github/workflows/ci.yml` | `tsc` + `vitest` + guard del puente. |
 

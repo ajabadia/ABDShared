@@ -1,34 +1,36 @@
 # Portal Web por Contratos, Releases Multi-Canal e Instalador de Suite
 
-> **Tipo:** Especificación de Arquitectura Futura · **Alcance:** `ABDSynthsWeb`, canal de actualizaciones `alpha/beta/production` en `AutoUpdater` y gestor instalador estilo TUS · **Estado:** 📋 Planificado (`2026-12-23`)
+> **Tipo:** Arquitectura e Implementación · **Alcance:** `ABDSynthsWeb`, catálogo `ABDSynths-releases`, canales `alpha/beta/production` y gestor desktop `ABDPluginManager` (TUS) · **Estado:** ✅ Vigente (`2026-12-25`)
 
-Estrategia unificada de publicación, actualización y distribución de toda la suite `ABDSynths`, apoyada en los contratos de `Synth Factory v3` para eliminar páginas web manuales y unificar la experiencia del usuario final.
-
----
-
-## 1. Portal Web Generado por Contratos (`ABDSynthsWeb`)
-
-En lugar de maquetar páginas HTML individuales para cada instrumento en `ABDSynthsWeb`, el sitio se genera de forma **100 % data-driven** leyendo las fuentes únicas ya existentes:
-- **Catálogo e identidad:** `Contracts/suite_products.json` + `<Repo>/synth.manifest.json` (`brand`, `archetype`, `theme`).
-- **Ficha técnica automática:** `<modelo>_parameter_spec.json` (conteo de parámetros, topología, secciones, rangos), `CHANGELOG.md` y documentación pública de producto.
-- **Identidad visual y demo viva:** `Assets/models/*.webp`, paleta CSS del tema (`Assets/styles/themes/<familia>.css`) y embedding opcional del bundle `WebUI/dist` + `.wasm` como prueba interactiva en navegador (con cabeceras COOP/COEP).
-- **Resultado:** al dar de alta un sinte con `abd-tools synth:new`, su ficha web y tarjeta en el catálogo se generan automáticamente en el siguiente build del portal.
+Ecosistema unificado de publicación, descarga, actualización y distribución de la suite `ABDSynths`, generado directamente desde los contratos de `Synth Factory v3`.
 
 ---
 
-## 2. Repositorio Central de Actualizaciones (`alpha` / `beta` / `production`)
+## 1. Portal Web Declarativo (`ABDSynthsWeb` + `abd-tools web:sync`)
 
-`Code/AutoUpdater/AutoUpdaterConfig.h` ya contempla `manifestUrl` junto a `allowPrerelease` para desacoplar las comprobaciones del límite de `60 req/h` de la API REST de GitHub:
-- **Manifiesto estático central (`releases_manifest.json`):** publicado en el repositorio dedicado de actualizaciones de GitHub con una entrada por `productId` y tres canales explícitos:
-  - `production` (estable), `beta` (candidatos públicos) y `alpha` (compilaciones tempranas).
-  - Cada canal declara `version`, `releaseDate`, `notesUrl`, y artefactos por plataforma (`win-x64`, `macos-universal`, `linux-x64`, `rpi-arm64`) con `downloadUrl` y `sha256`.
-- **Integración con `AboutDialog`:** selector de canal (`Production` / `Beta` / `Alpha`) persistido en `%APPDATA%/ABDSynths/` y comprobación manual/automática desde el propio diálogo *Acerca de* de cada instrumento.
+- `Scripts/web/sync_web_catalog.mjs` (`abd-tools web:sync`) lee `Contracts/suite_products.json`, `<Repo>/synth.manifest.json`, `<modelo>_parameter_spec.json`, `CHANGELOG.md` e iconos `512×512` para emitir el catálogo y las fichas de `ABDSynthsWeb` (`ajabadia.es`) sin maquetación manual por instrumento.
 
 ---
 
-## 3. Gestor e Instalador Unificado estilo TUS (`ABD Suite Manager`)
+## 2. Catálogo Público y Releases Multi-OS (`ABDSynths-releases`)
 
-Aplicación de escritorio ligera (**C++20 + `CHOC`, `0 %` JUCE**) inspirada en el instalador de *The Usual Suspects* (TUS):
-- **Inventario local en tiempo real:** escanea rutas estándar del sistema (`Common Files/CLAP`, `Common Files/VST3`, `Audio/Plug-Ins/Components`, carpeta `Standalone` y `suite_config.json`) mostrando qué versión y canal tiene instalado cada uno de los `20` productos.
-- **Instalación y cambio de canal en 1 clic:** descarga el paquete desde `releases_manifest.json`, verifica `SHA-256`, instala o actualiza solo los formatos elegidos (`CLAP`, `VST3`, `AU`, `VST2`, `Standalone`) y permite degradar de `beta`/`alpha` a `production` si hace falta.
-- **Configuración inicial Disk-First:** inicializa `WORKING FOLDER` en `suite_config.json` e hidrata las semillas oficiales desde `ABDFactoryBanks/factory_banks_catalog.json` en la primera instalación.
+- **Repositorio estático (`ABDSynths-releases`):** sirve `index.json` / `catalog_full.json`, `23` fichas HTML de producto, `24` iconos y enlaces a artefactos por canal (`production`, `beta`, `alpha`) y plataforma (`win-x64`, `macos-universal`, `linux-x64`).
+- **Publicación automatizada:** `Scripts/release/synth_package.mjs` (`synth:package`), `Scripts/release/publish-release.mjs` y el workflow reutilizable `.github/workflows/reusable-synth-release.yml` empaquetan los formatos nativos verificados, calculan `SHA-256` y actualizan el manifiesto de releases.
+
+---
+
+## 3. Gestor e Instalador Desktop estilo TUS (`ABDPluginManager v1.0.0`)
+
+Aplicación de escritorio **100 % C++20 + `CHOC` (`0 %` JUCE, CRT `/MT`)** inspirada en el gestor de *The Usual Suspects*:
+
+- **Inventario local en tiempo real:** escanea rutas estándar (`Common Files/CLAP`, `Common Files/VST3`, `Audio/Plug-Ins/Components`, `Standalone` y `suite_config.json`) comparando versiones instaladas frente al catálogo remoto.
+- **Instalación, actualización y desinstalación selectiva:** descarga paquetes verificados por `SHA-256` y permite elegir qué formatos (`CLAP`, `VST3`, `AU`, `Standalone`) instalar o retirar, además de hidratar `WORKING FOLDER` desde `ABDFactoryBanks`.
+
+---
+
+## Documentos Relacionados
+
+- [Auto-Updater y Canales de Release](../integration/AUTO_UPDATER_RELEASES.md)
+- [Guía de Build y Empaquetado](../integration/BUILD_AND_PACKAGING_GUIDE.md)
+- [Hub Web Único, Build y Testing](07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md)
+- [Consola Web Administrativa (`web:hub /admin/`)](10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md)

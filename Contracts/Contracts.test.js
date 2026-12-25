@@ -197,13 +197,13 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 32 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 33 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(32);
+    expect(ids).toHaveLength(33);
     expect(ids).toEqual(expect.arrayContaining([
       'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'emu_emulator1', 'roland_juno106', 'roland_tb303',
       'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303', 'roland_u220', 'roland_d70', 'roland_jv880', 'roland_s760', 'roland_mt32',
@@ -222,6 +222,8 @@ describe('@abdsynths/contracts', () => {
     expect(resolveCanonicalSpecId('roland_s7xx')).toBe('roland_s760');
     expect(getHardwareIdentity('roland_jv880')?.hardwareId).toBe('roland_jv880');
     expect(getHardwareIdentity('roland_s760')?.hardwareId).toBe('roland_s760');
+    expect(resolveCanonicalSpecId('abdrsys1m')).toBe('roland_system1m');
+    expect(getHardwareIdentity('roland_system1m')?.hardwareId).toBe('roland_system1m');
 
     for (const id of ids) {
       const spec = getParameterSpec(id);

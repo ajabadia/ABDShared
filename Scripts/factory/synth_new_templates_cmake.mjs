@@ -44,10 +44,12 @@ include("\${ABDSHARED_CODE_DIR}/PluginWrapper/PluginWrapper.cmake")
 abd_init_dry_project()
 add_subdirectory("\${ABDSHARED_CODE_DIR}" "\${CMAKE_BINARY_DIR}/ABDShared_build")
 include("\${ABDSHARED_CODE_DIR}/PluginWrapper/SynthFactory.cmake")
-set(_root "\${CMAKE_CURRENT_LIST_DIR}/..")
+get_filename_component(_root "\${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 include("\${_root}/DspSources.cmake")
 abd_declare_synth_engine(TARGET ${ctx.productId}_engine ROOT_DIR "\${_root}" SOURCES \${${ctx.upperId}_ADAPTER_SOURCES} LINK_LIBS ABDShared::SynthCore ABDShared::DspCore ABDShared::DiagnosticProbe ABDShared::PluginWrapper)
 abd_declare_synth_plugin_from_manifest(TARGET ${ctx.repoName} ROOT_DIR "\${_root}" ENGINE_LIB ${ctx.productId}_engine VERSION "0.1.0")
+enable_testing()
+abd_add_synth_tier1_gate(TARGET ${ctx.repoName}_Tier1Gate PLUGIN_TARGET ${ctx.repoName} ENGINE_LIB ${ctx.productId}_engine GOLDEN_FILE "\${_root}/Tests/fixtures/golden_audio.json")
 `;
   const adapterTest = `#include "Plugin/${ctx.className}PluginAdapter.h"
 #include "Testing/RtAllocationGuard.h"

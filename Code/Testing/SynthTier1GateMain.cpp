@@ -6,6 +6,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -55,7 +56,15 @@ int main(int argc, char* argv[])
 
     if (writeGolden && !goldenPath.empty())
     {
+        std::error_code ec;
+        const auto parent = std::filesystem::path(goldenPath).parent_path();
+        if (!parent.empty()) std::filesystem::create_directories(parent, ec);
         std::ofstream ofs(goldenPath, std::ios::binary | std::ios::trunc);
+        if (!ofs)
+        {
+            std::printf("[FAIL] Cannot write golden baseline: %s\n", goldenPath.c_str());
+            return 1;
+        }
         ofs << jsonOut;
         std::printf("[%s] Golden audio baseline written to %s (rmsL=%.6f, rmsR=%.6f)\n",
             desc.name, goldenPath.c_str(), metrics.rmsL, metrics.rmsR);

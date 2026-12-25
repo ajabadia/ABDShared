@@ -72,7 +72,7 @@ describe('hardwareIdentityCatalog', () => {
 
   it('registers moog_minimoog, roland_tr808, roland_tr909, roland_tr_digital, behringer_modular_140, abd_mcs48 and valid access_virus_bc blockTypes', () => {
     const ids = listHardwareIdentityIds();
-    for (const id of ['moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'behringer_modular_140', 'abd_mcs48']) {
+    for (const id of ['moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'behringer_modular_140', 'abd_mcs48', 'roland_system1m']) {
       expect(ids).toContain(id);
       expect(getHardwareIdentity(id)?.hardwareId).toBe(id);
     }

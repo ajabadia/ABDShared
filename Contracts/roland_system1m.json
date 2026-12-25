@@ -1,0 +1,152 @@
+{
+  "$schema": "./hardware_profile.schema.json",
+  "schemaVersion": "2.0",
+  "id": "roland_system1m",
+  "hardwareId": "roland_system1m",
+  "name": "Roland SYSTEM-1m",
+  "displayName": "Roland SYSTEM-1m",
+  "manufacturer": "Roland",
+  "brand": "Roland",
+  "category": "Virtual Analog Semi-Modular Synthesizer",
+  "deviceType": "AUTOMATED_SYSEX",
+  "architecture": "ACB Virtual Analog Semi-Modular Synthesizer (4-Voice Poly / Mono / Unison, PLUG-OUT)",
+  "aliases": [
+    "system1m",
+    "system-1m",
+    "abdrsys1m",
+    "roland_system_1m",
+    "system_1m"
+  ],
+  "midiIdentification": {
+    "manufacturer": "Roland",
+    "manufacturerIdHex": "41",
+    "model": "SYSTEM-1m",
+    "familyIdHex": "7E 02",
+    "modelIdHex": "7E 02",
+    "sysexHeaderHex": "41 7E 02 00 00",
+    "autoDetectSysEx": "F0 7E 7F 06 01 F7",
+    "portNameMatches": [
+      "SYSTEM-1m",
+      "SYSTEM-1m CTRL",
+      "IN (SYSTEM-1m)",
+      "OUT (SYSTEM-1m)"
+    ]
+  },
+  "midi": {
+    "defaultChannel": 1,
+    "programChangeBank": 0,
+    "supportsSysExIdentity": true,
+    "identityReplySampleHex": "F0 7E 10 06 02 41 7E 02 00 00 00 03 01 00 F7",
+    "firmwareVersion": "1.30"
+  },
+  "audio": {
+    "nativeSampleRateHz": 96000,
+    "channels": 2,
+    "maxPeakDbfs": -3.0
+  },
+  "functions": [
+    {
+      "id": "osc1_shaper",
+      "name": "OSC 1 Dual-Bank Waveform & Color Shaper",
+      "blockType": "WaveShaper",
+      "controls": [
+        { "id": "osc1_wave", "name": "OSC 1 Wave", "cc": 46, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc1_variant", "name": "OSC 1 Bank (Std/Ext)", "cc": 105, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc1_range", "name": "OSC 1 Range", "cc": 47, "min": 0, "max": 127, "defaultValue": 76 },
+        { "id": "osc1_color", "name": "OSC 1 Color", "cc": 50, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc1_cross_mod", "name": "OSC 1 Cross Mod", "cc": 52, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc1_color_mod", "name": "OSC 1 Color Mod Source", "cc": 60, "min": 0, "max": 127, "defaultValue": 0 }
+      ]
+    },
+    {
+      "id": "osc2_shaper",
+      "name": "OSC 2 Dual-Bank Waveform, Sync & Ring Mod",
+      "blockType": "WaveShaper",
+      "controls": [
+        { "id": "osc2_wave", "name": "OSC 2 Wave", "cc": 61, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc2_variant", "name": "OSC 2 Bank (Std/Ext)", "cc": 106, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc2_range", "name": "OSC 2 Range", "cc": 62, "min": 0, "max": 127, "defaultValue": 76 },
+        { "id": "osc2_color", "name": "OSC 2 Color", "cc": 55, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc2_fine", "name": "OSC 2 Fine Tune", "cc": 56, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "osc2_color_mod", "name": "OSC 2 Color Mod Source", "cc": 63, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc2_ring", "name": "OSC 2 Ring Mod", "cc": 111, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "osc2_sync", "name": "OSC 2 Hard Sync", "cc": 112, "min": 0, "max": 127, "defaultValue": 0 }
+      ]
+    },
+    {
+      "id": "mixer_stage",
+      "name": "4-Channel Oscillator, Sub & Noise Mixer",
+      "blockType": "AmplitudeGain",
+      "controls": [
+        { "id": "mix_osc1", "name": "OSC 1 Level", "cc": 16, "min": 0, "max": 127, "defaultValue": 84 },
+        { "id": "mix_osc2", "name": "OSC 2 Level", "cc": 17, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "mix_sub", "name": "Sub Osc Level", "cc": 18, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "mix_noise", "name": "Noise Level", "cc": 19, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "sub_type", "name": "Sub Osc Type (-2/-1 Oct)", "cc": 113, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "noise_type", "name": "Noise Type (Pink/White)", "cc": 114, "min": 0, "max": 127, "defaultValue": 127 }
+      ]
+    },
+    {
+      "id": "vcf_section",
+      "name": "LPF (-24/-12 dB) & HPF Filter Section",
+      "blockType": "SpectrumFilter",
+      "controls": [
+        { "id": "lpf_cutoff", "name": "LPF Cutoff", "cc": 3, "min": 0, "max": 127, "defaultValue": 127 },
+        { "id": "lpf_res", "name": "LPF Resonance", "cc": 9, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "hpf_cutoff", "name": "HPF Cutoff", "cc": 79, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "lpf_type", "name": "LPF Slope (-24/-12 dB)", "cc": 115, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "filter_env_depth", "name": "Filter Env Depth", "cc": 81, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "filter_key_follow", "name": "Filter Key Follow", "cc": 82, "min": 0, "max": 127, "defaultValue": 64 }
+      ]
+    },
+    {
+      "id": "envelope_generators",
+      "name": "Pitch AD, Filter ADSR & Amp ADSR Envelopes",
+      "blockType": "TimeDynamic",
+      "controls": [
+        { "id": "pitch_env_depth", "name": "Pitch Env Depth", "cc": 22, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "pitch_env_attack", "name": "Pitch Env Attack", "cc": 23, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "pitch_env_decay", "name": "Pitch Env Decay", "cc": 24, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "filter_attack", "name": "Filter Attack", "cc": 83, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "filter_decay", "name": "Filter Decay", "cc": 84, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "filter_sustain", "name": "Filter Sustain", "cc": 85, "min": 0, "max": 127, "defaultValue": 127 },
+        { "id": "filter_release", "name": "Filter Release", "cc": 86, "min": 0, "max": 127, "defaultValue": 20 },
+        { "id": "amp_attack", "name": "Amp Attack", "cc": 89, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "amp_decay", "name": "Amp Decay", "cc": 90, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "amp_sustain", "name": "Amp Sustain", "cc": 96, "min": 0, "max": 127, "defaultValue": 127 },
+        { "id": "amp_release", "name": "Amp Release", "cc": 97, "min": 0, "max": 127, "defaultValue": 20 }
+      ]
+    },
+    {
+      "id": "lfo_modulator",
+      "name": "6-Wave Bipolar LFO with Fade Time & Key Trigger",
+      "blockType": "CyclicModulator",
+      "controls": [
+        { "id": "lfo_wave", "name": "LFO Wave", "cc": 35, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "lfo_rate", "name": "LFO Rate", "cc": 29, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "lfo_fade_time", "name": "LFO Fade Time", "cc": 27, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "lfo_pitch_depth", "name": "LFO Pitch Depth", "cc": 26, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "lfo_filter_depth", "name": "LFO Filter Depth", "cc": 28, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "lfo_amp_depth", "name": "LFO Amp Depth", "cc": 30, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "lfo_key_trig", "name": "LFO Key Trig", "cc": 117, "min": 0, "max": 127, "defaultValue": 0 }
+      ]
+    },
+    {
+      "id": "amp_tone_crusher_fx",
+      "name": "Amp Tone Tilt, Crusher, Delay & Reverb",
+      "blockType": "WienerHammerstein",
+      "controls": [
+        { "id": "amp_tone", "name": "Amp Tone", "cc": 69, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "amp_crusher", "name": "Amp Crusher", "cc": 12, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "delay_level", "name": "Delay Level", "cc": 94, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "delay_time", "name": "Delay Time", "cc": 13, "min": 0, "max": 127, "defaultValue": 64 },
+        { "id": "reverb_level", "name": "Reverb Level", "cc": 91, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "master_volume", "name": "Master Volume", "cc": 7, "min": 0, "max": 127, "defaultValue": 100 },
+        { "id": "portamento", "name": "Portamento", "cc": 5, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "legato", "name": "Legato", "cc": 116, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "tempo_sync", "name": "Tempo Sync", "cc": 118, "min": 0, "max": 127, "defaultValue": 0 },
+        { "id": "voice_mode", "name": "Voice Mode (Mono/Uni/Poly)", "cc": 119, "min": 0, "max": 127, "defaultValue": 127 }
+      ]
+    }
+  ]
+}

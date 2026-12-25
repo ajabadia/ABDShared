@@ -1,6 +1,6 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 32 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 33 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
@@ -36,11 +36,12 @@ import accessVirusBc from './access_virus_bc_parameter_spec.json' with { type: '
 import rolandMc303 from './roland_mc303_parameter_spec.json' with { type: 'json' };
 import rolandU220 from './roland_u220_parameter_spec.json' with { type: 'json' };
 import rolandD70 from './roland_d70_parameter_spec.json' with { type: 'json' };
+import rolandSystem1m from './roland_system1m_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6, pro800,
   cz101, emax2, emulator1, eos, neuron, ms2000, d110, d50, juno106, jv880, tb303, samplerVoice,
-  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220, rolandD70, rolandS760, rolandMt32,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220, rolandD70, rolandS760, rolandMt32, rolandSystem1m,
 ];
 
 /** @type {Record<string, any>} */
@@ -73,6 +74,7 @@ const ENGINE_ALIASES = {
   mikrovius_synth: 'access_virus_bc', mikrovius: 'access_virus_bc', virus_b: 'access_virus_bc', virus_c: 'access_virus_bc', access_virus_b: 'access_virus_bc', access_virus_c: 'access_virus_bc',
   mc303_synth: 'roland_mc303', mc303: 'roland_mc303', roland_mc303: 'roland_mc303', abdrmc303: 'roland_mc303',
   pro800_synth: 'behringer_pro800', pro800: 'behringer_pro800', pro008: 'behringer_pro800', abdpro008: 'behringer_pro800',
+  system1m: 'roland_system1m', system1m_synth: 'roland_system1m', abdrsys1m: 'roland_system1m', roland_system1m: 'roland_system1m',
 };
 
 export function resolveCanonicalSpecId(engineIdOrAlias) {

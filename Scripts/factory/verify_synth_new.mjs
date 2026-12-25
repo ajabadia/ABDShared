@@ -30,6 +30,7 @@ function runStep(label, cmd, args, cwd, io) {
 
 export function runVerifySynthNew(argv, io = { log: console.log, error: console.error }) {
   const withCpp = (argv || []).includes('--with-cpp');
+  const withTier1 = (argv || []).includes('--with-tier1');
   const tmpName = `_tmp_ephemeral_synth_${process.pid}`;
   const tmpDir = path.join(SUITE_ROOT, tmpName);
   const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -58,6 +59,12 @@ export function runVerifySynthNew(argv, io = { log: console.log, error: console.
       '--check',
     ], tmpDir, io)) return 1;
 
+    for (const reqFile of ['README.md', 'CHANGELOG.md', 'HANDOFF.md', 'ROADMAP.md', 'wasm/CMakeLists.txt', 'wasm/build_wasm.bat', '.github/workflows/ci.yml', '.github/workflows/release.yml']) {
+      if (!fs.existsSync(path.join(tmpDir, reqFile))) {
+        io.error(`[synth:verify-new] Falta archivo generado obligatorio: ${reqFile}`);
+        return 1;
+      }
+    }
     if (!runStep('Line limits', py, [path.join(SHARED_ROOT, 'Scripts', 'hygiene', 'audit_line_limits.py'), '--root', '.', '--strict'], tmpDir, io)) return 1;
     const auditHits = evaluateRepoRules({ repo: tmpName, requiresManifest: true, hasManifest: true }, listFilesFast(tmpDir), { minSeverity: 'cosmetic' });
     if (auditHits.length > 0) {
@@ -73,6 +80,18 @@ export function runVerifySynthNew(argv, io = { log: console.log, error: console.
       if (!runStep('CMake configure', 'cmake', ['-S', '.', '-B', bDir], tmpDir, io)) return 1;
       if (!runStep('CMake build', 'cmake', ['--build', bDir, '--config', 'Release', '--target', `${tmpName}_PluginAdapterTests`, `${tmpName}_AudioThreadSafetyTests`, '--parallel'], tmpDir, io)) return 1;
       if (!runStep('CTest', 'ctest', ['--test-dir', bDir, '-C', 'Release', '--output-on-failure'], tmpDir, io)) return 1;
+    }
+
+    if (withTier1) {
+      if (!runStep('Vite build', npx, ['vite', 'build'], tmpDir, io)) return 1;
+      const dDir = path.join(tmpDir, 'build-dry');
+      if (!runStep('Dry CMake configure', 'cmake', ['-S', 'dry', '-B', dDir], tmpDir, io)) return 1;
+      if (!runStep('Dry Tier1Gate build', 'cmake', ['--build', dDir, '--config', 'Release', '--target', `${tmpName}_Tier1Gate`, '--parallel'], tmpDir, io)) return 1;
+      const gateExe = path.join(dDir, 'Release', `${tmpName}_Tier1Gate${process.platform === 'win32' ? '.exe' : ''}`);
+      const goldenPath = path.join(tmpDir, 'Tests', 'fixtures', 'golden_audio.json');
+      fs.mkdirSync(path.dirname(goldenPath), { recursive: true });
+      if (!runStep('Generate golden_audio.json', gateExe, ['--write-golden', goldenPath], tmpDir, io)) return 1;
+      if (!runStep('Dry Tier1Gate CTest', 'ctest', ['--test-dir', dDir, '-C', 'Release', '--output-on-failure'], tmpDir, io)) return 1;
     }
 
     io.log('[synth:verify-new] OK — Sinte efímero generado, validado y certificado al 100 %.');

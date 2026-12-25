@@ -40,6 +40,7 @@ import juno6 from './roland_juno6.json' with { type: 'json' };
 import juno60 from './roland_juno60.json' with { type: 'json' };
 import rolandJv880 from './roland_jv880.json' with { type: 'json' };
 import rolandS760 from './roland_s760.json' with { type: 'json' };
+import rolandSystem1m from './roland_system1m.json' with { type: 'json' };
 import mc303 from './roland_mc303.json' with { type: 'json' };
 import mt32 from './roland_mt32.json' with { type: 'json' };
 import sc55 from './roland_sc55.json' with { type: 'json' };
@@ -56,7 +57,7 @@ const CONTRACTS = [
   bossDr5, casioCz1, casioCz1000, casioCz101, casioCz5000, emuEmax2,
   microkorg, ms2000, prophecy, moogMinimoog, airaBitrazer, airaDemora, airaPatchSpec,
   airaScooper, airaTorcido, rolandD2, rolandD50, rolandD70, rolandD110, rolandHs60, juno106,
-  juno6, juno60, mc303, rolandJv880, rolandS760, mt32, sc55, tb303, tr808, tr909, trDigital, rolandU220, dx7ii,
+  juno6, juno60, mc303, rolandJv880, rolandS760, rolandSystem1m, mt32, sc55, tb303, tr808, tr909, trDigital, rolandU220, dx7ii,
 ];
 
 const MATCHER = createHardwareIdentityMatcher(CONTRACTS);

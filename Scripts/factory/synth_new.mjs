@@ -15,6 +15,7 @@ import { renderCmakeAndTests } from './synth_new_templates_cmake.mjs';
 import { renderPluginAdapterH } from './synth_new_templates_cpp.mjs';
 import { renderPluginAdapterCpp } from './synth_new_templates_adapter.mjs';
 import { renderManifestJson, renderParamSpecJson, renderWebAndConfigFiles } from './synth_new_templates_web.mjs';
+import { renderExtras } from './synth_new_templates_extras.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(HERE, '..', '..');
@@ -110,6 +111,7 @@ export function runSynthNew(argv, io = { log: console.log, error: console.error 
 
   const cpp = renderCmakeAndTests(ctx);
   const web = renderWebAndConfigFiles(ctx);
+  const extras = renderExtras(ctx);
   const specJson = renderParamSpecJson(ctx);
   const specOut = opts.ephemeral
     ? path.join(targetDir, 'Contracts', `${ctx.parameterSpecId}.json`)
@@ -120,8 +122,16 @@ export function runSynthNew(argv, io = { log: console.log, error: console.error 
   writeOut(path.join(targetDir, 'package.json'), web.pkg);
   writeOut(path.join(targetDir, 'vite.config.js'), web.viteCfg);
   writeOut(path.join(targetDir, 'vitest.config.js'), web.vitestCfg);
-  writeOut(path.join(targetDir, 'build.bat'), web.buildBat);
+  writeOut(path.join(targetDir, 'build.bat'), web.buildBat.replace(/\r?\n/g, '\r\n'));
   writeOut(path.join(targetDir, '.gitignore'), web.gitignore);
+  writeOut(path.join(targetDir, 'README.md'), extras.readme);
+  writeOut(path.join(targetDir, 'CHANGELOG.md'), extras.changelog);
+  writeOut(path.join(targetDir, 'HANDOFF.md'), extras.handoff);
+  writeOut(path.join(targetDir, 'ROADMAP.md'), extras.roadmap);
+  writeOut(path.join(targetDir, '.github', 'workflows', 'ci.yml'), extras.ciYml);
+  writeOut(path.join(targetDir, '.github', 'workflows', 'release.yml'), extras.releaseYml);
+  writeOut(path.join(targetDir, 'wasm', 'CMakeLists.txt'), extras.wasmCmake);
+  writeOut(path.join(targetDir, 'wasm', 'build_wasm.bat'), extras.wasmBat);
   writeOut(path.join(targetDir, 'DspSources.cmake'), cpp.dspSources);
   writeOut(path.join(targetDir, 'CMakeLists.txt'), cpp.rootCmake);
   writeOut(path.join(targetDir, 'dry', 'CMakeLists.txt'), cpp.dryCmake);

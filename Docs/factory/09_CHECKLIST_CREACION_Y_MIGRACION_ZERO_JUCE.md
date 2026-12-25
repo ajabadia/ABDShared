@@ -11,9 +11,10 @@ Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El de
 1. **Pre-vuelo de identidad (`Contracts/suite_products.json`):**
    - Elegir `productId` en minúsculas (`abd<modelo>`), carpeta `ABD<Modelo>`, familia de tema (`Themes/`) y `engineTypeId`.
    - `synth:new` asigna automáticamente `vst3Tuid` (32 hex), `auSubtype` (4 chars) y `devPort` libres sin colisión.
-2. **Generación automática del esqueleto *Thin-Shell* (C++20 + CLAP, `0 %` JUCE):**
+2. **Generación automática del esqueleto *Thin-Shell* (C++20 + CLAP + WASM + CI + 4 docs raíz, `0 %` JUCE):**
    - Desde `ABDShared/`:
      `node Scripts/abd-tools.mjs synth:new --id abd<modelo> --repo ABD<Modelo> --title "<Título>" --family <tema>`
+   - Genera automáticamente `synth.manifest.json`, `CMakeLists.txt`, `dry/CMakeLists.txt` (con `Tier1Gate`), `wasm/CMakeLists.txt` + `wasm/build_wasm.bat`, `.github/workflows/{ci,release}.yml`, `WebUI/`, tests `Vitest`/`CTest` y los 4 documentos raíz (`README.md`, `CHANGELOG.md`, `HANDOFF.md`, `ROADMAP.md`).
    - Para enlazar un motor ya promovido en `ABDShared`: añadir `--mode shared-engine --panel-export <FuncionPanel>`.
 3. **Contrato SSOT y traductor aséptico (`CDD v2.0`):**
    - Completar `ABDShared/Contracts/<modelo>_parameter_spec.json` (`hostMin/Max/Default`, `semanticRole`, `SymBipolar` con `wireZeroCenter`).
@@ -25,8 +26,8 @@ Procedimiento paso a paso para operar `Synth Factory v3` sin desviaciones. El de
 5. **Interfaz `UnitKit v3` + Especialidades (`custom/`):**
    - Declarar bloques/controles en `WebUI/src/` sobre `mountStandaloneSynthApp`, `SynthNavBar` canónica y tokens CSS (`0` `#hex`, `0` `rgb()`, `0` emojis, `< 200` líneas).
 6. **Baseline `golden_audio.json`, WASM, Promoción y Gate Final:**
-   - **Baseline de audio (`Tier1Gate`):** tras compilar `build-dry`, ejecutar `<Synth>_Tier1Gate.exe --write-golden Tests/fixtures/golden_audio.json` y comprobar que `ctest` pasa `18/18` (`rtAllocs = 0`).
-   - **WASM AudioWorklet:** añadir `wasm/CMakeLists.txt` con `abd_add_wasm_plugin` (`WasmWrapper.cmake`), compilar con `wasm/build_wasm.bat` y sellar con `node Scripts/abd-tools.mjs wasm:stamp --repo abd<modelo> --write`.
+   - **Baseline de audio (`Tier1Gate`):** `dry/CMakeLists.txt` ya incluye `abd_add_synth_tier1_gate`. Tras compilar `build-dry`, ejecutar `<Synth>_Tier1Gate.exe --write-golden Tests/fixtures/golden_audio.json` y comprobar que `ctest` pasa `18/18` (`rtAllocs = 0`).
+   - **WASM AudioWorklet:** `wasm/CMakeLists.txt` y `wasm/build_wasm.bat` ya vienen preconfigurados sobre `WasmWrapper.cmake`; compilar con `wasm/build_wasm.bat` y sellar con `node Scripts/abd-tools.mjs wasm:stamp --repo abd<modelo> --write`.
    - **Promoción opcional a `ABDMCX0X`:** si el sinte se creó en `--mode incubate` y debe aparecer también dentro de `ABDMCX0X`, promover `ISoundEngine` + `<engine>Blocks.js` a `ABDShared` siguiendo [`SYNTH_ENGINE_INTEGRATION_GUIDE.md`](../integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md).
    - **Gate de certificación obligatorio:** ejecutar `node Scripts/abd-tools.mjs synth:certify --repo abd<modelo> --with-cpp`, `binary:deps` y probar WebUI/WASM en `abd-tools web:hub` (`http://127.0.0.1:5300/`).
 

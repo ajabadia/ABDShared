@@ -51,3 +51,4 @@ export * from './enginePanelBridge.ts';
 export * from './fxFaceplateBridge.ts';
 export * from './MidiTranslationEngine.ts';
 export * from './parameterSpecCatalog.js';
+export * from './suiteProductsCatalog.js';

@@ -92,11 +92,50 @@ private:
         std::size_t refCount { 0 };
     };
 
+    struct CompositeKeyView
+    {
+        std::string_view bankId;
+        std::string_view waveId;
+    };
+
+    struct CompositeKeyHash
+    {
+        using is_transparent = void;
+        static std::size_t fnv1a(std::size_t h, std::string_view s) noexcept
+        {
+            for (const char c : s) { h ^= static_cast<unsigned char>(c); h *= 1099511628211ULL; }
+            return h;
+        }
+        std::size_t operator()(std::string_view s) const noexcept
+        { return fnv1a(14695981039346656037ULL, s); }
+        std::size_t operator()(const CompositeKeyView& k) const noexcept
+        {
+            std::size_t h = fnv1a(14695981039346656037ULL, k.bankId);
+            h ^= static_cast<unsigned char>('\x1F');
+            h *= 1099511628211ULL;
+            return fnv1a(h, k.waveId);
+        }
+    };
+
+    struct CompositeKeyEqual
+    {
+        using is_transparent = void;
+        bool operator()(std::string_view a, std::string_view b) const noexcept { return a == b; }
+        bool operator()(std::string_view a, const CompositeKeyView& b) const noexcept
+        {
+            return a.size() == b.bankId.size() + 1u + b.waveId.size()
+                && a.substr(0, b.bankId.size()) == b.bankId
+                && a[b.bankId.size()] == '\x1F'
+                && a.substr(b.bankId.size() + 1u) == b.waveId;
+        }
+        bool operator()(const CompositeKeyView& b, std::string_view a) const noexcept { return (*this)(a, b); }
+    };
+
     static std::string makeCompositeKey(std::string_view bankId, std::string_view waveId);
 
     WaveHandle nextHandle_ { 1 };
     std::unordered_map<WaveHandle, std::unique_ptr<Entry>> entries_ {};
-    std::unordered_map<std::string, WaveHandle> keyToHandle_ {};
+    std::unordered_map<std::string, WaveHandle, CompositeKeyHash, CompositeKeyEqual> keyToHandle_ {};
 };
 
 /**

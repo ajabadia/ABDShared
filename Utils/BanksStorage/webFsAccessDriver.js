@@ -28,13 +28,13 @@ function base64ToBytes(b64) {
   return out;
 }
 
-async function walkDir(dirHandle, prefix, scopeModels, items) {
+async function walkDir(dirHandle, prefix, scopeModels, includePending, items) {
   for await (const [name, entry] of dirHandle.entries()) {
     const relPath = prefix ? `${prefix}/${name}` : name;
-    if (relPath.startsWith('_meta') || relPath.startsWith('_originals') || relPath.startsWith('_covers')) continue;
+    if (relPath.startsWith('_meta') || relPath.startsWith('_originals') || relPath.startsWith('_covers') || (!includePending && relPath.startsWith('_pending'))) continue;
     if (entry.kind === 'directory') {
-      if (scopeModels?.length && !prefix && name !== '_inbox' && !scopeModels.includes(name)) continue;
-      await walkDir(entry, relPath, scopeModels, items);
+      if (scopeModels?.length && !prefix && name !== '_inbox' && !(includePending && name === '_pending') && !scopeModels.includes(name)) continue;
+      await walkDir(entry, relPath, scopeModels, includePending, items);
       continue;
     }
     if (name === 'library.json' || name === 'brand.json' || name === 'model.json' || name.endsWith('.webp') || name.endsWith('.meta.json') || name.endsWith('.tmp')) continue;
@@ -81,7 +81,7 @@ export function createWebFsAccessDriver(initialHandle = null) {
     async listTree(opts = {}) {
       const root = requireRoot();
       const items = [];
-      await walkDir(root, '', opts.scopeModels, items);
+      await walkDir(root, '', opts.scopeModels, Boolean(opts.includePending), items);
       return { ok: true, banksRootDir: root.name, items };
     },
     async readFile(relPath, encoding = 'base64') {

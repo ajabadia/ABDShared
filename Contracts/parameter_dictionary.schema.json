@@ -20,6 +20,22 @@
       "type": "string",
       "description": "Nombre legible del instrumento o subsistema"
     },
+    "synth": {
+      "type": "string",
+      "description": "Identificador de producto o namespace C++ asociado"
+    },
+    "version": {
+      "type": "string",
+      "description": "Versión del diccionario de parámetros"
+    },
+    "engineId": {
+      "type": "string",
+      "description": "Identificador del motor DSP asociado (engineTypeId)"
+    },
+    "modulationMatrixId": {
+      "type": "string",
+      "description": "Identificador de la matriz de modulación asociada en Contracts/"
+    },
     "topology": {
       "type": "string",
       "enum": ["fixed", "multi_part", "hierarchical_sampler"],
@@ -99,6 +115,18 @@
         "default": {
           "type": "number",
           "description": "Valor inicial por defecto en rango [min, max]"
+        },
+        "hostMin": {
+          "type": "number",
+          "description": "Mínimo expuesto al DAW/WebUI cuando difiere del mínimo wire [min, max]"
+        },
+        "hostMax": {
+          "type": "number",
+          "description": "Máximo expuesto al DAW/WebUI cuando difiere del máximo wire [min, max]"
+        },
+        "hostDefault": {
+          "type": "number",
+          "description": "Valor por defecto expuesto al DAW/WebUI cuando difiere del wire"
         },
         "domainMin": {
           "type": "number",

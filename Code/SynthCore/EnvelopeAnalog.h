@@ -27,6 +27,7 @@ public:
     ~EnvelopeAnalog() = default;
 
     void setSampleRate(double sampleRate);
+    void prepare(double sr, int /*maxBlockSize*/ = 0) { setSampleRate(sr); }
     void setParameters(float attackTimeSec, float decayTimeSec, float sustainLevel, float releaseTimeSec);
     void setCurves(float attackCurve, float decayCurve, float sustainCurve, float releaseCurve);
 
@@ -40,7 +41,9 @@ public:
     void reset();
 
     float nextSample();
+    float processSample() { return nextSample(); }
     bool isActive() const { return currentStage != Stage::kIdle; }
+    bool isReleasing() const noexcept { return currentStage == Stage::kRelease; }
     Stage getCurrentStage() const { return currentStage; }
     /** Nivel actual de la envolvente (para decisiones de asignación y robo de voz). */
     float getCurrentLevel() const { return currentLevel; }

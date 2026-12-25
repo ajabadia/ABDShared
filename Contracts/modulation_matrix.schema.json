@@ -15,7 +15,8 @@
     "schemaVersion": {
       "type": "string",
       "enum": [
-        "1.0"
+        "1.0",
+        "1.1"
       ]
     },
     "id": {
@@ -77,6 +78,28 @@
       "minimum": 1,
       "maximum": 64
     },
+    "capabilities": {
+      "type": "object",
+      "description": "Capacidades no lineales y de 2.º orden soportadas por el cableado de la matriz.",
+      "properties": {
+        "supportsViaSource": {
+          "type": "boolean",
+          "description": "true si un slot permite fuente moduladora secundaria (viaSource: Shape(src) * via * amount)."
+        },
+        "supportsRouteCurve": {
+          "type": "boolean",
+          "description": "true si cada slot puede elegir una curva no lineal de transferencia."
+        },
+        "availableCurves": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["linear", "exponential", "logarithmic", "s_curve", "rectify", "unipolar_pos", "stepped_12", "lut"]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "sources": {
       "type": "array",
       "description": "Tabla de fuentes EN ORDEN DE ÍNDICE. El índice 0 es siempre la fuente inerte ('None'/'Off') y no modula. APPEND-ONLY.",
@@ -136,6 +159,18 @@
             "type": ["string", "null"],
             "description": "Parámetro del APVTS al que conduce. null = no conduce nada (un destino que solo afecta a la modulación, o el 'Off'). Es lo que permite a la UI no reescribir la tabla a mano para pintar el anillo de modulación."
           },
+          "category": { "type": "string" },
+          "combineMode": {
+            "type": "string",
+            "enum": ["additive", "multiplicative", "replace", "exponential_octaves"],
+            "description": "Cómo se combina la modulación acumulada con el valor base del destino."
+          },
+          "responseCurve": {
+            "type": "string",
+            "enum": ["linear", "exponential", "logarithmic", "s_curve", "lut"],
+            "description": "Ley de respuesta no lineal aplicada en el destino."
+          },
+          "lutId": { "type": "string" },
           "min": { "type": "number" },
           "max": { "type": "number" },
           "scale": {

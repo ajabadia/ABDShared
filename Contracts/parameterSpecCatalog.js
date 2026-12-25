@@ -1,6 +1,6 @@
 /**
  * @abdsynths/contracts — Browser-safe CDD v2.0 Parameter Spec Catalog.
- * Imports all 27 *_parameter_spec.json contracts statically (zero node:fs).
+ * Imports all 32 *_parameter_spec.json contracts statically (zero node:fs).
  * Strict line limit: < 160 lines. 0 #hex colors.
  */
 
@@ -20,11 +20,12 @@ import emulator1 from './emu_emulator1_parameter_spec.json' with { type: 'json' 
 import eos from './emu_eos_parameter_spec.json' with { type: 'json' };
 import neuron from './hartmann_neuron_parameter_spec.json' with { type: 'json' };
 import ms2000 from './korg_ms2000_parameter_spec.json' with { type: 'json' };
-import cm32l from './roland_cm32l_parameter_spec.json' with { type: 'json' };
 import d110 from './roland_d110_parameter_spec.json' with { type: 'json' };
 import d50 from './roland_d50_parameter_spec.json' with { type: 'json' };
 import juno106 from './roland_juno106_parameter_spec.json' with { type: 'json' };
 import jv880 from './roland_jv880_parameter_spec.json' with { type: 'json' };
+import rolandS760 from './roland_s760_parameter_spec.json' with { type: 'json' };
+import rolandMt32 from './roland_mt32_parameter_spec.json' with { type: 'json' };
 import tb303 from './roland_tb303_parameter_spec.json' with { type: 'json' };
 import moogMinimoog from './moog_minimoog_parameter_spec.json' with { type: 'json' };
 import rolandTr808 from './roland_tr808_parameter_spec.json' with { type: 'json' };
@@ -38,8 +39,8 @@ import rolandD70 from './roland_d70_parameter_spec.json' with { type: 'json' };
 
 const ALL_SPECS = [
   akaiS5000, akaiS950, akaiS3K, akaiZ48, abdmcs48, abdmcx0x, neuronik, deepmind12, deepmind6, pro800,
-  cz101, emax2, emulator1, eos, neuron, ms2000, cm32l, d110, d50, juno106, jv880, tb303, samplerVoice,
-  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220, rolandD70,
+  cz101, emax2, emulator1, eos, neuron, ms2000, d110, d50, juno106, jv880, tb303, samplerVoice,
+  moogMinimoog, rolandTr808, rolandTr909, rolandTrDigital, accessVirusBc, rolandMc303, rolandU220, rolandD70, rolandS760, rolandMt32,
 ];
 
 /** @type {Record<string, any>} */
@@ -55,8 +56,8 @@ const ENGINE_ALIASES = {
   mcs48_synth: 'abdmcs48', mcs48: 'abdmcs48', abd_mcs48: 'abdmcs48',
   d70_synth: 'roland_d70', d70: 'roland_d70', roland_d70: 'roland_d70', abdrd70: 'roland_d70',
   la50_synth: 'roland_d50', la50: 'roland_d50', d50: 'roland_d50', abdrd50: 'roland_d50', abd_rd50: 'roland_d50',
-  cm32_synth: 'roland_cm32l', cm32l: 'roland_cm32l', d110_synth: 'roland_d110', d110: 'roland_d110', abdrd110: 'roland_d110',
-  jv880_synth: 'roland_jv880', jv880: 'roland_jv880', abdrjv880: 'roland_jv880',
+  cm32_synth: 'roland_mt32', mt32_synth: 'roland_mt32', mt32: 'roland_mt32', abdrmt32: 'roland_mt32', cm32l: 'roland_mt32', roland_cm32l: 'roland_mt32', d110_synth: 'roland_d110', d110: 'roland_d110', abdrd110: 'roland_d110',
+  jv880_synth: 'roland_jv880', jv880: 'roland_jv880', abdrjv880: 'roland_jv880', roland_s7xx_synth: 'roland_s760', s760_synth: 'roland_s760', abdrs760: 'roland_s760', roland_s760: 'roland_s760', roland_s7xx: 'roland_s760',
   u220_synth: 'roland_u220', u220: 'roland_u220', u110: 'roland_u220', cm32p: 'roland_u220', abdru220: 'roland_u220',
   tb303_synth: 'roland_tb303', tb303: 'roland_tb303',
   emax_synth: 'emu_emax2', emax2: 'emu_emax2',

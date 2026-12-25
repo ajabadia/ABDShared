@@ -1,0 +1,18 @@
+{
+  "$schema": "./audit_rules_catalog.schema.json",
+  "schemaVersion": "1.0.0",
+  "description": "Catalogo editable de reglas deterministas para abd-tools suite:audit y synth:certify.",
+  "rules": [
+    { "id": "RT-001", "severity": "danger", "domain": "dsp", "enabled": true, "title": "std::mutex o bloqueo en ruta de audio C++" },
+    { "id": "SEC-001", "severity": "danger", "domain": "webui", "enabled": true, "title": "Eval o sink dinamico peligroso en WebUI" },
+    { "id": "ARCH-001", "severity": "high", "domain": "dsp", "enabled": true, "title": "Referencia activa a JUCE en CMake, Source/, wasm/ o Tests/" },
+    { "id": "ARCH-002", "severity": "high", "domain": "contracts", "enabled": true, "title": "Copia local duplicada Source/State/parameters_schema.json" },
+    { "id": "PATH-001", "severity": "high", "domain": "banks", "enabled": true, "title": "Archivo .abdbank en repo fuera de Tests/fixtures/" },
+    { "id": "MAN-001", "severity": "medium", "domain": "contracts", "enabled": true, "title": "Falta synth.manifest.json v1.0.0 en producto" },
+    { "id": "UI-001", "severity": "medium", "domain": "webui", "enabled": true, "title": "Color literal (#hex / rgb / rgba) en CSS standalone" },
+    { "id": "HYG-001", "severity": "medium", "domain": "webui", "enabled": true, "title": "Archivo excede limite de lineas (<300 C++, <200 Web, <150 main.js)" },
+    { "id": "PATH-002", "severity": "low", "domain": "webui", "enabled": true, "title": "Archivo .css fuera de styles/ o components/" },
+    { "id": "UI-002", "severity": "cosmetic", "domain": "webui", "enabled": true, "title": "Emoji Unicode detectado en codigo fuente o WebUI" }
+  ],
+  "customRules": []
+}

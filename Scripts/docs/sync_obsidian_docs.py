@@ -23,7 +23,7 @@ MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)]+)\)")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+)$", re.M)
 EXTERNAL_SCHEMES = ("http://", "https://", "mailto:", "file://", "data:")
 NORMATIVE_LINE_LIMIT = 400
-NORMATIVE_DIRS = {"architecture", "dsp", "integration", "ui-ux"}
+NORMATIVE_DIRS = {"architecture", "dsp", "factory", "integration", "ui-ux"}
 DEV_PATH_RE = re.compile(r"D:[/\\]desarrollos", re.I)
 
 

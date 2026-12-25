@@ -129,7 +129,7 @@ WorkspaceBootstrapResult ensureModelWorkspace(
         return fs::is_directory(dir, ec) && !ec;
     };
     if (!ensureDir(root / "_meta") || !ensureDir(root / "_covers") || !ensureDir(root / "_inbox")
-        || !ensureDir(res.factoryDir) || !ensureDir(res.userDir))
+        || !ensureDir(root / "_pending") || !ensureDir(res.factoryDir) || !ensureDir(res.userDir))
         return res;
     res.configured = true;
 

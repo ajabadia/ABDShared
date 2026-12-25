@@ -65,6 +65,7 @@ void operator delete(void* ptr, std::size_t) noexcept
 // Compat-shim coverage: the LutDSP path must keep aliasing the canonical type.
 #include "LutDSP/VoiceAllocator.h"
 #include "ModMatrix.h"
+#include "CddParamTranslator.h"
 #include "S950Calibration.h"
 #include "S950CalibrationHarness.h"
 #include "S950Disk.h"
@@ -1296,6 +1297,7 @@ static const char* kUsage =
 // su cabecera a nivel de fichero, asi que va FUERA del namespace de este archivo
 // y antes de main(), donde se le llama.
 #include "tests/OscReferenceTests.inc"
+#include "tests/LegoVoiceAssemblerTests.inc"
 
 // Ejecuta la funcion de prueba solo si el filtro --only= la acepta.
 #define RUN_TEST(fn)                            \
@@ -1355,6 +1357,7 @@ int main(int argc, char* argv[])
     RUN_TEST(testModMatrixEquivalenceWithAbdeep);
     RUN_TEST(testModDestinationDescriptor);
     RUN_TEST(testModMatrixZeroIdIsNotAlwaysInert);
+    RUN_TEST(testNonLinearModMatrixAndCddTranslator);
     RUN_TEST(testS950PatchFields);
     RUN_TEST(testS950Disk);
     RUN_TEST(testS950Calibration);
@@ -1400,6 +1403,7 @@ int main(int argc, char* argv[])
     RUN_TEST(testVelocitySensitivityCurves);
     RUN_TEST(testPatternSequencerEngine);
     RUN_TEST(testGrooveShuffleEngine);
+    RUN_TEST(testLegoPolyVoiceAssembler);
 
     // Un filtro que no casa con nada no puede salir en verde: cero checks no es
     // una suite que pase, es un nombre mal escrito o una funcion renombrada.

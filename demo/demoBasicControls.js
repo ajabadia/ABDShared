@@ -34,7 +34,7 @@ mount('demo-knobs', (host) => {
       size: 72,
       value: 0.4 + Math.random() * 0.4,
       label: skin,
-      spriteUrl: '../Assets/assets/junio/knob.png',
+      spriteUrl: '../Assets/junio/knob.png',
     });
   }
 });

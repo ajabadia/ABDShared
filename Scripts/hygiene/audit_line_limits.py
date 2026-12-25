@@ -13,7 +13,7 @@ from pathlib import Path
 
 CPP_EXTS = {".h", ".hpp", ".cpp"}
 WEB_EXTS = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css", ".html"}
-SKIP_DIRS = {".git", ".codebase-memory", ".freebuff", "node_modules", "__pycache__", "dist", "SDKs"}
+SKIP_DIRS = {".git", ".codebase-memory", ".freebuff", "node_modules", "__pycache__", "dist", "SDKs", "Vendor", "vendor"}
 BANNER_WINDOW = 10
 
 CPP_BANNER = re.compile(

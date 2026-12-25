@@ -63,4 +63,11 @@ describe('Assets/styles/themes contract', () => {
     }
     expect(getThemeFamily('neuron')?.family).toBe('neuron');
   });
+
+  it('imports every Assets/styles/themes/*.css file in Assets/styles/index.css', () => {
+    const masterCss = readFileSync(join(here, '../Assets/styles/index.css'), 'utf-8');
+    for (const file of themeFiles) {
+      expect(masterCss, `index.css missing @import './themes/${file}'`).toContain(`./themes/${file}`);
+    }
+  });
 });

@@ -7,6 +7,15 @@
 		{"id":"grp-stat","type":"group","x":1000,"y":-200,"width":440,"height":580,"color":"5","label":"Estado y Checklists"},
 		{"id":"grp-dsp","type":"group","x":360,"y":-480,"width":560,"height":410,"color":"4","label":"DSP y Efectos"},
 		{"id":"grp-spec","type":"group","x":-960,"y":180,"width":520,"height":360,"color":"3","label":"Contratos y Specs"},
+		{"id":"grp-factory","type":"group","x":-340,"y":-860,"width":2020,"height":340,"color":"4","label":"Synth Factory v3 (100% DRY & Bancos)"},
+		{"id":"adr12","type":"file","file":"decisions/ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos.md","x":-300,"y":-810,"width":380,"height":90},
+		{"id":"fac-readme","type":"file","file":"factory/README.md","x":120,"y":-810,"width":360,"height":90},
+		{"id":"fac-road","type":"file","file":"factory/01_ROADMAP_SYNTH_FACTORY.md","x":520,"y":-810,"width":360,"height":90},
+		{"id":"fac-spec","type":"file","file":"factory/02_CONTRATO_UNICO_Y_MANIFIESTO.md","x":-300,"y":-690,"width":380,"height":95},
+		{"id":"fac-lego","type":"file","file":"factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md","x":120,"y":-690,"width":360,"height":95},
+		{"id":"fac-banks","type":"file","file":"factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md","x":520,"y":-690,"width":360,"height":95},
+		{"id":"fac-ui","type":"file","file":"factory/05_INTERFACES_VISUALES_UNITKIT_V3.md","x":920,"y":-690,"width":350,"height":95},
+		{"id":"fac-hw","type":"file","file":"factory/06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md","x":1300,"y":-690,"width":350,"height":95},
 		{"id":"adr10","type":"file","file":"decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md","x":-920,"y":-385,"width":440,"height":90},
 		{"id":"adr08","type":"file","file":"decisions/ADR-008-2026-ui-ux-unitkit-shells-y-arquitectura-compositiva.md","x":-920,"y":-260,"width":440,"height":90},
 		{"id":"adr11","type":"file","file":"decisions/ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md","x":-920,"y":-140,"width":440,"height":90},
@@ -70,6 +79,14 @@
 		{"id":"e26","fromNode":"audiolabcli","fromSide":"right","toNode":"lutdsp","toSide":"right"},
 		{"id":"e27","fromNode":"fxrack","fromSide":"right","toNode":"dspfx","toSide":"left"},
 		{"id":"e28","fromNode":"pwint","fromSide":"bottom","toNode":"bridge","toSide":"top"},
-		{"id":"e29","fromNode":"uikit","fromSide":"bottom","toNode":"modals","toSide":"top"}
+		{"id":"e29","fromNode":"uikit","fromSide":"bottom","toNode":"modals","toSide":"top"},
+		{"id":"e30","fromNode":"adr12","fromSide":"right","toNode":"fac-readme","toSide":"left"},
+		{"id":"e31","fromNode":"fac-readme","fromSide":"right","toNode":"fac-road","toSide":"left"},
+		{"id":"e32","fromNode":"fac-readme","fromSide":"bottom","toNode":"guia","toSide":"top"},
+		{"id":"e33","fromNode":"fac-spec","fromSide":"bottom","toNode":"cdd","toSide":"top"},
+		{"id":"e34","fromNode":"fac-banks","fromSide":"bottom","toNode":"wsstd","toSide":"top"},
+		{"id":"e35","fromNode":"fac-road","fromSide":"right","toNode":"road","toSide":"top"},
+		{"id":"e36","fromNode":"fac-ui","fromSide":"bottom","toNode":"uikit","toSide":"top"},
+		{"id":"e37","fromNode":"fac-hw","fromSide":"bottom","toNode":"cdd","toSide":"top"}
 	]
 }

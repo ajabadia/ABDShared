@@ -61,6 +61,7 @@ target_include_directories(ABDShared_DspCore INTERFACE
 target_sources(ABDShared_DspCore INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/DspCem3320Vcf.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/LatencyCompensator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/LegoConcepts.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/MinimalWavCodec.h
     ${CMAKE_CURRENT_SOURCE_DIR}/DspCore/OversampledOutput2x.h
 )
@@ -153,6 +154,7 @@ target_sources(ABDShared_SynthCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/NrpnCodec.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ParameterRandomizer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/PatchController.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/PolyVoiceAssembler.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/TuningManager.h
 )
 
@@ -172,6 +174,23 @@ if(ABDSHARED_BUILD_SYNTHCORE_TESTS)
     )
     target_link_libraries(ABDShared_SynthCore_Tests PRIVATE ABDShared_SynthCore)
     target_compile_features(ABDShared_SynthCore_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_SynthCore_Tests COMMAND ABDShared_SynthCore_Tests)
+
+    add_executable(ABDShared_LegoEmbedded_Tests
+        SynthCore/tests/LegoEmbeddedSmoke.cpp
+    )
+    target_link_libraries(ABDShared_LegoEmbedded_Tests PRIVATE ABDShared::DspCore)
+    target_include_directories(ABDShared_LegoEmbedded_Tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_definitions(ABDShared_LegoEmbedded_Tests PRIVATE
+        ABD_EMBEDDED_FLOAT32=1
+        ABD_EMBEDDED_STATIC=1
+    )
+    target_compile_options(ABDShared_LegoEmbedded_Tests PRIVATE
+        $<$<CXX_COMPILER_ID:MSVC>:/GR- /EHs-c->
+        $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-fno-exceptions -fno-rtti>
+    )
+    target_compile_features(ABDShared_LegoEmbedded_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_LegoEmbedded_Tests COMMAND ABDShared_LegoEmbedded_Tests)
 endif()
 
 # ==============================================================================
@@ -194,6 +213,10 @@ option(ABDSHARED_BUILD_DSPEFFECTS_TESTS "Build DspEffects standalone tests" OFF)
 if(ABDSHARED_BUILD_DSPEFFECTS_TESTS)
     add_executable(ABDShared_DspEffects_Tests
         DspEffects/DspEffectsTests.cpp
+        DspEffects/PolymorphicFxChassis.cpp
+        DspEffects/PolymorphicFxChassisProcess.cpp
+        DspEffects/PolymorphicFxChassisParams.cpp
+        DspEffects/PolymorphicFxChassisJson.cpp
     )
     target_link_libraries(ABDShared_DspEffects_Tests PRIVATE ABDShared_DspEffects)
     target_compile_features(ABDShared_DspEffects_Tests PRIVATE cxx_std_20)
@@ -316,10 +339,10 @@ if(ABDSHARED_BUILD_BANKMANAGER OR ABDSHAREDCODE_BUILD_BANKMANAGER)
 endif()
 
 # ==============================================================================
-# 8. WebView2Bridge Module (JuceWebView2Component & ResourceProvider +
-#    ColdStartWatch & Bridge Dispatch)
+# 8. WebView2Bridge Module (Deprecated JUCE bridge — only ABDAudioLab legacy host)
 # ==============================================================================
-if(NOT EMSCRIPTEN)
+option(ABDSHARED_ENABLE_LEGACY_WEBVIEW2_BRIDGE "Enable deprecated JUCE WebView2Bridge (ABDAudioLab legacy host only)" OFF)
+if(ABDSHARED_ENABLE_LEGACY_WEBVIEW2_BRIDGE AND NOT EMSCRIPTEN)
     add_library(ABDShared_WebView2Bridge INTERFACE)
     add_library(ABDShared::WebView2Bridge ALIAS ABDShared_WebView2Bridge)
     add_library(abd_webview2_bridge ALIAS ABDShared_WebView2Bridge)

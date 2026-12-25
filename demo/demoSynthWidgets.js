@@ -19,7 +19,7 @@ import {
   createLcdPanel,
 } from '../Components/index.js';
 
-const SPRITES = '../Assets/assets/junio/';
+const SPRITES = '../Assets/junio/';
 
 function mount(id, build) {
   const host = document.getElementById(id);
@@ -138,8 +138,8 @@ mount('demo-silver-knobs', (host) => {
 });
 
 mount('demo-wheels', (host) => {
-  new Wheel(host, { type: 'pitch', spriteUrl: '../Assets/assets/bender.png' });
-  new Wheel(host, { type: 'mod', spriteUrl: '../Assets/assets/bender.png' });
+  new Wheel(host, { type: 'pitch', spriteUrl: '../Assets/bender.png' });
+  new Wheel(host, { type: 'mod', spriteUrl: '../Assets/bender.png' });
 });
 
 mount('demo-tape', (host) => {

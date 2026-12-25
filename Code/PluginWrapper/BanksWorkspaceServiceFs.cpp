@@ -41,6 +41,7 @@ std::string BanksWorkspaceService::listTreeJson(std::string_view argsJson) const
     if (!rootOpt) return jsonError("Invalid banksRootDir");
     const auto& canonRoot = *rootOpt;
     const auto args = parseJson(argsJson);
+    const bool includePending = args.getBool("includePending", false);
     std::vector<std::string> scopes;
     if (const auto* arr = args.find("scopeModels"); arr && arr->isArray())
         for (const auto& item : arr->arrVal)
@@ -54,14 +55,20 @@ std::string BanksWorkspaceService::listTreeJson(std::string_view argsJson) const
         if (ec) break;
         const auto rel = it->path().lexically_relative(canonRoot);
         const auto relStr = toForwardSlashes(rel);
-        if (relStr.rfind("_meta", 0) == 0) { if (it->is_directory()) it.disable_recursion_pending(); continue; }
+        const auto firstSeg = rel.begin() != rel.end() ? toForwardSlashes(*rel.begin()) : std::string {};
+        if (firstSeg == "_meta" || (!includePending && firstSeg == "_pending"))
+        {
+            if (it->is_directory()) it.disable_recursion_pending();
+            continue;
+        }
         if (!it->is_regular_file()) continue;
         const auto fname = toForwardSlashes(rel.filename());
         if (fname == "library.json" || fname.ends_with(".webp") || fname.ends_with(".meta.json") || fname.find(".tmp") != std::string::npos) continue;
         if (!scopes.empty())
         {
-            const auto firstSeg = rel.begin() != rel.end() ? toForwardSlashes(*rel.begin()) : std::string {};
-            const bool inScope = firstSeg == "_inbox" || std::find(scopes.begin(), scopes.end(), firstSeg) != scopes.end();
+            const bool inScope = firstSeg == "_inbox"
+                || (includePending && firstSeg == "_pending")
+                || std::find(scopes.begin(), scopes.end(), firstSeg) != scopes.end();
             if (!inScope) continue;
         }
         const auto sz = it->file_size(ec);

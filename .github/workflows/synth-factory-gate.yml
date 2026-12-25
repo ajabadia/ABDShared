@@ -1,0 +1,35 @@
+name: Synth Factory Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  factory-gate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout ABDShared
+        uses: actions/checkout@v4
+        with:
+          path: ABDShared
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        working-directory: ABDShared
+        run: npm ci
+
+      - name: Run ABDShared Vitest & Obsidian Docs Check
+        working-directory: ABDShared
+        run: |
+          npm test
+          node Scripts/abd-tools.mjs docs:check
+          node Scripts/abd-tools.mjs suite:audit --scope shared --fail-on danger
+
+      - name: Verify Ephemeral Synth Generation (C++20 + Vitest)
+        working-directory: ABDShared
+        run: node Scripts/abd-tools.mjs synth:verify-new --with-cpp

@@ -19,7 +19,7 @@ describe('Akai S3000/S3000XL Engine Panel & Specifications', () => {
     expect(meta.engineTypeId).toBe('akai_s3k_synth');
     expect(meta.shortName).toBe('S3K');
     expect(meta.manufacturer).toBe('Akai Professional');
-    expect(meta.category).toBe('Sampler');
+    expect(meta.category).toBe('sampler');
 
     const factory = getEnginePanelFactory('akai_s3k_synth');
     expect(typeof factory).toBe('function');

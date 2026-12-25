@@ -12,7 +12,7 @@ import './setup.js';
 import { EffectLEDButton } from '../Components/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SPRITE_DIR = path.resolve(__dirname, '..', 'Assets', 'assets', 'junio');
+const SPRITE_DIR = path.resolve(__dirname, '..', 'Assets', 'junio');
 const COLORS = ['orange', 'yellow', 'beige', 'patch-blue', 'grey', 'red'];
 const spriteOf = (button) => (button.style.backgroundImage.match(/([^/]+\.png)/) ?? [])[1] ?? '';
 
@@ -26,11 +26,11 @@ describe('EffectLEDButton', () => {
 
   describe('el sprite de cada color existe de verdad', () => {
     for (const color of COLORS) {
-      it(`'${color}' pinta un sprite que esta en Assets/assets/junio/`, () => {
+      it(`'${color}' pinta un sprite que esta en Assets/junio/`, () => {
         const button = new EffectLEDButton(host, { color });
         const off = spriteOf(button.button);
         expect(off, 'no se pinto ninguna URL de sprite').not.toBe('');
-        expect(readdirSync(SPRITE_DIR), `falta ${off} en Assets/assets/junio/`).toContain(off);
+        expect(readdirSync(SPRITE_DIR), `falta ${off} en Assets/junio/`).toContain(off);
         expect(off).toMatch(/_off\.png$/);
       });
     }

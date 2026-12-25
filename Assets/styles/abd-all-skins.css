@@ -13,6 +13,7 @@
 @import './components/unit-kit-controls.css';
 @import './components/unit-kit-compat.css';      /* UnitKit: rocker, compact segmented & hardware bevel */
 @import './components/unit-kit-tooltip.css';
+@import './components/unit-kit-v3.css';
 @import './components/navbar.css';
 @import './components/widgets.css';
 @import './components/kbd-buttons.css';

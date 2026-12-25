@@ -20,6 +20,7 @@ struct AutoUpdaterConfig
     int checkIntervalHours  = 24;
     bool checkOnStartup     = true;
     bool allowPrerelease    = false;
+    std::string channel     = "prod"; // "prod" | "beta" | "alpha"
 
     // Reintento por chequeo en el hilo worker AutoUpdater (1 = sin reintento),
     // sin bloquear el hilo de mensajes.

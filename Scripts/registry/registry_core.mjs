@@ -1,7 +1,11 @@
 /**
  * @file registry_core.mjs
- * @brief Nucleo determinista de validacion de esquemas de parametros y codegen C++20 / ESM.
+ * @brief Núcleo determinista de validación de esquemas de parámetros y codegen C++20 / ESM.
  */
+
+import { formatFloat, generateCppHeader } from './registry_cpp_emit.mjs';
+
+export { formatFloat, generateCppHeader };
 
 export const TYPE_ALIASES = Object.freeze({ bool: 'boolean' });
 export const VALID_TYPES = Object.freeze(['continuous', 'bipolar', 'integer', 'choice', 'boolean']);
@@ -16,21 +20,6 @@ export function normalizeType(type) {
 
 export function normalizeParam(p) {
   return { ...p, type: normalizeType(p.type) };
-}
-
-export function formatFloat(val) {
-  const num = Number(val);
-  const str = Number.isFinite(num) ? String(num) : '0';
-  return str.includes('.') ? `${str}f` : `${str}.0f`;
-}
-
-function escapeCppString(s) {
-  return String(s ?? '')
-    .replace(/\\/g, '\\\\')
-    .replace(/"/g, '\\"')
-    .replace(/\n/g, '\\n')
-    .replace(/\r/g, '\\r')
-    .replace(/\t/g, '\\t');
 }
 
 export function validateAndProcess(rawParams) {
@@ -82,9 +71,18 @@ export function validateAndProcess(rawParams) {
       errors.push(`[${p.id}] smoothing value "${p.smoothing}" invalid`);
     }
 
+    const hasHostRange = p.hostMin !== undefined && p.hostMax !== undefined;
+    const effMin = hasHostRange ? p.hostMin : p.min;
+    const effMax = hasHostRange ? p.hostMax : p.max;
+    const effDef = p.hostDefault !== undefined ? p.hostDefault : p.default;
     const sysexOffset = p.sysex === false ? -1 : sysexCounter++;
+
     return {
       ...p,
+      ...(hasHostRange ? { wireMin: p.min, wireMax: p.max, wireDefault: p.default } : {}),
+      min: effMin,
+      max: effMax,
+      default: effDef,
       index,
       cc: Number.isFinite(cc) ? cc : -1,
       sysexOffset,
@@ -95,66 +93,12 @@ export function validateAndProcess(rawParams) {
   return { processed, errors, sysexCount: sysexCounter };
 }
 
-export function generateCppHeader(schema, processed, { namespaceName = 'ABD::Registry' } = {}) {
-  const synthName = String(schema?.synth || schema?.id || 'ABD_SYNTH');
-  const nsParts = String(namespaceName || 'ABD::Registry').split('::').filter(Boolean);
-  const openNs = nsParts.map((n) => `namespace ${n} {`).join(' ');
-  const closeNs = nsParts.map((n) => `}`).join(' ') + ` // namespace ${nsParts.join('::')}`;
-
-  const rows = processed.map((p, idx) => {
-    const typeEnum = p.type === 'continuous' ? 0 : (p.type === 'integer' ? 1 : (p.type === 'choice' ? 2 : (p.type === 'boolean' ? 3 : 4)));
-    return `    { ${idx}u, "${escapeCppString(p.id)}", "${escapeCppString(p.name)}", "${escapeCppString(p.group || '')}", ${formatFloat(p.min)}, ${formatFloat(p.max)}, ${formatFloat(p.default)}, ${p.cc}, ${p.sysexOffset}, ${typeEnum}u, ${p.isDiscrete ? 'true' : 'false'} }`;
-  });
-
-  const lines = [
-    '// AUTO-GENERATED FILE — DO NOT EDIT MANUALLY.',
-    `// Source schema: ${synthName}`,
-    '#pragma once',
-    '',
-    '#include <array>',
-    '#include <cstddef>',
-    '#include <cstdint>',
-    '#include <string_view>',
-    '',
-    openNs,
-    '',
-    'struct ParamSpec {',
-    '    std::uint32_t index;',
-    '    const char* id;',
-    '    const char* name;',
-    '    const char* group;',
-    '    float minValue;',
-    '    float maxValue;',
-    '    float defaultValue;',
-    '    int cc;',
-    '    int sysexOffset;',
-    '    std::uint8_t valueType;',
-    '    bool isDiscrete;',
-    '};',
-    '',
-    `inline constexpr std::size_t kParameterCount = ${processed.length};`,
-    '',
-    'inline constexpr std::array<ParamSpec, kParameterCount> kParameters {{',
-    ...rows.map((r, i) => (i + 1 < rows.length ? `${r},` : r)),
-    '}};',
-    '',
-    '[[nodiscard]] inline const ParamSpec* findParameterById(std::string_view id) noexcept {',
-    '    for (const auto& entry : kParameters) {',
-    '        if (entry.id != nullptr && id == entry.id) return &entry;',
-    '    }',
-    '    return nullptr;',
-    '}',
-    '',
-    closeNs,
-    '',
-  ];
-  return lines.join('\n');
-}
-
 export function generateJsModule(schema, processed) {
   const payload = {
     synth: schema?.synth || schema?.id || 'ABD_SYNTH',
     version: schema?.version || '1.0.0',
+    ...(schema?.topology ? { topology: schema.topology } : {}),
+    ...(schema?.performanceDeck ? { performanceDeck: schema.performanceDeck } : {}),
     parameters: processed,
   };
   return [

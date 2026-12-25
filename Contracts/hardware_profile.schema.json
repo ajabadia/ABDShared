@@ -540,6 +540,26 @@
       "type": "boolean",
       "description": "true si esto emula hardware en software en lugar de describir una maquina fisica. Existe porque `deviceType` no tiene ningun valor de software: sin este campo, un perfil emulado y uno real son indistinguibles para quien lo lee."
     },
+    "realtimeSync": {
+      "type": "object",
+      "description": "Reglas declarativas para sincronización bidireccional en tiempo real Hardware <-> Sintetizador (UniversalHardwareBridge).",
+      "properties": {
+        "txProtocol": {
+          "type": "string",
+          "enum": ["CC", "CC_14BIT", "NRPN_14BIT", "SYSEX_ADDRESSED", "SYSEX_PARAM_CHANGE", "NONE"]
+        },
+        "rxEnabled": { "type": "boolean" },
+        "addressEncoding": {
+          "type": "string",
+          "enum": ["ROLAND_3BYTE_7BIT", "ROLAND_4BYTE_7BIT", "LINEAR_2BYTE", "DIRECT_OFFSET", "NONE"]
+        },
+        "paramThrottleMs": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "echoSuppressionWindowMs": { "type": "integer", "minimum": 0, "maximum": 2000 },
+        "coalesceBurstParams": { "type": "boolean" },
+        "localControlOffSysExHex": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
     "hardwareSpecs": {
       "type": "object",
       "description": "Ficha técnica descriptiva del equipo (año, síntesis, polifonía, teclados, conectividad, dimensiones, notas, enlaces).",

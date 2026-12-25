@@ -112,7 +112,7 @@ export const PRO008_PARAM_SPECS = [
   c('lfoAftertouch', 'LFO AT', 'AT LFO', 0),
   s('lfoShape', 'LFO Shape', 'Forma LFO', PRO008_LFO_SHAPES, 1, { role: 'choice', kind: 'segmented' }),
   s('lfoRange', 'LFO Range', 'Rango LFO', ['Slow', 'Fast'], 1),
-  bm('lfoDest', 'LFO Dest', 'Dest LFO', 0, PRO008_LFO_DEST_BITS),
+  bm('lfoDest', 'LFO Dest', 'Dest LFO', 0, PRO008_LFO_DEST_BITS, { max: 127 }), // bit 64 (VCA): dato, sin ruta audible
   s('lfoOscTarget', 'LFO Osc', 'Osc LFO', ['A+B', 'Osc A', 'Osc B'], 0, { kind: 'segmented' }),
   b('lfoSync', 'LFO Sync', 'Sync LFO', 0),
   s('lfoDiv', 'LFO Div', 'Div. LFO', ['4 Bars', '2 Bars', '1 Bar', '1/2', '1/4', '1/8 D', '1/8', '1/8 T', '1/16', '1/16 T', '1/32'], 4, { kind: 'segmented' }),

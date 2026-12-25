@@ -478,4 +478,32 @@ static void testModMatrixZeroIdIsNotAlwaysInert()
     check(true, "isInert() refleja la reserva declarada por el proyecto");
 }
 
+static void testNonLinearModMatrixAndCddTranslator()
+{
+    printf("=== ModMatrix no lineal + CddParamTranslator ===\n");
+    using Matrix = ModMatrixT<4>;
+    const float sources[4] = { 0.0f, 0.5f, 0.5f, -0.5f };
+
+    Matrix m;
+    // Ruta 0: Exponential (x*|x| = 0.25) * viaSource[2] (0.5) * amount (1.0) = 0.125
+    m.setRoute(0, 1, 1, 1.0f, 2, ModCurve::Exponential);
+    const float vExp = m.get(1, sources, 4);
+    check(std::abs(vExp - 0.125f) < 1e-6f, "ModCurve::Exponential + viaSource calcula x*|x|*via");
+
+    // Ruta 1: SCurve sobre fuente negativa (-0.5) -> -0.5 * (1.5 - 0.5*0.25) = -0.6875
+    m.setRoute(1, 3, 2, 1.0f, kNoViaSource, ModCurve::SCurve);
+    const float vS = m.get(2, sources, 4);
+    check(std::abs(vS - (-0.6875f)) < 1e-6f, "ModCurve::SCurve aplica Hermite C1");
+
+    // CddParamTranslator: centro wireZeroCenter exacto a 0.0f y roundtrip
+    CddParamLaw afterBend {};
+    afterBend.wireMin = 0.0f; afterBend.wireMax = 24.0f; afterBend.wireZeroCenter = 12.0f;
+    afterBend.hostMin = -12.0f; afterBend.hostMax = 12.0f; afterBend.hostDefault = 0.0f;
+    afterBend.domainMin = -12.0f; afterBend.domainMax = 12.0f;
+    afterBend.curve = CddCurve::SymBipolar; afterBend.hasWireZeroCenter = true;
+    check(wireToDomain(afterBend, 12.0f) == 0.0f, "wireZeroCenter=12 produce 0.0f exacto");
+    check(domainToWire(afterBend, 0.0f) == 12.0f, "domain 0.0f vuelve a wire 12");
+    check(std::abs(hostToDomain(afterBend, -6.0f) - (-6.0f)) < 1e-5f, "hostToDomain -6 st");
+}
+
 // (ya dentro de `namespace abd::synth::tests`, que abre el .cpp)

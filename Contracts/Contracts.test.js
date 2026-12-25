@@ -197,16 +197,16 @@ describe('@abdsynths/contracts', () => {
     expect(getContract('emu_emax2.json').functions.flatMap((f) => f.controls)).toHaveLength(37);
   });
 
-  it('parameterSpecCatalog validates all 27 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
+  it('parameterSpecCatalog validates all 32 *_parameter_spec.json files, aliases and performanceDeck targets', async () => {
     const {
       listParameterSpecIds, getParameterSpec, resolveCanonicalSpecId,
       findParameterById, getGroupedParameters, getParameterAutomationInterp,
     } = await import('./parameterSpecCatalog.js');
     const ids = listParameterSpecIds();
-    expect(ids).toHaveLength(31);
+    expect(ids).toHaveLength(32);
     expect(ids).toEqual(expect.arrayContaining([
       'abdmcx0x', 'abdmcs48', 'access_virus_bc', 'casio_cz101', 'emu_emulator1', 'roland_juno106', 'roland_tb303',
-      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303', 'roland_u220', 'roland_d70',
+      'moog_minimoog', 'roland_tr808', 'roland_tr909', 'roland_tr_digital', 'roland_mc303', 'roland_u220', 'roland_d70', 'roland_jv880', 'roland_s760', 'roland_mt32',
     ]));
     expect(resolveCanonicalSpecId('d70_synth')).toBe('roland_d70');
     expect(resolveCanonicalSpecId('u220_synth')).toBe('roland_u220');
@@ -214,6 +214,14 @@ describe('@abdsynths/contracts', () => {
     expect(resolveCanonicalSpecId('tb303_synth')).toBe('roland_tb303');
     expect(resolveCanonicalSpecId('structured_rompler')).toBe('abdmcx0x');
     expect(resolveCanonicalSpecId('la50_synth')).toBe('roland_d50');
+    expect(resolveCanonicalSpecId('jv880_synth')).toBe('roland_jv880');
+    expect(resolveCanonicalSpecId('cm32_synth')).toBe('roland_mt32');
+    expect(resolveCanonicalSpecId('cm32l')).toBe('roland_mt32');
+    expect(resolveCanonicalSpecId('roland_cm32l')).toBe('roland_mt32');
+    expect(resolveCanonicalSpecId('roland_s7xx_synth')).toBe('roland_s760');
+    expect(resolveCanonicalSpecId('roland_s7xx')).toBe('roland_s760');
+    expect(getHardwareIdentity('roland_jv880')?.hardwareId).toBe('roland_jv880');
+    expect(getHardwareIdentity('roland_s760')?.hardwareId).toBe('roland_s760');
 
     for (const id of ids) {
       const spec = getParameterSpec(id);
@@ -380,6 +388,41 @@ describe('@abdsynths/contracts', () => {
     expect(s3k.calibrationCurves.unmeasuredMeans).toBe('std::nullopt');
     expect(s3k.oracleEvidence.copiedCoefficients).toBe(false);
     expect(s3k.parameters.every((p) => typeof p.tolerance === 'string')).toBe(true);
+  });
+
+  it('keeps Akai wireMin/wireMax conversion behavior in MidiTranslationEngine', async () => {
+    const { getParameterSpec } = await import('./parameterSpecCatalog.js');
+    const groups = [
+      ['akai_s3k_synth', ['env1Attack', 'env1Decay', 'env1Release', 'filter1Cutoff', 'filter1Resonance']],
+      ['akai_s56_synth', ['cutoffFreq', 'resonance', 'ampAttack', 'ampDecay', 'ampRelease']],
+      ['akai_s950_synth', ['vcaAttack', 'vcaDecay', 'vcaRelease', 'softFilter']],
+    ];
+    for (const [engineId, ids] of groups) {
+      const spec = getParameterSpec(engineId);
+      const engine = new MidiTranslationEngine(spec);
+      const wired = spec.parameters.filter((p) => p.wireMin !== undefined || p.wireMax !== undefined);
+      expect(wired.map((p) => p.id)).toEqual(ids);
+      for (const id of ids) {
+        const p = wired.find((x) => x.id === id);
+        const meta = engine.getMeta(id);
+        expect([p.wireMin, p.wireMax]).toEqual([14, 114]);
+        expect([meta.wireMin, meta.wireMax]).toEqual([14, 114]);
+        expect(engine.wireToDomain(id, 14)).toBeCloseTo(p.domainMin, 5);
+        expect(engine.wireToDomain(id, 114)).toBeCloseTo(p.domainMax, 5);
+        expect(engine.wireToDomain(id, 64)).toBeCloseTo(engine.normalizedToDomain(id, 0.5), 5);
+        expect(engine.domainToWire(id, p.domainMin)).toBe(14);
+        expect(engine.domainToWire(id, p.domainMax)).toBe(114);
+        expect(engine.domainToWire(id, engine.wireToDomain(id, 64))).toBe(64);
+      }
+    }
+    const s3k = getParameterSpec('akai_s3k_synth');
+    const s3kEngine = new MidiTranslationEngine(s3k);
+    const programTune = s3k.parameters.find((p) => p.id === 'programTune');
+    expect(programTune.wireMin).toBeUndefined();
+    expect(s3kEngine.wireToDomain('programTune', 0)).toBeCloseTo(programTune.domainMin, 6);
+    expect(s3kEngine.wireToDomain('programTune', 50)).toBe(0);
+    expect(s3kEngine.domainToWire('programTune', 0)).toBe(50);
+    expect(s3kEngine.domainToWire('programTune', programTune.domainMax)).toBe(99);
   });
 
   it('registers clean-room Akai Z4/Z8 spec with declared time stretch and unmeasured curves', async () => {

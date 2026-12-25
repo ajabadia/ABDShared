@@ -11,6 +11,10 @@ import { mountKitRockerSwitch } from './unitKitRockerSwitch.js';
 import { mountKitSelect, mountKitSegmented } from './unitKitDiscreteControls.js';
 import { mountKitBitmask } from './unitKitBitmask.js';
 import {
+  mountKitAdsrCell, mountKitLcdCell, mountKitLed,
+  mountKitModMatrixCell, mountKitStepStrip, mountKitVu, mountKitXyPadCell,
+} from './unitKitVisualCells.js';
+import {
   formatKitValue, getSpecDefault, kitNormToRaw, kitRoundSym,
   kitSpecToNorm, resolveSpecKey, resolveSpecLabel, safeSetBridgeParam,
 } from './unitKitParamMath.js';
@@ -21,6 +25,8 @@ function createCell(host, spec, labelText, variantClass = '', blankLabel = false
   cell.className = `abd-kit-cell${variantClass ? ` ${variantClass}` : ''}${spec.disabled ? ' is-disabled' : ''}`;
   if (key && cell.dataset) cell.dataset.paramId = key;
   if (spec.id && spec.id !== key && cell.dataset) cell.dataset.cddId = spec.id;
+  if (spec.variant && cell.dataset) cell.dataset.kitVariant = spec.variant;
+  if (spec.accent && cell.dataset) cell.dataset.kitAccent = spec.accent;
   if (spec.disabled) cell.setAttribute('aria-disabled', 'true');
   if (labelText || blankLabel) {
     const lbl = document.createElement('span');
@@ -156,9 +162,11 @@ export function mountKitSpecCell(host, scope, bridge, spec, options = {}) {
   const kind = ctx.resolveControlKind ? ctx.resolveControlKind(spec, options.zone) : (spec.kind || 'knob');
   const map = {
     toggle: mountKitToggle, switch: mountKitToggle, select: mountKitSelect, bitmask: mountKitBitmask,
-    segmented: mountKitSegmented, wave: mountKitSegmented, range: mountKitSegmented,
+    segmented: mountKitSegmented, wave: mountKitSegmented, range: mountKitSegmented, 'button-strip': mountKitSegmented,
     slider: mountKitSlider, fader: mountKitFader, numberbox: mountKitNumberBox,
     'hw-switch': mountKitHardwareSwitch, 'led-button': mountKitHardwareSwitch, rocker: mountKitRockerSwitch,
+    'step-strip': mountKitStepStrip, led: mountKitLed, vu: mountKitVu, lcd: mountKitLcdCell,
+    adsr: mountKitAdsrCell, 'xy-pad': mountKitXyPadCell, 'mod-matrix': mountKitModMatrixCell,
   };
   return (map[kind] || mountKitKnob)(host, scope, bridge, spec, options);
 }

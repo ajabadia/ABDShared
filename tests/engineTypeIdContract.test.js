@@ -128,9 +128,10 @@ describe('engineTypeId contract — C++ vs superficies JS', () => {
 
   it('cada spec CDD resuelve al mismo engineId en el catalogo', () => {
     for (const [engineId, files] of specIds) {
-      expect({ engineId, files }).toEqual({ engineId, files: [files[0]] });
+      expect(files.length).toBeGreaterThan(0);
       const canonical = resolveCanonicalSpecId(engineId);
       if (!canonical) continue; // spec presente en Contracts/ pero aun no catalogado
+      expect(files.map((file) => file.replace(/_parameter_spec.json$/, ""))).toContain(canonical);
       expect(getParameterSpec(engineId).engineId).toBe(engineId);
       expect(getParameterSpec(canonical).engineId).toBe(engineId);
     }

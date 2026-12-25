@@ -1,4 +1,5 @@
 #pragma once
+#include "ModCurveShaper.h"
 #include <cstddef>
 #include <cstdint>
 
@@ -7,41 +8,8 @@ namespace abd::synth
 
 /**
  * @brief Matriz de modulación genérica — el motor, sin política.
- * =============================================================================
- * LA REGLA DE DISEÑO (la misma que DspEffects): **el motor expone la muestra y
- * la política se queda en el consumidor**. Aquí no hay ni un nombre de fuente
- * ni un nombre de destino, ni una escala, ni un clamp de producto: solo suma.
- *
- * POR QUÉ LOS IDENTIFICADORES SON OPAKOS
- * --------------------------------------
- * Un `enum class ModSource { kLFO1, kEnv1, ... }` obligaría a que el motor
- * conociera el vocabulario de un synth. Los tres consumidores de la suite lo
- * tienen distinto y no van a converger:
- *
- *   - ABDEep es una EMULACIÓN: sus índices son índices de BYTE del DeepMind 12,
- *     y el orden es el del manual (0..22 fuentes, 0..129 destinos).
- *   - ABDMS2000 es otra emulación, con solo 8 fuentes y 8 destinos, en el orden
- *     de su SysEx.
- *   - ABDNeural es 100% propio: 8 fuentes, 31 destinos, y su tabla es el
- *     FORMATO DE PRESET (los choices guardan índice, así que no se puede
- *     reordenar sin re-mapear los presets guardados).
- *
- * Si el motor llevara el enum, cada uno de esos tres órdenes sería un
- * `static_cast` y el primero en llegar marcaría el orden canónico. Con
- * identificadores opacos, el índice es lo que el proyecto dice que es, y el
- * motor solo suma: el MISMO núcleo vale para los tres.
- *
- * QUÉ SE GARANTIZA Y QUÉ NO
- * -------------------------
- * Se garantiza: sin asignación, sin excepciones, sin llamada virtual en el
- * lazo de audio, suma en el mismo orden que un recorrido de slots, y que
- * `get()` da EXACTAMENTE lo mismo que la implementación previa de ABDEep
- * (hay un test de equivalencia bit a bit en SynthCoreTests.cpp: es lo que
- * permite migrarlo sin cambiar una sola muestra).
- *
- * NO se decide aquí: el nombre, el rango, la escala, si un destino es por voz o
- * global, ni qué hacer cuando dos rutas apuntan al mismo destino. Eso va en el
- * descriptor (ModDestinationDescriptor) o en el consumidor, según corresponda.
+ * Identificadores opacos por índice (compatible con ABDEep, ABDMS2000 y ABDNeural),
+ * sin asignación ni llamadas virtuales en audio, con soporte de curvas no lineales y viaSource.
  */
 
 // ── Identificadores opacos ─────────────────────────────────────────────────
@@ -53,22 +21,20 @@ using ModDestinationId = std::uint16_t;
 /** Valor reservado: una fuente o destino que no hace nada ("None" / "Off"). */
 inline constexpr ModSourceId kNoModSource           = 0;
 inline constexpr ModDestinationId kNoModDestination = 0;
+/** Centinela para viaSource inactiva (distinto de 0 para respetar kZeroIdInert=false). */
+inline constexpr ModSourceId kNoViaSource           = static_cast<ModSourceId>(0xFFFFu);
 
 /** Bipolar, como el hardware y como los tres synths: -1..+1. */
 inline constexpr float kMinModAmount = -1.0f;
 inline constexpr float kMaxModAmount = 1.0f;
 
-/**
- * @brief Una ruta: una fuente hacia un destino, con cantidad.
- *
- * `amount` bipolar. NO se guarda normalizado: el hilo de audio lee cantidades
- * en unidades del destino (semitonos, Hz, %), que es lo que consume el motor de
- * voz. Quien venga de una tabla lo normaliza antes de escribir aquí.
- */
+/** Una ruta: fuente -> destino, con cantidad, viaSource opcional y curva de transferencia. */
 struct ModRoute
 {
     ModSourceId source{kNoModSource};
     ModDestinationId destination{kNoModDestination};
+    ModSourceId viaSource{kNoViaSource};
+    ModCurve curve{ModCurve::Linear};
     float amount{0.0f};
 };
 
@@ -159,13 +125,17 @@ public:
     void setRoute(std::size_t slotIndex,
                   ModSourceId source,
                   ModDestinationId destination,
-                  float amount) noexcept
+                  float amount,
+                  ModSourceId viaSource = kNoViaSource,
+                  ModCurve curve = ModCurve::Linear) noexcept
     {
         if (slotIndex >= kNumSlots)
             return;
 
         routes_[slotIndex].source      = source;
         routes_[slotIndex].destination = destination;
+        routes_[slotIndex].viaSource   = viaSource;
+        routes_[slotIndex].curve       = curve;
         routes_[slotIndex].amount      = amount < kMinModAmount ? kMinModAmount
                                                                 : (amount > kMaxModAmount ? kMaxModAmount
                                                                                           : amount);
@@ -229,7 +199,15 @@ public:
             if (destIndex >= destCount)
                 continue;
 
-            destAccum[destIndex] += sourceValues[sourceIndex] * route.amount;
+            float modVal = sourceValues[sourceIndex];
+            if (route.curve != ModCurve::Linear) modVal = applyModCurve(modVal, route.curve);
+            if (route.viaSource != kNoViaSource)
+            {
+                const auto viaIdx = static_cast<std::size_t>(route.viaSource);
+                if (isInert(viaIdx) || viaIdx >= sourceCount) continue;
+                modVal *= sourceValues[viaIdx];
+            }
+            destAccum[destIndex] += modVal * route.amount;
         }
     }
 
@@ -263,7 +241,15 @@ public:
             if (isInert(sourceIndex) || sourceIndex >= sourceCount)
                 continue;
 
-            total += sourceValues[sourceIndex] * route.amount;
+            float modVal = sourceValues[sourceIndex];
+            if (route.curve != ModCurve::Linear) modVal = applyModCurve(modVal, route.curve);
+            if (route.viaSource != kNoViaSource)
+            {
+                const auto viaIdx = static_cast<std::size_t>(route.viaSource);
+                if (isInert(viaIdx) || viaIdx >= sourceCount) continue;
+                modVal *= sourceValues[viaIdx];
+            }
+            total += modVal * route.amount;
         }
 
         return total;

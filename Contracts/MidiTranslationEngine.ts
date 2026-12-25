@@ -33,6 +33,8 @@ export interface ParameterMeta {
   wire: 'CC' | 'None' | 'SysEx' | 'Nrpn';
   wireCodec: 'Value' | 'Bipolar' | 'Enum' | 'SignedByte' | 'Bitfield';
   wireZeroCenter?: number;
+  wireMin?: number;
+  wireMax?: number;
   curve: CurveType;
   curveP0?: number;
   curveP1?: number;
@@ -104,6 +106,8 @@ export class MidiTranslationEngine {
       wire: raw.wire ?? 'None',
       wireCodec: raw.wireCodec ?? 'Value',
       wireZeroCenter: raw.wireZeroCenter,
+      wireMin: raw.wireMin,
+      wireMax: raw.wireMax,
       curve,
       curveP0: p0,
       curveP1: p1,
@@ -273,8 +277,8 @@ export class MidiTranslationEngine {
 
   /** Convierte un valor Wire crudo (ej. CC 0..127 o bipolar -64..+63) a Dominio Físico */
   public static evalWireToDomain(meta: ParameterMeta, rawWire: number): number {
-    const wMin = meta.min ?? 0;
-    const wMax = meta.max ?? 127;
+    const wMin = meta.wireMin ?? meta.min ?? 0;
+    const wMax = meta.wireMax ?? meta.max ?? 127;
     const zeroCenter =
       meta.wireZeroCenter !== undefined
         ? meta.wireZeroCenter
@@ -302,8 +306,8 @@ export class MidiTranslationEngine {
 
   /** Convierte un valor de Dominio Físico a valor Wire entero (ej. CC 0..127) */
   public static evalDomainToWire(meta: ParameterMeta, domainValue: number): number {
-    const wMin = meta.min ?? 0;
-    const wMax = meta.max ?? 127;
+    const wMin = meta.wireMin ?? meta.min ?? 0;
+    const wMax = meta.wireMax ?? meta.max ?? 127;
     const zeroCenter =
       meta.wireZeroCenter !== undefined
         ? meta.wireZeroCenter

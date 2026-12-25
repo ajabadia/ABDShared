@@ -21,7 +21,7 @@ WaveHandle RomplerWavePool::findHandle(std::string_view bankId, std::string_view
 {
     if (waveId.empty())
         return kInvalidWaveHandle;
-    const auto it = keyToHandle_.find(makeCompositeKey(bankId, waveId));
+    const auto it = keyToHandle_.find(CompositeKeyView { bankId, waveId });
     return (it != keyToHandle_.end()) ? it->second : kInvalidWaveHandle;
 }
 

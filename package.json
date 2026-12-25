@@ -9,8 +9,8 @@
     "./styles/core": "./Assets/styles/core.css",
     "./styles/*": "./Assets/styles/*",
     "./themes/*": "./Assets/styles/themes/*",
-    "./rack-kit": "./Styles/rack-kit/index.css",
-    "./rack-kit/*": "./Styles/rack-kit/*",
+    "./rack-kit": "./Assets/styles/rack-kit/index.css",
+    "./rack-kit/*": "./Assets/styles/rack-kit/*",
     "./contracts": {
       "types": "./Contracts/index.d.ts",
       "default": "./Contracts/index.js"
@@ -22,6 +22,10 @@
     "./contracts/hardware-identity-catalog": {
       "types": "./Contracts/hardwareIdentityCatalog.d.ts",
       "default": "./Contracts/hardwareIdentityCatalog.js"
+    },
+    "./contracts/suite-products": {
+      "types": "./Contracts/suiteProductsCatalog.d.ts",
+      "default": "./Contracts/suiteProductsCatalog.js"
     },
     "./contracts/*": "./Contracts/*",
     "./bank-manager-contracts": "./Code/BankManager/Contracts/index.ts",
@@ -176,14 +180,17 @@
     "./components/piano-roll": "./Components/PianoRoll/index.js",
     "./components/about-dialog": "./Components/AboutDialog/index.js",
     "./components/synth-navbar": "./Components/SynthNavBar/index.js",
-    "./components/lcd-display": "./Components/LcdDisplay/index.js"
+    "./components/lcd-display": "./Components/LcdDisplay/index.js",
+    "./standalone-host/certification": "./Components/StandaloneHost/runStandaloneSynthCertification.js",
+    "./standalone-host": "./Components/StandaloneHost/index.js",
+    "./standalone-host/*": "./Components/StandaloneHost/*",
+    "./wasm/universal-worklet": "./Utils/wasm/universalSynthWorklet.js"
   },
   "files": [
     "Code",
     "Contracts",
     "Components",
     "Assets",
-    "Styles",
     "Scripts",
     "Utils",
     "Docs"

@@ -1,6 +1,6 @@
 /* ABDShared — Assets/styles/components/unit-kit-tooltip.css
  * Tokenized floating technical tooltip + compact hardware button toggle for UnitKit.
- * Zero hardcoded colors (#hex/rgb/rgba/hsl). Strictly < 95 lines.
+ * Zero hardcoded colors (#hex/rgb/rgba/hsl). Strictly < 140 lines.
  */
 
 .abd-kit-tooltip {
@@ -113,3 +113,10 @@
   outline-offset: 2px;
   border-radius: 3px;
 }
+
+.abd-kit-tt-media { display: flex; justify-content: center; flex-shrink: 0; width: 64px; height: 64px; margin: 0; }
+.abd-kit-tt-img { width: 64px; height: 64px; max-width: 64px; max-height: 64px; object-fit: contain; border-radius: 4px; display: block; }
+.abd-kit-tt-placeholder { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 1px dashed currentColor; border-radius: 4px; opacity: 0.45; font-size: 20px; font-weight: 700; }
+.abd-kit-tooltip:has(.abd-kit-tt-split) { max-width: min(380px, 92vw); }
+.abd-kit-tt-split { display: flex; gap: 12px; align-items: flex-start; margin-top: 4px; }
+.abd-kit-tt-info { flex: 1; min-width: 0; }

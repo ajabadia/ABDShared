@@ -124,6 +124,8 @@ export {
   buildStandardViewMenu,
   buildStandardHelpMenu,
   buildStandardHardwareSubmenu,
+  buildCanonicalSynthMenus,
+  createCanonicalSynthHud,
 } from './synthNavBar.js';
 export { HistoryManager, createHistoryManager } from '../Utils/HistoryManager.js';
 

@@ -677,7 +677,7 @@ describe('BanksStorage drivers & IndexedDB migrator', () => {
     expect(res.banks).toHaveLength(1);
     expect(res.banks[0].presetNames).toEqual(['Warm Juno Pad Pad AJ', 'Acid Bass Bass']);
     const savedCache = JSON.parse(new TextDecoder().decode(base64ToBytes(disk.get('_meta/index.cache.json'))));
-    expect(savedCache.version).toBe(2);
+    expect(savedCache.version).toBe(3);
     expect(savedCache.entries[rel].decoded.presetNames).toEqual(['Warm Juno Pad Pad AJ', 'Acid Bass Bass']);
   });
 

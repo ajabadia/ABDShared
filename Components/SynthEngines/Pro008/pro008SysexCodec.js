@@ -62,7 +62,7 @@ function decodeBlob(d) {
   for (const [key, off] of U16_MAP) params[key] = ((d[off] | (d[off + 1] << 8)) * 127) / 65535;
   for (const [key, off] of BOOL_MAP) params[key] = d[off] ? 1 : 0;
   params.lfoShape = Math.min(5, d[64]);
-  const lfoMask = d[66] & 31;
+  const lfoMask = d[66] & 0x7f;
   params.lfoDest = lfoMask;
   params.lfoOscTarget = (lfoMask & 24) === 8 ? 1 : ((lfoMask & 24) === 16 ? 2 : 0);
   params.filterKeyTrack = Math.min(2, d[67]);
@@ -85,7 +85,7 @@ function decodeBlob(d) {
     params.voiceSpread = d[168] ? 1 : 0;
     params.filterKeyTrackRef = Math.min(5, d[169] ?? 3);
     params.glideMode = d[170] ? 1 : 0;
-    params.pitchbendRange = ((d[171] | (d[172] << 8)) * 127) / 65535;
+    params.pitchbendRange = Math.min(127, ((d[171] | (d[172] << 8)) * 127) / 24576);
   }
   let name = '';
   for (let i = 0; i < 16 && 150 + i < d.length; i += 1) {
@@ -128,7 +128,7 @@ export function buildPro008Syx(params = {}, name = 'Init Saw', slot = 0) {
   }
   for (const [key, off] of BOOL_MAP) raw[off] = (params[key] ?? 0) >= 0.5 ? 1 : 0;
   raw[64] = Math.max(0, Math.min(5, Math.round(params.lfoShape ?? 1)));
-  let lfoMask = Math.max(0, Math.min(31, Math.round(Number(params.lfoDest ?? 0))));
+  let lfoMask = Math.max(0, Math.min(127, Math.round(Number(params.lfoDest ?? 0))));
   const oscT = Math.max(0, Math.min(2, Math.round(Number(params.lfoOscTarget ?? 0))));
   if ((lfoMask & 24) === 0 && oscT !== 0) lfoMask |= oscT === 1 ? 8 : 16;
   raw[66] = lfoMask;
@@ -157,7 +157,7 @@ export function buildPro008Syx(params = {}, name = 'Init Saw', slot = 0) {
   raw[168] = (params.voiceSpread ?? 1) >= 0.5 ? 1 : 0;
   raw[169] = Math.max(0, Math.min(5, Math.round(params.filterKeyTrackRef ?? 3)));
   raw[170] = (params.glideMode ?? 0) >= 0.5 ? 1 : 0;
-  const pbr = Math.round(Math.max(0, Math.min(1, Number(params.pitchbendRange ?? 24) / 127)) * 65535);
+  const pbr = Math.round(Math.max(0, Math.min(1, Number(params.pitchbendRange ?? 24) / 127)) * 24576);
   raw[171] = pbr & 0xff; raw[172] = (pbr >> 8) & 0xff;
 
   const packed = pack8to7(raw);

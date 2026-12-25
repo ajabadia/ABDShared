@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es" data-theme="d50-dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ABDSynths Admin Console</title>
+  <link rel="stylesheet" href="/shared/Assets/styles/index.css" />
+  <link rel="stylesheet" href="./admin.css" />
+</head>
+<body data-theme="d50-dark">
+  <header class="adm-head">
+    <div class="adm-brand">
+      <h1>ABDSynths Admin Console</h1>
+      <span id="adm-vault-badge" class="badge b-neutral">Vault: listo</span>
+    </div>
+    <nav class="adm-nav">
+      <select id="adm-theme" aria-label="Tema">
+        <option value="d50-dark">D-50 Dark</option>
+        <option value="ms2000">MS2000</option>
+        <option value="juno">Juno</option>
+        <option value="cz101">CZ-101</option>
+        <option value="d50-light">D-50 Light</option>
+      </select>
+      <a class="adm-btn" href="/">Suite Hub (/)</a>
+      <a class="adm-btn" href="/shared/demo/gallery.html">UnitKit v3 Gallery</a>
+    </nav>
+  </header>
+
+  <nav class="adm-tabs" role="tablist">
+    <button class="adm-btn adm-tab is-active" type="button" data-view="vault">Vault Obsidian (.md / .canvas)</button>
+    <button class="adm-btn adm-tab" type="button" data-view="doctor">Semáforo &amp; Certificación</button>
+    <button class="adm-btn adm-tab" type="button" data-view="audit">Auditor Determinista</button>
+    <button class="adm-btn adm-tab" type="button" data-view="backups">Backups (_backups\)</button>
+    <button class="adm-btn adm-tab" type="button" data-view="tus">Instalador &amp; Releases (TUS)</button>
+    <span id="adm-toast" class="adm-muted adm-toast"></span>
+  </nav>
+
+  <main class="adm-main">
+    <section id="view-vault" class="adm-view is-active">
+      <div class="vault-layout">
+        <aside class="vault-side">
+          <div class="adm-row">
+            <input id="vault-filter" type="search" placeholder="Filtrar archivo o texto..." />
+            <button id="btn-vault-search" class="adm-btn" type="button" title="Buscar en contenido">Buscar</button>
+          </div>
+          <div class="adm-row">
+            <button id="btn-docs-check" class="adm-btn adm-btn--primary" type="button">Validar Vault (docs:check)</button>
+            <button id="btn-vault-graph" class="adm-btn" type="button">Grafo .canvas</button>
+          </div>
+          <div id="vault-tree" class="vault-tree">Cargando documentos...</div>
+        </aside>
+        <section class="vault-stage">
+          <div class="vault-bar">
+            <button id="btn-back-canvas" class="adm-btn" type="button" hidden>← Volver al Canvas</button>
+            <code id="vault-current" class="adm-muted">Selecciona un archivo .md o .canvas</code>
+          </div>
+          <div id="vault-body" class="vault-body"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-doctor" class="adm-view">
+      <div class="adm-row">
+        <button id="btn-run-doctor" class="adm-btn adm-btn--primary" type="button">Refrescar Semáforo (synth:doctor --all)</button>
+        <span id="doc-kpis" class="adm-kpis"></span>
+      </div>
+      <div id="doc-table-wrap" class="adm-table-wrap">Pulsa "Refrescar Semáforo" para cargar la flota.</div>
+    </section>
+
+    <section id="view-audit" class="adm-view">
+      <div class="adm-row">
+        <select id="aud-scope" aria-label="Ámbito">
+          <option value="suite">suite (23 repos)</option>
+          <option value="synths">synths (20 instrumentos)</option>
+          <option value="shared">shared (ABDShared)</option>
+        </select>
+        <select id="aud-domain" aria-label="Dominio">
+          <option value="all">all</option>
+          <option value="dsp">dsp</option>
+          <option value="webui">webui</option>
+          <option value="contracts">contracts</option>
+          <option value="hyg">hyg</option>
+          <option value="paths">paths</option>
+        </select>
+        <select id="aud-sev" aria-label="Severidad">
+          <option value="medium">medium+</option>
+          <option value="high">high+</option>
+          <option value="danger">danger</option>
+          <option value="low">low+</option>
+          <option value="cosmetic">cosmetic+</option>
+        </select>
+        <input id="aud-q" type="search" placeholder="Filtrar regla o archivo..." />
+        <button id="btn-run-audit" class="adm-btn adm-btn--primary" type="button">Ejecutar suite:audit</button>
+        <button id="btn-save-audit" class="adm-btn" type="button">Guardar Informe .md en _backups\</button>
+      </div>
+      <div id="aud-summary" class="adm-row adm-muted"></div>
+      <div id="aud-table-wrap" class="adm-table-wrap">Configura filtros y pulsa "Ejecutar suite:audit".</div>
+    </section>
+
+    <section id="view-backups" class="adm-view">
+      <div class="adm-row">
+        <select id="snap-repo" aria-label="Producto"></select>
+        <button id="btn-create-snap" class="adm-btn adm-btn--primary" type="button">Crear Snapshot ZIP</button>
+        <button id="btn-refresh-backups" class="adm-btn" type="button">Refrescar _backups\</button>
+      </div>
+      <div id="backups-table-wrap" class="adm-table-wrap">Cargando _backups\...</div>
+    </section>
+
+    <section id="view-tus" class="adm-view">
+      <div class="adm-row">
+        <select id="tus-channel" aria-label="Canal de release">
+          <option value="prod">prod</option>
+          <option value="beta">beta</option>
+          <option value="alpha">alpha</option>
+        </select>
+        <label class="adm-muted"><input id="tus-with-banks" type="checkbox" checked /> Hidratar Factory Banks</label>
+        <button id="btn-tus-refresh" class="adm-btn" type="button">Refrescar TUS</button>
+        <button id="btn-tus-pkg-all" class="adm-btn" type="button">Empaquetar Suite</button>
+        <button id="btn-tus-inst-all" class="adm-btn adm-btn--primary" type="button">Instalar/Actualizar Suite</button>
+      </div>
+      <div id="tus-roots-info" class="adm-row adm-muted">Pulsa "Refrescar TUS" para inspeccionar rutas e instalados.</div>
+      <div id="tus-table-wrap" class="adm-table-wrap">Cargando estado TUS...</div>
+    </section>
+  </main>
+
+  <details class="adm-logbox">
+    <summary>Registro de operaciones CLI</summary>
+    <pre id="adm-log" class="adm-log">Listo.</pre>
+  </details>
+
+  <script type="module" src="./admin_app.js"></script>
+</body>
+</html>

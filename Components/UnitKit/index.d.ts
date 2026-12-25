@@ -173,3 +173,10 @@ export declare function createBlockDrawer(options?: Record<string, any>): {
 export declare function mountKitControlSequencer(container: HTMLElement | null, bridge: any, options?: Record<string, any>): {
   modal: any; sync(state?: Record<string, any>): void; destroy(): void;
 };
+export declare const CHASSIS_SURFACES: readonly string[];
+export declare const CHASSIS_CHEEKS: readonly string[];
+export declare const CONTROL_VARIANTS: readonly string[];
+export declare function indexCddParameters(cddSpec: any): Map<string, any>;
+export declare function resolveCddControlSpec(controlDef?: Record<string, any>, cddIndexOrSpec?: any): KitParamSpec;
+export declare function resolveVariationCascade(opts?: Record<string, any>): { variant: string; size: string; accent: string; skin: string };
+export declare function mountUnitKitV3Surface(host: HTMLElement | null, scope: UnitBindingScope | null, bridge: any, layoutSpec?: Record<string, any>, options?: Record<string, any>): any;

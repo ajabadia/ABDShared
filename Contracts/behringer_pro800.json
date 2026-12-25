@@ -223,6 +223,14 @@
     }
   ],
   "isSoftsynth": false,
+  "realtimeSync": {
+    "txProtocol": "CC",
+    "rxEnabled": true,
+    "addressEncoding": "NONE",
+    "paramThrottleMs": 4,
+    "echoSuppressionWindowMs": 60,
+    "coalesceBurstParams": true
+  },
   "hardwareSpecs": {
     "manufacturer": "Behringer",
     "model": "Pro-800",

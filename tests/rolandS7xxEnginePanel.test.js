@@ -13,7 +13,7 @@ describe('RolandS7xxEnginePanel (T1.3 — UnitEngineShell)', () => {
     localStorage.clear();
   });
 
-  it('mounts S-7xx on UnitEngineShell with .abd-kit-lcd, 7 sections, ms2000 skin, selects & toggle', () => {
+  it('mounts S-7xx on UnitEngineShell with .abd-kit-lcd, 7 sections, ms2000 skin, segmented & toggle', () => {
     const host = document.createElement('div');
     const bridge = createMemoryEngineBridge(
       { typeId: 'roland_s7xx_synth', displayName: 'Roland S-7xx / S-5xx Sampler' },
@@ -30,9 +30,9 @@ describe('RolandS7xxEnginePanel (T1.3 — UnitEngineShell)', () => {
     expect(panel.el.querySelectorAll('.abd-kit-card').length).toBe(7);
     expect(panel.el.querySelectorAll('[data-param-id]').length).toBe(ROLAND_S7XX_PARAM_SPECS.length);
     expect(panel.el.querySelector('.abd-skin--ms2000')).toBeTruthy();
-    expect(panel.el.querySelector('[data-param-id="filterMode"] select')).toBeTruthy();
-    expect(panel.el.querySelector('[data-param-id="lfoWaveform"] select')).toBeTruthy();
-    expect(panel.el.querySelector('[data-param-id="hardwareMode"] select')).toBeTruthy();
+    expect(panel.el.querySelector('[data-param-id="filterMode"] .abd-segmented__segment')).toBeTruthy();
+    expect(panel.el.querySelector('[data-param-id="lfoWaveform"] .abd-segmented__segment')).toBeTruthy();
+    expect(panel.el.querySelector('[data-param-id="hardwareMode"] .abd-segmented__segment')).toBeTruthy();
     expect(panel.el.querySelector('[data-param-id="lfoKeySync"] button[aria-pressed="true"]')).toBeTruthy();
 
     panel.setParamVisual('cutoff', 84);

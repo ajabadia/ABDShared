@@ -630,6 +630,164 @@
   --color-stick-pole-text:        #a8b6c8;
 }
 
+/* ── theme: d70-light ── */
+/* canonical: ABDSharedAssets/styles/themes/d70-light.css */
+/* Roland D-70 Super LA Studio -- Brushed Slate Silver, Deep Terracotta Accent & Teal-Green LCD (Light Theme) */
+[data-theme="d70-light"], body.skin-d70-light, body.theme-d70-light {
+  --abd-bg-tint:                  #dce1e6;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(20, 26, 34, 0.08) 100%);
+
+  --color-bg-base:                #dce1e6;
+  --color-bg-base-rgb:            220, 225, 230;
+  --color-panel-bg:               #e6eaee;
+  --color-panel-surface:          #f1f4f7;
+  --color-panel-surface-elevated: #fafbfc;
+  --color-bg-elev:                #fafbfc;
+  --color-border:                 #9ca6b2;
+  --color-scrim-rgb:              20, 26, 34;
+  --navbar-bg:                    rgba(202, 208, 215, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(20, 26, 34, 0.16);
+  --color-panel-border:           rgba(36, 52, 66, 0.22);
+  --color-panel-border-strong:    rgba(36, 52, 66, 0.45);
+  --color-panel-border-dim:       rgba(20, 26, 34, 0.10);
+  --shadow-card:                  0 3px 12px rgba(20, 26, 34, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(20, 26, 34, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(20, 26, 34, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(20, 26, 34, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(20, 26, 34, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.80);
+  --color-led-active:             #dc2626;
+  --color-led-glow:               rgba(220, 38, 38, 0.48);
+
+  --color-accent:                 #b84716;
+  --color-accent-rgb:             184, 71, 22;
+  --color-accent-hover:           #9a3910;
+  --color-accent-active:          #7c2d0b;
+  --color-accent-dim:             rgba(184, 71, 22, 0.14);
+  --color-on-accent:              #ffffff;
+  --abd-frame-head-bg:            #243442;
+  --abd-frame-head-text:          #f8fafc;
+
+  --color-knob-rim:               #12161b;
+  --color-knob-cap-top:           #3d4652;
+  --color-knob-cap-bottom:        #1b2026;
+  --color-knob-tick:              #f8fafc;
+  --color-ctrl-led:               #dc2626;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0369a1;
+  --color-info-rgb:               3, 105, 161;
+
+  --color-text-main:              #141a22;
+  --color-text-main-rgb:          20, 26, 34;
+  --color-text-muted:             #444e5a;
+  --color-text-dim:               #6b7684;
+
+  --color-lcd-bg:                 #081d18;
+  --color-lcd-text:               #7ef7c4;
+  --color-lcd-border:             rgba(20, 26, 34, 0.65);
+
+  --color-scrollbar-thumb:        #9ca6b2;
+  --color-scrollbar-thumb-hover:  #828d9b;
+  --color-scrollbar-thumb-active: #b84716;
+  --color-scrollbar-track:        #cfd5dc;
+
+  --color-stick-pad-bg:           #c6cdd5;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #f1f4f7 0%, #bcc4ce 100%);
+  --color-stick-pad-border:       rgba(36, 52, 66, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(20, 26, 34, 0.18);
+  --color-stick-crosshair:        rgba(184, 71, 22, 0.30);
+  --color-stick-ring:             rgba(184, 71, 22, 0.24);
+  --color-stick-pole-text:        #444e5a;
+}
+
+/* ── theme: d70 ── */
+/* canonical: ABDSharedAssets/styles/themes/d70.css */
+/* Roland D-70 Super LA Synthesizer -- Deep Blue-Anthracite Chassis, Coral-Orange Super LA Accent & Teal-Green Graphic LCD (Dark Theme) */
+[data-theme="d70"], [data-theme="d70-dark"], body.skin-d70, body.skin-d70-dark, body.theme-d70 {
+  --abd-bg-tint:                  #191d22;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 95% 65% at 50% 0%, rgba(232, 106, 51, 0.10) 0%, rgba(0, 0, 0, 0.42) 100%);
+
+  --color-bg-base:                #191d22;
+  --color-bg-base-rgb:            25, 29, 34;
+  --color-panel-bg:               rgba(21, 25, 30, 0.94);
+  --color-panel-surface:          rgba(29, 34, 41, 0.96);
+  --color-panel-surface-elevated: rgba(38, 45, 54, 0.98);
+  --color-bg-elev:                #232932;
+  --color-border:                 #3f4957;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(14, 17, 21, 0.97);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.60);
+  --color-panel-border:           rgba(232, 106, 51, 0.24);
+  --color-panel-border-strong:    rgba(232, 106, 51, 0.48);
+  --color-panel-border-dim:       rgba(230, 240, 255, 0.08);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.48);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.64);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.52);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.70);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.86);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(235, 245, 255, 0.08);
+  --color-led-active:             #ef4444;
+  --color-led-glow:               rgba(239, 68, 68, 0.65);
+
+  /* Roland D-70 Super LA Coral-Orange Accent */
+  --color-accent:                 #e86a33;
+  --color-accent-rgb:             232, 106, 51;
+  --color-accent-hover:           #f2804e;
+  --color-accent-active:          #c55320;
+  --color-accent-dim:             rgba(232, 106, 51, 0.22);
+  --color-on-accent:              #ffffff;
+  --abd-frame-bg:                 rgba(20, 24, 29, 0.90);
+  --abd-frame-border:             rgba(232, 106, 51, 0.38);
+  --abd-frame-head-bg:            #243442;
+  --abd-frame-head-text:          #f4f7fa;
+
+  --color-knob-rim:               #090b0e;
+  --color-knob-cap-top:           #38404b;
+  --color-knob-cap-bottom:        #161a1f;
+  --color-knob-tick:              #f7f9fc;
+  --color-ctrl-led:               #ef4444;
+
+  --color-success:                #4ade80;
+  --color-success-rgb:            74, 222, 128;
+  --color-warning:                #f59e0b;
+  --color-warning-rgb:            245, 158, 11;
+  --color-danger:                 #ef4444;
+  --color-danger-rgb:             239, 68, 68;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  --color-text-main:              #eef2f6;
+  --color-text-main-rgb:          238, 242, 246;
+  --color-text-muted:             #a8b2bf;
+  --color-text-dim:               #717b88;
+
+  /* Roland D-70 Backlit Graphic Teal-Green LCD */
+  --color-lcd-bg:                 #081d18;
+  --color-lcd-text:               #7ef7c4;
+  --color-lcd-border:             rgba(126, 247, 196, 0.38);
+
+  --color-scrollbar-thumb:        #3f4957;
+  --color-scrollbar-thumb-hover:  #526072;
+  --color-scrollbar-thumb-active: #e86a33;
+  --color-scrollbar-track:        #121519;
+
+  --color-stick-pad-bg:           #111418;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #242a33 0%, #0d1013 100%);
+  --color-stick-pad-border:       rgba(232, 106, 51, 0.36);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.74);
+  --color-stick-crosshair:        rgba(232, 106, 51, 0.34);
+  --color-stick-ring:             rgba(232, 106, 51, 0.24);
+  --color-stick-pole-text:        #b7c0cc;
+}
+
 /* ── theme: deepmind-light ── */
 /* canonical: ABDSharedAssets/styles/themes/deepmind-light.css */
 /* Behringer DeepMind 12 -- Warm Studio Silver & Deep Amber (Light Theme) */
@@ -1367,7 +1525,7 @@
   --color-text-main:              #14161a;
   --color-text-main-rgb:          20, 22, 26;
   --color-text-muted:             #3d434d;
-  --color-text-dim:               #68707d;
+  --color-text-dim:               #555d6a;
 
   /* Authentic MC-303 Jet-Black 7-Segment Window & Crimson Red Digits */
   --color-lcd-bg:                 #0a0b0d;
@@ -1454,7 +1612,7 @@
   --color-text-main:              #eceff4;
   --color-text-main-rgb:          236, 239, 244;
   --color-text-muted:             #9ca4b0;
-  --color-text-dim:               #6c7482;
+  --color-text-dim:               #8f98a8;
 
   /* Authentic MC-303 Jet-Black 7-Segment Window & Crimson Red Digits */
   --color-lcd-bg:                 #090a0c;
@@ -2119,6 +2277,164 @@
   --color-stick-crosshair:        rgba(229, 154, 56, 0.30);
   --color-stick-ring:             rgba(229, 154, 56, 0.24);
   --color-stick-pole-text:        #a6aebc;
+}
+
+/* ── theme: s760-dark ── */
+/* canonical: ABDSharedAssets/styles/themes/s760-dark.css */
+/* Roland S-760 / S-7xx Sampler -- Slate Graphite Rack, Amber-Orange Accent & Emerald LCD (Dark Theme) */
+[data-theme="s760"], [data-theme="s760-dark"], body.skin-s760, body.skin-s760-dark, body.theme-s760 {
+  --abd-bg-tint:                  #24272c;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 95% 65% at 50% 0%, rgba(227, 139, 44, 0.10) 0%, rgba(0, 0, 0, 0.42) 100%);
+
+  --color-bg-base:                #24272c;
+  --color-bg-base-rgb:            36, 39, 44;
+  --color-panel-bg:               rgba(31, 34, 39, 0.94);
+  --color-panel-surface:          rgba(41, 45, 52, 0.96);
+  --color-panel-surface-elevated: rgba(52, 57, 66, 0.98);
+  --color-bg-elev:                #2e333b;
+  --color-border:                 #4a515e;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(21, 23, 27, 0.97);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.60);
+  --color-panel-border:           rgba(227, 139, 44, 0.24);
+  --color-panel-border-strong:    rgba(227, 139, 44, 0.48);
+  --color-panel-border-dim:       rgba(235, 242, 250, 0.08);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.48);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.64);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.52);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.70);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.86);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(235, 245, 255, 0.08);
+  --color-led-active:             #f97316;
+  --color-led-glow:               rgba(249, 115, 22, 0.62);
+
+  /* Roland S-760 Amber-Orange Accent */
+  --color-accent:                 #e38b2c;
+  --color-accent-rgb:             227, 139, 44;
+  --color-accent-hover:           #f2a247;
+  --color-accent-active:          #c5721b;
+  --color-accent-dim:             rgba(227, 139, 44, 0.20);
+  --color-on-accent:              #ffffff;
+  --abd-frame-bg:                 rgba(30, 33, 38, 0.90);
+  --abd-frame-border:             rgba(227, 139, 44, 0.38);
+  --abd-frame-head-bg:            #3b2a14;
+  --abd-frame-head-text:          #fff7ed;
+
+  --color-knob-rim:               #0c0e11;
+  --color-knob-cap-top:           #444b57;
+  --color-knob-cap-bottom:        #1a1d22;
+  --color-knob-tick:              #f8fafc;
+  --color-ctrl-led:               #f97316;
+
+  --color-success:                #4ade80;
+  --color-success-rgb:            74, 222, 128;
+  --color-warning:                #fbbf24;
+  --color-warning-rgb:            251, 191, 36;
+  --color-danger:                 #f87171;
+  --color-danger-rgb:             248, 113, 113;
+  --color-info:                   #38bdf8;
+  --color-info-rgb:               56, 189, 248;
+
+  --color-text-main:              #f0f3f7;
+  --color-text-main-rgb:          240, 243, 247;
+  --color-text-muted:             #adb6c3;
+  --color-text-dim:               #777f8d;
+
+  /* Roland S-760 Backlit Emerald LCD */
+  --color-lcd-bg:                 #071a14;
+  --color-lcd-text:               #6ff2b0;
+  --color-lcd-border:             rgba(111, 242, 176, 0.38);
+
+  --color-scrollbar-thumb:        #4a515e;
+  --color-scrollbar-thumb-hover:  #5f6878;
+  --color-scrollbar-thumb-active: #e38b2c;
+  --color-scrollbar-track:        #171a1e;
+
+  --color-stick-pad-bg:           #15181c;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #2a3038 0%, #111316 100%);
+  --color-stick-pad-border:       rgba(227, 139, 44, 0.36);
+  --color-stick-pad-shadow:       inset 0 2px 8px rgba(0, 0, 0, 0.74);
+  --color-stick-crosshair:        rgba(227, 139, 44, 0.34);
+  --color-stick-ring:             rgba(227, 139, 44, 0.24);
+  --color-stick-pole-text:        #bcc5d1;
+}
+
+/* ── theme: s760-light ── */
+/* canonical: ABDSharedAssets/styles/themes/s760-light.css */
+/* Roland S-760 / S-7xx Sampler -- Brushed Silver Rack, Burnt Amber Accent & Emerald LCD (Light Theme) */
+[data-theme="s760-light"], body.skin-s760-light, body.theme-s760-light {
+  --abd-bg-tint:                  #d8dadc;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 250, 242, 0.42) 0%, rgba(28, 30, 34, 0.08) 100%);
+
+  --color-bg-base:                #d8dadc;
+  --color-bg-base-rgb:            216, 218, 220;
+  --color-panel-bg:               #e4e6e8;
+  --color-panel-surface:          #eff1f3;
+  --color-panel-surface-elevated: #fafbfc;
+  --color-bg-elev:                #fafbfc;
+  --color-border:                 #9ea3ab;
+  --color-scrim-rgb:              28, 30, 34;
+  --navbar-bg:                    rgba(203, 206, 211, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(28, 30, 34, 0.16);
+  --color-panel-border:           rgba(120, 63, 10, 0.22);
+  --color-panel-border-strong:    rgba(120, 63, 10, 0.46);
+  --color-panel-border-dim:       rgba(28, 30, 34, 0.10);
+  --shadow-card:                  0 3px 12px rgba(28, 30, 34, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(28, 30, 34, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(28, 30, 34, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(28, 30, 34, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(28, 30, 34, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.80);
+  --color-led-active:             #dc2626;
+  --color-led-glow:               rgba(220, 38, 38, 0.48);
+
+  --color-accent:                 #b45a0a;
+  --color-accent-rgb:             180, 90, 10;
+  --color-accent-hover:           #984807;
+  --color-accent-active:          #7c3905;
+  --color-accent-dim:             rgba(180, 90, 10, 0.14);
+  --color-on-accent:              #ffffff;
+  --abd-frame-head-bg:            #5a2d07;
+  --abd-frame-head-text:          #fff8ed;
+
+  --color-knob-rim:               #16181c;
+  --color-knob-cap-top:           #454952;
+  --color-knob-cap-bottom:        #202226;
+  --color-knob-tick:              #fafbfc;
+  --color-ctrl-led:               #dc2626;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0369a1;
+  --color-info-rgb:               3, 105, 161;
+
+  --color-text-main:              #1a1c20;
+  --color-text-main-rgb:          26, 28, 32;
+  --color-text-muted:             #4a4f59;
+  --color-text-dim:               #737985;
+
+  --color-lcd-bg:                 #0b1c14;
+  --color-lcd-text:               #7ef2b4;
+  --color-lcd-border:             rgba(26, 28, 32, 0.65);
+
+  --color-scrollbar-thumb:        #9ea3ab;
+  --color-scrollbar-thumb-hover:  #838892;
+  --color-scrollbar-thumb-active: #b45a0a;
+  --color-scrollbar-track:        #ccced3;
+
+  --color-stick-pad-bg:           #c8cbd0;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eff1f3 0%, #bcc0c7 100%);
+  --color-stick-pad-border:       rgba(120, 63, 10, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(28, 30, 34, 0.18);
+  --color-stick-crosshair:        rgba(180, 90, 10, 0.30);
+  --color-stick-ring:             rgba(180, 90, 10, 0.24);
+  --color-stick-pole-text:        #4a4f59;
 }
 
 /* ── theme: u220-light ── */

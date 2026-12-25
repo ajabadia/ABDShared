@@ -287,7 +287,7 @@
     "note": "S56 conserva su AkaiS56FxProfile, S950 no tiene FX, Z4/Z8 queda cerrado con sus FX intactos y S3000XL usa estos tres efectos derivados propios."
   },
   "s2000DelayEngine": {
-    "source": "observacion externa de 2026-11-27: repositorio abierto yuyoi/Akai-S2000-Rosetta-OS (MIT), clonado solo en C:/Users/ajaba/AppData/Local/Temp/opencode/s3000xl_oracle/external",
+    "source": "observacion externa de 2026-11-27: repositorio abierto yuyoi/Akai-S2000-Rosetta-OS (MIT), consultado fuera del arbol del repositorio",
     "measured": false,
     "scope": "dominio adicional de S2000; no es el DSP de la EB16 ni se confunde con el motor S3K",
     "model": {

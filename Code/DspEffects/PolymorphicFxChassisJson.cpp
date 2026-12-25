@@ -129,7 +129,10 @@ bool PolymorphicFxChassis::deserializeJson(const char* jsonText) noexcept
         const float p11 = parseJsonFloat(block, "\"p11\":", 0.5f);
         const float p12 = parseJsonFloat(block, "\"p12\":", 0.5f);
         const int mode = parseJsonInt(block, "\"mode\":", 0);
-        const int preset = parseJsonInt(block, "\"preset\":", 0);
+        const int preset = parseJsonInt(block, "\"preset\":", -1);
+        // Un patch actual guarda p1..p12: esos ajustes mandan aunque haya preset.
+        // Solo se aplica el preset si el JSON no trae parametros (formato antiguo).
+        const bool hasExplicitParams = std::strstr(block, "\"p1\":") != nullptr;
 
         char name[32] = "";
         if (const char* nameP = std::strstr(block, "\"name\":\""))
@@ -171,7 +174,9 @@ bool PolymorphicFxChassis::deserializeJson(const char* jsonText) noexcept
         setSlotBypass(i, byp != 0);
         setSlotDucking(i, duck != 0, duckAmt);
         setSlotParams(i, p1, p2, mix);
-        st.presetIdx = std::max(0, preset);
+        st.presetIdx = preset;
+        if (st.presetIdx >= 0 && !hasExplicitParams)
+            applyPresetToSlot(i, st.presetIdx);
     }
     return true;
 }

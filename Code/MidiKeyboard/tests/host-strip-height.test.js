@@ -125,6 +125,42 @@ const HOSTS = [
     cssFiles: ['ABDRD50/WebUI/src/styles/d50-standalone.css'],
     stripHeightPx: 155,
   },
+  {
+    project: 'ABDRD110',
+    stripSelector: '.keyboard-container.d110-keyboard-footer',
+    cssFiles: ['ABDRD110/WebUI/src/styles/d110-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDRD70',
+    stripSelector: '.keyboard-container.d70-keyboard-footer',
+    cssFiles: ['ABDRD70/WebUI/src/styles/d70-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDRJV880',
+    stripSelector: '.keyboard-container.jv880-keyboard-footer',
+    cssFiles: ['ABDRJV880/WebUI/src/styles/jv880-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDRMT32',
+    stripSelector: '.keyboard-container.mt32-keyboard-footer',
+    cssFiles: ['ABDRMT32/WebUI/src/styles/mt32-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDRS760',
+    stripSelector: '.keyboard-container.s760-keyboard-footer',
+    cssFiles: ['ABDRS760/WebUI/src/styles/s760-standalone.css'],
+    stripHeightPx: 155,
+  },
+  {
+    project: 'ABDRU220',
+    stripSelector: '.keyboard-container.u220-keyboard-footer',
+    cssFiles: ['ABDRU220/WebUI/src/styles/u220-standalone.css'],
+    stripHeightPx: 155,
+  },
 ];
 
 /** Specimen de montaje real: import del specifier + llamada al factory. */
@@ -141,7 +177,8 @@ function findWorkspaceRoot() {
   let dir = process.cwd();
   for (let i = 0; i < 6; i++) {
     if (existsSync(join(dir, 'pnpm-workspace.yaml'))
-      && existsSync(join(dir, 'ABDSharedCode', 'MidiKeyboard'))) {
+      && (existsSync(join(dir, 'ABDShared', 'Code', 'MidiKeyboard'))
+        || existsSync(join(dir, 'ABDSharedCode', 'MidiKeyboard')))) {
       return dir;
     }
     const parent = resolve(dir, '..');
@@ -307,7 +344,10 @@ const SKIP_DIRS = new Set([
  * inverso del test delata el corte).
  */
 function discoverHosts(wsRoot) {
-  const packageDir = join(wsRoot, 'ABDSharedCode', 'MidiKeyboard');
+  const packageDir = [
+    join(wsRoot, 'ABDShared', 'Code', 'MidiKeyboard'),
+    join(wsRoot, 'ABDSharedCode', 'MidiKeyboard'),
+  ].find((dir) => existsSync(dir)) ?? join(wsRoot, 'ABDShared', 'Code', 'MidiKeyboard');
   const mounters = new Set();
   const dependents = new Set();
   let visited = 0;

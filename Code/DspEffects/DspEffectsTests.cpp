@@ -109,6 +109,7 @@
 #include "DspEffects/FxEngine.h"
 #include "DspEffects/JunoBBD.h"
 #include "DspEffects/MultiHeadEcho.h"
+#include "DspEffects/PolymorphicFxChassis.h"
 #include "DspEffects/Phaser4.h"
 #include "DspEffects/RingMod.h"
 #include "DspEffects/ShelfFilter.h"
@@ -121,10 +122,12 @@
 #include "DspEffects/profiles/ReverbProfile.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <limits>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -6327,6 +6330,1570 @@ void testAkaiDerivedFx()
     }
 }
 
+//==============================================================================
+/** El limitador de processMultiBus actua una sola vez por bloque, sobre la mezcla final. */
+//==============================================================================
+/** Cargar el chasis sin parametros explicitos aplica el preset; con p1..p12 guarda los ajustes manuales. */
+void testChassisJsonAppliesFactoryPreset()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.4 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 330.0 * t));
+    }
+    const auto loadAndRender = [&](int preset, bool includeParams, float p1 = 0.5f, float p2 = 0.5f) {
+        PolymorphicFxChassis chassis;
+        chassis.prepare(sr);
+        chassis.setLimiterEnabled(false);
+        const std::string params = includeParams
+            ? "\"p1\":" + std::to_string(p1) + ",\"p2\":" + std::to_string(p2) + ",\"p3\":0.7,\"p4\":0.2,"
+              "\"p5\":0.15,\"p6\":0.5,\"p7\":0.5,\"p8\":0.5,\"p9\":0.5,\"p10\":0.5,\"p11\":0.5,\"p12\":0.5,"
+            : std::string();
+        const std::string json =
+            "{\"topology\":3,\"slotCount\":8,\"limiterEnabled\":false,\"limiterCeilingDb\":-0.2,\"slots\":["
+            "{\"idx\":0,\"engine\":5,\"algoId\":\"tape_sat\",\"name\":\"\",\"bypass\":0,\"duck\":0,"
+            "\"duckAmt\":0.6,\"chain\":-1,\"mix\":1.0," + params + "\"mode\":0,\"preset\":" + std::to_string(preset) + "}]}";
+        check(chassis.fromJsonString(json), "chasis: el JSON con preset de fabrica debe cargar");
+        const auto& st = chassis.getSlotState(0);
+        std::vector<float> outL = inL, outR = inR;
+        chassis.processStereo(outL.data(), outR.data(), total);
+        return std::make_tuple(st.p1, st.p2, st.presetIdx, std::move(outL), std::move(outR));
+    };
+    const auto legacy0 = loadAndRender(0, false);
+    const auto legacy1 = loadAndRender(1, false);
+    check(std::abs(std::get<0>(legacy0) - 0.35f) < 1e-5f && std::abs(std::get<1>(legacy0) - 0.45f) < 1e-5f,
+          "chasis: sin p explicitos, el preset 0 aplica sus parametros");
+    check(std::abs(std::get<0>(legacy1) - 0.65f) < 1e-5f && std::abs(std::get<1>(legacy1) - 0.30f) < 1e-5f,
+          "chasis: sin p explicitos, el preset 1 aplica sus parametros");
+    float legacyDiff = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        legacyDiff = std::max(legacyDiff, std::max(std::abs(std::get<3>(legacy0)[u] - std::get<3>(legacy1)[u]), std::abs(std::get<4>(legacy0)[u] - std::get<4>(legacy1)[u])));
+    }
+    check(legacyDiff > 1e-4f, "chasis: dos presets distintos sin p explicitos dan salidas distintas");
+
+    const auto manual = loadAndRender(1, true, 0.9f, 0.8f);
+    check(std::abs(std::get<0>(manual) - 0.9f) < 1e-5f && std::abs(std::get<1>(manual) - 0.8f) < 1e-5f,
+          "chasis: guardar un patch con p1/p2 manuales no los pisa el preset al recargar");
+    check(std::get<2>(manual) == 1, "chasis: conserva el indice de preset guardado");
+    const auto preset = loadAndRender(1, true, 0.65f, 0.3f);
+    float manualDiff = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        manualDiff = std::max(manualDiff, std::max(std::abs(std::get<3>(manual)[u] - std::get<3>(preset)[u]), std::abs(std::get<4>(manual)[u] - std::get<4>(preset)[u])));
+    }
+    check(manualDiff > 1e-4f, "chasis: los p explicitos del patch suenan distintos de los del preset");
+}
+
+//==============================================================================
+void testChassisMultiBusLimiterOncePerBlock()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 1024; // cuatro trozos de 256 muestras
+    const float ceilingDb = -6.0f;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(1.2 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.8 * std::cos(twoPi * 220.0 * t));
+        s0[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+        s1[u] = static_cast<float>(0.5 * std::sin(twoPi * 440.0 * t));
+    }
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setSlotEngine(0, PolymorphicFxEngine::ZitaReverb);
+        c.setSlotEngine(1, PolymorphicFxEngine::StereoDelay);
+        c.setSlotParams(0, 0.5f, 0.5f, 0.6f);
+        c.setSlotParams(1, 0.3f, 0.4f, 0.7f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 1.0f;
+    const float* const sends[4] = { s0.data(), s1.data(), nullptr, nullptr };
+
+    // Referencia sin limitador: mezcla dry + retornos tal cual.
+    PolymorphicFxChassis ref;
+    configure(ref);
+    ref.setLimiterEnabled(false);
+    std::vector<float> rawL(static_cast<std::size_t>(total), 0.0f), rawR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 1.0f), aR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 1.0f), bR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 1.0f), cR(static_cast<std::size_t>(total), 1.0f);
+    float* const refRetL[4] = { aL.data(), bL.data(), cL.data(), nullptr };
+    float* const refRetR[4] = { aR.data(), bR.data(), cR.data(), nullptr };
+    ref.processMultiBus(inL.data(), inR.data(), sends, refRetL, refRetR, rawL.data(), rawR.data(), p, total);
+    float rawPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        rawPeak = std::max(rawPeak, std::max(std::abs(rawL[u]), std::abs(rawR[u])));
+    }
+    check(rawPeak > 1.0f, "chasis multibus: la mezcla de prueba supera el techo del limitador");
+    check(cL[0] == 0.0f && cR[static_cast<std::size_t>(total - 1)] == 0.0f,
+          "chasis multibus: una bahia vacia deja su retorno a cero");
+
+    // Esperado: el limitador aplicado una vez sobre la mezcla final de todo el bloque.
+    std::vector<float> expL = rawL, expR = rawR;
+    MasterSafetyLimiter limiter;
+    limiter.prepare(sr);
+    limiter.setCeilingDb(ceilingDb);
+    limiter.setEnabled(true);
+    limiter.process(expL.data(), expR.data(), total);
+
+    // Mismo trozo con el limitador del chasis encendido.
+    PolymorphicFxChassis hot;
+    configure(hot);
+    hot.setLimiterEnabled(true);
+    hot.setLimiterCeilingDb(ceilingDb);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f), outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 0.0f), dR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> eL(static_cast<std::size_t>(total), 0.0f), eR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> fL(static_cast<std::size_t>(total), 0.0f), fR(static_cast<std::size_t>(total), 0.0f);
+    float* const hotRetL[4] = { dL.data(), eL.data(), fL.data(), nullptr };
+    float* const hotRetR[4] = { dR.data(), eR.data(), fR.data(), nullptr };
+    hot.processMultiBus(inL.data(), inR.data(), sends, hotRetL, hotRetR, outL.data(), outR.data(), p, total);
+    float worst = 0.0f;
+    float outPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worst = std::max(worst, std::max(std::abs(outL[u] - expL[u]), std::abs(outR[u] - expR[u])));
+        outPeak = std::max(outPeak, std::max(std::abs(outL[u]), std::abs(outR[u])));
+    }
+    check(worst <= 1.0e-5f,
+          "chasis multibus: el limitador actua una sola vez por bloque sobre la mezcla final");
+    check(outPeak < rawPeak * 0.9f,
+          "chasis multibus: el limitador reduce el pico del bloque");
+}
+
+/** processMultiBus con envios nulos: no rompe, deja los retornos a cero y solo sale el dry. */
+void testChassisMultiBusNullSends()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.4 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 220.0 * t));
+    }
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(1, PolymorphicFxEngine::Saturation);
+        c.setSlotParams(0, 0.5f, 0.5f, 1.0f);
+        c.setSlotParams(1, 0.5f, 0.5f, 1.0f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 1.0f;
+    p.ret[0] = 0.7f;
+    p.ret[1] = 0.6f;
+
+    // Referencia: los mismos buses con envios de ceros.
+    PolymorphicFxChassis ref;
+    configure(ref);
+    std::vector<float> zeros(static_cast<std::size_t>(total), 0.0f);
+    const float* const zeroSends[4] = { zeros.data(), zeros.data(), zeros.data(), zeros.data() };
+    std::vector<float> refOutL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> refOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> z0L(static_cast<std::size_t>(total), 0.0f), z0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> z1L(static_cast<std::size_t>(total), 0.0f), z1R(static_cast<std::size_t>(total), 0.0f);
+    float* const refRetL[4] = { z0L.data(), z1L.data(), nullptr, nullptr };
+    float* const refRetR[4] = { z0R.data(), z1R.data(), nullptr, nullptr };
+    ref.processMultiBus(inL.data(), inR.data(), zeroSends, refRetL, refRetR, refOutL.data(), refOutR.data(), p, total);
+
+    // Cada envio es nullptr y los retornos arrancan con un valor basura.
+    PolymorphicFxChassis nulls;
+    configure(nulls);
+    const float* const nullSends[4] = { nullptr, nullptr, nullptr, nullptr };
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 1.0f), aR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 1.0f), bR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 1.0f), cR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 1.0f), dR(static_cast<std::size_t>(total), 1.0f);
+    float* const retL[4] = { aL.data(), bL.data(), cL.data(), dL.data() };
+    float* const retR[4] = { aR.data(), bR.data(), cR.data(), dR.data() };
+    nulls.processMultiBus(inL.data(), inR.data(), nullSends, retL, retR, outL.data(), outR.data(), p, total);
+
+    float worstOut = 0.0f;
+    float worstRet = 0.0f;
+    float dryErr = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - refOutL[u]), std::abs(outR[u] - refOutR[u])));
+        worstRet = std::max(worstRet, std::max(std::max(std::abs(aL[u]), std::abs(aR[u])),
+                                               std::max(std::abs(bL[u]), std::abs(bR[u]))));
+        worstRet = std::max(worstRet, std::max(std::max(std::abs(cL[u]), std::abs(cR[u])),
+                                               std::max(std::abs(dL[u]), std::abs(dR[u]))));
+        dryErr = std::max(dryErr, std::max(std::abs(outL[u] - inL[u]), std::abs(outR[u] - inR[u])));
+    }
+    check(worstOut <= 1.0e-6f, "chasis multibus: un envio nulo suena igual que un envio de ceros");
+    check(worstRet == 0.0f, "chasis multibus: un envio nulo deja todos los retornos a cero");
+    check(dryErr <= 1.0e-6f, "chasis multibus: un envio nulo deja solo el dry en la salida");
+
+    // El propio array de envios es nullptr.
+    PolymorphicFxChassis noSendArray;
+    configure(noSendArray);
+    std::vector<float> out2L(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> out2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> eL(static_cast<std::size_t>(total), 1.0f), eR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> fL(static_cast<std::size_t>(total), 1.0f), fR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> gL(static_cast<std::size_t>(total), 1.0f), gR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> hL(static_cast<std::size_t>(total), 1.0f), hR(static_cast<std::size_t>(total), 1.0f);
+    float* const ret2L[4] = { eL.data(), fL.data(), gL.data(), hL.data() };
+    float* const ret2R[4] = { eR.data(), fR.data(), gR.data(), hR.data() };
+    noSendArray.processMultiBus(inL.data(), inR.data(), nullptr, ret2L, ret2R, out2L.data(), out2R.data(), p, total);
+    float worstOut2 = 0.0f;
+    float worstRet2 = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut2 = std::max(worstOut2, std::max(std::abs(out2L[u] - refOutL[u]), std::abs(out2R[u] - refOutR[u])));
+        worstRet2 = std::max(worstRet2, std::max(std::max(std::abs(eL[u]), std::abs(eR[u])),
+                                                std::max(std::abs(fL[u]), std::abs(fR[u]))));
+        worstRet2 = std::max(worstRet2, std::max(std::max(std::abs(gL[u]), std::abs(gR[u])),
+                                                std::max(std::abs(hL[u]), std::abs(hR[u]))));
+    }
+    check(worstOut2 <= 1.0e-6f, "chasis multibus: sendIn nullptr suena igual que envios de ceros");
+    check(worstRet2 == 0.0f, "chasis multibus: sendIn nullptr deja todos los retornos a cero");
+}
+
+//==============================================================================
+/** processStereo recorre las 8 bahias activas en Loop con todas las topologias. */
+void testChassisStereoProcessesEightSlots()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.4 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 220.0 * t));
+    }
+    for (int topo = 0; topo <= 4; ++topo)
+    {
+        for (int firstSlot = 0; firstSlot <= 4; firstSlot += 4)
+        {
+            PolymorphicFxChassis chassis;
+            chassis.prepare(sr);
+            chassis.setTopologyInt(topo);
+            chassis.setLimiterEnabled(false);
+            for (int s = firstSlot; s < firstSlot + 4; ++s)
+            {
+                chassis.setSlotEngine(s, PolymorphicFxEngine::Saturation);
+                chassis.setSlotParams(s, 0.4f + 0.05f * static_cast<float>(s), 0.4f, 1.0f);
+            }
+            std::vector<float> outL = inL, outR = inR;
+            chassis.processStereo(outL.data(), outR.data(), total);
+            for (int s = firstSlot; s < firstSlot + 4; ++s)
+                check(chassis.hasSlotActivity(s), "chasis stereo: las 8 bahias se procesan en Loop con cualquier topologia");
+            bool changed = false;
+            for (int i = 0; i < total; ++i)
+            {
+                const auto u = static_cast<std::size_t>(i);
+                if (std::abs(outL[u] - inL[u]) > 1.0e-5f || std::abs(outR[u] - inR[u]) > 1.0e-5f) { changed = true; break; }
+            }
+            check(changed, "chasis stereo: la salida cambia al procesar las bahias 5 a 8");
+        }
+    }
+}
+
+//==============================================================================
+/** processStereo sin bahias vivas aplica el limitador igual que Multibus. */
+void testChassisStereoLimiterWithoutLiveSlots()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    const float ceilingDb = -6.0f;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(1.2 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(1.1 * std::cos(twoPi * 330.0 * t));
+    }
+    const auto makeStereo = [&](bool allBypassed, bool limiterOn, std::vector<float>& outL, std::vector<float>& outR) {
+        PolymorphicFxChassis chassis;
+        chassis.prepare(sr);
+        chassis.setLimiterEnabled(limiterOn);
+        chassis.setLimiterCeilingDb(ceilingDb);
+        if (allBypassed)
+            for (int s = 0; s < 8; ++s)
+            {
+                chassis.setSlotEngine(s, PolymorphicFxEngine::Saturation);
+                chassis.setSlotBypass(s, true);
+            }
+        outL = inL;
+        outR = inR;
+        chassis.processStereo(outL.data(), outR.data(), total);
+    };
+
+    // Sin limitador: passthrough bit-exacto tanto vacio como con las 8 en bypass.
+    for (const bool allBypassed : { false, true })
+    {
+        std::vector<float> outL, outR;
+        makeStereo(allBypassed, false, outL, outR);
+        bool exact = true;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            if (outL[u] != inL[u] || outR[u] != inR[u]) exact = false;
+        }
+        check(exact, "chasis stereo sin bahias vivas y limitador apagado: passthrough bit-exacto");
+    }
+
+    // Con limitador: misma salida que aplicar el limitador una sola vez a la entrada.
+    MasterSafetyLimiter limiter;
+    limiter.prepare(sr);
+    limiter.setCeilingDb(ceilingDb);
+    limiter.setEnabled(true);
+    std::vector<float> expL = inL, expR = inR;
+    limiter.process(expL.data(), expR.data(), total);
+    for (const bool allBypassed : { false, true })
+    {
+        std::vector<float> outL, outR;
+        makeStereo(allBypassed, true, outL, outR);
+        float worst = 0.0f;
+        float outPeak = 0.0f;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            worst = std::max(worst, std::max(std::abs(outL[u] - expL[u]), std::abs(outR[u] - expR[u])));
+            outPeak = std::max(outPeak, std::max(std::abs(outL[u]), std::abs(outR[u])));
+        }
+        float inPeak = 0.0f;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            inPeak = std::max(inPeak, std::max(std::abs(inL[u]), std::abs(inR[u])));
+        }
+        check(worst <= 1.0e-6f, "chasis stereo sin bahias vivas y limitador activo: igual que el limitador una vez");
+        check(outPeak < inPeak * 0.95f, "chasis stereo sin bahias vivas y limitador activo: reduce el pico");
+    }
+
+    // Multibus con dry y sin bahias vivas: el limitador da la misma salida que Loop.
+    PolymorphicFxChassis multi;
+    multi.prepare(sr);
+    multi.setLimiterEnabled(true);
+    multi.setLimiterCeilingDb(ceilingDb);
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 1.0f;
+    std::vector<float> mbL(static_cast<std::size_t>(total), 0.0f), mbR(static_cast<std::size_t>(total), 0.0f);
+    multi.processMultiBus(inL.data(), inR.data(), nullptr, nullptr, nullptr, mbL.data(), mbR.data(), p, total);
+    std::vector<float> loopL, loopR;
+    makeStereo(false, true, loopL, loopR);
+    float worst = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worst = std::max(worst, std::max(std::abs(loopL[u] - mbL[u]), std::abs(loopR[u] - mbR[u])));
+    }
+    check(worst <= 1.0e-6f, "chasis stereo y multibus sin bahias vivas: el limitador se aplica igual");
+}
+
+//==============================================================================
+/** processStereo rutea las 8 bahias segun la topologia exacta de cada modo. */
+void testChassisStereoTopologyRouting()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const int chunk = PolymorphicFxChassis::kMaxChunk;
+    const double twoPi = 6.283185307179586;
+    struct Stereo { std::vector<float> l, r; };
+
+    Stereo input;
+    input.l.resize(static_cast<std::size_t>(total));
+    input.r.resize(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        input.l[u] = static_cast<float>(0.25 * std::sin(twoPi * 220.0 * t) + 0.1 * std::sin(twoPi * 37.0 * t));
+        input.r[u] = static_cast<float>(0.22 * std::cos(twoPi * 330.0 * t) - 0.08 * std::sin(twoPi * 53.0 * t));
+    }
+
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        for (int s = 0; s < 8; ++s)
+        {
+            const auto f = static_cast<float>(s);
+            c.setSlotEngine(s, PolymorphicFxEngine::Saturation);
+            c.setSlotParams(s, 0.15f + 0.1f * f, 0.2f + 0.08f * f, 0.55f + 0.05f * f);
+        }
+    };
+
+    // Pasa una sola bahia por un buffer (en trozos de kMaxChunk) con estado nuevo.
+    const auto applySlot = [&](int slot, const Stereo& in) {
+        PolymorphicFxChassis ref;
+        configure(ref);
+        Stereo out = in;
+        for (int off = 0; off < total; off += chunk)
+        {
+            const int n = std::min(chunk, total - off);
+            ref.processSlot(slot, in.l.data() + off, in.r.data() + off,
+                            out.l.data() + off, out.r.data() + off, n, false);
+        }
+        return out;
+    };
+    const auto runChain = [&](const std::vector<int>& slots, Stereo cur) {
+        for (const int s : slots) cur = applySlot(s, cur);
+        return cur;
+    };
+    // Combinacion paralela del chasis: entrada + media de las ramas vivas (rama - entrada).
+    const auto mixParallel = [&](const std::vector<std::vector<int>>& branches, const Stereo& in) {
+        Stereo sum;
+        sum.l.assign(static_cast<std::size_t>(total), 0.0f);
+        sum.r.assign(static_cast<std::size_t>(total), 0.0f);
+        for (const auto& branch : branches)
+        {
+            const Stereo wet = runChain(branch, in);
+            for (int i = 0; i < total; ++i)
+            {
+                const auto u = static_cast<std::size_t>(i);
+                sum.l[u] += wet.l[u] - in.l[u];
+                sum.r[u] += wet.r[u] - in.r[u];
+            }
+        }
+        const float inv = 1.0f / static_cast<float>(branches.size());
+        Stereo out;
+        out.l.resize(static_cast<std::size_t>(total));
+        out.r.resize(static_cast<std::size_t>(total));
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            out.l[u] = in.l[u] + sum.l[u] * inv;
+            out.r[u] = in.r[u] + sum.r[u] * inv;
+        }
+        return out;
+    };
+
+    const std::vector<int> all = { 0, 1, 2, 3, 4, 5, 6, 7 };
+    Stereo expected[5];
+    expected[0] = mixParallel({ { 0 }, { 1 }, { 2 }, { 3 }, { 4 }, { 5 }, { 6 }, { 7 } }, input);
+    {
+        const Stereo s0 = mixParallel({ { 0 }, { 1 } }, input);
+        const Stereo c0 = mixParallel({ { 2 }, { 3 } }, s0);
+        const Stereo s1 = mixParallel({ { 4 }, { 5 } }, c0);
+        expected[1] = mixParallel({ { 6 }, { 7 } }, s1);
+    }
+    expected[2] = runChain({ 4, 5, 6, 7 }, mixParallel({ { 0 }, { 1 }, { 2 }, { 3 } }, input));
+    expected[3] = runChain(all, input);
+    expected[4] = mixParallel({ { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 } }, input);
+
+    const char* const names[5] = { "Parallel", "Cascade", "Hybrid", "Serial", "ParallelPairs" };
+    Stereo actual[5];
+    for (int topo = 0; topo < 5; ++topo)
+    {
+        PolymorphicFxChassis chassis;
+        configure(chassis);
+        chassis.setTopologyInt(topo);
+        actual[topo] = input;
+        chassis.processStereo(actual[topo].l.data(), actual[topo].r.data(), total);
+        float worst = 0.0f;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            worst = std::max(worst, std::max(std::abs(actual[topo].l[u] - expected[topo].l[u]),
+                                             std::abs(actual[topo].r[u] - expected[topo].r[u])));
+        }
+        check(worst <= 1.0e-5f, names[topo]);
+    }
+    // Cada topologia debe dar un resultado distinto a las demas y a la entrada seca.
+    for (int a = 0; a < 5; ++a)
+    {
+        float dryDiff = 0.0f;
+        for (int i = 0; i < total; ++i)
+            dryDiff = std::max(dryDiff, std::abs(actual[a].l[static_cast<std::size_t>(i)] - input.l[static_cast<std::size_t>(i)]));
+        check(dryDiff > 1.0e-3f, "chasis stereo ruteo: cada topologia procesa la senal");
+        for (int b = a + 1; b < 5; ++b)
+        {
+            float diff = 0.0f;
+            for (int i = 0; i < total; ++i)
+                diff = std::max(diff, std::abs(actual[a].l[static_cast<std::size_t>(i)] - actual[b].l[static_cast<std::size_t>(i)]));
+            check(diff > 1.0e-3f, "chasis stereo ruteo: dos topologias no dan la misma salida");
+        }
+    }
+}
+
+//==============================================================================
+/** Salida exacta de las cinco topologias con 8 bahias: orden, media, vacias y bypass. */
+void testChassisStereoTopologyExactOutput()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const int chunk = PolymorphicFxChassis::kMaxChunk;
+    const double twoPi = 6.283185307179586;
+    struct Stereo { std::vector<float> l, r; };
+
+    Stereo input;
+    input.l.resize(static_cast<std::size_t>(total));
+    input.r.resize(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        input.l[u] = static_cast<float>(0.25 * std::sin(twoPi * 210.0 * t) + 0.07 * std::sin(twoPi * 43.0 * t));
+        input.r[u] = static_cast<float>(0.21 * std::cos(twoPi * 340.0 * t) - 0.06 * std::sin(twoPi * 61.0 * t));
+    }
+
+    const auto setup = [sr](PolymorphicFxChassis& c, const std::array<bool, 8>& loaded, const std::array<bool, 8>& bypassed) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        for (int s = 0; s < 8; ++s)
+        {
+            if (!loaded[static_cast<std::size_t>(s)]) continue;
+            const auto f = static_cast<float>(s);
+            c.setSlotEngine(s, PolymorphicFxEngine::Saturation);
+            c.setSlotParams(s, 0.15f + 0.1f * f, 0.2f + 0.08f * f, 0.55f + 0.05f * f);
+            c.setSlotBypass(s, bypassed[static_cast<std::size_t>(s)]);
+        }
+    };
+    const auto applySlot = [&](int slot, const std::array<bool, 8>& bypassed, const Stereo& in) {
+        PolymorphicFxChassis ref;
+        std::array<bool, 8> loaded {};
+        loaded.fill(true);
+        setup(ref, loaded, bypassed);
+        Stereo out = in;
+        for (int off = 0; off < total; off += chunk)
+        {
+            const int n = std::min(chunk, total - off);
+            ref.processSlot(slot, in.l.data() + off, in.r.data() + off,
+                            out.l.data() + off, out.r.data() + off, n, false);
+        }
+        return out;
+    };
+
+    const char* const names[5] = { "Parallel", "Cascade", "Hybrid", "Serial", "ParallelPairs" };
+    struct Config { const char* name; std::array<bool, 8> loaded; std::array<bool, 8> bypassed; };
+    const auto mask = [](std::initializer_list<int> ones) {
+        std::array<bool, 8> m {};
+        for (const int i : ones) m[static_cast<std::size_t>(i)] = true;
+        return m;
+    };
+    const std::array<bool, 8> allTrue = mask({ 0, 1, 2, 3, 4, 5, 6, 7 });
+    const Config configs[] = {
+        { "todas activas", allTrue, mask({}) },
+        { "cuatro vivas con huecos", mask({ 0, 2, 5, 7 }), mask({}) },
+        { "cuatro vivas con bypass", allTrue, mask({ 1, 3, 4, 6 }) },
+        { "mixta con huecos", mask({ 1, 2, 5, 6 }), mask({}) },
+        { "mixta con bypass", allTrue, mask({ 0, 3, 4, 7 }) },
+        { "una sola viva", mask({ 0 }), mask({}) },
+    };
+
+    for (const Config& cfg : configs)
+    {
+        const auto live = [&](int s) {
+            const auto u = static_cast<std::size_t>(s);
+            return cfg.loaded[u] && !cfg.bypassed[u];
+        };
+        const auto runChain = [&](const std::vector<int>& slots, Stereo cur) {
+            for (const int s : slots) if (live(s)) cur = applySlot(s, cfg.bypassed, cur);
+            return cur;
+        };
+        const auto mixParallel = [&](const std::vector<std::vector<int>>& branches) {
+            Stereo sum;
+            sum.l.assign(static_cast<std::size_t>(total), 0.0f);
+            sum.r.assign(static_cast<std::size_t>(total), 0.0f);
+            int liveCount = 0;
+            for (const auto& branch : branches)
+            {
+                bool any = false;
+                for (const int s : branch) any = any || live(s);
+                if (!any) continue;
+                const Stereo wet = runChain(branch, input);
+                for (int i = 0; i < total; ++i)
+                {
+                    const auto u = static_cast<std::size_t>(i);
+                    sum.l[u] += wet.l[u] - input.l[u];
+                    sum.r[u] += wet.r[u] - input.r[u];
+                }
+                ++liveCount;
+            }
+            if (liveCount == 0) return input;
+            const float inv = 1.0f / static_cast<float>(liveCount);
+            Stereo out;
+            out.l.resize(static_cast<std::size_t>(total));
+            out.r.resize(static_cast<std::size_t>(total));
+            for (int i = 0; i < total; ++i)
+            {
+                const auto u = static_cast<std::size_t>(i);
+                out.l[u] = input.l[u] + sum.l[u] * inv;
+                out.r[u] = input.r[u] + sum.r[u] * inv;
+            }
+            return out;
+        };
+
+        Stereo expected[5];
+        expected[0] = mixParallel({ { 0 }, { 1 }, { 2 }, { 3 }, { 4 }, { 5 }, { 6 }, { 7 } });
+        {
+            const Stereo s0 = mixParallel({ { 0 }, { 1 } });
+            const Stereo c0 = mixParallel({ { 2 }, { 3 } });
+            // Para Cascade la entrada de cada pareja es la salida de la anterior.
+            (void)s0;
+            (void)c0;
+        }
+        {
+            // Cada pareja combina en paralelo sus dos bahias vivas y encadena con la anterior.
+            const auto pairMix = [&](int a, int b, const Stereo& in) {
+                const bool hasA = live(a);
+                const bool hasB = live(b);
+                if (!hasA && !hasB) return in;
+                Stereo wa = in;
+                Stereo wb = in;
+                if (hasA) wa = applySlot(a, cfg.bypassed, in);
+                if (hasB) wb = applySlot(b, cfg.bypassed, in);
+                const float inv = 1.0f / static_cast<float>((hasA ? 1 : 0) + (hasB ? 1 : 0));
+                Stereo out;
+                out.l.resize(static_cast<std::size_t>(total));
+                out.r.resize(static_cast<std::size_t>(total));
+                for (int i = 0; i < total; ++i)
+                {
+                    const auto u = static_cast<std::size_t>(i);
+                    float dl = 0.0f;
+                    float dr = 0.0f;
+                    if (hasA) { dl += wa.l[u] - in.l[u]; dr += wa.r[u] - in.r[u]; }
+                    if (hasB) { dl += wb.l[u] - in.l[u]; dr += wb.r[u] - in.r[u]; }
+                    out.l[u] = in.l[u] + dl * inv;
+                    out.r[u] = in.r[u] + dr * inv;
+                }
+                return out;
+            };
+            Stereo cur = pairMix(0, 1, input);
+            cur = pairMix(2, 3, cur);
+            cur = pairMix(4, 5, cur);
+            cur = pairMix(6, 7, cur);
+            expected[1] = cur;
+        }
+        expected[2] = runChain({ 4, 5, 6, 7 }, mixParallel({ { 0 }, { 1 }, { 2 }, { 3 } }));
+        expected[3] = runChain({ 0, 1, 2, 3, 4, 5, 6, 7 }, input);
+        expected[4] = mixParallel({ { 0, 1 }, { 2, 3 }, { 4, 5 }, { 6, 7 } });
+
+        for (int topo = 0; topo < 5; ++topo)
+        {
+            PolymorphicFxChassis chassis;
+            setup(chassis, cfg.loaded, cfg.bypassed);
+            chassis.setTopologyInt(topo);
+            Stereo actual = input;
+            chassis.processStereo(actual.l.data(), actual.r.data(), total);
+            float worst = 0.0f;
+            for (int i = 0; i < total; ++i)
+            {
+                const auto u = static_cast<std::size_t>(i);
+                worst = std::max(worst, std::max(std::abs(actual.l[u] - expected[topo].l[u]),
+                                                 std::abs(actual.r[u] - expected[topo].r[u])));
+            }
+            const std::string label = std::string("chasis stereo salida exacta: ") + cfg.name + " " + names[topo];
+            check(worst <= 1.0e-5f, label.c_str());
+            for (int s = 0; s < 8; ++s)
+                if (!live(s))
+                {
+                    const auto t = chassis.getSlotTelemetry(s);
+                    check(t.peakInL == 0.0f && t.peakInR == 0.0f, "chasis stereo salida exacta: bahia vacia o en bypass no se procesa");
+                }
+        }
+    }
+
+    // Orden en Serial: invertir el orden de las bahias cambia la salida.
+    {
+        const std::array<bool, 8> none {};
+        PolymorphicFxChassis chassis;
+        setup(chassis, allTrue, none);
+        chassis.setTopologyInt(3);
+        Stereo actual = input;
+        chassis.processStereo(actual.l.data(), actual.r.data(), total);
+        Stereo reversed = input;
+        for (int s = 7; s >= 0; --s) reversed = applySlot(s, none, reversed);
+        float diff = 0.0f;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            diff = std::max(diff, std::abs(actual.l[u] - reversed.l[u]));
+        }
+        check(diff > 1.0e-3f, "chasis stereo salida exacta: Serial respeta el orden 0 a 7");
+    }
+    // Media paralela con una sola bahia viva: N = 1, la salida es esa rama.
+    {
+        const std::array<bool, 8> one = mask({ 0 });
+        const std::array<bool, 8> none {};
+        PolymorphicFxChassis chassis;
+        setup(chassis, one, none);
+        chassis.setTopologyInt(0);
+        Stereo actual = input;
+        chassis.processStereo(actual.l.data(), actual.r.data(), total);
+        const Stereo wet = applySlot(0, none, input);
+        float worst = 0.0f;
+        for (int i = 0; i < total; ++i)
+        {
+            const auto u = static_cast<std::size_t>(i);
+            worst = std::max(worst, std::max(std::abs(actual.l[u] - wet.l[u]), std::abs(actual.r[u] - wet.r[u])));
+        }
+        check(worst <= 1.0e-5f, "chasis stereo salida exacta: Parallel con una viva divide entre N=1");
+    }
+}
+
+//==============================================================================
+/** processMultiBus con los arrays de retorno nulos: la mezcla no cambia y no se escribe ningun retorno. */
+void testChassisMultiBusNullReturnArrays()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.4 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 220.0 * t));
+        s0[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+        s1[u] = static_cast<float>(0.5 * std::sin(twoPi * 440.0 * t));
+    }
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(1, PolymorphicFxEngine::StereoDelay);
+        c.setSlotParams(0, 0.7f, 0.4f, 1.0f);
+        c.setSlotParams(1, 0.25f, 0.35f, 0.6f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.7f;
+    p.send[0] = 0.9f;
+    p.send[1] = 0.8f;
+    p.ret[0] = 0.7f;
+    p.ret[1] = 0.6f;
+    const float* const sends[4] = { s0.data(), s1.data(), nullptr, nullptr };
+
+    // Referencia con los retornos de las dos bahias activas en buffers.
+    PolymorphicFxChassis ref;
+    configure(ref);
+    std::vector<float> refOutL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> refOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f), r0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r1L(static_cast<std::size_t>(total), 0.0f), r1R(static_cast<std::size_t>(total), 0.0f);
+    float* const refRetL[4] = { r0L.data(), r1L.data(), nullptr, nullptr };
+    float* const refRetR[4] = { r0R.data(), r1R.data(), nullptr, nullptr };
+    ref.processMultiBus(inL.data(), inR.data(), sends, refRetL, refRetR, refOutL.data(), refOutR.data(), p, total);
+    float retPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        retPeak = std::max(retPeak, std::max(std::max(std::abs(r0L[u]), std::abs(r0R[u])),
+                                               std::max(std::abs(r1L[u]), std::abs(r1R[u]))));
+    }
+    check(retPeak > 1.0e-3f, "chasis multibus: la prueba de retornos nulos genera retorno audible");
+
+    // Los dos arrays de retorno son nullptr.
+    PolymorphicFxChassis bothNull;
+    configure(bothNull);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> outR(static_cast<std::size_t>(total), 0.0f);
+    bothNull.processMultiBus(inL.data(), inR.data(), sends, nullptr, nullptr, outL.data(), outR.data(), p, total);
+    float worstOut = 0.0f;
+    float dryDiff = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - refOutL[u]), std::abs(outR[u] - refOutR[u])));
+        dryDiff = std::max(dryDiff, std::max(std::abs(outL[u] - p.dry * inL[u]), std::abs(outR[u] - p.dry * inR[u])));
+    }
+    check(worstOut <= 1.0e-6f, "chasis multibus: retL y retR nullptr dan la misma mezcla que con buffers");
+    check(dryDiff > 1.0e-3f, "chasis multibus: con retL y retR nullptr los retornos siguen en la mezcla");
+
+    // Solo retL es nullptr: el array retR valido no se toca.
+    PolymorphicFxChassis leftNull;
+    configure(leftNull);
+    std::vector<float> out2L(static_cast<std::size_t>(total), 0.0f), out2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> keepR0(static_cast<std::size_t>(total), 0.25f), keepR1(static_cast<std::size_t>(total), 0.25f);
+    float* const retR[4] = { keepR0.data(), keepR1.data(), nullptr, nullptr };
+    leftNull.processMultiBus(inL.data(), inR.data(), sends, nullptr, retR, out2L.data(), out2R.data(), p, total);
+    float worstOutL = 0.0f;
+    float touchedR = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOutL = std::max(worstOutL, std::max(std::abs(out2L[u] - refOutL[u]), std::abs(out2R[u] - refOutR[u])));
+        touchedR = std::max(touchedR, std::max(std::abs(keepR0[u] - 0.25f), std::abs(keepR1[u] - 0.25f)));
+    }
+    check(worstOutL <= 1.0e-6f, "chasis multibus: retL nullptr con retR valido da la misma mezcla");
+    check(touchedR == 0.0f, "chasis multibus: retL nullptr no escribe en retR");
+
+    // Solo retR es nullptr: el array retL valido no se toca.
+    PolymorphicFxChassis rightNull;
+    configure(rightNull);
+    std::vector<float> out3L(static_cast<std::size_t>(total), 0.0f), out3R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> keepL0(static_cast<std::size_t>(total), 0.25f), keepL1(static_cast<std::size_t>(total), 0.25f);
+    float* const retL[4] = { keepL0.data(), keepL1.data(), nullptr, nullptr };
+    rightNull.processMultiBus(inL.data(), inR.data(), sends, retL, nullptr, out3L.data(), out3R.data(), p, total);
+    float worstOutR = 0.0f;
+    float touchedL = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOutR = std::max(worstOutR, std::max(std::abs(out3L[u] - refOutL[u]), std::abs(out3R[u] - refOutR[u])));
+        touchedL = std::max(touchedL, std::max(std::abs(keepL0[u] - 0.25f), std::abs(keepL1[u] - 0.25f)));
+    }
+    check(worstOutR <= 1.0e-6f, "chasis multibus: retR nullptr con retL valido da la misma mezcla");
+    check(touchedL == 0.0f, "chasis multibus: retR nullptr no escribe en retL");
+}
+
+//==============================================================================
+/** processMultiBus con retornos que faltan en una sola bahia: la mezcla no cambia y las demas devuelven igual. */
+void testChassisMultiBusMissingReturnOneBay()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    std::vector<float> s2(static_cast<std::size_t>(total)), s3(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.4 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 220.0 * t));
+        s0[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+        s1[u] = static_cast<float>(0.5 * std::sin(twoPi * 440.0 * t));
+        s2[u] = static_cast<float>(0.5 * std::sin(twoPi * 550.0 * t));
+        s3[u] = static_cast<float>(0.5 * std::sin(twoPi * 660.0 * t));
+    }
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        for (int b = 0; b < 4; ++b)
+        {
+            c.setSlotEngine(b, PolymorphicFxEngine::Saturation);
+            c.setSlotParams(b, 0.5f + 0.1f * static_cast<float>(b), 0.4f, 1.0f);
+        }
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.8f;
+    for (int b = 0; b < 4; ++b)
+    {
+        p.send[b] = 0.9f;
+        p.ret[b] = 0.9f - 0.1f * static_cast<float>(b);
+    }
+    const float* const sends[4] = { s0.data(), s1.data(), s2.data(), s3.data() };
+
+    // Referencia con los cuatro retornos en buffers.
+    PolymorphicFxChassis ref;
+    configure(ref);
+    std::vector<float> refOutL(static_cast<std::size_t>(total), 0.0f), refOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f), r0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r1L(static_cast<std::size_t>(total), 0.0f), r1R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r2L(static_cast<std::size_t>(total), 0.0f), r2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r3L(static_cast<std::size_t>(total), 0.0f), r3R(static_cast<std::size_t>(total), 0.0f);
+    float* const refRetL[4] = { r0L.data(), r1L.data(), r2L.data(), r3L.data() };
+    float* const refRetR[4] = { r0R.data(), r1R.data(), r2R.data(), r3R.data() };
+    ref.processMultiBus(inL.data(), inR.data(), sends, refRetL, refRetR, refOutL.data(), refOutR.data(), p, total);
+    float ret2Peak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        ret2Peak = std::max(ret2Peak, std::max(std::abs(r2L[u]), std::abs(r2R[u])));
+    }
+    check(ret2Peak > 1.0e-3f, "chasis multibus: la bahia 3 de referencia genera retorno audible");
+
+    // Bahia 3 (indice 2) sin punteros de retorno; las otras tres con buffers.
+    PolymorphicFxChassis missing;
+    configure(missing);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f), outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 0.0f), aR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 0.0f), bR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 0.0f), dR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { aL.data(), bL.data(), nullptr, dL.data() };
+    float* const retR[4] = { aR.data(), bR.data(), nullptr, dR.data() };
+    missing.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+    float worstOut = 0.0f;
+    float worstRet = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - refOutL[u]), std::abs(outR[u] - refOutR[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(aL[u] - r0L[u]), std::abs(aR[u] - r0R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(bL[u] - r1L[u]), std::abs(bR[u] - r1R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(dL[u] - r3L[u]), std::abs(dR[u] - r3R[u])));
+    }
+    check(worstOut <= 1.0e-6f, "chasis multibus: un retorno ausente en una bahia no cambia la mezcla");
+    check(worstRet <= 1.0e-6f, "chasis multibus: las demas bahias devuelven igual si falta una bahia");
+    check(missing.hasSlotActivity(2), "chasis multibus: la bahia sin punteros de retorno se sigue procesando");
+
+    // Falta solo el retorno L de la bahia 2 (indice 1): su retorno R tampoco se escribe.
+    PolymorphicFxChassis oneSide;
+    configure(oneSide);
+    std::vector<float> out2L(static_cast<std::size_t>(total), 0.0f), out2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> eL(static_cast<std::size_t>(total), 0.0f), eR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> fR(static_cast<std::size_t>(total), 0.25f);
+    std::vector<float> gL(static_cast<std::size_t>(total), 0.0f), gR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> hL(static_cast<std::size_t>(total), 0.0f), hR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL2[4] = { eL.data(), nullptr, gL.data(), hL.data() };
+    float* const retR2[4] = { eR.data(), fR.data(), gR.data(), hR.data() };
+    oneSide.processMultiBus(inL.data(), inR.data(), sends, retL2, retR2, out2L.data(), out2R.data(), p, total);
+    float worstOut2 = 0.0f;
+    float worstRet2 = 0.0f;
+    float touchedR = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut2 = std::max(worstOut2, std::max(std::abs(out2L[u] - refOutL[u]), std::abs(out2R[u] - refOutR[u])));
+        worstRet2 = std::max(worstRet2, std::max(std::abs(eL[u] - r0L[u]), std::abs(eR[u] - r0R[u])));
+        worstRet2 = std::max(worstRet2, std::max(std::abs(gL[u] - r2L[u]), std::abs(gR[u] - r2R[u])));
+        worstRet2 = std::max(worstRet2, std::max(std::abs(hL[u] - r3L[u]), std::abs(hR[u] - r3R[u])));
+        touchedR = std::max(touchedR, std::abs(fR[u] - 0.25f));
+    }
+    check(worstOut2 <= 1.0e-6f, "chasis multibus: falta solo el retorno L de una bahia y la mezcla no cambia");
+    check(worstRet2 <= 1.0e-6f, "chasis multibus: falta un canal de retorno y las demas bahias devuelven igual");
+    check(touchedR == 0.0f, "chasis multibus: si falta el retorno L de una bahia no se escribe su retorno R");
+}
+
+//==============================================================================
+/** processMultiBus con dry a 0: la salida es solo lo que vuelve de los envios. */
+void testChassisMultiBusDryZero()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> send(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.6 * std::sin(twoPi * 220.0 * t));
+        inR[u] = static_cast<float>(0.3 * std::cos(twoPi * 180.0 * t));
+        send[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+    }
+
+    PolymorphicFxChassis c;
+    c.prepare(sr);
+    c.setLimiterEnabled(false);
+    c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+    c.setSlotParams(0, 0.5f, 0.5f, 1.0f);
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.0f;
+    p.send[0] = 1.0f;
+    p.ret[0] = 1.0f;
+    const float* const sends[4] = { send.data(), nullptr, nullptr, nullptr };
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> rL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> rR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> wL(static_cast<std::size_t>(total), 0.0f), wR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { rL.data(), wL.data(), nullptr, nullptr };
+    float* const retR[4] = { rR.data(), wR.data(), nullptr, nullptr };
+    c.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+
+    float retPeak = 0.0f;
+    float linkErr = 0.0f;
+    float dryDiff = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        retPeak = std::max(retPeak, std::max(std::abs(rL[u]), std::abs(rR[u])));
+        linkErr = std::max(linkErr, std::max(std::abs(outL[u] - rL[u]), std::abs(outR[u] - rR[u])));
+        dryDiff = std::max(dryDiff, std::max(std::abs(outL[u] - inL[u]), std::abs(outR[u] - inR[u])));
+    }
+    check(retPeak > 1.0e-3f, "chasis multibus: con dry a 0 la prueba genera retorno audible");
+    check(linkErr <= 1.0e-6f, "chasis multibus: con dry a 0 la salida es solo el retorno");
+    check(dryDiff > 1.0e-3f, "chasis multibus: con dry a 0 la entrada no pasa a la salida");
+
+    // Con dry a 0 y sin envio, salida y retorno quedan en silencio.
+    PolymorphicFxChassis silent;
+    silent.prepare(sr);
+    silent.setLimiterEnabled(false);
+    silent.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+    PolymorphicFxChassis::MultiBusParams pz;
+    pz.dry = 0.0f;
+    const float* const nullSends[4] = { nullptr, nullptr, nullptr, nullptr };
+    std::vector<float> quietL(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> quietR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> qRetL(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> qRetR(static_cast<std::size_t>(total), 1.0f);
+    float* const quietRetL[4] = { qRetL.data(), nullptr, nullptr, nullptr };
+    float* const quietRetR[4] = { qRetR.data(), nullptr, nullptr, nullptr };
+    silent.processMultiBus(inL.data(), inR.data(), nullSends, quietRetL, quietRetR, quietL.data(), quietR.data(), pz, total);
+    bool allZero = true;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        if (quietL[u] != 0.0f || quietR[u] != 0.0f || qRetL[u] != 0.0f || qRetR[u] != 0.0f)
+            allZero = false;
+    }
+    check(allZero, "chasis multibus: con dry a 0 y sin envio la salida y el retorno quedan a cero");
+}
+
+//==============================================================================
+/** processMultiBus con bahias en bypass: no aportan retorno y solo suena el dry y las activas. */
+void testChassisMultiBusBypassedSlots()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 512;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> send(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.5 * std::sin(twoPi * 200.0 * t));
+        inR[u] = static_cast<float>(0.4 * std::cos(twoPi * 260.0 * t));
+        send[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+    }
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 1.0f;
+    const float* const sends[4] = { send.data(), send.data(), nullptr, nullptr };
+
+    // Referencia: solo la bahia 0 tiene motor; la 1 no existe.
+    PolymorphicFxChassis ref;
+    ref.prepare(sr);
+    ref.setLimiterEnabled(false);
+    ref.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+    ref.setSlotParams(0, 0.6f, 0.4f, 1.0f);
+    std::vector<float> refOutL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> refOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0R(static_cast<std::size_t>(total), 0.0f);
+    float* const refRetL[4] = { r0L.data(), nullptr, nullptr, nullptr };
+    float* const refRetR[4] = { r0R.data(), nullptr, nullptr, nullptr };
+    ref.processMultiBus(inL.data(), inR.data(), sends, refRetL, refRetR, refOutL.data(), refOutR.data(), p, total);
+
+    // Una bahia activa y la otra en bypass.
+    PolymorphicFxChassis c;
+    c.prepare(sr);
+    c.setLimiterEnabled(false);
+    c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+    c.setSlotParams(0, 0.6f, 0.4f, 1.0f);
+    c.setSlotEngine(1, PolymorphicFxEngine::Saturation);
+    c.setSlotParams(1, 0.8f, 0.7f, 1.0f);
+    c.setSlotBypass(1, true);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 1.0f), aR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 1.0f), bR(static_cast<std::size_t>(total), 1.0f);
+    float* const retL[4] = { aL.data(), bL.data(), nullptr, nullptr };
+    float* const retR[4] = { aR.data(), bR.data(), nullptr, nullptr };
+    c.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+    float worstOut = 0.0f;
+    float worstRet0 = 0.0f;
+    float ret0Peak = 0.0f;
+    float worstBypassed = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - refOutL[u]), std::abs(outR[u] - refOutR[u])));
+        worstRet0 = std::max(worstRet0, std::max(std::abs(aL[u] - r0L[u]), std::abs(aR[u] - r0R[u])));
+        ret0Peak = std::max(ret0Peak, std::max(std::abs(aL[u]), std::abs(aR[u])));
+        worstBypassed = std::max(worstBypassed, std::max(std::abs(bL[u]), std::abs(bR[u])));
+    }
+    check(worstOut <= 1.0e-6f, "chasis multibus: una bahia en bypass suena igual que una bahia sin motor");
+    check(worstRet0 <= 1.0e-6f, "chasis multibus: la bahia activa y la de referencia dan el mismo retorno");
+    check(ret0Peak > 1.0e-3f, "chasis multibus: la bahia activa sigue dando retorno con otra en bypass");
+    check(worstBypassed == 0.0f, "chasis multibus: una bahia en bypass deja su retorno a cero");
+
+    // Las dos bahias en bypass: solo queda el dry.
+    PolymorphicFxChassis allBypassed;
+    allBypassed.prepare(sr);
+    allBypassed.setLimiterEnabled(false);
+    allBypassed.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+    allBypassed.setSlotParams(0, 0.6f, 0.4f, 1.0f);
+    allBypassed.setSlotEngine(1, PolymorphicFxEngine::Saturation);
+    allBypassed.setSlotBypass(0, true);
+    allBypassed.setSlotBypass(1, true);
+    std::vector<float> dOutL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> dOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 1.0f), cR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 1.0f), dR(static_cast<std::size_t>(total), 1.0f);
+    float* const allRetL[4] = { cL.data(), dL.data(), nullptr, nullptr };
+    float* const allRetR[4] = { cR.data(), dR.data(), nullptr, nullptr };
+    allBypassed.processMultiBus(inL.data(), inR.data(), sends, allRetL, allRetR, dOutL.data(), dOutR.data(), p, total);
+    float dryErr = 0.0f;
+    float allRet = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        dryErr = std::max(dryErr, std::max(std::abs(dOutL[u] - inL[u]), std::abs(dOutR[u] - inR[u])));
+        allRet = std::max(allRet, std::max(std::max(std::abs(cL[u]), std::abs(cR[u])),
+                                          std::max(std::abs(dL[u]), std::abs(dR[u]))));
+    }
+    check(dryErr <= 1.0e-6f && allRet == 0.0f, "chasis multibus: con las bahias en bypass solo sale el dry y los retornos quedan a cero");
+}
+
+//==============================================================================
+/** processMultiBus admite que la salida use los mismos buffers que la entrada. */
+void testChassisMultiBusInPlace()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 1024; // cruza varios trozos de 256 muestras
+    const double twoPi = 6.283185307179586;
+    std::vector<float> srcL(static_cast<std::size_t>(total)), srcR(static_cast<std::size_t>(total));
+    std::vector<float> send(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        srcL[u] = static_cast<float>(0.7 * std::sin(twoPi * 220.0 * t));
+        srcR[u] = static_cast<float>(0.7 * std::sin(twoPi * 330.0 * t + 0.5));
+        send[u] = static_cast<float>(0.6 * std::sin(twoPi * 440.0 * t));
+    }
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(true);
+        c.setLimiterCeilingDb(-3.0f);
+        c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+        c.setSlotParams(0, 0.7f, 0.4f, 1.0f);
+        c.setSlotEngine(1, PolymorphicFxEngine::StereoDelay);
+        c.setSlotParams(1, 0.2f, 0.3f, 0.5f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 1.0f;
+    const float* const sends[4] = { send.data(), send.data(), nullptr, nullptr };
+
+    // Referencia con buffers separados.
+    PolymorphicFxChassis ref;
+    configure(ref);
+    std::vector<float> refOutL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> refOutR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> raL(static_cast<std::size_t>(total), 0.0f), raR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> rbL(static_cast<std::size_t>(total), 0.0f), rbR(static_cast<std::size_t>(total), 0.0f);
+    float* const refRetL[4] = { raL.data(), rbL.data(), nullptr, nullptr };
+    float* const refRetR[4] = { raR.data(), rbR.data(), nullptr, nullptr };
+    ref.processMultiBus(srcL.data(), srcR.data(), sends, refRetL, refRetR, refOutL.data(), refOutR.data(), p, total);
+
+    // Mismo trozo con la salida sobre los buffers de entrada.
+    PolymorphicFxChassis inPlace;
+    configure(inPlace);
+    std::vector<float> bufL = srcL;
+    std::vector<float> bufR = srcR;
+    std::vector<float> aL(static_cast<std::size_t>(total), 0.0f), aR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 0.0f), bR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { aL.data(), bL.data(), nullptr, nullptr };
+    float* const retR[4] = { aR.data(), bR.data(), nullptr, nullptr };
+    inPlace.processMultiBus(bufL.data(), bufR.data(), sends, retL, retR, bufL.data(), bufR.data(), p, total);
+
+    float worstOut = 0.0f;
+    float worstRet = 0.0f;
+    float changed = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(bufL[u] - refOutL[u]), std::abs(bufR[u] - refOutR[u])));
+        worstRet = std::max(worstRet, std::max(std::max(std::abs(aL[u] - raL[u]), std::abs(aR[u] - raR[u])),
+                                               std::max(std::abs(bL[u] - rbL[u]), std::abs(bR[u] - rbR[u]))));
+        changed = std::max(changed, std::max(std::abs(bufL[u] - srcL[u]), std::abs(bufR[u] - srcR[u])));
+    }
+    check(worstOut <= 1.0e-6f, "chasis multibus: la salida sobre la entrada da el mismo resultado que con buffers separados");
+    check(worstRet <= 1.0e-6f, "chasis multibus: la salida sobre la entrada no altera los retornos");
+    check(changed > 1.0e-3f, "chasis multibus: la salida sobre la entrada cambia la senal con los efectos activos");
+}
+
+/** processMultiBus con bloque > 256, 4 bahias activas y limitador: mezcla dry+retornos y limita una vez. */
+void testChassisMultiBusFourSlotsLargeBlock()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 1024; // cuatro trozos de 256 muestras
+    const float ceilingDb = -6.0f;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    std::vector<float> s2(static_cast<std::size_t>(total)), s3(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.8 * std::sin(twoPi * 110.0 * t));
+        inR[u] = static_cast<float>(0.8 * std::cos(twoPi * 130.0 * t));
+        s0[u] = static_cast<float>(0.5 * std::sin(twoPi * 220.0 * t));
+        s1[u] = static_cast<float>(0.5 * std::sin(twoPi * 330.0 * t));
+        s2[u] = static_cast<float>(0.5 * std::sin(twoPi * 440.0 * t));
+        s3[u] = static_cast<float>(0.5 * std::sin(twoPi * 550.0 * t));
+    }
+    const float* const sends[4] = { s0.data(), s1.data(), s2.data(), s3.data() };
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(1, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(2, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(3, PolymorphicFxEngine::Saturation);
+        c.setSlotParams(0, 0.8f, 0.5f, 1.0f);
+        c.setSlotParams(1, 0.6f, 0.4f, 1.0f);
+        c.setSlotParams(2, 0.7f, 0.6f, 1.0f);
+        c.setSlotParams(3, 0.9f, 0.3f, 1.0f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.7f;
+    p.send[0] = 0.9f; p.send[1] = 0.8f; p.send[2] = 0.7f; p.send[3] = 0.6f;
+    p.ret[0] = 0.8f; p.ret[1] = 0.7f; p.ret[2] = 0.6f; p.ret[3] = 0.5f;
+
+    // Referencia sin limitador: salida = dry * in + suma de los 4 retornos.
+    PolymorphicFxChassis raw;
+    configure(raw);
+    raw.setLimiterEnabled(false);
+    std::vector<float> rawL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> rawR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f), r0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r1L(static_cast<std::size_t>(total), 0.0f), r1R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r2L(static_cast<std::size_t>(total), 0.0f), r2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r3L(static_cast<std::size_t>(total), 0.0f), r3R(static_cast<std::size_t>(total), 0.0f);
+    float* const rawRetL[4] = { r0L.data(), r1L.data(), r2L.data(), r3L.data() };
+    float* const rawRetR[4] = { r0R.data(), r1R.data(), r2R.data(), r3R.data() };
+    raw.processMultiBus(inL.data(), inR.data(), sends, rawRetL, rawRetR, rawL.data(), rawR.data(), p, total);
+
+    float mixErr = 0.0f;
+    float rawPeak = 0.0f;
+    float retPeak[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const float expL = p.dry * inL[u] + r0L[u] + r1L[u] + r2L[u] + r3L[u];
+        const float expR = p.dry * inR[u] + r0R[u] + r1R[u] + r2R[u] + r3R[u];
+        mixErr = std::max(mixErr, std::max(std::abs(rawL[u] - expL), std::abs(rawR[u] - expR)));
+        rawPeak = std::max(rawPeak, std::max(std::abs(rawL[u]), std::abs(rawR[u])));
+        retPeak[0] = std::max(retPeak[0], std::max(std::abs(r0L[u]), std::abs(r0R[u])));
+        retPeak[1] = std::max(retPeak[1], std::max(std::abs(r1L[u]), std::abs(r1R[u])));
+        retPeak[2] = std::max(retPeak[2], std::max(std::abs(r2L[u]), std::abs(r2R[u])));
+        retPeak[3] = std::max(retPeak[3], std::max(std::abs(r3L[u]), std::abs(r3R[u])));
+    }
+    check(mixErr <= 1.0e-5f, "chasis multibus 4 bahias: la salida mezcla dry y los 4 retornos");
+    check(retPeak[0] > 1.0e-3f && retPeak[1] > 1.0e-3f && retPeak[2] > 1.0e-3f && retPeak[3] > 1.0e-3f,
+          "chasis multibus 4 bahias: las 4 bahias activas devuelven senal");
+    check(rawPeak > 1.0f, "chasis multibus 4 bahias: la mezcla de prueba supera el techo del limitador");
+
+    // Esperado: el limitador actua una vez sobre la mezcla final de todo el bloque.
+    std::vector<float> expL = rawL, expR = rawR;
+    MasterSafetyLimiter limiter;
+    limiter.prepare(sr);
+    limiter.setCeilingDb(ceilingDb);
+    limiter.setEnabled(true);
+    limiter.process(expL.data(), expR.data(), total);
+
+    PolymorphicFxChassis limited;
+    configure(limited);
+    limited.setLimiterEnabled(true);
+    limited.setLimiterCeilingDb(ceilingDb);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 0.0f), aR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 0.0f), bR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 0.0f), cR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 0.0f), dR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { aL.data(), bL.data(), cL.data(), dL.data() };
+    float* const retR[4] = { aR.data(), bR.data(), cR.data(), dR.data() };
+    limited.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+
+    float worst = 0.0f;
+    float worstRet = 0.0f;
+    float outPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worst = std::max(worst, std::max(std::abs(outL[u] - expL[u]), std::abs(outR[u] - expR[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(aL[u] - r0L[u]), std::abs(aR[u] - r0R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(bL[u] - r1L[u]), std::abs(bR[u] - r1R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(cL[u] - r2L[u]), std::abs(cR[u] - r2R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(dL[u] - r3L[u]), std::abs(dR[u] - r3R[u])));
+        outPeak = std::max(outPeak, std::max(std::abs(outL[u]), std::abs(outR[u])));
+    }
+    check(worst <= 1.0e-5f,
+          "chasis multibus 4 bahias: el limitador actua una sola vez por bloque sobre la mezcla final");
+    check(worstRet <= 1.0e-6f, "chasis multibus 4 bahias: el limitador no altera los retornos");
+    check(outPeak < rawPeak * 0.9f, "chasis multibus 4 bahias: el limitador reduce el pico del bloque");
+}
+
+/** processMultiBus con bloque > 256, un envio nullptr, limitador activo y bahias 5..8 sin tocar. */
+void testChassisMultiBusNullSendLimiterSlots5To8()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 700; // dos trozos de 256 y uno de 188
+    const float ceilingDb = -6.0f;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    std::vector<float> s3(static_cast<std::size_t>(total)), zeros(static_cast<std::size_t>(total), 0.0f);
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.8 * std::sin(twoPi * 110.0 * t));
+        inR[u] = static_cast<float>(0.8 * std::cos(twoPi * 130.0 * t));
+        s0[u] = static_cast<float>(0.6 * std::sin(twoPi * 220.0 * t));
+        s1[u] = static_cast<float>(0.6 * std::sin(twoPi * 330.0 * t));
+        s3[u] = static_cast<float>(0.6 * std::sin(twoPi * 550.0 * t));
+    }
+    const float* const sends[4] = { s0.data(), s1.data(), nullptr, s3.data() };
+    const float* const rawSends[4] = { s0.data(), s1.data(), zeros.data(), s3.data() };
+
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        for (int b = 0; b < 4; ++b)
+        {
+            c.setSlotEngine(b, PolymorphicFxEngine::Saturation);
+            c.setSlotParams(b, 0.8f - 0.1f * static_cast<float>(b), 0.5f, 1.0f);
+        }
+        // Bahias 5..8 (indices 4..7): activas a proposito para detectar si se procesan.
+        for (int s = 4; s < 8; ++s)
+        {
+            c.setSlotEngine(s, PolymorphicFxEngine::Saturation, "no_tocar");
+            c.setSlotParams(s, 0.3f + 0.1f * static_cast<float>(s - 4), 0.4f, 1.0f);
+        }
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.8f;
+    p.send[0] = 1.0f; p.send[1] = 0.8f; p.send[2] = 1.0f; p.send[3] = 0.7f;
+    p.ret[0] = 0.9f; p.ret[1] = 0.8f; p.ret[2] = 0.7f; p.ret[3] = 0.6f;
+
+    // Referencia: mismo proceso con el envio 3 a ceros y sin limitador.
+    PolymorphicFxChassis raw;
+    configure(raw);
+    std::vector<float> rawL(static_cast<std::size_t>(total), 0.0f), rawR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f), r0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r1L(static_cast<std::size_t>(total), 0.0f), r1R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r2L(static_cast<std::size_t>(total), 0.0f), r2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r3L(static_cast<std::size_t>(total), 0.0f), r3R(static_cast<std::size_t>(total), 0.0f);
+    float* const rawRetL[4] = { r0L.data(), r1L.data(), r2L.data(), r3L.data() };
+    float* const rawRetR[4] = { r0R.data(), r1R.data(), r2R.data(), r3R.data() };
+    raw.processMultiBus(inL.data(), inR.data(), rawSends, rawRetL, rawRetR, rawL.data(), rawR.data(), p, total);
+
+    float rawPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        rawPeak = std::max(rawPeak, std::max(std::abs(rawL[u]), std::abs(rawR[u])));
+    }
+    check(rawPeak > 1.0f, "chasis multibus envio nulo y limitador: la mezcla supera el techo");
+
+    std::vector<float> expL = rawL, expR = rawR;
+    MasterSafetyLimiter limiter;
+    limiter.prepare(sr);
+    limiter.setCeilingDb(ceilingDb);
+    limiter.setEnabled(true);
+    limiter.process(expL.data(), expR.data(), total);
+
+    PolymorphicFxChassis limited;
+    configure(limited);
+    limited.setLimiterEnabled(true);
+    limited.setLimiterCeilingDb(ceilingDb);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f), outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 0.0f), aR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 0.0f), bR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 1.0f), cR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 0.0f), dR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { aL.data(), bL.data(), cL.data(), dL.data() };
+    float* const retR[4] = { aR.data(), bR.data(), cR.data(), dR.data() };
+    const auto telemetry5To8Before = [&limited] {
+        for (int s = 4; s < 8; ++s)
+        {
+            const auto t = limited.getSlotTelemetry(s);
+            if (t.peakInL != 0.0f || t.peakInR != 0.0f || t.peakOutL != 0.0f || t.peakOutR != 0.0f
+                || t.isClipIn || t.isClipOut || limited.hasSlotActivity(s))
+                return false;
+        }
+        return true;
+    };
+    check(telemetry5To8Before(), "chasis multibus envio nulo y limitador: bahias 5..8 limpias antes");
+
+    limited.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+
+    float worstOut = 0.0f;
+    float worstRet = 0.0f;
+    float worstNullRet = 0.0f;
+    float outPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - expL[u]), std::abs(outR[u] - expR[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(aL[u] - r0L[u]), std::abs(aR[u] - r0R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(bL[u] - r1L[u]), std::abs(bR[u] - r1R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(dL[u] - r3L[u]), std::abs(dR[u] - r3R[u])));
+        worstNullRet = std::max(worstNullRet, std::max(std::abs(cL[u]), std::abs(cR[u])));
+        outPeak = std::max(outPeak, std::max(std::abs(outL[u]), std::abs(outR[u])));
+    }
+    check(worstOut <= 1.0e-5f,
+          "chasis multibus envio nulo y limitador: el limitador actua una vez por bloque de mas de 256");
+    check(worstRet <= 1.0e-6f,
+          "chasis multibus envio nulo y limitador: los retornos de los envios activos no cambian");
+    check(worstNullRet == 0.0f,
+          "chasis multibus envio nulo y limitador: el retorno del envio nullptr queda a cero");
+    check(outPeak < rawPeak * 0.9f,
+          "chasis multibus envio nulo y limitador: el limitador reduce el pico del bloque");
+    check(limited.isLimiterEnabled(), "chasis multibus envio nulo y limitador: el limitador sigue activo");
+
+    for (int s = 4; s < 8; ++s)
+    {
+        const auto t = limited.getSlotTelemetry(s);
+        const auto& st = limited.getSlotState(s);
+        check(t.peakInL == 0.0f && t.peakInR == 0.0f && t.peakOutL == 0.0f && t.peakOutR == 0.0f,
+              "chasis multibus envio nulo y limitador: bahias 5..8 sin picos de telemetria");
+        check(!t.isClipIn && !t.isClipOut && !limited.hasSlotActivity(s),
+              "chasis multibus envio nulo y limitador: bahias 5..8 sin actividad");
+        check(st.engineType == PolymorphicFxEngine::Saturation && !st.bypassed
+              && std::strcmp(st.customName, "no_tocar") == 0,
+              "chasis multibus envio nulo y limitador: bahias 5..8 conservan su estado");
+    }
+}
+
+/** processMultiBus con bloque > 256, una bahia vacia y el limitador activo. */
+void testChassisMultiBusEmptySlotLargeBlockLimiter()
+{
+    using namespace abd::dsp;
+    const double sr = 48000.0;
+    const int total = 700; // dos trozos de 256 y uno de 188
+    const float ceilingDb = -6.0f;
+    const double twoPi = 6.283185307179586;
+    std::vector<float> inL(static_cast<std::size_t>(total)), inR(static_cast<std::size_t>(total));
+    std::vector<float> s0(static_cast<std::size_t>(total)), s1(static_cast<std::size_t>(total));
+    std::vector<float> s2(static_cast<std::size_t>(total)), s3(static_cast<std::size_t>(total));
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const double t = static_cast<double>(i) / sr;
+        inL[u] = static_cast<float>(0.8 * std::sin(twoPi * 110.0 * t));
+        inR[u] = static_cast<float>(0.8 * std::cos(twoPi * 130.0 * t));
+        s0[u] = static_cast<float>(0.6 * std::sin(twoPi * 220.0 * t));
+        s1[u] = static_cast<float>(0.6 * std::sin(twoPi * 330.0 * t));
+        s2[u] = static_cast<float>(0.6 * std::sin(twoPi * 440.0 * t));
+        s3[u] = static_cast<float>(0.6 * std::sin(twoPi * 550.0 * t));
+    }
+    const float* const sends[4] = { s0.data(), s1.data(), s2.data(), s3.data() };
+    const auto configure = [sr](PolymorphicFxChassis& c) {
+        c.prepare(sr);
+        c.setLimiterEnabled(false);
+        c.setSlotEngine(0, PolymorphicFxEngine::Saturation);
+        c.setSlotEngine(1, PolymorphicFxEngine::Saturation);
+        // La bahia 3 (indice 2) se queda vacia: no se le asigna motor.
+        c.setSlotEngine(3, PolymorphicFxEngine::Saturation);
+        c.setSlotParams(0, 0.8f, 0.5f, 1.0f);
+        c.setSlotParams(1, 0.6f, 0.4f, 1.0f);
+        c.setSlotParams(3, 0.9f, 0.3f, 1.0f);
+    };
+    PolymorphicFxChassis::MultiBusParams p;
+    p.dry = 0.8f;
+    p.send[0] = 1.0f; p.send[1] = 0.8f; p.send[2] = 1.0f; p.send[3] = 0.7f;
+    p.ret[0] = 0.9f; p.ret[1] = 0.8f; p.ret[2] = 0.7f; p.ret[3] = 0.6f;
+
+    // Referencia sin limitador: salida = dry * in + retornos (la bahia vacia da cero).
+    PolymorphicFxChassis raw;
+    configure(raw);
+    std::vector<float> rawL(static_cast<std::size_t>(total), 0.0f), rawR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r0L(static_cast<std::size_t>(total), 0.0f), r0R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r1L(static_cast<std::size_t>(total), 0.0f), r1R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r2L(static_cast<std::size_t>(total), 0.0f), r2R(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> r3L(static_cast<std::size_t>(total), 0.0f), r3R(static_cast<std::size_t>(total), 0.0f);
+    float* const rawRetL[4] = { r0L.data(), r1L.data(), r2L.data(), r3L.data() };
+    float* const rawRetR[4] = { r0R.data(), r1R.data(), r2R.data(), r3R.data() };
+    raw.processMultiBus(inL.data(), inR.data(), sends, rawRetL, rawRetR, rawL.data(), rawR.data(), p, total);
+
+    float rawPeak = 0.0f;
+    float mixErr = 0.0f;
+    float retPeak0 = 0.0f, retPeak1 = 0.0f, retPeak3 = 0.0f;
+    float emptyRetPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        const float expL = p.dry * inL[u] + r0L[u] + r1L[u] + r2L[u] + r3L[u];
+        const float expR = p.dry * inR[u] + r0R[u] + r1R[u] + r2R[u] + r3R[u];
+        mixErr = std::max(mixErr, std::max(std::abs(rawL[u] - expL), std::abs(rawR[u] - expR)));
+        rawPeak = std::max(rawPeak, std::max(std::abs(rawL[u]), std::abs(rawR[u])));
+        retPeak0 = std::max(retPeak0, std::max(std::abs(r0L[u]), std::abs(r0R[u])));
+        retPeak1 = std::max(retPeak1, std::max(std::abs(r1L[u]), std::abs(r1R[u])));
+        retPeak3 = std::max(retPeak3, std::max(std::abs(r3L[u]), std::abs(r3R[u])));
+        emptyRetPeak = std::max(emptyRetPeak, std::max(std::abs(r2L[u]), std::abs(r2R[u])));
+    }
+    check(mixErr <= 1.0e-5f, "chasis multibus bahia vacia y limitador: la salida mezcla dry y los retornos");
+    check(retPeak0 > 1.0e-3f && retPeak1 > 1.0e-3f && retPeak3 > 1.0e-3f,
+          "chasis multibus bahia vacia y limitador: las bahias activas devuelven senal");
+    check(emptyRetPeak == 0.0f, "chasis multibus bahia vacia y limitador: la bahia vacia devuelve cero");
+    check(rawPeak > 1.0f, "chasis multibus bahia vacia y limitador: la mezcla supera el techo");
+
+    std::vector<float> expL = rawL, expR = rawR;
+    MasterSafetyLimiter limiter;
+    limiter.prepare(sr);
+    limiter.setCeilingDb(ceilingDb);
+    limiter.setEnabled(true);
+    limiter.process(expL.data(), expR.data(), total);
+
+    PolymorphicFxChassis limited;
+    configure(limited);
+    limited.setLimiterEnabled(true);
+    limited.setLimiterCeilingDb(ceilingDb);
+    std::vector<float> outL(static_cast<std::size_t>(total), 0.0f), outR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> aL(static_cast<std::size_t>(total), 0.0f), aR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> bL(static_cast<std::size_t>(total), 0.0f), bR(static_cast<std::size_t>(total), 0.0f);
+    std::vector<float> cL(static_cast<std::size_t>(total), 1.0f), cR(static_cast<std::size_t>(total), 1.0f);
+    std::vector<float> dL(static_cast<std::size_t>(total), 0.0f), dR(static_cast<std::size_t>(total), 0.0f);
+    float* const retL[4] = { aL.data(), bL.data(), cL.data(), dL.data() };
+    float* const retR[4] = { aR.data(), bR.data(), cR.data(), dR.data() };
+    limited.processMultiBus(inL.data(), inR.data(), sends, retL, retR, outL.data(), outR.data(), p, total);
+
+    float worstOut = 0.0f;
+    float worstRet = 0.0f;
+    float emptyRet = 0.0f;
+    float outPeak = 0.0f;
+    for (int i = 0; i < total; ++i)
+    {
+        const auto u = static_cast<std::size_t>(i);
+        worstOut = std::max(worstOut, std::max(std::abs(outL[u] - expL[u]), std::abs(outR[u] - expR[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(aL[u] - r0L[u]), std::abs(aR[u] - r0R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(bL[u] - r1L[u]), std::abs(bR[u] - r1R[u])));
+        worstRet = std::max(worstRet, std::max(std::abs(dL[u] - r3L[u]), std::abs(dR[u] - r3R[u])));
+        emptyRet = std::max(emptyRet, std::max(std::abs(cL[u]), std::abs(cR[u])));
+        outPeak = std::max(outPeak, std::max(std::abs(outL[u]), std::abs(outR[u])));
+    }
+    check(worstOut <= 1.0e-5f,
+          "chasis multibus bahia vacia y limitador: el limitador actua una vez en bloque de mas de 256");
+    check(worstRet <= 1.0e-6f, "chasis multibus bahia vacia y limitador: los retornos activos no cambian");
+    check(emptyRet == 0.0f, "chasis multibus bahia vacia y limitador: el retorno de la bahia vacia queda a cero");
+    check(outPeak < rawPeak * 0.9f, "chasis multibus bahia vacia y limitador: el limitador reduce el pico");
+    check(limited.isLimiterEnabled(), "chasis multibus bahia vacia y limitador: el limitador sigue activo");
+
+    const auto tEmpty = limited.getSlotTelemetry(2);
+    const auto& stEmpty = limited.getSlotState(2);
+    check(tEmpty.peakInL == 0.0f && tEmpty.peakInR == 0.0f && tEmpty.peakOutL == 0.0f && tEmpty.peakOutR == 0.0f
+          && !tEmpty.isClipIn && !tEmpty.isClipOut && !limited.hasSlotActivity(2),
+          "chasis multibus bahia vacia y limitador: la bahia vacia no tiene actividad");
+    check(stEmpty.engineType == PolymorphicFxEngine::Bypass,
+          "chasis multibus bahia vacia y limitador: la bahia vacia sigue vacia");
+}
+
 int main()
 {
     checkStageContract<abd::dsp::NullStage>("NullStage");
@@ -6360,6 +7927,21 @@ int main()
     testFxEngineRouting();
     testFxEngineSendAndFeedback();
     testFxEngineBlockSplitting();
+    testChassisJsonAppliesFactoryPreset();
+    testChassisMultiBusLimiterOncePerBlock();
+    testChassisMultiBusNullSends();
+    testChassisStereoProcessesEightSlots();
+    testChassisStereoLimiterWithoutLiveSlots();
+    testChassisStereoTopologyRouting();
+    testChassisStereoTopologyExactOutput();
+    testChassisMultiBusNullReturnArrays();
+    testChassisMultiBusMissingReturnOneBay();
+    testChassisMultiBusDryZero();
+    testChassisMultiBusBypassedSlots();
+    testChassisMultiBusInPlace();
+    testChassisMultiBusFourSlotsLargeBlock();
+    testChassisMultiBusNullSendLimiterSlots5To8();
+    testChassisMultiBusEmptySlotLargeBlockLimiter();
     testFxParameterNormalisation();
     testCharacterStageHasNoVtable();
 

@@ -65,7 +65,7 @@ constexpr std::array<ParamEntry, 83> kParamTable{{
     { "lfoAftertouch",     0.0f, 127.0f, false, &Patch::lfoAftertouch },
     { "lfoShape",          0.0f,   5.0f, true,  &Patch::lfoShape },
     { "lfoRange",          0.0f,   1.0f, true,  &Patch::lfoRange },
-    { "lfoDest",           0.0f,  31.0f, true,  &Patch::lfoDest },
+    { "lfoDest",           0.0f, 127.0f, true,  &Patch::lfoDest },
     { "glideAmount",       0.0f, 127.0f, false, &Patch::glideAmount },
     { "glideMode",         0.0f,   1.0f, true,  &Patch::glideMode },
     { "ampVelocity",       0.0f, 127.0f, false, &Patch::ampVelocity },

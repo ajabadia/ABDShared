@@ -1,0 +1,74 @@
+/* Roland S-760 / S-7xx Sampler -- Brushed Silver Rack, Burnt Amber Accent & Emerald LCD (Light Theme) */
+[data-theme="s760-light"], body.skin-s760-light, body.theme-s760-light {
+  --abd-bg-tint:                  #d8dadc;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 250, 242, 0.42) 0%, rgba(28, 30, 34, 0.08) 100%);
+
+  --color-bg-base:                #d8dadc;
+  --color-bg-base-rgb:            216, 218, 220;
+  --color-panel-bg:               #e4e6e8;
+  --color-panel-surface:          #eff1f3;
+  --color-panel-surface-elevated: #fafbfc;
+  --color-bg-elev:                #fafbfc;
+  --color-border:                 #9ea3ab;
+  --color-scrim-rgb:              28, 30, 34;
+  --navbar-bg:                    rgba(203, 206, 211, 0.96);
+  --navbar-shadow:                0 1px 4px rgba(28, 30, 34, 0.16);
+  --color-panel-border:           rgba(120, 63, 10, 0.22);
+  --color-panel-border-strong:    rgba(120, 63, 10, 0.46);
+  --color-panel-border-dim:       rgba(28, 30, 34, 0.10);
+  --shadow-card:                  0 3px 12px rgba(28, 30, 34, 0.10);
+  --shadow-card-hover:            0 5px 18px rgba(28, 30, 34, 0.16);
+  --shadow-elevation-1:           0 2px 6px rgba(28, 30, 34, 0.12);
+  --shadow-elevation-2:           0 8px 24px rgba(28, 30, 34, 0.18);
+  --shadow-elevation-3:           0 16px 36px rgba(28, 30, 34, 0.24);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.80);
+  --color-led-active:             #dc2626;
+  --color-led-glow:               rgba(220, 38, 38, 0.48);
+
+  --color-accent:                 #b45a0a;
+  --color-accent-rgb:             180, 90, 10;
+  --color-accent-hover:           #984807;
+  --color-accent-active:          #7c3905;
+  --color-accent-dim:             rgba(180, 90, 10, 0.14);
+  --color-on-accent:              #ffffff;
+  --abd-frame-head-bg:            #5a2d07;
+  --abd-frame-head-text:          #fff8ed;
+
+  --color-knob-rim:               #16181c;
+  --color-knob-cap-top:           #454952;
+  --color-knob-cap-bottom:        #202226;
+  --color-knob-tick:              #fafbfc;
+  --color-ctrl-led:               #dc2626;
+
+  --color-success:                #15803d;
+  --color-success-rgb:            21, 128, 61;
+  --color-warning:                #b45309;
+  --color-warning-rgb:            180, 83, 9;
+  --color-danger:                 #dc2626;
+  --color-danger-rgb:             220, 38, 38;
+  --color-info:                   #0369a1;
+  --color-info-rgb:               3, 105, 161;
+
+  --color-text-main:              #1a1c20;
+  --color-text-main-rgb:          26, 28, 32;
+  --color-text-muted:             #4a4f59;
+  --color-text-dim:               #737985;
+
+  --color-lcd-bg:                 #0b1c14;
+  --color-lcd-text:               #7ef2b4;
+  --color-lcd-border:             rgba(26, 28, 32, 0.65);
+
+  --color-scrollbar-thumb:        #9ea3ab;
+  --color-scrollbar-thumb-hover:  #838892;
+  --color-scrollbar-thumb-active: #b45a0a;
+  --color-scrollbar-track:        #ccced3;
+
+  --color-stick-pad-bg:           #c8cbd0;
+  --color-stick-pad-gradient:     radial-gradient(circle at 50% 50%, #eff1f3 0%, #bcc0c7 100%);
+  --color-stick-pad-border:       rgba(120, 63, 10, 0.24);
+  --color-stick-pad-shadow:       inset 0 2px 6px rgba(28, 30, 34, 0.18);
+  --color-stick-crosshair:        rgba(180, 90, 10, 0.30);
+  --color-stick-ring:             rgba(180, 90, 10, 0.24);
+  --color-stick-pole-text:        #4a4f59;
+}

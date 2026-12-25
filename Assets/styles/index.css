@@ -63,6 +63,8 @@
 @import './themes/u220-light.css';
 @import './themes/jv880.css';
 @import './themes/jv880-light.css';
+@import './themes/s760-dark.css';
+@import './themes/s760-light.css';
 @import './components/panels.css';
 @import './components/buttons.css';
 @import './components/controls.css';
@@ -97,6 +99,7 @@
 @import './components/unit-kit-controls.css';    /* UnitKit: Standard Control Typography & States */
 @import './components/unit-kit-compat.css';      /* UnitKit: rocker, compact segmented & hardware bevel */
 @import './components/unit-kit-tooltip.css';     /* UnitKit: Technical Tooltip & Hardware Toggle */
+@import './components/unit-kit-v3.css';          /* UnitKit v3: Chassis, Subgroups & Variants */
 @import './components/abyssmind-panel.css';      /* AbyssMind unified responsive 2-row panel */
 @import './components/pro008-panel.css';         /* Pro-800 2x4 hardware faceplate */
 @import './components/mod-matrix.css';           /* ModMatrix v2: 8/32 slots, List + Bezier Graph */

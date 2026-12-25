@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="ms2000">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABDShared — UnitKit v3 &amp; 20 Themes Gallery</title>
+  <link rel="stylesheet" href="../Assets/styles/index.css">
+  <link rel="stylesheet" href="./gallery.css">
+</head>
+<body data-theme="ms2000">
+  <header id="gallery-navbar"></header>
+  <main class="gallery-main">
+    <section class="gallery-toolbar" aria-label="Gallery Controls">
+      <div class="gallery-field">
+        <label for="gal-family">Tema (20 familias)</label>
+        <select id="gal-family"></select>
+      </div>
+      <div class="gallery-field">
+        <label for="gal-polarity">Polaridad</label>
+        <select id="gal-polarity">
+          <option value="dark">Oscuro</option>
+          <option value="light">Claro</option>
+        </select>
+      </div>
+      <div class="gallery-field">
+        <label for="gal-surface">Chasis (Capa 1)</label>
+        <select id="gal-surface"></select>
+      </div>
+      <div class="gallery-field">
+        <label for="gal-cheeks">Laterales</label>
+        <select id="gal-cheeks"></select>
+      </div>
+      <div class="gallery-field">
+        <label for="gal-variant">Variación (Capa 4)</label>
+        <select id="gal-variant"></select>
+      </div>
+    </section>
+    <section id="gallery-stage"></section>
+  </main>
+  <script type="module" src="./galleryApp.js"></script>
+</body>
+</html>

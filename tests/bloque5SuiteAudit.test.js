@@ -2,7 +2,7 @@
 /**
  * ABDShared — tests/bloque5SuiteAudit.test.js (T5.7)
  * Gate de cierre del Bloque 5: limites < 200L, 0 #hex/rgb en CSS unificados,
- * paridad Claro/Oscuro en las 11 familias y smoke test E2E.
+ * paridad Claro/Oscuro en las 20 familias y smoke test E2E.
  */
 import { describe, expect, it, afterEach } from 'vitest';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -27,7 +27,7 @@ function collectJsFiles(dir) {
 }
 
 const BLOQUE5_6_CSS = [
-  'unit-kit.css', 'unit-kit-controls.css', 'unit-kit-tooltip.css', 'modal-dialog.css',
+  'unit-kit.css', 'unit-kit-controls.css', 'unit-kit-tooltip.css', 'unit-kit-v3.css', 'modal-dialog.css',
   'mod-matrix.css', 'abyssmind-panel.css', 'chord-modal.css', 'control-sequencer-modal.css',
   'groove-arpeggiator-modal.css', 'groove-shuffle.css', 'mpc-pad-modal.css',
   'piano-roll.css', 'global-lfo-modal.css', 'fx-faceplates.css',
@@ -68,12 +68,12 @@ describe('T5.7 — Auditoria final de cierre del Bloque 5', () => {
     }
   });
 
-  it('garantiza paridad Claro/Oscuro completa para las 11 familias de tema', () => {
+  it('garantiza paridad Claro/Oscuro completa para las 20 familias de tema', () => {
     const themesDir = join(rootDir, 'Assets/styles/themes');
     const combined = readdirSync(themesDir).filter((f) => f.endsWith('.css'))
       .map((f) => readFileSync(join(themesDir, f), 'utf8')).join('\n');
-    expect(THEME_FAMILIES).toHaveLength(14);
-    expect(listThemeIds()).toHaveLength(28);
+    expect(THEME_FAMILIES).toHaveLength(20);
+    expect(listThemeIds()).toHaveLength(40);
     for (const fam of THEME_FAMILIES) {
       expect(combined).toContain(`[data-theme="${fam.darkId}"]`);
       expect(combined).toContain(`[data-theme="${fam.lightId}"]`);

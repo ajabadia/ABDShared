@@ -77,60 +77,58 @@ target_link_libraries(ABDShared_StructuredRompler PUBLIC
 )
 
 # ==============================================================================
-# MCS-48 Micro-Synth Engine (Direct link to ABDMCS48SE sources - 100% DRY)
+# MCS-48 Micro-Synth Engine (100% self-contained in ABDShared/Code/SynthEngines/Mcs48)
 # ==============================================================================
-set(ABDMCS48SE_ROOT_DIR "D:/desarrollos/ABDSynths/ABDMCS48SE" CACHE PATH "Root path to ABDMCS48SE repository")
-if(EXISTS "${ABDMCS48SE_ROOT_DIR}/source")
-    add_library(ABDShared_Mcs48Synth STATIC
-        Mcs48/Mcs48SoundEngine.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/ProgramMemory.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48Cpu.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuState.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecShared.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecLow.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48CpuExecHigh.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/CoreClock.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Mcs48Timer.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/MachineExchange.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/Diagnostics.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/OpcodeNames.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/core/MachineProfile.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/Json.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/JsonParser.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/JsonScanner.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/Sha256.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/FirmwarePackage.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/FirmwareValidation.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/PackageLoader.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/demo/MonoVoiceFirmware.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/firmware/demo/EnhancedMonoVoiceFirmware.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/machines/GenericMcs48Machine.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/instrument/MonoVoice.cpp
-        ${ABDMCS48SE_ROOT_DIR}/source/instrument/MonoVoiceExpression.cpp
-    )
-    add_library(ABDShared::Mcs48Synth ALIAS ABDShared_Mcs48Synth)
-    add_library(abd_mcs48_synth ALIAS ABDShared_Mcs48Synth)
+add_library(ABDShared_Mcs48Synth STATIC
+    Mcs48/Mcs48SoundEngine.cpp
+    Mcs48/core/ProgramMemory.cpp
+    Mcs48/core/Mcs48Cpu.cpp
+    Mcs48/core/Mcs48CpuState.cpp
+    Mcs48/core/Mcs48CpuExecShared.cpp
+    Mcs48/core/Mcs48CpuExecLow.cpp
+    Mcs48/core/Mcs48CpuExecHigh.cpp
+    Mcs48/core/CoreClock.cpp
+    Mcs48/core/Mcs48Timer.cpp
+    Mcs48/core/MachineExchange.cpp
+    Mcs48/core/Diagnostics.cpp
+    Mcs48/core/OpcodeNames.cpp
+    Mcs48/core/MachineProfile.cpp
+    Mcs48/firmware/Json.cpp
+    Mcs48/firmware/JsonParser.cpp
+    Mcs48/firmware/JsonScanner.cpp
+    Mcs48/firmware/Sha256.cpp
+    Mcs48/firmware/FirmwarePackage.cpp
+    Mcs48/firmware/FirmwareValidation.cpp
+    Mcs48/firmware/PackageLoader.cpp
+    Mcs48/firmware/demo/MonoVoiceFirmware.cpp
+    Mcs48/firmware/demo/EnhancedMonoVoiceFirmware.cpp
+    Mcs48/machines/GenericMcs48Machine.cpp
+    Mcs48/machines/MachineFactory.cpp
+    Mcs48/instrument/CommandMatrix.cpp
+    Mcs48/instrument/MonoVoice.cpp
+    Mcs48/instrument/MonoVoiceExpression.cpp
+)
+add_library(ABDShared::Mcs48Synth ALIAS ABDShared_Mcs48Synth)
+add_library(abd_mcs48_synth ALIAS ABDShared_Mcs48Synth)
 
-    target_sources(ABDShared_Mcs48Synth PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}/Mcs48/Mcs48SoundEngine.h
-    )
-    target_include_directories(ABDShared_Mcs48Synth PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_SOURCE_DIR}/Mcs48
-        ${CMAKE_CURRENT_SOURCE_DIR}/..
-        ${ABDMCS48SE_ROOT_DIR}/source
-    )
-    target_compile_features(ABDShared_Mcs48Synth PUBLIC cxx_std_20)
-    target_link_libraries(ABDShared_Mcs48Synth PUBLIC
-        ABDShared::SynthEngines
-        ABDShared::SynthCore
-    )
-endif()
+target_sources(ABDShared_Mcs48Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mcs48/Mcs48SoundEngine.h
+)
+target_include_directories(ABDShared_Mcs48Synth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/Mcs48
+    ${CMAKE_CURRENT_SOURCE_DIR}/..
+)
+target_compile_features(ABDShared_Mcs48Synth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_Mcs48Synth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::SynthCore
+)
 
 # ==============================================================================
 # AbyssMind Analog Poly Engine (Direct link to ABDEep pure C++20 core - 100% DRY)
 # ==============================================================================
-set(ABDEEP_ROOT_DIR "D:/desarrollos/ABDSynths/ABDEep" CACHE PATH "Root path to ABDEep repository")
+set(ABDEEP_ROOT_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../ABDEep" CACHE PATH "Root path to ABDEep repository")
 if(EXISTS "${ABDEEP_ROOT_DIR}/Source/DSP/SynthVoice.cpp")
     add_library(ABDShared_AbyssMindSynth STATIC
         AbyssMind/AbyssMindSoundEngine.cpp

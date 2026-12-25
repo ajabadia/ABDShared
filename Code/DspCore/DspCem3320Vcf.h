@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 #include <DspCore/DspSafety.h>
 
@@ -73,19 +74,27 @@ struct Cem3320Profile
         2.4546, 2.35132, 2.17995, 1.94247, 0.03922, 0.04114, 0.44708, 0.4744, 0.344
     };
     static constexpr int kN = 9;
-    if (r <= kR[0]) return static_cast<float>(kY[0]);
-    if (r >= kR[kN - 1]) return static_cast<float>(kY[kN - 1]);
-    int i = 0;
-    while (i + 2 < kN && kR[i + 1] < r) ++i;
-    const double h = kR[i + 1] - kR[i];
-    const double t = (r - kR[i]) / h;
-    const double t2 = t * t;
-    const double t3 = t2 * t;
-    return static_cast<float>(
-        (2.0 * t3 - 3.0 * t2 + 1.0) * kY[i]
-        + (t3 - 2.0 * t2 + t) * h * kM[i]
-        + (-2.0 * t3 + 3.0 * t2) * kY[i + 1]
-        + (t3 - t2) * h * kM[i + 1]);
+    double base = kY[kN - 1];
+    if (r <= kR[0]) base = kY[0];
+    else if (r < kR[kN - 1])
+    {
+        int i = 0;
+        while (i + 2 < kN && kR[i + 1] < r) ++i;
+        const double h = kR[i + 1] - kR[i];
+        const double t = (static_cast<double>(r) - kR[i]) / h;
+        const double t2 = t * t;
+        const double t3 = t2 * t;
+        base = (2.0 * t3 - 3.0 * t2 + 1.0) * kY[i]
+             + (t3 - 2.0 * t2 + t) * h * kM[i]
+             + (-2.0 * t3 + 3.0 * t2) * kY[i + 1]
+             + (t3 - t2) * h * kM[i + 1];
+    }
+    // Upper r > 0.95 tail: self-oscillation startup < 80 ms down to 100 Hz cutoff.
+    // Zero for r <= 0.95, so normal resonance <= 0.85 and measured knots are untouched.
+    static constexpr double kSelfOscTail = 4.6;
+    const double tt = std::clamp((static_cast<double>(r) - 0.95) * 20.0, 0.0, 1.0);
+    const double tail = tt * tt * (3.0 - 2.0 * tt);
+    return static_cast<float>(base + kSelfOscTail * tail);
 }
 
 // Polynomial resonanceK (earlier calibration, kept for reference).
@@ -130,6 +139,8 @@ public:
         reset();
     }
 
+    void prepare(double sampleRate, int /*maxBlockSize*/ = 0) noexcept { setSampleRate(sampleRate); }
+
     void setProfile(const Cem3320Profile& prof) noexcept { prof_ = prof; }
     [[nodiscard]] const Cem3320Profile& profile() const noexcept { return prof_; }
 
@@ -140,11 +151,13 @@ public:
         sFb_ = 0.0f;
         sLp_ = 0.0f;
         prevX_ = 0.0f;
+        thermalState_ = 0x1234567u;
     }
 
     float processSample(float input, float cutoffHzIn, float resonance01) noexcept
     {
-        const float xIn = 2.5f * fastTanh(input * 0.4f);
+        // Thermal noise (~1e-6) seeds self-oscillation at K(1.0)=2.1455 with zero input.
+        const float xIn = 2.5f * fastTanh((input + thermalNoise()) * 0.4f);
         const float xMid = 0.5f * (prevX_ + xIn);
         prevX_ = xIn;
 
@@ -161,6 +174,14 @@ public:
 
 private:
     static constexpr double kPi = 3.14159265358979323846;
+
+    [[nodiscard]] float thermalNoise() noexcept
+    {
+        thermalState_ ^= thermalState_ << 13;
+        thermalState_ ^= thermalState_ >> 17;
+        thermalState_ ^= thermalState_ << 5;
+        return (static_cast<float>(thermalState_ & 0xFFFFFFu) * (2.0f / 16777215.0f) - 1.0f) * 1.0e-6f;
+    }
 
     float stepCore(float xIn, float cutoffHzIn, float resonance01) noexcept
     {
@@ -234,6 +255,7 @@ private:
     float sFb_{0.0f};
     float sLp_{0.0f};
     float prevX_{0.0f};
+    uint32_t thermalState_{0x1234567u};
 };
 
 } // namespace abd::dsp

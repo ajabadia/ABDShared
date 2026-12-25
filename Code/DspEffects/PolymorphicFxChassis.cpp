@@ -79,8 +79,6 @@ void PolymorphicFxChassis::prepare(double sampleRate) noexcept
 void PolymorphicFxChassis::reset() noexcept
 {
     limiter_.reset();
-    fbL_.fill(0.0f);
-    fbR_.fill(0.0f);
     if (!dsp_) return;
     for (auto& s : *dsp_)
     {

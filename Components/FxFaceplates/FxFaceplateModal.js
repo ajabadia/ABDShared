@@ -118,7 +118,7 @@ export class FxFaceplateModal {
       this.activeBridge?.setCustomName?.(val);
       this.options?.onNameChange?.(this.activeSlotIdx, val);
     });
-    nameInput?.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') nameInput.blur(); });
+    nameInput?.addEventListener('keydown', (e) => { if (e.key === 'Escape') return; e.stopPropagation(); if (e.key === 'Enter') nameInput.blur(); });
 
     const bypassBtn = this.modalEl?.querySelector('#fx-modal-bypass');
     bypassBtn?.addEventListener('click', () => {

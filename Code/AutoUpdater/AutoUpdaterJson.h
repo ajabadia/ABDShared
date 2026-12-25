@@ -58,11 +58,45 @@ namespace ABDShared::detail
     return std::string(url.substr(slash + 1));
 }
 
+[[nodiscard]] inline bool isNewerVersion(const std::string& remote, const std::string& local);
+
+[[nodiscard]] inline int channelRank(std::string_view ch) noexcept
+{
+    if (ch == "alpha") return 2;
+    if (ch == "beta") return 1;
+    return 0;
+}
+
 [[nodiscard]] inline bool parseManifestJson(const choc::value::Value& parsed,
+                                            const AutoUpdaterConfig& config,
                                             AutoUpdater::UpdateInfo& outInfo,
                                             std::string& errorMessage)
 {
-    const std::string version = trimCopy(parsed["version"].getWithDefault<std::string>({}));
+    choc::value::Value selected = parsed;
+    if (parsed.hasObjectMember("channels") && parsed["channels"].isObject())
+    {
+        const auto channelsObj = parsed["channels"];
+        const int maxRank = config.allowPrerelease
+            ? std::max(1, channelRank(config.channel))
+            : channelRank(config.channel);
+        const char* order[] = { "prod", "beta", "alpha" };
+        std::string bestVer;
+        for (int i = 0; i <= maxRank && i < 3; ++i)
+        {
+            if (!channelsObj.hasObjectMember(order[i])) continue;
+            const auto cand = channelsObj[order[i]];
+            if (!cand.isObject()) continue;
+            const std::string v = trimCopy(cand["version"].getWithDefault<std::string>({}));
+            if (v.empty()) continue;
+            if (bestVer.empty() || isNewerVersion(v, bestVer))
+            {
+                bestVer = v;
+                selected = cand;
+            }
+        }
+    }
+
+    const std::string version = trimCopy(selected["version"].getWithDefault<std::string>({}));
     if (version.empty())
     {
         errorMessage = "Missing version in manifest JSON";
@@ -70,20 +104,20 @@ namespace ABDShared::detail
     }
 
     outInfo.version      = version;
-    outInfo.releaseNotes = parsed.hasObjectMember("releaseNotes")
-        ? parsed["releaseNotes"].getWithDefault<std::string>({})
-        : (parsed.hasObjectMember("body") ? parsed["body"].getWithDefault<std::string>({}) : std::string{});
-    outInfo.releaseDate  = parsed.hasObjectMember("publishedAt")
-        ? parsed["publishedAt"].getWithDefault<std::string>({})
-        : (parsed.hasObjectMember("published_at") ? parsed["published_at"].getWithDefault<std::string>({}) : std::string{});
-    outInfo.isPrerelease = parsed.hasObjectMember("prerelease")
-        ? parsed["prerelease"].getWithDefault<bool>(false)
+    outInfo.releaseNotes = selected.hasObjectMember("releaseNotes")
+        ? selected["releaseNotes"].getWithDefault<std::string>({})
+        : (selected.hasObjectMember("body") ? selected["body"].getWithDefault<std::string>({}) : std::string{});
+    outInfo.releaseDate  = selected.hasObjectMember("publishedAt")
+        ? selected["publishedAt"].getWithDefault<std::string>({})
+        : (selected.hasObjectMember("published_at") ? selected["published_at"].getWithDefault<std::string>({}) : std::string{});
+    outInfo.isPrerelease = selected.hasObjectMember("prerelease")
+        ? selected["prerelease"].getWithDefault<bool>(false)
         : false;
 
     const std::string platformKey = getPlatformKey();
-    if (!platformKey.empty() && parsed.hasObjectMember("assets") && parsed["assets"].isObject())
+    if (!platformKey.empty() && selected.hasObjectMember("assets") && selected["assets"].isObject())
     {
-        const auto assetsObj = parsed["assets"];
+        const auto assetsObj = selected["assets"];
         if (assetsObj.hasObjectMember(platformKey))
         {
             const std::string assetUrl = trimCopy(assetsObj[platformKey].getWithDefault<std::string>({}));
@@ -95,12 +129,12 @@ namespace ABDShared::detail
         }
     }
 
-    if (outInfo.downloadUrl.empty() && parsed.hasObjectMember("downloadUrl"))
-        outInfo.downloadUrl = trimCopy(parsed["downloadUrl"].getWithDefault<std::string>({}));
-    if (outInfo.downloadUrl.empty() && parsed.hasObjectMember("releaseUrl"))
-        outInfo.downloadUrl = trimCopy(parsed["releaseUrl"].getWithDefault<std::string>({}));
-    if (outInfo.downloadUrl.empty() && parsed.hasObjectMember("html_url"))
-        outInfo.downloadUrl = trimCopy(parsed["html_url"].getWithDefault<std::string>({}));
+    if (outInfo.downloadUrl.empty() && selected.hasObjectMember("downloadUrl"))
+        outInfo.downloadUrl = trimCopy(selected["downloadUrl"].getWithDefault<std::string>({}));
+    if (outInfo.downloadUrl.empty() && selected.hasObjectMember("releaseUrl"))
+        outInfo.downloadUrl = trimCopy(selected["releaseUrl"].getWithDefault<std::string>({}));
+    if (outInfo.downloadUrl.empty() && selected.hasObjectMember("html_url"))
+        outInfo.downloadUrl = trimCopy(selected["html_url"].getWithDefault<std::string>({}));
 
     errorMessage.clear();
     return true;
@@ -129,7 +163,7 @@ namespace ABDShared::detail
     }
 
     if (parsed.hasObjectMember("version") && !parsed.hasObjectMember("tag_name"))
-        return parseManifestJson(parsed, outInfo, errorMessage);
+        return parseManifestJson(parsed, config, outInfo, errorMessage);
 
     const std::string tagName = parsed.hasObjectMember("tag_name")
         ? trimCopy(parsed["tag_name"].getWithDefault<std::string>({}))
@@ -239,7 +273,13 @@ namespace ABDShared::detail
         if (rv != lv)
             return rv > lv;
     }
-    return r.prerelease.empty() && !l.prerelease.empty();
+    if (r.prerelease == l.prerelease)
+        return false;
+    if (r.prerelease.empty())
+        return true;
+    if (l.prerelease.empty())
+        return false;
+    return r.prerelease > l.prerelease;
 }
 
 [[nodiscard]] inline std::string formatUpdateInfoJson(const AutoUpdater::UpdateInfo& info,

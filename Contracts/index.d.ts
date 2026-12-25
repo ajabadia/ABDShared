@@ -22,3 +22,4 @@ export * from './enginePanelBridge';
 export * from './fxFaceplateBridge';
 export * from './MidiTranslationEngine';
 export * from './parameterSpecCatalog';
+export * from './suiteProductsCatalog';

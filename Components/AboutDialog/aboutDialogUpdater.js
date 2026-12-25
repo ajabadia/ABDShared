@@ -1,26 +1,10 @@
 import { fetchRemoteUpdateInfo } from './aboutDialogFetch.js';
+import { isNewerVersion, getSavedUpdateChannel, saveUpdateChannel } from './aboutDialogVersion.js';
+export { isNewerVersion, getSavedUpdateChannel, saveUpdateChannel };
 
 export function escapeAboutHtml(str) {
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-export function isNewerVersion(remote, local) {
-  const splitVer = (v) => {
-    const clean = String(v || '').trim().replace(/^v/i, '');
-    const dash = clean.indexOf('-');
-    const core = dash === -1 ? clean : clean.slice(0, dash);
-    const pre = dash === -1 ? '' : clean.slice(dash + 1).trim();
-    return { parts: core.split('.').map((n) => parseInt(n, 10) || 0), pre };
-  };
-  const r = splitVer(remote);
-  const l = splitVer(local);
-  for (let i = 0; i < Math.max(r.parts.length, l.parts.length); i++) {
-    const rv = r.parts[i] || 0;
-    const lv = l.parts[i] || 0;
-    if (rv !== lv) return rv > lv;
-  }
-  return !r.pre && Boolean(l.pre);
 }
 
 export function resolveAboutLocale(explicitLocale) {
@@ -107,6 +91,15 @@ export function bindAboutDialogListeners(dialog) {
   const checkBtn = dialog.rootEl?.querySelector('.abd-btn-check-updates');
   checkBtn?.addEventListener('click', onCheck);
   dialog.retryBtn?.addEventListener('click', onCheck);
+  const channelSel = dialog.rootEl?.querySelector('.abd-about-channel-select');
+  const onChannelChange = () => {
+    const ch = channelSel?.value || 'prod';
+    dialog.options.channel = ch;
+    dialog.options.allowPrerelease = ch !== 'prod';
+    saveUpdateChannel(ch);
+    dialog.checkForUpdates();
+  };
+  channelSel?.addEventListener('change', onChannelChange);
 
   const onBackendResult = (raw) => { const p = parseBackendPayload(raw) || raw; if (p) dialog.renderUpdateResult(p); };
   const backend = dialog.options.getJuceBackend?.();
@@ -117,6 +110,7 @@ export function bindAboutDialogListeners(dialog) {
   return () => {
     checkBtn?.removeEventListener('click', onCheck);
     dialog.retryBtn?.removeEventListener('click', onCheck);
+    channelSel?.removeEventListener('change', onChannelChange);
     if (typeof window !== 'undefined') window.removeEventListener('updateCheckResult', onWinResult);
     if (typeof token === 'function') token();
     else if (backend?.removeEventListener) {

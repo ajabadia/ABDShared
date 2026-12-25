@@ -14,8 +14,20 @@ ICNS_CHUNKS = [(b"ic07", 128), (b"ic08", 256), (b"ic09", 512), (b"ic10", 1024)]
 PNG_SIZES = [32, 192, 256, 512]
 
 
-def to_square_rgba(img: Image.Image) -> Image.Image:
+def to_square_rgba(img: Image.Image, trim: bool = False) -> Image.Image:
     rgba = img.convert("RGBA")
+    if trim:
+        r, g, b, a = rgba.split()
+        a_clean = a.point(lambda v: v if v > 12 else 0)
+        rgba = Image.merge("RGBA", (r, g, b, a_clean))
+        bbox = a_clean.point(lambda v: 255 if v > 12 else 0).getbbox()
+        if bbox:
+            rgba = rgba.crop(bbox)
+            bw, bh = rgba.size
+            side = max(1, int(round(max(bw, bh) / 0.92)))
+            canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+            canvas.paste(rgba, ((side - bw) // 2, (side - bh) // 2))
+            return canvas
     w, h = rgba.size
     if w == h:
         return rgba
@@ -43,11 +55,12 @@ def main() -> int:
     parser.add_argument("--input", required=True, help="Source image path (PNG/WebP/JPG)")
     parser.add_argument("--name", required=True, help="Icon base slug (e.g. abdpro008)")
     parser.add_argument("--out-dir", required=True, help="Output directory")
+    parser.add_argument("--trim", action="store_true", help="Trim transparent margin and center with 4%% padding")
     args = parser.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
     with Image.open(args.input) as raw:
-        square = to_square_rgba(raw)
+        square = to_square_rgba(raw, trim=args.trim)
 
     ico_path = os.path.join(args.out_dir, f"{args.name}.ico")
     square.save(ico_path, format="ICO", sizes=ICO_SIZES)

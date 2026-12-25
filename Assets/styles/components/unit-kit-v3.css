@@ -1,0 +1,61 @@
+/* ABDShared — Assets/styles/components/unit-kit-v3.css
+ * UnitKit v3 progressive skeuomorphism: chassis materials, cheeks, subgroups & variants.
+ * Strictly < 180 lines. 0 #hex / 0 rgb() literals.
+ */
+
+@layer abd.kit.overrides {
+  .abd-kit-v3-chassis {
+    position: relative;
+    padding: var(--space-4, 12px);
+    border-radius: var(--radius-lg, 8px);
+    border: 1px solid var(--color-panel-border);
+    background: var(--color-panel-bg);
+    box-shadow: var(--shadow-card), var(--shadow-inset-bevel);
+  }
+
+  .abd-kit-v3-chassis[data-chassis-surface="metal-brushed"] {
+    background: linear-gradient(175deg, color-mix(in srgb, var(--color-panel-surface-elevated) 70%, var(--color-bg-base)) 0%, var(--color-panel-bg) 100%);
+  }
+
+  .abd-kit-v3-chassis[data-chassis-surface="anodized-dark"] {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--color-bg-base) 65%, var(--color-panel-bg)) 0%, var(--color-panel-surface) 100%);
+  }
+
+  .abd-kit-v3-chassis[data-chassis-surface="powder-coated"] {
+    background: color-mix(in srgb, var(--color-panel-surface) 88%, var(--color-accent) 4%);
+  }
+
+  .abd-kit-v3-chassis[data-chassis-surface="polycarbonate"] {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--color-panel-bg) 80%, var(--color-accent) 6%) 0%, var(--color-panel-bg) 100%);
+  }
+
+  .abd-kit-v3-chassis[data-chassis-cheeks="wood-walnut"] {
+    border-inline: 10px solid color-mix(in srgb, var(--color-accent) 22%, var(--color-bg-base));
+  }
+
+  .abd-kit-v3-chassis[data-chassis-cheeks="wood-rosewood"] {
+    border-inline: 10px solid color-mix(in srgb, var(--color-danger, var(--color-accent)) 28%, var(--color-bg-base));
+  }
+
+  .abd-kit-v3-chassis[data-chassis-cheeks="rack-ears"] {
+    border-inline: 12px solid var(--color-panel-border-strong, var(--color-panel-border));
+  }
+
+  .abd-kit-cell[data-kit-variant="junio"] .abd-kit-label {
+    letter-spacing: 0.09em;
+    font-weight: 800;
+  }
+
+  .abd-kit-cell[data-kit-variant="roland-alpha"] .abd-kit-val {
+    color: var(--color-accent);
+  }
+
+  .abd-kit-cell[data-kit-variant="moog-fluted"],
+  .abd-kit-cell[data-kit-variant="chicken-head"] {
+    padding-inline: var(--space-1, 4px);
+  }
+
+  .abd-kit-cell--visual {
+    min-inline-size: 92px;
+  }
+}

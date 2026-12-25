@@ -346,7 +346,7 @@ describe('UnifiedBankManager Zero-Iframe UI (Phase B3)', () => {
     expect(dlg.querySelector('[data-origin="community"]')).toBeNull();
     expect(dlg.querySelector('[data-origin="tapes"]')).toBeNull();
     const customChip = dlg.querySelector('[data-origin="directo_2026"]');
-    expect(customChip?.textContent).toBe('directo_2026 (1)');
+    expect(customChip?.textContent).toBe('Directo_2026 (1)');
     customChip.click();
     expect(dlg.querySelectorAll('.abd-ubm-bank-row')).toHaveLength(1);
     expect(dlg.querySelector('.abd-ubm-card-title')?.textContent).toBe('Live Set');

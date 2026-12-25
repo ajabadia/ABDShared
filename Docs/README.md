@@ -1,6 +1,6 @@
 # Documentación técnica de ABDShared
 
-> **Tipo:** Índice maestro · **Alcance:** Infraestructura transversal de la suite `ABDSynths` (`ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDEMLTR-I`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`, `ABDPro008`, `ABDRD110`, `ABDRD50`, `ABDRMC303`, `ABDRMT32`) · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Índice maestro · **Alcance:** Infraestructura transversal de la suite `ABDSynths` (`ABDAudioLab`, `ABDAxionikVS`, `ABDBankManager`, `ABDCZ101`, `ABDEep`, `ABDEMLTR-I`, `ABDJUNiO601`, `ABDMCS48SE`, `ABDMCX0X`, `ABDMikroVius`, `ABDModular`, `ABDMS2000`, `ABDNeuModMakr`, `ABDNeural`, `ABDPro008`, `ABDRD110`, `ABDRD50`, `ABDRMC303`, `ABDRMT32`) · **Estado:** ✅ Vigente (`2026-12-22`)
 >
 > **Entrada rápida para LLMs / Agentes:** empieza por [`00_LLM_ROUTER.md`](00_LLM_ROUTER.md) (invariantes vigentes `0 % JUCE` / `Disk-First`, mapa de enrutamiento por tarea y lista negra de patrones deprecados).  
 > **Navegación en Obsidian:** abre `ABDShared/Docs` como Vault en Obsidian y entra por [`00_MAPA_DOCUMENTACION_OBSIDIAN.md`](00_MAPA_DOCUMENTACION_OBSIDIAN.md) o por [`00_GRAFO_ARQUITECTURA.canvas`](00_GRAFO_ARQUITECTURA.canvas).
@@ -15,6 +15,7 @@ Docs/
 ├── 00_MAPA_DOCUMENTACION_OBSIDIAN.md Mapa MOC con wikilinks para Obsidian
 ├── 00_GRAFO_ARQUITECTURA.canvas      Grafo visual interactivo
 ├── architecture/                     Normas de ingeniería, estándares y checklist maestro
+├── factory/                          Synth Factory v3: arquitectura declarativa, LEGO DSP y bancos
 ├── dsp/                              Guías de modelado DSP, LutDSP y catálogo de efectos
 ├── integration/                      Procedimientos de integración de cada módulo compartido
 ├── specs/                            Protocolos, contratos CDD y especificaciones SysEx (incluye hardware/)
@@ -29,6 +30,7 @@ Docs/
 | Carpeta | Sí va | No va |
 |---|---|---|
 | `architecture/` | Reglas que aplican a toda la suite | Planes de un producto, estado de una migración |
+| `factory/` | Arquitectura declarativa `Synth Factory v3` (contrato único, LEGO DSP, runtime y bancos) | Implementación concreta de un único producto |
 | `dsp/` | Cómo se modela un circuito o algoritmo (`DspCore`, `SynthCore`, `LutDSP`, `DspEffects`) | Parámetros de calibración de un instrumento concreto |
 | `integration/` | Procedimiento para conectar un módulo en un producto | Decisiones históricas de por qué se eligió ese diseño (eso es un ADR) |
 | `specs/` | Estructura de tramas, esquemas `CDD v2.0`, dominios de datos | Implementación interna de un motor |
@@ -60,6 +62,18 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 ---
 
 ## 3. Índice
+
+### 3.0 `factory/` — arquitectura declarativa `Synth Factory v3` (7 documentos + canvas)
+
+| Documento | Tipo | Estado | Nota |
+|---|---|---|---|
+| [factory/README.md](factory/README.md) | Arquitectura Maestra | ✅ | Visión general de `Synth Factory v3` y Frontera de Oro (`ADR-012`) |
+| [01_ROADMAP_SYNTH_FACTORY.md](factory/01_ROADMAP_SYNTH_FACTORY.md) | Hoja de ruta | 📋 | Fases `F0–F5` de reestructuración DRY, bancos y migración de flota |
+| [02_CONTRATO_UNICO_Y_MANIFIESTO.md](factory/02_CONTRATO_UNICO_Y_MANIFIESTO.md) | Especificación | ✅ | `suite_products.json`, `<modelo>_parameter_spec.json` SSOT y `synth.manifest.json` |
+| [03_CATALOGO_LEGO_DSP_Y_RUNTIME.md](factory/03_CATALOGO_LEGO_DSP_Y_RUNTIME.md) | Estándar | ✅ | Piezas LEGO DSP (`Voice Blueprint`), `StandaloneSynthAdapter`, Runtime WebUI/WASM y tests |
+| [04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md](factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md) | Estándar | ✅ | Taxonomía por marca, bandeja `_pending/`, graduación desde `ABDMCX0X` y semillas en 2 niveles |
+| [05_INTERFACES_VISUALES_UNITKIT_V3.md](factory/05_INTERFACES_VISUALES_UNITKIT_V3.md) | Estándar | ✅ | Jerarquía `UnitKit v3` (`Capas > Bloques > Elementos > Variaciones`) y utilidades transversales |
+| [06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md](factory/06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO.md) | Estándar | ✅ | Control bidireccional `Hardware <-> Sinte` (`TX`/`RX`, anti-eco y throttle DIN-5) por contrato |
 
 ### 3.1 `architecture/` — normas, patrones e inventario (16 documentos)
 

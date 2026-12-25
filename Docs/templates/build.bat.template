@@ -8,13 +8,31 @@ REM Flags: nopause | SKIP_WEBUI=1 | SKIP_WASM=1
 REM ==============================================================================
 
 set "ROOT_DIR=%~dp0"
-set "BUILD_DIR=%ROOT_DIR%dry\build-dry"
+set "BUILD_DIR=%ROOT_DIR%build-dry"
 set "ABDSHARED_DIR=%ROOT_DIR%..\ABDShared"
 set "WEBUI_DIR=%ROOT_DIR%WebUI"
 set "NO_PAUSE=0"
 
 for %%A in (%*) do (
   if /I "%%~A"=="nopause" set "NO_PAUSE=1"
+)
+
+if exist "%ROOT_DIR%Source\State\parameters_schema.json" (
+  echo [0/5] Checking Parameter Registry, line limits ^& XSS security...
+  node "%ABDSHARED_DIR%\Scripts\registry\cli.mjs" --input "%ROOT_DIR%Source\State\parameters_schema.json" --cpp "%ROOT_DIR%Source\Generated\ParameterRegistry.gen.h" --js "%ROOT_DIR%WebUI\src\contracts\registry.gen.js" --namespace {{SYNTH_NAME}}::Registry --check
+  if errorlevel 1 goto :fail
+)
+if exist "%ABDSHARED_DIR%\Scripts\hygiene\audit_line_limits.py" (
+  for %%D in (WebUI Tests Source Scripts) do (
+    if exist "%ROOT_DIR%%%D" (
+      python "%ABDSHARED_DIR%\Scripts\hygiene\audit_line_limits.py" --root "%ROOT_DIR%%%D" --strict
+      if errorlevel 1 goto :fail
+    )
+  )
+)
+if exist "%ABDSHARED_DIR%\Scripts\qa\security_scan.mjs" if exist "%WEBUI_DIR%" (
+  node "%ABDSHARED_DIR%\Scripts\qa\security_scan.mjs" --root "%WEBUI_DIR%"
+  if errorlevel 1 goto :fail
 )
 
 if not "%SKIP_WEBUI%"=="1" (

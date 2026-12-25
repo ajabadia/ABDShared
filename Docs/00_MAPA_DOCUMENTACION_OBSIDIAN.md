@@ -7,12 +7,12 @@ tags:
   - moc
   - obsidian
   - arquitectura
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Mapa Maestro de Documentación (`ABDShared/Docs`)
 
-> **Tipo:** Índice / Mapa MOC Obsidian · **Alcance:** Vault completo `ABDShared/Docs` · **Estado:** ✅ Vigente (`2026-12-21`)  
+> **Tipo:** Índice / Mapa MOC Obsidian · **Alcance:** Vault completo `ABDShared/Docs` · **Estado:** ✅ Vigente (`2026-12-22`)  
 > **Entrada rápida para LLMs:** [[00_LLM_ROUTER|00_LLM_ROUTER (Invariantes y Enrutador por Tarea)]] · **Grafo visual:** [[00_GRAFO_ARQUITECTURA.canvas|00_GRAFO_ARQUITECTURA.canvas]].
 
 ---
@@ -36,6 +36,12 @@ flowchart LR
 ---
 
 ## Rutas guiadas por flujo de trabajo (Workflows)
+
+### 0. Synth Factory v3 (Arquitectura Declarativa 100% DRY y Bancos Escalables)
+1. [[ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos|ADR-012: Synth Factory v3, Runtime Standalone y Bancos]]
+2. [[factory/README|Synth Factory v3: Visión General y Frontera de Oro]] · [[factory/00_SYNTH_FACTORY.canvas|Canvas Visual Synth Factory]]
+3. [[01_ROADMAP_SYNTH_FACTORY|Hoja de Ruta Maestra (Fases F0–F5)]]
+4. [[02_CONTRATO_UNICO_Y_MANIFIESTO|Contrato Único SSOT y Manifiesto]] · [[03_CATALOGO_LEGO_DSP_Y_RUNTIME|Piezas LEGO DSP y Runtime]] · [[04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER|Bancos, _pending/ y WORKING FOLDER]]
 
 ### 1. Crear o modernizar un sintetizador (0% JUCE · Dual-Host)
 1. [[00_LLM_ROUTER|00_LLM_ROUTER: Invariantes y Enrutador LLM]]
@@ -106,7 +112,7 @@ flowchart LR
 - [[SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD]]
 - [[WORKSPACE_DISK_FIRST_STANDARD]]
 
-### `decisions/` — 12 documentos
+### `decisions/` — 13 documentos
 - [[ADR-001-2026-arquitectura-modernizacion]]
 - [[ADR-002-2026-dsp-filtros-oversampling]]
 - [[ADR-003-2026-integration-puente-telemetria]]
@@ -118,6 +124,7 @@ flowchart LR
 - [[ADR-009-2026-contrato-modulacion-abdeep]]
 - [[ADR-010-2026-deprecacion-juce-clap-wrapper-choc]]
 - [[ADR-011-2026-bank-manager-unificado-y-workspace-bancos]]
+- [[ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos]]
 - [[decisions/README|decisions/README]]
 
 ### `dsp/` — 10 documentos
@@ -131,6 +138,20 @@ flowchart LR
 - [[LFO_ANALOG_INTEGRATION_GUIDE]]
 - [[LUT_DSP_AND_VOICE_DISPERSION_GUIDE]]
 - [[MIDI_EFFECTS_GUIDE]]
+
+### `factory/` — 12 documentos
+- [[01_ROADMAP_SYNTH_FACTORY]]
+- [[02_CONTRATO_UNICO_Y_MANIFIESTO]]
+- [[03_CATALOGO_LEGO_DSP_Y_RUNTIME]]
+- [[04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER]]
+- [[05_INTERFACES_VISUALES_UNITKIT_V3]]
+- [[06_CONTROL_HARDWARE_BIDIRECCIONAL_POR_CONTRATO]]
+- [[07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS]]
+- [[08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES]]
+- [[09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE]]
+- [[10_CONSOLA_WEB_ADMINISTRATIVA_SUITE]]
+- [[11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE]]
+- [[factory/README|factory/README]]
 
 ### `integration/` — 23 documentos
 - [[ABDAUDIOLAB_CLI_GUIDE]]
@@ -220,25 +241,26 @@ Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_doc
 | Carpeta | Documentos | Enlaces entrantes |
 |---|---:|---:|
 | `Docs/` | 2 | 4 |
-| `architecture/` | 16 | 100 |
-| `decisions/` | 12 | 44 |
+| `architecture/` | 16 | 105 |
+| `decisions/` | 13 | 47 |
 | `dsp/` | 10 | 26 |
-| `integration/` | 23 | 113 |
+| `factory/` | 12 | 38 |
+| `integration/` | 23 | 117 |
 | `projects/` | 8 | 10 |
-| `specs/` | 6 | 23 |
-| `status/` | 5 | 14 |
-| `ui-ux/` | 19 | 107 |
+| `specs/` | 6 | 24 |
+| `status/` | 5 | 15 |
+| `ui-ux/` | 19 | 108 |
 
 **Top 10 hubs (enlaces entrantes):**
 
-- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (19)
+- `ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md` (20)
 - `ui-ux/WEB_FRONTEND_FRAMEWORK.md` (18)
+- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (14)
+- `architecture/WORKSPACE_DISK_FIRST_STANDARD.md` (14)
 - `decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md` (14)
 - `ui-ux/STYLES_GUIDE.md` (14)
-- `architecture/PLUGIN_WRAPPER_DRY_STANDARD.md` (13)
-- `architecture/WORKSPACE_DISK_FIRST_STANDARD.md` (13)
-- `specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md` (12)
-- `integration/PIEZAS_ESTANDAR_ABDSHARED.md` (11)
-- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (10)
-- `integration/BANK_MANAGER_INTEGRATION.md` (10)
+- `specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md` (13)
+- `integration/PIEZAS_ESTANDAR_ABDSHARED.md` (12)
+- `architecture/CALIDAD_Y_ESTANDARES_VST3.md` (11)
+- `integration/BANK_MANAGER_INTEGRATION.md` (11)
 <!-- AUTO-RELATIONS:END -->

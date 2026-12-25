@@ -1,11 +1,11 @@
 /**
  * @fileoverview 'junio' Roland Juno-flavoured photographic sprite control skin.
- * Resolves default PNG sprites from Assets/assets/junio/ via import.meta.url.
+ * Resolves default PNG sprites from Assets/junio/ via import.meta.url.
  */
 
-const JUNIO_KNOB_URL = new URL('../../../Assets/assets/junio/knob.png', import.meta.url).href;
-const JUNIO_SLOT_URL = new URL('../../../Assets/assets/junio/slider_slot.png', import.meta.url).href;
-const JUNIO_CAP_URL = new URL('../../../Assets/assets/junio/slider_cap.png', import.meta.url).href;
+const JUNIO_KNOB_URL = new URL('../../../Assets/junio/knob.png', import.meta.url).href;
+const JUNIO_SLOT_URL = new URL('../../../Assets/junio/slider_slot.png', import.meta.url).href;
+const JUNIO_CAP_URL = new URL('../../../Assets/junio/slider_cap.png', import.meta.url).href;
 
 export const junioSkin = {
     knob (host, control)

@@ -114,7 +114,7 @@ public:
 
     using Waveform = Shape;
 
-    void prepare(double sr) { setSampleRate(sr); }
+    void prepare(double sr, int /*maxBlockSize*/ = 0) { setSampleRate(sr); }
     void setRateHz(float hz) { setRate(hz); }
     void setWaveform(Shape s) { setShape(static_cast<int>(s)); }
     void setDelaySec(float sec) { setDelay(sec); }
@@ -127,6 +127,7 @@ public:
     [[nodiscard]] double getPhase() const;
 
     float nextSample();
+    float processSample() { return nextSample(); }
     [[nodiscard]] float getUnipolar() const;
     [[nodiscard]] float getFadeGain() const { return lastFadeGain; }
 

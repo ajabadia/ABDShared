@@ -19,6 +19,7 @@ void PolymorphicFxChassis::setSlotParams(int slotIdx, float p1, float p2, float 
     st.p1 = std::clamp(p1, 0.0f, 1.0f);
     st.p2 = std::clamp(p2, 0.0f, 1.0f);
     st.dryWetMix = std::clamp(dryWetMix, 0.0f, 1.0f);
+    st.presetIdx = -1;
     applySlotDspParams(slotIdx);
 }
 
@@ -27,32 +28,23 @@ void PolymorphicFxChassis::setSlotParamByKey(int slotIdx, std::string_view key, 
     if (slotIdx < 0 || slotIdx >= slotCount_ || !dsp_) return;
     auto& st = states_[static_cast<std::size_t>(slotIdx)];
     const float v01 = std::clamp(value, 0.0f, 1.0f);
-    const bool jvRev = st.engineType == PolymorphicFxEngine::RolandJvReverb;
-    const bool gsDly = st.engineType == PolymorphicFxEngine::RolandGsDelay;
-    const bool jvCho = st.engineType == PolymorphicFxEngine::RolandJvChorus, mtRev = st.engineType == PolymorphicFxEngine::RolandMt32Reverb;
-    const bool msMod = st.engineType == PolymorphicFxEngine::Ms2000ChorusFlanger || st.engineType == PolymorphicFxEngine::Ms2000Phaser;
-    const bool msDly = st.engineType == PolymorphicFxEngine::Ms2000Delay;
-    const bool gRev = st.engineType == PolymorphicFxEngine::GolanaReverb, iDly = st.engineType == PolymorphicFxEngine::IterumDelay;
-    const bool reWdf = st.engineType == PolymorphicFxEngine::Re201Wdf, krCho = st.engineType == PolymorphicFxEngine::Kr106Chorus;
-    const bool akDly = st.engineType == PolymorphicFxEngine::AkaiDerivedDelay;
-    const bool akS2k = st.engineType == PolymorphicFxEngine::AkaiS2000Delay;
-    const bool vSat = st.engineType == PolymorphicFxEngine::VirusSaturation;
-    const bool dac32k = st.engineType == PolymorphicFxEngine::RolandDac32k;
-    const bool nFlt = st.engineType == PolymorphicFxEngine::NeuronSilverFilter, nFrq = st.engineType == PolymorphicFxEngine::NeuronSilverFreq;
-    const bool nTim = st.engineType == PolymorphicFxEngine::NeuronSilverTime, nSlc = st.engineType == PolymorphicFxEngine::NeuronSlicer;
+    // El faceplate traduce claves semantica a p1..p12 en WebUI/src/preview/fxRackDockModel.mjs.
+    // Aqui solo se aceptan las claves del patch (mix, mode, p1..p12); no duplicar el mapa.
     if (key == "mix") st.dryWetMix = v01;
-    else if (key == "mode" || key == "curve" || key == "pingPong") st.mode = std::clamp(static_cast<int>(value), 0, 15);
-    else if (key == "p1" || ((key == "rate" || key == "speed") && !nTim && !akS2k) || key == "decay" || key == "midGain" || key == "thresh" || key == "cutoff" || key == "lowGain" || key == "program" || key == "revMode" || key == "revType" || key == "delayMacro" || key == "freqAlgo" || key == "timeAlgo" || key == "satMode" || (key == "dacRate" && dac32k) || (key == "time" && !jvRev && !gsDly && !mtRev && !nTim) || (key == "drive" && st.engineType != PolymorphicFxEngine::MoodFilter && !vSat)) st.p1 = v01;
-    else if (key == "p2" || key == "intensity" || key == "revTime" || (key == "scale" && akS2k) || (key == "reconCutoff" && dac32k) || (key == "time" && (jvRev || gsDly || mtRev)) || (key == "tone" && !gRev) || key == "midFreq" || key == "reso" || key == "lowFreq" || key == "param1" || key == "character" || key == "saturation" || key == "bbdDrive" || (key == "rate" && nTim) || (key == "drive" && vSat) || (key == "fb" && !jvRev && !gsDly && !jvCho && !msMod && !msDly) || ((key == "level" || key == "wetLevel") && (st.engineType == PolymorphicFxEngine::RolandBossReverb || st.engineType == PolymorphicFxEngine::Ms2000Distortion)) || (key == "damp" && st.engineType != PolymorphicFxEngine::StereoDelay && !jvRev) || (key == "depth" && st.engineType != PolymorphicFxEngine::MoodFilter && !nTim && !akS2k) || (key == "feedback" && akDly)) st.p2 = v01;
-    else if (key == "p3" || key == "size" || key == "echoVol" || key == "width" || key == "bias" || key == "midQ" || key == "chipMode" || key == "chorusMode" || key == "chorusType" || key == "delayFeedback" || key == "diffusion" || key == "filterMode" || key == "slicerMode" || key == "param2" || key == "springMix" || (key == "depth" && nTim) || ((key == "fb" || key == "feedback") && (akS2k || jvRev || gsDly || msMod || msDly || iDly)) || (key == "damp" && st.engineType == PolymorphicFxEngine::StereoDelay) || (key == "highGain" && (st.engineType == PolymorphicFxEngine::RolandToneEq || st.engineType == PolymorphicFxEngine::Ms2000Eq)) || (key == "drive" && st.engineType == PolymorphicFxEngine::MoodFilter) || (key == "level" && vSat)) st.p3 = v01;
-    else if (key == "p4" || key == "damping" || key == "preDelay" || key == "bass" || key == "noise" || key == "spread" || key == "preLpf" || key == "hiMidGain" || key == "delayMode" || key == "param3" || key == "wave" || (key == "tone" && gRev) || key == "clockNoise" || ((key == "fb" || key == "feedback") && (jvCho || nTim)) || ((key == "level" || key == "wetLevel") && !gsDly && !jvCho && st.engineType != PolymorphicFxEngine::Ms2000Distortion && !vSat) || ((key == "highFreq") && (st.engineType == PolymorphicFxEngine::RolandToneEq || st.engineType == PolymorphicFxEngine::Ms2000Eq)) || (key == "depth" && st.engineType == PolymorphicFxEngine::MoodFilter)) st.p4 = v01;
-    else if (key == "p5" || key == "lowCut" || key == "treble" || key == "sync" || key == "hiMidFreq" || key == "highQ" || (key == "damp" && jvRev) || (key == "rate" && akS2k) || ((key == "level" || key == "wetLevel") && (gsDly || jvCho))) st.p5 = v01;
-    else if (key == "p6" || key == "hiMidQ" || (key == "depth" && akS2k)) st.p6 = v01;
-    else if (key == "p7" || key == "hiGain") st.p7 = v01;
-    else if (key == "p8" || key == "hiFreq") st.p8 = v01;
-    else if (key == "p9") st.p9 = v01; else if (key == "p10") st.p10 = v01; else if (key == "p11") st.p11 = v01; else if (key == "p12") st.p12 = v01;
+    else if (key == "mode" || key == "curve" || key == "pingPong") { st.mode = std::clamp(static_cast<int>(value), 0, 15); st.presetIdx = -1; }
+    else if (key == "p1") { st.p1 = v01; st.presetIdx = -1; }
+    else if (key == "p2") { st.p2 = v01; st.presetIdx = -1; }
+    else if (key == "p3") { st.p3 = v01; st.presetIdx = -1; }
+    else if (key == "p4") { st.p4 = v01; st.presetIdx = -1; }
+    else if (key == "p5") { st.p5 = v01; st.presetIdx = -1; }
+    else if (key == "p6") { st.p6 = v01; st.presetIdx = -1; }
+    else if (key == "p7") { st.p7 = v01; st.presetIdx = -1; }
+    else if (key == "p8") { st.p8 = v01; st.presetIdx = -1; }
+    else if (key == "p9") { st.p9 = v01; st.presetIdx = -1; }
+    else if (key == "p10") { st.p10 = v01; st.presetIdx = -1; }
+    else if (key == "p11") { st.p11 = v01; st.presetIdx = -1; }
+    else if (key == "p12") { st.p12 = v01; st.presetIdx = -1; }
     else if (key == "inGain" || key == "inputGain") st.inGain = std::clamp(value, 0.0f, 4.0f);
-    (void)reWdf; (void)krCho; (void)nFlt; (void)nFrq; (void)nSlc; (void)akDly;
     applySlotDspParams(slotIdx);
 }
 
@@ -266,6 +258,7 @@ void PolymorphicFxChassis::applyPresetToSlot(int slotIdx, int presetIdx) noexcep
     else if (presetIdx == 2) { st.p1 = 0.80f; st.p2 = 0.70f; }
     else { st.p1 = 0.50f; st.p2 = 0.50f; }
     setSlotParams(slotIdx, st.p1, st.p2, st.dryWetMix);
+    st.presetIdx = i;
 }
 
 } // namespace abd::dsp

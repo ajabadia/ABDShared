@@ -35,13 +35,13 @@ export function midiMessageToLearnInput(data) {
   return null;
 }
 
-export function paramValueFromNorm(spec, norm) {
+export function paramValueFromNorm(spec, norm, { round = false } = {}) {
   if (!spec) return 0;
   const lo = Number(spec.min ?? 0);
   const hi = Number(spec.max ?? 127);
   const n = Math.min(1, Math.max(0, Number(norm) || 0));
   const raw = lo + n * (hi - lo);
-  const discrete = Boolean(spec.isDiscrete || spec.type === 'integer' || spec.type === 'choice' || spec.type === 'boolean');
+  const discrete = Boolean(round || spec.isDiscrete || spec.type === 'integer' || spec.type === 'choice' || spec.type === 'boolean');
   return Math.max(lo, Math.min(hi, discrete ? Math.round(raw) : raw));
 }
 

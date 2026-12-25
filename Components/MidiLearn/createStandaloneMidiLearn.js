@@ -74,7 +74,7 @@ export function createStandaloneMidiLearn(bridge, options = {}) {
     onApplyParam: (index, key, norm) => {
       const spec = specByKey.get(key) || rawParams[index];
       if (!spec) return;
-      bridge?.setParam?.(bridgeKeyFor(spec), paramValueFromNorm(spec, norm));
+      bridge?.setParam?.(bridgeKeyFor(spec), paramValueFromNorm(spec, norm, { round: options.roundValues === true }));
     },
   });
 
@@ -163,6 +163,6 @@ export function createStandaloneMidiLearn(bridge, options = {}) {
   return {
     store, start, destroy, openDrawer, closeDrawer: drawer.closeDrawer,
     toggleDrawer: drawer.toggleDrawer, isOpen: drawer.isOpen, handleMidiBytes,
-    setProfile, getProfile: () => profile, annotateParamIndexes,
+    setProfile, getProfile: () => profile, getStorageKey: () => midiLearnStorageKey(storagePrefix, profile), annotateParamIndexes,
   };
 }

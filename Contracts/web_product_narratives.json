@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "narratives": {
+    "abdjunio601": {
+      "category": "Analog",
+      "tagline": "Authentic 80017A VCF/VCA Emulation",
+      "taglineEs": "Emulación Auténtica de VCF/VCA 80017A",
+      "description": "The definitive restoration of the 1984 legend. Meticulously modeled circuit-by-circuit, featuring the unique 4-step HPF logic and dual-mode BBD chorus with authentic background hiss.",
+      "descriptionEs": "La restauración definitiva de la leyenda de 1984. Modelado meticulosamente circuito por circuito, con la lógica única de HPF de 4 pasos y chorus BBD de modo dual con siseo auténtico."
+    },
+    "abdneural": {
+      "category": "Neural",
+      "tagline": "64-Partial Additive Hybrid Engine",
+      "taglineEs": "Motor Híbrido Aditivo de 64 Parciales",
+      "description": "Sculpt sonic matter through neural-inspired synthesis. NEURONiK uses a 64-partial additive resonator to blend harmonic models and shape timbre in real time.",
+      "descriptionEs": "Escultura de materia sónica mediante síntesis de inspiración neural. NEURONiK utiliza un resonador aditivo de 64 parciales para mezclar modelos armónicos y manipular el timbre."
+    },
+    "abdmodular": {
+      "category": "Modular",
+      "tagline": "Virtual Eurorack Modular Workstation",
+      "taglineEs": "Estación Modular Eurorack Virtual",
+      "description": "Patchable Eurorack modular DSP workstation with standalone app, VST3 and CLAP native builds, hardware converters and polymorphic FX rack.",
+      "descriptionEs": "Estación modular Eurorack parcheable con motor DSP nativo C++20 sin JUCE en formatos Standalone, VST3 y CLAP, conversores y rack FX polimórfico."
+    },
+    "abdmcx0x": {
+      "category": "Modular",
+      "tagline": "64-Part Multi-Engine Groovebox & Studio Host",
+      "taglineEs": "Groovebox & Host Multitimbral de 64 Partes",
+      "description": "Flagship 64-part multi-engine workstation hosting dedicated VA, LA, PCM, Drum and Sampler engines with integrated sequencer, chord engine and 8-slot FX rack.",
+      "descriptionEs": "Workstation insignia de 64 partes que aloja motores VA, LA, PCM, Drum y Sampler con secuenciador integrado, motor de acordes y rack de efectos de 8 ranuras."
+    },
+    "abdaudiolab": {
+      "category": "Digital",
+      "tagline": "Metrology, Hardware Calibration & DSP Profiler",
+      "taglineEs": "Metrología, Calibración Hardware y Perfilado DSP",
+      "description": "Precision acoustic metrology laboratory for hardware/VST3 stimulus sweeps, deconvolved IRs, greybox law fitting and contract calibration.",
+      "descriptionEs": "Laboratorio de metrología acústica para barridos sobre hardware y VST3, deconvolución de impulsos, ajuste de leyes DSP y calibración contractual."
+    },
+    "abdbankmanager": {
+      "category": "Digital",
+      "tagline": "Universal Patch, SysEx & .abdbank Librarian",
+      "taglineEs": "Gestor Universal de Bancos, SysEx y .abdbank",
+      "description": "Unified cross-synth bank librarian supporting 32 hardware models, bidirectional MIDI SysEx dumps and WORKING FOLDER curation.",
+      "descriptionEs": "Gestor universal de bancos compatible con 32 modelos hardware, volcados MIDI SysEx bidireccionales y curación en WORKING FOLDER."
+    },
+    "abdneumodmakr": {
+      "category": "Neural",
+      "tagline": "Resynator, Sampler & Neural Model Maker",
+      "taglineEs": "Resintetizador, Sampler y Creador de Modelos Neurales",
+      "description": "Spectral resynthesis, vintage sampler disk importer (Akai/E-mu/Roland/SF2/SFZ) and neural timbre model builder.",
+      "descriptionEs": "Resíntesis espectral, importador de discos de samplers clásicos y constructor de modelos tímbricos neurales."
+    }
+  }
+}

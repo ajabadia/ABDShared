@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR) & Actas de Gobierno
 
-> **Tipo:** Índice · **Alcance:** Registro inmutable de decisiones de arquitectura y gobierno técnico de la suite ABDSynths · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Índice · **Alcance:** Registro inmutable de decisiones de arquitectura y gobierno técnico de la suite ABDSynths · **Estado:** ✅ Vigente (`2026-12-22`)
 
 Este directorio constituye el **registro inmutable de decisiones de arquitectura y gobierno técnico** de la suite **ABDSynths**. 
 
@@ -23,6 +23,7 @@ A diferencia de los documentos vivos (`architecture/`, `integration/`, `specs/`,
 | [ADR-009](ADR-009-2026-contrato-modulacion-abdeep.md) | 2026-10-06 | Especificaciones | **Etiquetas honestas `Dest N` en contrato `abdeep` (rescatado `2026-11-28` de `ABDSharedAssets/ADR-0001`):** unifica `73-128` como `Dest 73..128` y mantiene `Fx 1 Level` en `129`. | ✅ Adoptado |
 | [ADR-010](ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md) | 2026-12-08 | Arquitectura | **Deprecación Oficial de JUCE y Adopción de `CLAP` + `clap-wrapper` + `CHOC`:** retirada de `juce_*`/`APVTS`/`WebView2Bridge`, adopción de `ABDShared::PluginWrapper` (`CLAP` + `clap-wrapper` VST3/AUv2 + `Vst2Wrapper`), Standalone propio (`miniaudio` + `libremidi`) y `CHOC` para WebView + `choc::json`. | ✅ Adoptado |
 | [ADR-011](ADR-011-2026-bank-manager-unificado-y-workspace-bancos.md) | 2026-12-09 | Arquitectura y UX | **Bank Manager Unificado Zero-Iframe y Workspace Compartido:** motor headless único (31 modelos), UI única en `ABDShared` (`Components/bank/` + `Components/BankManager/`), carpeta compartida `banksRootDir` (`suite_config.json`), drop-in pasivo, clasificación visual con creación automática de carpetas, etiquetas `tags[]`, portadas `cover.webp` sin JSON manual y `Format Importer Registry` para cintas FSK (`ABDJUNiO601`). | ✅ Adoptado |
+| [ADR-012](ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos.md) | 2026-12-22 | Arquitectura y Bancos | **Arquitectura Declarativa `Synth Factory v3`, Runtime Standalone y Gestión Escalable de Bancos:** Frontera de Oro (Contrato JSON + *Voice Blueprint* C++20 LEGO + Runtime único en `ABDShared`), catálogo `suite_products.json` anti-colisiones, `WORKING FOLDER` con `_pending/` fuera de Git, semillas en 2 niveles (`ABDFactoryBanks` + catálogo `SHA-256`) y `abd-tools synth:new` / `synth:doctor`. | ✅ Adoptado |
 
 ---
 

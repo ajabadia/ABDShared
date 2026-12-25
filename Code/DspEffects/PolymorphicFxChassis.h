@@ -54,6 +54,13 @@ public:
 
     enum class Topology : int { Parallel = 0, Cascade = 1, Hybrid = 2, Serial = 3, ParallelPairs = 4 };
 
+    struct MultiBusParams
+    {
+        float dry { 1.0f };
+        float send[4] { 1.0f, 1.0f, 1.0f, 1.0f };
+        float ret[4] { 1.0f, 1.0f, 1.0f, 1.0f };
+    };
+
     explicit PolymorphicFxChassis(int slotCount = 8);
     ~PolymorphicFxChassis() = default;
     PolymorphicFxChassis(const PolymorphicFxChassis&) = delete;
@@ -109,6 +116,12 @@ public:
     void processBlock(float* outL, float* outR, int numSamples, double bpm = 120.0) noexcept;
     // Single stereo input (synth insert mode). Routes the signal through the selected topology.
     void processStereo(float* dryL, float* dryR, int numSamples) noexcept;
+    // Multibus mode: slots 0..3 work as 4 buses. sendIn[b] is mono; retL/retR[b] are scaled by p.ret[b].
+    void processMultiBus(const float* inL, const float* inR,
+                         const float* const sendIn[4],
+                         float* const retL[4], float* const retR[4],
+                         float* outL, float* outR,
+                         const MultiBusParams& p, int numSamples) noexcept;
     int serializeJson(char* outBuffer, int maxBytes) const noexcept;
     bool deserializeJson(const char* jsonText) noexcept;
 
@@ -170,7 +183,6 @@ private:
     std::array<PolymorphicFxSlotState, kMaxSlots> states_ {};
     std::unique_ptr<std::array<SlotDsp, kMaxSlots>> dsp_;
     std::array<float, kMaxChunk> tempL_ {}, tempR_ {};
-    std::array<float, kMaxChunk> fbL_ {}, fbR_ {};
 
     void applyPresetToSlot(int slotIdx, int presetIdx) noexcept;
     void applySlotDspParams(int slotIdx) noexcept;

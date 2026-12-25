@@ -23,3 +23,50 @@ if (typeof HTMLElement !== 'undefined' && ! HTMLElement.prototype.setPointerCapt
   HTMLElement.prototype.setPointerCapture = function setPointerCapture () {};
   HTMLElement.prototype.releasePointerCapture = function releasePointerCapture () {};
 }
+
+if (typeof HTMLCanvasElement !== 'undefined')
+{
+  const noop = () => {};
+  const makeCtx2d = () => {
+    const base = {
+      clearRect: noop,
+      fillRect: noop,
+      strokeRect: noop,
+      beginPath: noop,
+      moveTo: noop,
+      lineTo: noop,
+      bezierCurveTo: noop,
+      quadraticCurveTo: noop,
+      arc: noop,
+      roundRect: noop,
+      closePath: noop,
+      stroke: noop,
+      fill: noop,
+      save: noop,
+      restore: noop,
+      translate: noop,
+      scale: noop,
+      setTransform: noop,
+      setLineDash: noop,
+      fillText: noop,
+      measureText: (t) => ({ width: String(t || '').length * 6 }),
+      createLinearGradient: () => ({ addColorStop: noop }),
+      fillStyle: '',
+      strokeStyle: '',
+      lineWidth: 1,
+      font: '',
+      textAlign: 'left',
+      textBaseline: 'alphabetic',
+      globalAlpha: 1,
+    };
+    return new Proxy(base, {
+      get(target, prop) {
+        if (prop in target) return target[prop];
+        return noop;
+      },
+    });
+  };
+  HTMLCanvasElement.prototype.getContext = function getContext (kind) {
+    return kind === '2d' ? makeCtx2d() : null;
+  };
+}

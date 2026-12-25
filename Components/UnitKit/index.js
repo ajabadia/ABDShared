@@ -88,3 +88,21 @@ export { createDisplayStateBus, formatDisplayLines, midiNoteToName } from '../Lc
 export { mountUniversalLcd } from '../LcdDisplay/universalLcd.js';
 export { mountKitVoiceLeds, mountKitTrafficCounters, bindDisplayBusToLcd } from './unitKitMetrology.js';
 export { formatSignalProbeReadout, createSignalProbeTooltip } from './signalProbeTooltip.js';
+export {
+  CHASSIS_SURFACES,
+  CHASSIS_CHEEKS,
+  CONTROL_VARIANTS,
+  indexCddParameters,
+  resolveCddControlSpec,
+  resolveVariationCascade,
+  mountUnitKitV3Surface,
+} from './unitKitV3Contract.js';
+export {
+  mountKitStepStrip,
+  mountKitLed,
+  mountKitVu,
+  mountKitLcdCell,
+  mountKitAdsrCell,
+  mountKitXyPadCell,
+  mountKitModMatrixCell,
+} from './unitKitVisualCells.js';

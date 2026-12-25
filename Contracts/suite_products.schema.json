@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://abdsynths.dev/schemas/suite_products.schema.json",
+  "title": "ABDSynths Suite Products Master Registry",
+  "description": "Catálogo maestro anti-colisiones de identidades VST3, AUv2, Bundle IDs, badges y puertos locales de desarrollo.",
+  "type": "object",
+  "required": ["schemaVersion", "products"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "products": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["productId", "repo", "archetype", "shortBadge", "devPort"],
+        "properties": {
+          "productId": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+          "repo": { "type": "string", "minLength": 1 },
+          "archetype": {
+            "type": "string",
+            "enum": ["dedicated_synth", "workstation_host", "modular_lab", "suite_tool"]
+          },
+          "bundleId": { "type": ["string", "null"] },
+          "vst3Tuid": { "type": ["string", "null"], "pattern": "^[0-9A-Fa-f]{32}$" },
+          "auSubtype": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9]{4}$" },
+          "shortBadge": { "type": "string", "minLength": 1, "maxLength": 4 },
+          "devPort": { "type": "integer", "minimum": 1024, "maximum": 65535 },
+          "engineTypeId": { "type": ["string", "null"] },
+          "contractId": { "type": ["string", "null"] },
+          "parameterSpecId": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

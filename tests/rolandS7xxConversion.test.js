@@ -23,11 +23,11 @@ function buildSyntheticRolandS7xxDisk() {
   writeAscii(0x0a8800, 'SYNTH PAD 1     ');
   buf[0x0a8800 + 16] = 0x42;
 
-  // Sample directory (0x0E0800): Sample 0
-  writeAscii(0x0e0800, 'PAD WAVE 1      ');
-  buf[0x0e0800 + 16] = 0x44;
-  writeU16LE(0x0e0800 + 26, 2); // fatEntry = 2
-  writeU16LE(0x0e0800 + 28, 1); // numClusters = 1
+  // Sample directory (0x0D0800): Sample 0
+  writeAscii(0x0d0800, 'PAD WAVE 1      ');
+  buf[0x0d0800 + 16] = 0x44;
+  writeU16LE(0x0d0800 + 28, 2); // fatEntry = 2
+  writeU16LE(0x0d0800 + 30, 1); // numClusters = 1
 
   // Patch params (0x155800)
   writeAscii(0x155800, 'SYNTH PAD 1     ');

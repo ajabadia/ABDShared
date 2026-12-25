@@ -10,13 +10,22 @@ function setElVisible(el, visible) {
   el.style.display = visible ? '' : 'none';
 }
 
+function buildChannelSelectHtml(activeChannel = 'prod') {
+  return `<select class="abd-kit-select abd-about-channel-select" aria-label="Update channel">
+    <option value="prod"${activeChannel === 'prod' ? ' selected' : ''}>Prod</option>
+    <option value="beta"${activeChannel === 'beta' ? ' selected' : ''}>Beta</option>
+    <option value="alpha"${activeChannel === 'alpha' ? ' selected' : ''}>Alpha</option>
+  </select>`;
+}
+
 export function buildSplitAboutHtml({
   appName, imageSrc, category, subtitle, fullVer, buildFull, details, copyright, statusText,
-  showUpdates = true, checkLabel = 'CHECK FOR UPDATES', downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY',
+  showUpdates = true, channel = 'prod', checkLabel = 'CHECK FOR UPDATES', downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY',
 }) {
   const buildSuffix = buildFull ? `<span class="abd-about-build-inline"> • ${esc(buildFull)}</span>` : '';
   const updateFooter = showUpdates ? `
         <div class="abd-about-footer-row">
+          ${buildChannelSelectHtml(channel)}
           <button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>
           <span class="abd-about-status" aria-live="polite">${esc(statusText)}</span>
           <div class="abd-about-action" hidden style="display:none">
@@ -44,11 +53,11 @@ export function buildSplitAboutHtml({
 
 export function buildStandardAboutHtml({
   subtitle, description, details, buildStr, fullVer, metaText,
-  showUpdates = true, versionLabel = 'Version:', checkLabel = 'CHECK FOR UPDATES',
+  showUpdates = true, channel = 'prod', versionLabel = 'Version:', checkLabel = 'CHECK FOR UPDATES',
   downloadLabel = 'DOWNLOAD UPDATE', retryLabel = 'RETRY',
 }) {
   const checkBtnHtml = showUpdates
-    ? `<button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>`
+    ? `${buildChannelSelectHtml(channel)}<button type="button" class="abd-kit-btn abd-btn-check-updates">${esc(checkLabel)}</button>`
     : '';
   const updateStateHtml = showUpdates ? `
         <div class="about-update-status abd-about-status" aria-live="polite"></div>
@@ -78,18 +87,19 @@ export function buildStandardAboutHtml({
 
 export function buildAboutContentHtml(options, txt, dict, showUpdates = true) {
   const retryLabel = options.retryLabel || dict.retryCheck;
+  const channel = options.channel || (options.allowPrerelease ? 'beta' : 'prod');
   if (options.imageSrc) {
     return buildSplitAboutHtml({
       appName: options.appName, imageSrc: options.imageSrc, category: txt.category,
       subtitle: txt.subtitle, fullVer: txt.fullVer, buildFull: txt.buildLine,
       details: txt.details, copyright: options.copyright, statusText: txt.statusText,
-      showUpdates, checkLabel: dict.checkForUpdates, downloadLabel: dict.downloadUpdate, retryLabel,
+      showUpdates, channel, checkLabel: dict.checkForUpdates, downloadLabel: dict.downloadUpdate, retryLabel,
     });
   }
   return buildStandardAboutHtml({
     subtitle: txt.subtitle, description: txt.description, details: txt.details,
     buildStr: txt.buildLine, fullVer: txt.fullVer, metaText: txt.metaText,
-    showUpdates, versionLabel: dict.versionLabel, checkLabel: dict.checkForUpdates,
+    showUpdates, channel, versionLabel: dict.versionLabel, checkLabel: dict.checkForUpdates,
     downloadLabel: dict.downloadUpdate, retryLabel,
   });
 }

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abdsynths.dev/schemas/synth_manifest.schema.json",
+  "title": "ABDSynths Synth Manifest (v1.0.0)",
+  "description": "Manifiesto declarativo único de un producto de la suite ABDSynths (Frontera de Oro Synth Factory v3).",
+  "type": "object",
+  "required": ["schemaVersion", "productId", "archetype", "brand", "theme", "engine", "banks"],
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0.0" },
+    "productId": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "archetype": { "type": "string", "enum": ["dedicated_synth", "workstation_host", "modular_lab"] },
+    "brand": {
+      "type": "object",
+      "required": ["title", "subtitle"],
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "subtitle": { "type": "string", "minLength": 2, "maxLength": 80 }
+      },
+      "additionalProperties": false
+    },
+    "theme": {
+      "type": "object",
+      "required": ["defaultFamily", "defaultPolarity"],
+      "properties": {
+        "defaultFamily": { "type": "string" },
+        "defaultPolarity": { "type": "string", "enum": ["dark", "light"] },
+        "chassisMaterial": { "type": "string", "enum": ["metal-brushed", "anodized-dark", "powder-coated", "polycarbonate"] },
+        "cheekStyle": { "type": "string", "enum": ["wood-walnut", "wood-rosewood", "rack-ears", "none"] }
+      },
+      "additionalProperties": false
+    },
+    "engine": {
+      "type": "object",
+      "required": ["typeId", "contractId", "parameterSpecId"],
+      "properties": {
+        "typeId": { "type": ["string", "null"] },
+        "contractId": { "type": ["string", "null"] },
+        "parameterSpecId": { "type": ["string", "null"] },
+        "modulationMatrixId": { "type": ["string", "null"] },
+        "panelExport": { "type": "string" },
+        "surfaceMode": { "type": "string", "enum": ["unitkit_blocks", "console_multipage", "hardware_replica_1to1"] },
+        "drawerSkin": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "banks": {
+      "type": "object",
+      "required": ["mode", "abdModelFolder"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["abdbank", "sysex", "presets", "sampler"] },
+        "abdModelFolder": { "type": "string" },
+        "brandFolder": { "type": "string" },
+        "scopeModels": { "type": "array", "items": { "type": "string" } },
+        "graduatesFromBaseRompler": { "type": "boolean" },
+        "factoryBankId": { "type": "string" },
+        "fixturePath": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "fxRack": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "hardwareBridge": {
+      "type": "object",
+      "required": ["contractId", "defaultMode"],
+      "properties": {
+        "contractId": { "type": "string" },
+        "defaultMode": { "type": "string", "enum": ["off", "rx_only", "tx_only", "mirror"] }
+      },
+      "additionalProperties": false
+    },
+    "tools": {
+      "type": "object",
+      "properties": {
+        "arpeggiator": { "type": "boolean" },
+        "chordModal": { "type": "boolean" },
+        "mpcPads": { "type": "boolean" },
+        "pianoRoll": { "type": "boolean" },
+        "controlSequencer": { "type": "boolean" },
+        "midiLearn": { "type": "boolean" },
+        "performanceDeck": { "type": "boolean" },
+        "liveSysExInspector": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "custom": {
+      "type": "object",
+      "properties": {
+        "cppHooks": { "type": ["string", "null"] },
+        "webEntry": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

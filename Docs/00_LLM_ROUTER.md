@@ -1,6 +1,6 @@
 # Router LLM — Punto de Entrada Rápido (`ABDShared/Docs`)
 
-> **Tipo:** Índice / Router LLM · **Alcance:** Toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Índice / Router LLM · **Alcance:** Toda la suite `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-22`)
 
 Lee **solo** este archivo primero antes de abrir documentación extensa. Enruta cada tarea de ingeniería a los 1–3 documentos propietarios (SSOT) vigentes sin cargar actas históricas (`decisions/`) ni documentación de otros productos (`projects/`).
 
@@ -8,7 +8,7 @@ Lee **solo** este archivo primero antes de abrir documentación extensa. Enruta 
 
 ## 1. Invariantes Duros Vigentes (`2026-12`)
 
-- **0 % JUCE en código nuevo (`ADR-010`):** usar `ABDShared::PluginWrapper` (`IPluginEngine` / `PluginEngineBase`, `CLAP` + `clap-wrapper` VST3/AUv2 + `Vst2Wrapper` + `miniaudio`/`libremidi` Standalone + `CHOC WebView` con `window.__ABD_BRIDGE__`). Prohibido `juce_*`, `APVTS`, `juce_add_binary_data`, `WebView2Bridge`.
+- **0 % JUCE en los 20 instrumentos y hosts de la suite (`ADR-010` + `ADR-012`):** usar `ABDShared::PluginWrapper` (`IPluginEngine` / `PluginEngineBase`, `CLAP` + `clap-wrapper` VST3/AUv2 + `Vst2Wrapper` + `miniaudio`/`libremidi` Standalone + `CHOC WebView` con `window.__ABD_BRIDGE__`). Prohibido `juce_*`, `APVTS`, `juce_add_binary_data`, `WebView2Bridge` (este último aislado bajo `ABDSHARED_ENABLE_LEGACY_WEBVIEW2_BRIDGE=OFF` solo para el host ARA/LV2 de `ABDAudioLab`).
 - **100 % Disk-First (`ADR-011`):** todo instrumento exige `WORKING FOLDER` (`suite_config.json` `banksRootDir`) al arrancar mediante `WorkspaceGateModal` + `BanksWorkspaceService` + `BanksWorkspaceSeeder` (`< 2 MB` embebido en binario; `>= 2 MB` adjunto en `FactoryBanks/<Modelo>/`). La UI de bancos es `UnifiedBankModal` Zero-Iframe (prohibido `iframe` / `bankwebui://` / `sync_bankmanager.js`).
 - **Dual-Host & `UnitKit v2` (`ADR-008`):** 4 capas asépticas (`ISoundEngine`, `<engine>Blocks.js`, `UnitEngineShell`/`UnitFxShell`, `StandaloneSynthShell`). Layout `100vh` responsive por defecto con teclado `@abdsynths/midi-keyb` + `mountKeyboardMasterStrip` abajo; `mountFitStage` **solo** para réplicas 1:1 rígidas. `0` overrides en `ABDMCX0X` (`skin: 'ms2000'`) vs `registerUnitOverride` en standalones icónicos.
 - **Contratos `CDD v2.0` (`ADR-004`):** `SymBipolar` con centro exacto `0.5` (`wireZeroCenter`), generación única vía `Scripts/registry/cli.mjs` (`--cpp` / `--js` / `--check`), y gestos atómicos (`createGestureTracker` + `WebViewBridgeClient`).
@@ -21,7 +21,8 @@ Lee **solo** este archivo primero antes de abrir documentación extensa. Enruta 
 
 | Si vas a trabajar en... | Lee primero (SSOT) | Complemento puntual |
 |---|---|---|
-| **Crear o auditar un sinte nuevo** | [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) | [SUITE_COMPLIANCE_CHECKLIST.md](architecture/SUITE_COMPLIANCE_CHECKLIST.md) |
+| **Synth Factory v3 (contrato único, LEGO DSP, runtime y bancos)** | [factory/README.md](factory/README.md) | [01_ROADMAP_SYNTH_FACTORY.md](factory/01_ROADMAP_SYNTH_FACTORY.md) · [04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md](factory/04_ARQUITECTURA_BANCOS_Y_WORKING_FOLDER.md) |
+| **Crear, migrar o certificar un sinte (`synth:new` / `synth:certify`)** | [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](factory/09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md) | [GUIA_CREACION_SINTETIZADORES.md](architecture/GUIA_CREACION_SINTETIZADORES.md) · [SUITE_COMPLIANCE_CHECKLIST.md](architecture/SUITE_COMPLIANCE_CHECKLIST.md) |
 | **Wrapper nativo sin JUCE (`CLAP`/VST3/AU/Standalone)** | [PLUGIN_WRAPPER_DRY_STANDARD.md](architecture/PLUGIN_WRAPPER_DRY_STANDARD.md) | [PLUGIN_WRAPPER_INTEGRATION_GUIDE.md](integration/PLUGIN_WRAPPER_INTEGRATION_GUIDE.md) |
 | **Integrar motor en `ABDMCX0X` + Standalone Dual-Host** | [SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md](architecture/SYNTH_SUITE_KIT_AND_DUAL_HOST_STANDARD.md) | [SYNTH_ENGINE_INTEGRATION_GUIDE.md](integration/SYNTH_ENGINE_INTEGRATION_GUIDE.md) |
 | **DSP RT-Safety, calidad de audio y filtros/LFO/ADSR/LUT** | [CALIDAD_Y_ESTANDARES_VST3.md](architecture/CALIDAD_Y_ESTANDARES_VST3.md) | [ANALOG_FILTERS_DESIGN_AND_INTEGRATION.md](dsp/ANALOG_FILTERS_DESIGN_AND_INTEGRATION.md) · [LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md](dsp/LUT_DSP_AND_VOICE_DISPERSION_GUIDE.md) |

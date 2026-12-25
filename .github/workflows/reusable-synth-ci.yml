@@ -1,0 +1,51 @@
+name: Reusable Synth Factory CI
+
+on:
+  workflow_call:
+    inputs:
+      synth_repo:
+        required: true
+        type: string
+      run_wasm:
+        required: false
+        type: boolean
+        default: false
+      node_version:
+        required: false
+        type: string
+        default: '22'
+
+jobs:
+  certify-synth:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout synth repository
+        uses: actions/checkout@v4
+        with:
+          path: ${{ inputs.synth_repo }}
+
+      - name: Checkout ABDShared
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: ABDShared
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Install workspace dependencies
+        run: |
+          npm --prefix ABDShared ci
+          npm --prefix ${{ inputs.synth_repo }} ci
+
+      - name: Generate offline micro-fixture bank
+        run: node ABDShared/Scripts/abd-tools.mjs banks:micro-fixture --out ${{ inputs.synth_repo }}/Tests/fixtures/micro.abdbank
+
+      - name: Run Synth Factory unified build and certification
+        run: node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm

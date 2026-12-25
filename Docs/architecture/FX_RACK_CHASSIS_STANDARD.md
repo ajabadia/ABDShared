@@ -10,7 +10,7 @@ El Armario Rack 19" polimórfico vive en `ABDShared` y es el estándar aséptico
 - `PolymorphicFxChassis.{h,cpp}`, `PolymorphicFxChassisParams.cpp`, `PolymorphicFxChassisProcess.cpp`, `PolymorphicFxChassisJson.cpp`.
 - Constructor `PolymorphicFxChassis(int slotCount = 8)` con `slotCount` de 1 a 8.
 - Topologías `Parallel`, `Cascade`, `Hybrid`, `Serial`, `ParallelPairs`, más `MasterSafetyLimiter`.
-- Si todas las bahías están vacías o en bypass, `processBlock` no toca el buffer (passthrough bit-exacto, 0% CPU).
+- Si todas las bahías están vacías o en bypass, no se procesa ninguna bahía y la señal pasa directa; si `limiterEnabled` está activo, `MasterSafetyLimiter` se aplica igualmente (igual en Loop y Multibus). Con el limitador apagado el passthrough es bit-exacto.
 - Estado completo (bahías, algoritmos, parámetros, mutes, topología, limiter) en JSON (`toJsonString` / `fromJsonString` o `serializeJson` / `deserializeJson`). Nunca en SysEx.
 
 ## Componente WebUI (`ABDShared/Components/MultiBusFxRack/FxRackChassisPanel.js`)
@@ -42,6 +42,28 @@ Comportamiento:
 - **Modos:** Loop (estéreo `in_l/in_r` -> `processStereo()` -> `out_l/out_r`, 8 bahías con topología) y Multibus (4 envíos mono `send_1..4` -> bahías 1..4 con `processSlot()` -> retornos estéreo `ret_1l/1r..ret_4l/4r` + dry -> limitador). En Multibus las bahías 5 a 8 duermen y el selector de topología se ve bloqueado.
 - **Guardado:** el estado del chasis vive en el JSON del patch `.abdmod`, en la clave de primer nivel `fxRack`, junto a `rack`, `cables` y `macros`. Sin el módulo no se ve el rack. Al quitar el módulo se borra el rack.
 - **Diseño de referencia:** [`PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md`](../status/PENDIENTES_REVISION_MOTORES_DSPEFFECTS_Y_MODULOS_CV.md), sección 8.
+
+## Topologías en Loop (`processStereo()`, 8 bahías)
+
+Fija el comportamiento de `PolymorphicFxChassis::processStereo()`, que es el que usa `fx_rack_io` cuando `mode` es Loop (0). No cambia el formato del patch: `chassis.topology` sigue siendo un número de `0` a `4` y las bahías siguen siendo `idx` de `0` a `7` (en la UI, B1..B8).
+
+Reglas comunes:
+- El proceso es estéreo y por parejas L/R con el mismo recorrido. El bloque se trocea en tramos de hasta 256 muestras (`kMaxChunk`); los efectos conservan su estado entre tramos. La salida sustituye al buffer de entrada.
+- Una bahía está **viva** solo si tiene motor distinto de `Bypass` y `bypass` está a 0. Las bahías vacías o en bypass se saltan: no procesan ni actualizan estado.
+- Si no hay ninguna bahía viva, `processStereo()` no recorre bahías: deja la señal directa y aplica el limitador si `limiterEnabled` está activo, igual que Multibus (con el limitador apagado el passthrough es bit-exacto). Si el `bypass` del módulo `fx_rack_io` está activo en Loop, el módulo devuelve la entrada directamente. El parámetro `dry` del módulo y los envíos/retornos no intervienen en Loop; la mezcla dry/wet es la de cada bahía (`slot.mix`).
+- El campo `chain` de una bahía no cambia el recorrido en Loop: lo fija la topología.
+- **Combinación en paralelo:** para un conjunto de ramas sobre la señal de entrada de la etapa (`in`), cada rama con al menos una bahía viva se procesa desde `in` y aporta su diferencia `rama(in) - in`. La salida es `in + (1/N) * suma(diferencias)`, donde `N` es el número de ramas vivas. Si una rama tiene varias bahías, se recorren en serie dentro de la rama. Si ninguna rama está viva, la etapa devuelve `in`. Con una sola rama viva, la salida de la etapa coincide con la salida de esa rama.
+- Al final del bloque completo, si `limiterEnabled` está activo, `MasterSafetyLimiter` procesa la salida una sola vez, también cuando no hay bahías vivas. El limitador no forma parte del recorrido de las bahías.
+
+En la tabla, `→` es serie (la salida alimenta la siguiente bahía) y `||` es combinación en paralelo según la regla anterior. El orden de las bahías es siempre B1 a B8 (`idx` 0 a 7).
+
+| `topology` | Nombre | Recorrido de las 8 bahías | Detalle exacto |
+|---:|---|---|---|
+| `0` | `Parallel` | `B1 || B2 || B3 || B4 || B5 || B6 || B7 || B8` | Ocho ramas independientes sobre la entrada. Cada bahía viva procesa la entrada original; `N` es el número de bahías vivas (cada rama tiene una sola bahía). Las bahías vacías o en bypass no cuentan en `N`. |
+| `1` | `Cascade` | `(B1 || B2) → (B3 || B4) → (B5 || B6) → (B7 || B8)` | Cuatro etapas en serie. En cada etapa, las dos bahías de la pareja se combinan en paralelo sobre la salida de la etapa anterior. Si una pareja no tiene bahías vivas, su etapa devuelve la entrada de esa etapa sin cambios. La salida es la de la cuarta pareja. |
+| `2` | `Hybrid` | `(B1 || B2 || B3 || B4) → B5 → B6 → B7 → B8` | Primero se combinan en paralelo B1 a B4 sobre la entrada (`N` = número de bahías vivas entre B1 y B4). Después B5, B6, B7 y B8 se encadenan en serie sobre el resultado de ese bloque; las que estén vacías o en bypass se saltan. |
+| `3` | `Serial` | `B1 → B2 → B3 → B4 → B5 → B6 → B7 → B8` | Cadena completa en orden. Cada bahía viva procesa el resultado de la anterior; una bahía saltada deja pasar la señal sin cambios. La salida es la de la última bahía viva. |
+| `4` | `ParallelPairs` | `(B1 → B2) || (B3 → B4) || (B5 → B6) || (B7 → B8)` | Cuatro ramas independientes sobre la entrada original. Cada rama recorre su pareja en serie (B1→B2, B3→B4, B5→B6, B7→B8) y se combina en paralelo con las demás. Una pareja cuenta en `N` si al menos una de sus dos bahías está viva; si ambas están vacías o en bypass, la pareja no cuenta. |
 
 ## Dos Modelos de Integración FX (Canónicos Internos vs. Rack Añadido / Multi-Bus)
 1. **Efectos Canónicos Internos (`ABDRMC303`, `ABDRD50`):**

@@ -21,7 +21,7 @@ registerEngineMetadata('akai_s3k_synth', {
   displayName: 'Akai S3000/S3000XL Sampler',
   shortName: 'S3K',
   shortBadge: 'S3K',
-  category: 'Sampler',
+  category: 'sampler',
   manufacturer: 'Akai Professional',
   chassisModel: 's3000',
   year: 1993,

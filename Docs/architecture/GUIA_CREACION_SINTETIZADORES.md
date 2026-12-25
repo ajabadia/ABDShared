@@ -1,8 +1,10 @@
 # Guía Maestra de Creación de Sintetizadores `ABDSynths`
 
-> **Tipo:** Blueprint · **Alcance:** Creación de sintetizadores, motores embebibles, efectos y aplicaciones de audio en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-21`)
+> **Tipo:** Blueprint · **Alcance:** Creación de sintetizadores, motores embebibles, efectos y aplicaciones de audio en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-22`)
 
 Blueprint reutilizable para crear instrumentos virtuales de la suite **`ABDSynths`** sobre **`ABDShared::PluginWrapper`** (`CLAP` + `clap-wrapper` VST3/AUv2 + `Vst2Wrapper` + `CHOC WebView` + `miniaudio` + `libremidi`), motores `ISoundEngine` en `ABDShared/Code/SynthEngines/<Modelo>/`, `UnitKit v2` en `WebUI/` y compilación `WASM` AudioWorklet (**0 % JUCE**, [`ADR-010`](../decisions/ADR-010-2026-deprecacion-juce-clap-wrapper-choc.md)).
+
+> **Runbook operativo `Synth Factory v3`:** para crear un instrumento nuevo con `abd-tools synth:new` o migrar/certificar un repositorio Zero-JUCE con `abd-tools synth:certify`, sigue paso a paso [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](../factory/09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md).
 
 ---
 
@@ -192,6 +194,8 @@ using PhaseReal = double;
 
 ## 14. Kickoff de Nuevo Proyecto (`PluginWrapper` + Disk-First + Boot Splash)
 
+> **Implementación de referencia vigente (`2026-12-22`):** consultar `ABDRD50` como modelo certificado actual (`0 %` JUCE, `PluginEngineBase`, `AudioPatchMailbox`, `suiteCompliance.test.js`, `DrySmoke` + `NativeParity` + `WasmParity`, y `dry/CMakeLists.txt` + `vite.config.js` autocontenidos para clon limpio).
+
 ### Fase 0: Infraestructura
 1. Crear `dry/CMakeLists.txt` con `abd_add_synth_plugin(...)` enlazando `ABDShared::PluginWrapper`.
 2. Definir contrato en `ABDShared/Contracts/<modelo>_parameter_spec.json` y generar artefactos con `ABDShared/Scripts/registry/cli.mjs`.
@@ -239,5 +243,9 @@ using PhaseReal = double;
    - **CSS 100 % tokenizado:** cero `#hex` o `rgba(...)`; usar `var(--color-...)` y `color-mix(in srgb, ...)`.
 4. **Aislamiento de bancos y presets por motor dedicado (Zero-Leakage en `ABDMCX0X`):** bancos `.abdbank`/`.syx` deben declarar exclusivamente su `engineTypeId` en `compatibleEngines`; clases DSP compartidas (`La50SoundEngine`, `StructuredRomplerEngine`) deben bifurcar catálogo y carga de presets por perfil activo.
 5. **Heap-Safety en `McxEngineRegistry` (`ABDMCX0X`):** alojar arrays por parte en `std::vector<Engine>` dimensionados en el constructor (nunca `std::array<Engine, 64>` inline) para no desbordar el stack de 1 MB en Windows.
+6. **Higiene de repositorio, clon limpio y cobertura de `Scripts/` (`2026-12-22`):**
+   - `audit_line_limits.py --strict` en `build.bat`, `ci.yml` y `Tests/suiteCompliance.test.js` debe cubrir `WebUI`, `Tests`, `Source` **y** `Scripts`.
+   - Prohibido usar fallbacks hacia repos hermanos (`../ABDMCX0X/...`) en `dry/CMakeLists.txt` y `vite.config.js`; los sidecars `.abdbank` deben vivir en raíz o en `Tests/fixtures/<Banco>.abdbank`.
+   - Prohibido trackear directorios generados (`build_headless/`, `wasm/build_wasm/`, `build-dry/`) en Git; mantener la versión sincronizada en `package.json`, `CMakeLists.txt`, `dry/CMakeLists.txt`, `getPluginDescriptor()`, `aboutDialog.version`, `CHANGELOG.md` y `HANDOFF.md`.
 
 > **Catálogo de piezas estándar:** antes de crear un módulo nuevo, consultar [`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md) y [`MODULE_CATALOG.md`](MODULE_CATALOG.md).

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "IPluginEngine.h"
+#include "ParamTextCodec.h"
 #include "PluginBridgeJson.h"
 #include "SpscQueue.h"
 #include "SynthCore/EngineTypes.h"
@@ -74,6 +75,23 @@ public:
             }
         }
         return false;
+    }
+
+    // --- Default contract-driven DAW value formatting & text parsing ---
+    [[nodiscard]] bool formatParamValue(
+        std::uint32_t index, double plainValue, char* outBuf, std::uint32_t outSize) const noexcept override
+    {
+        const ParamDescriptor* descs = getParamDescriptors();
+        if (descs == nullptr || index >= getParamCount()) return false;
+        return formatDescriptorValue(descs[index], plainValue, outBuf, outSize);
+    }
+
+    [[nodiscard]] bool parseParamText(
+        std::uint32_t index, const char* text, double& outPlainValue) const noexcept override
+    {
+        const ParamDescriptor* descs = getParamDescriptors();
+        if (descs == nullptr || index >= getParamCount()) return false;
+        return parseDescriptorText(descs[index], text, outPlainValue);
     }
 
     // --- Default JSON state persistence via PluginBridgeJson ---

@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "./Components/SynthEngines/index.js",
+    "./Components/SynthEngines/**/index.js",
+    "./Components/SynthEngines/**/*EnginePanel.js"
+  ],
   "description": "Núcleo universal transversal para la suite ABDSynths: C++, contratos, componentes WebUI y assets.",
   "exports": {
     "./styles": "./Assets/styles/index.css",

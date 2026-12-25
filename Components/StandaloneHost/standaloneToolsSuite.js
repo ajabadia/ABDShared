@@ -4,28 +4,17 @@ import '../../Assets/styles/components/mpc-pad-matrix.css';
 import '../../Assets/styles/components/mpc-pad-modal.css';
 
 import { createStandaloneMidiLearn } from '../midiLearn.js';
-import {
-  GrooveArpeggiatorModal, MidiFaceplateModal, MidiMonitorModal, PianoRollModal,
-  createGlobalSettingsModal, createStandaloneArpRunner, createStandaloneMidiFxChain,
-} from '../index.js';
-import { MpcPadModal } from '../Pads/MpcPadModal.js';
+import { createStandaloneArpRunner } from '../Arpeggiator/StandaloneArpRunner.js';
+import { createStandaloneMidiFxChain } from '../MidiFaceplates/StandaloneMidiFxChain.js';
 import { UnitBindingScope, mountKeyboardMasterStrip } from '../UnitKit/index.js';
-import { createWorkspaceStorageDriver } from '../../Utils/BanksStorage/index.js';
 
 const DEFAULT_ARP_RATES = ['1/2', '1/4', '1/8 D', '1/8', '1/8 S', '1/8 T', '1/16', '1/16 S', '1/16 T', '1/32']
   .map((id) => ({ id, label: id, stepsPerBeat: id.startsWith('1/32') ? 8 : id.startsWith('1/16') ? 4 : id.startsWith('1/8') ? 2 : 1 }));
 
 export function mountCanonicalKeyboard(keyboardEl, bridge, {
-  unitId = 'abd-synth',
-  locale = 'es',
-  footerClass = 'abd-keyboard-footer',
-  enableHold = false,
-  enableRetrig = false,
-  createKeyboardFn = null,
-  tuneSpec,
-  panSpec,
-  volumeSpec,
-  onNoteInput,
+  unitId = 'abd-synth', locale = 'es', footerClass = 'abd-keyboard-footer',
+  enableHold = false, enableRetrig = false, createKeyboardFn = null,
+  tuneSpec, panSpec, volumeSpec, onNoteInput,
 } = {}) {
   if (!keyboardEl || typeof createKeyboardFn !== 'function') return null;
   keyboardEl.innerHTML = `
@@ -80,26 +69,20 @@ export function mountCanonicalKeyboard(keyboardEl, bridge, {
 }
 
 export function createCanonicalToolsController(bridge, {
-  manifest,
-  parameters = [],
-  t = (k) => k,
-  getLocale = () => 'es',
-  getPolarity = () => 'dark',
-  getFamily = () => manifest?.theme?.defaultFamily || 'd50',
-  onLocaleChange,
-  onSchemeChange,
-  onThemeFamilyChange,
+  manifest, parameters = [], t = (k) => k, getLocale = () => 'es',
+  getPolarity = () => 'dark', getFamily = () => manifest?.theme?.defaultFamily || 'd50',
+  onLocaleChange, onSchemeChange, onThemeFamilyChange,
 } = {}) {
   const synthTitle = manifest?.brand?.title || 'ABDSynth';
   const productId = manifest?.productId || 'abdsynth';
   let arpModal = null; let pr = null; let padModal = null; let midiModal = null; let midiMon = null; let probeDlg = null; let settingsModal = null;
+  let timer = null; let destroyed = false;
   const bpm = 120;
   const midiFx = createStandaloneMidiFxChain({ partCount: 1, bpm, emitNoteOn: (_p, n, v) => bridge.noteOn?.(n, v), emitNoteOff: (_p, n) => bridge.noteOff?.(n), isNativeChasePart: () => false });
   const midiModalBridge = midiFx.createModalBridge(0);
   const midiLearn = createStandaloneMidiLearn(bridge, { parameters, synthName: synthTitle, storagePrefix: `${productId}.midiLearn.`, getLocale });
   const fxBridge = { ...bridge, noteOn: (n, v) => midiFx.noteOn(0, n, v), noteOff: (n) => midiFx.noteOff(0, n) };
   const arpEngine = createStandaloneArpRunner(fxBridge, { bpm });
-  let timer = null;
   const seqState = { bars: 1, ppq: 96, mode: 'chromatic', notes: [] };
 
   const stopPlayback = () => { if (timer) { clearInterval(timer); timer = null; } pr?.setPlaying?.(false); bridge.allNotesOff?.(); };
@@ -107,8 +90,7 @@ export function createCanonicalToolsController(bridge, {
     stopPlayback();
     const notes = Array.isArray(seq?.notes) ? seq.notes : [];
     if (!notes.length) return;
-    const ppq = seq.ppq || 96;
-    const totalTicks = Math.max(ppq * 4, (seq.bars || 1) * ppq * 4);
+    const ppq = seq.ppq || 96; const totalTicks = Math.max(ppq * 4, (seq.bars || 1) * ppq * 4);
     let tick = 0; const activeOff = new Map(); pr?.setPlaying?.(true);
     timer = setInterval(() => {
       const next = tick + 4;
@@ -120,28 +102,43 @@ export function createCanonicalToolsController(bridge, {
 
   return {
     openArpeggiator: () => {
-      if (!arpModal) arpModal = new GrooveArpeggiatorModal({ partIndex: 0, locale: getLocale(), stepCount: 32, maxOctaves: 3, swingMin: 50, swingMax: 100, rates: DEFAULT_ARP_RATES, onParamChange: (k, v) => arpEngine.setParam(k, v), onStepChange: (i, st) => arpEngine.setStep(i, st) });
-      arpModal.open?.();
+      void import('../Arpeggiator/GrooveArpeggiatorModal.js').then(({ GrooveArpeggiatorModal }) => {
+        if (destroyed) return;
+        if (!arpModal) arpModal = new GrooveArpeggiatorModal({ partIndex: 0, locale: getLocale(), stepCount: 32, maxOctaves: 3, swingMin: 50, swingMax: 100, rates: DEFAULT_ARP_RATES, onParamChange: (k, v) => arpEngine.setParam(k, v), onStepChange: (i, st) => arpEngine.setStep(i, st) });
+        arpModal.open?.();
+      });
     },
     openPianoRoll: () => {
-      if (!pr) pr = new PianoRollModal({ title: `${synthTitle} — Piano Roll`, locale: getLocale(), bars: seqState.bars, ppq: seqState.ppq, mode: 'chromatic', notes: seqState.notes, onAuditionNote: (n, d) => (d ? fxBridge.noteOn(n, 0.85) : fxBridge.noteOff(n)), onPlay: startPlayback, onStop: stopPlayback, onClose: () => { stopPlayback(); const cur = pr?.getSequence?.(); if (cur) Object.assign(seqState, cur); } });
-      pr.open?.();
+      void import('../PianoRoll/pianoRollModal.js').then(({ PianoRollModal }) => {
+        if (destroyed) return;
+        if (!pr) pr = new PianoRollModal({ title: `${synthTitle} — Piano Roll`, locale: getLocale(), bars: seqState.bars, ppq: seqState.ppq, mode: 'chromatic', notes: seqState.notes, onAuditionNote: (n, d) => (d ? fxBridge.noteOn(n, 0.85) : fxBridge.noteOff(n)), onPlay: startPlayback, onStop: stopPlayback, onClose: () => { stopPlayback(); const cur = pr?.getSequence?.(); if (cur) Object.assign(seqState, cur); } });
+        pr.open?.();
+      });
     },
     openMpcPads: () => {
-      if (!padModal) padModal = new MpcPadModal({ partIndex: 0, locale: getLocale(), bpm, allowedModes: ['chromatic', 'chords', '16_levels'], onPadTrigger: (_p, _i, n, v) => fxBridge.noteOn(n, Math.max(0.01, Math.min(1, (v ?? 100) / 127))), onPadRelease: (_p, _i, n) => fxBridge.noteOff(n) });
-      padModal.syncPart(0, { kind: 'chromatic', name: bridge.getPresetName?.() || synthTitle, drumKitPads: [] });
-      padModal.open(0);
+      void import('../Pads/MpcPadModal.js').then(({ MpcPadModal }) => {
+        if (destroyed) return;
+        if (!padModal) padModal = new MpcPadModal({ partIndex: 0, locale: getLocale(), bpm, allowedModes: ['chromatic', 'chords', '16_levels'], onPadTrigger: (_p, _i, n, v) => fxBridge.noteOn(n, Math.max(0.01, Math.min(1, (v ?? 100) / 127))), onPadRelease: (_p, _i, n) => fxBridge.noteOff(n) });
+        padModal.syncPart(0, { kind: 'chromatic', name: bridge.getPresetName?.() || synthTitle, drumKitPads: [] });
+        padModal.open(0);
+      });
     },
     openMidiEffects: (algoId = 'chase') => {
-      if (!midiModal) midiModal = new MidiFaceplateModal({ partIndex: 0, partCount: 1, mode: 'fx_rack', algoId, locale: getLocale(), bridge: midiModalBridge });
-      midiModal.toggle(0, algoId, midiModalBridge);
+      void import('../MidiFaceplates/MidiFaceplateModal.js').then(({ MidiFaceplateModal }) => {
+        if (destroyed) return;
+        if (!midiModal) midiModal = new MidiFaceplateModal({ partIndex: 0, partCount: 1, mode: 'fx_rack', algoId, locale: getLocale(), bridge: midiModalBridge });
+        midiModal.toggle(0, algoId, midiModalBridge);
+      });
     },
     openMidiLearn: () => midiLearn.toggleDrawer(),
     startMidiLearn: () => midiLearn.start(),
     handleMidiBytes: (d, p) => midiLearn.handleMidiBytes(d, p),
     openMidiMonitor: () => {
-      if (!midiMon) { midiMon = new MidiMonitorModal({ id: `${productId}-midi-monitor`, title: `${synthTitle} — MIDI Monitor`, locale: getLocale() }); midiMon.wrapBridge(bridge, { dir: 'int', source: synthTitle }); }
-      midiMon.toggle();
+      void import('../MidiMonitor/MidiMonitorModal.js').then(({ MidiMonitorModal }) => {
+        if (destroyed) return;
+        if (!midiMon) { midiMon = new MidiMonitorModal({ id: `${productId}-midi-monitor`, title: `${synthTitle} — MIDI Monitor`, locale: getLocale(), parameters }); midiMon.wrapBridge(bridge, { dir: 'int', source: synthTitle }); }
+        midiMon.toggle();
+      });
     },
     openDiagnosticProbe: () => {
       probeDlg?.remove();
@@ -153,15 +150,17 @@ export function createCanonicalToolsController(bridge, {
       document.body.appendChild(probeDlg);
       probeDlg.showModal?.();
     },
-    openSettings: () => {
+    openSettings: async () => {
       if (!settingsModal) {
+        const [{ createGlobalSettingsModal }, { createWorkspaceStorageDriver }] = await Promise.all([
+          import('../AudioMidiSettings/GlobalSettingsModal.js'),
+          import('../../Utils/BanksStorage/index.js'),
+        ]);
+        if (destroyed) return null;
         const storageDriver = createWorkspaceStorageDriver({});
         settingsModal = createGlobalSettingsModal({
-          id: `${productId}-settings-modal`,
-          initialState: { locale: getLocale(), colorScheme: getPolarity(), themeFamily: getFamily() },
-          isNative: () => Boolean(bridge.isNative),
-          sections: { workingDir: false, banksRoot: true },
-          getBanksRootDir: () => storageDriver.getConfig?.(),
+          id: `${productId}-settings-modal`, initialState: { locale: getLocale(), colorScheme: getPolarity(), themeFamily: getFamily() },
+          isNative: () => Boolean(bridge.isNative), sections: { workingDir: false, banksRoot: true }, getBanksRootDir: () => storageDriver.getConfig?.(),
           pickBanksRootDir: async () => {
             const res = await storageDriver.pickBanksRootDir?.();
             if (res?.configured && res?.banksRootDir && res?.exists !== false) { await bridge.rpc?.('bootstrapWorkspace', {}).catch(() => {}); await bridge.refreshNativePresets?.().catch(() => {}); }
@@ -177,6 +176,6 @@ export function createCanonicalToolsController(bridge, {
     },
     handleKeyboardNote: (n, down, v = 0.85) => { if (arpEngine.handleNote(n, down)) return true; if (down) midiFx.noteOn(0, n, v); else midiFx.noteOff(0, n); return true; },
     setLocale: (loc) => { arpModal?.setLocale?.(loc); pr?.setLocale?.(loc); padModal?.setLocale?.(loc); midiModal?.setLocale?.(loc); midiMon?.setLocale?.(loc); },
-    destroy: () => { stopPlayback(); arpEngine.destroy?.(); midiFx.destroy?.(); arpModal?.destroy?.(); pr?.destroy?.(); padModal?.destroy?.(); midiModal?.destroy?.(); midiMon?.destroy?.(); midiLearn.destroy(); settingsModal?.destroy?.(); probeDlg?.remove(); },
+    destroy: () => { destroyed = true; stopPlayback(); arpEngine.destroy?.(); midiFx.destroy?.(); arpModal?.destroy?.(); pr?.destroy?.(); padModal?.destroy?.(); midiModal?.destroy?.(); midiMon?.destroy?.(); midiLearn.destroy(); settingsModal?.destroy?.(); probeDlg?.remove(); },
   };
 }

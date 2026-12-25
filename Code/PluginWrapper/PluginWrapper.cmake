@@ -42,7 +42,12 @@ if(NOT TARGET ABDShared_Choc)
     if(WIN32)
         target_link_libraries(ABDShared_Choc INTERFACE ole32 oleaut32 shell32 user32 gdi32 shlwapi)
     elseif(APPLE)
-        target_link_libraries(ABDShared_Choc INTERFACE "-framework Cocoa" "-framework WebKit")
+        target_link_libraries(ABDShared_Choc INTERFACE "-framework Cocoa" "-framework WebKit" "-framework CoreServices" "-framework CoreAudio" "-framework CoreMIDI" "-framework AudioToolbox")
+    elseif(UNIX)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(ABD_CHOC_GTK3 REQUIRED IMPORTED_TARGET gtk+-3.0)
+        pkg_check_modules(ABD_CHOC_WEBKIT2 REQUIRED IMPORTED_TARGET webkit2gtk-4.1)
+        target_link_libraries(ABDShared_Choc INTERFACE PkgConfig::ABD_CHOC_GTK3 PkgConfig::ABD_CHOC_WEBKIT2 pthread dl)
     endif()
 endif()
 
@@ -68,12 +73,16 @@ if(NOT TARGET ABDShared_PluginWrapper)
         "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceServiceFs.cpp"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ChocWebViewHost.cpp"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ClapPluginInstance.cpp"
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/ClapPluginAudio.cpp"
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/ClapPluginParamsState.cpp"
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/ClapPluginGui.cpp"
     )
     add_library(ABDShared::PluginWrapper ALIAS ABDShared_PluginWrapper)
     target_sources(ABDShared_PluginWrapper PUBLIC
         "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceSeeder.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/BanksWorkspaceService.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/ParamGrouping.h"
+        "${ABDSHARED_PLUGINWRAPPER_DIR}/ParamTextCodec.h"
         "${ABDSHARED_PLUGINWRAPPER_DIR}/SpscQueue.h"
     )
 
@@ -272,6 +281,14 @@ function(abd_add_synth_plugin)
         ABDShared_Miniaudio
         libremidi
     )
+    if(UNIX AND NOT APPLE)
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(ABD_STANDALONE_ALSA QUIET IMPORTED_TARGET alsa)
+        if(ABD_STANDALONE_ALSA_FOUND)
+            target_link_libraries(${ABD_TARGET}_Standalone PRIVATE PkgConfig::ABD_STANDALONE_ALSA)
+        endif()
+        target_link_libraries(${ABD_TARGET}_Standalone PRIVATE pthread dl m)
+    endif()
     set_target_properties(${ABD_TARGET}_Standalone PROPERTIES OUTPUT_NAME "${ABD_OUTPUT_NAME}")
 endfunction()
 
@@ -291,6 +308,12 @@ macro(abd_init_dry_project)
 
     if(MSVC)
         set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+        foreach(_flag_var CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE CMAKE_CXX_FLAGS_RELWITHDEBINFO CMAKE_CXX_FLAGS_MINSIZEREL CMAKE_C_FLAGS CMAKE_C_FLAGS_DEBUG CMAKE_C_FLAGS_RELEASE CMAKE_C_FLAGS_RELWITHDEBINFO CMAKE_C_FLAGS_MINSIZEREL)
+            if(DEFINED ${_flag_var})
+                string(REPLACE "/MDd" "/MTd" ${_flag_var} "${${_flag_var}}")
+                string(REPLACE "/MD" "/MT" ${_flag_var} "${${_flag_var}}")
+            endif()
+        endforeach()
     endif()
 
     set(ABDSHARED_BUILD_AUTOUPDATER OFF CACHE BOOL "" FORCE)

@@ -32,6 +32,7 @@ export function installIconHoverPreview() {
   const img = document.createElement('img');
   img.className = 'abd-icard__img';
   img.alt = '';
+  img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   const title = document.createElement('div');
   title.className = 'abd-icard__title';
   const sub = document.createElement('div');

@@ -14,6 +14,16 @@ export const VALID_WIRES = Object.freeze(['None', 'CC', 'SysEx', 'Nrpn', -1, 0, 
 export const VALID_CODECS = Object.freeze(['Value', 'Bipolar', 'Enum', 'SignedByte', 'Bitfield', 0, 1, 2]);
 export const VALID_SMOOTHING = Object.freeze(['None', 'Linear', 'Log', 'Logarithmic', 0, 1]);
 
+export function computeStableClapId(paramId) {
+  const s = String(paramId || '');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i += 1) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return ((h >>> 0) & 0x7fffffff) || 1;
+}
+
 export function normalizeType(type) {
   return TYPE_ALIASES[type] || type;
 }
@@ -30,6 +40,7 @@ export function validateAndProcess(rawParams) {
   const errors = [];
   const seenIds = new Set();
   const seenCcs = new Map();
+  const seenClapIds = new Map();
   let sysexCounter = 0;
 
   const processed = rawParams.map((raw, index) => {
@@ -77,12 +88,24 @@ export function validateAndProcess(rawParams) {
     const effDef = p.hostDefault !== undefined ? p.hostDefault : p.default;
     const sysexOffset = p.sysex === false ? -1 : sysexCounter++;
 
+    let clapId = (Number.isInteger(p.clapId) && p.clapId >= 0) ? p.clapId : computeStableClapId(p.id);
+    if (Number.isInteger(p.clapId)) {
+      if (seenClapIds.has(clapId)) errors.push(`clapId ${clapId} duplicated on "${seenClapIds.get(clapId)}" and "${p.id}"`);
+    } else {
+      while (seenClapIds.has(clapId)) clapId = ((clapId + 1) & 0x7fffffff) || 1;
+    }
+    if (p.id) seenClapIds.set(clapId, p.id);
+    const aliases = Array.isArray(p.aliases) ? p.aliases.map(String).filter(Boolean) : [];
+
     return {
       ...p,
       ...(hasHostRange ? { wireMin: p.min, wireMax: p.max, wireDefault: p.default } : {}),
+      ...(Number.isFinite(p.legacyDefault) ? { legacyDefault: Number(p.legacyDefault) } : {}),
       min: effMin,
       max: effMax,
       default: effDef,
+      clapId,
+      aliases,
       index,
       cc: Number.isFinite(cc) ? cc : -1,
       sysexOffset,

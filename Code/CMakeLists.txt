@@ -34,6 +34,16 @@ else()
     add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+option(ABDSHARED_ENABLE_SANITIZERS "Enable ASan/UBSan in C++ builds" OFF)
+if(ABDSHARED_ENABLE_SANITIZERS)
+    if(MSVC)
+        add_compile_options(/fsanitize=address)
+    else()
+        add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+        add_link_options(-fsanitize=address,undefined)
+    endif()
+endif()
+
 # ==============================================================================
 # nlohmann_json — Detección opcional compartida para HardwareDrivers / MIDI
 # ==============================================================================
@@ -151,6 +161,7 @@ target_sources(ABDShared_SynthCore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiChannelFilter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiClockEmitter.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiModDecimator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/MidiMonitorRingBuffer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/NrpnCodec.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/ParameterRandomizer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/SynthCore/PatchController.h
@@ -435,6 +446,8 @@ target_include_directories(ABDShared_Testing INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 target_sources(ABDShared_Testing INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/Testing/ClapComplianceValidator.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/Testing/GoldenAudioRegression.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Testing/RtAllocationGuard.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Testing/ProcessBlockBenchmarkRunner.h
     ${CMAKE_CURRENT_SOURCE_DIR}/Testing/Vst3DiskContractTest.h
@@ -474,4 +487,22 @@ if(ABDSHARED_BUILD_BANKS_WORKSPACE_TESTS OR ABDSHARED_BUILD_P4CORE_TESTS)
         target_link_libraries(ABDShared_BanksWorkspace_Tests PRIVATE ole32 shell32)
     endif()
     add_test(NAME ABDShared_BanksWorkspace_Tests COMMAND ABDShared_BanksWorkspace_Tests)
+endif()
+
+option(ABDSHARED_BUILD_PLUGINWRAPPER_TESTS "Build ClapPluginInstance Tier-1 unit tests" OFF)
+if(ABDSHARED_BUILD_PLUGINWRAPPER_TESTS AND NOT EMSCRIPTEN)
+    set(ABDSHARED_BUILD_PLUGINWRAPPER ON CACHE BOOL "" FORCE)
+    include("${CMAKE_CURRENT_LIST_DIR}/PluginWrapper/PluginWrapper.cmake")
+    add_executable(ABDShared_PluginWrapper_Tests
+        PluginWrapper/tests/ClapPluginInstanceTests.cpp
+        $<TARGET_OBJECTS:ABDShared_PluginWrapper>
+    )
+    target_link_libraries(ABDShared_PluginWrapper_Tests PRIVATE
+        clap
+        ABDShared_Choc
+        ABDShared::SynthCore
+    )
+    target_include_directories(ABDShared_PluginWrapper_Tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_compile_features(ABDShared_PluginWrapper_Tests PRIVATE cxx_std_20)
+    add_test(NAME ABDShared_PluginWrapper_Tests COMMAND ABDShared_PluginWrapper_Tests)
 endif()

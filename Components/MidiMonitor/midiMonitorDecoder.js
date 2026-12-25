@@ -1,7 +1,7 @@
 /**
  * ABDShared -- Components/MidiMonitor/midiMonitorDecoder.js
  * Pure MIDI byte & event decoder for MidiMonitorModal.
- * Strictly < 150 lines. Zero DOM dependencies.
+ * Strictly < 175 lines. Zero DOM dependencies.
  */
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -19,6 +19,11 @@ const CC_NAMES = {
 const MFR_NAMES = {
   0x01: 'Sequential', 0x18: 'E-mu', 0x41: 'Roland', 0x42: 'Korg',
   0x43: 'Yamaha', 0x44: 'Casio', 0x7e: 'Universal NRT', 0x7f: 'Universal RT',
+};
+
+const RT_NAMES = {
+  0xf8: 'Clock', 0xfa: 'Start', 0xfb: 'Continue',
+  0xfc: 'Stop', 0xfe: 'Active Sensing', 0xff: 'Reset',
 };
 
 export function midiNoteLabel(note) {
@@ -46,7 +51,7 @@ function detectSysExMfr(bytes) {
   return MFR_NAMES[bytes[1]] || `Mfr 0x${bytes[1].toString(16).toUpperCase().padStart(2, '0')}`;
 }
 
-export function decodeMidiMessage(rawBytes, meta = {}) {
+export function decodeMidiMessage(rawBytes, meta = {}, ctx = {}) {
   const bytes = rawBytes instanceof Uint8Array ? rawBytes : Uint8Array.from(rawBytes || []);
   const dir = meta.dir === 'out' || meta.dir === 'int' ? meta.dir : 'in';
   const source = String(meta.source || '').slice(0, 24);
@@ -59,11 +64,25 @@ export function decodeMidiMessage(rawBytes, meta = {}) {
   const s = bytes[0] & 0xff;
   if (s === 0xf0) {
     const mfr = detectSysExMfr(bytes);
-    return { tsMs, dir, source, ch: null, category: 'sysex', type: 'SYSEX', summary: `${mfr} (${bytes.length} B)`, hex, bytes };
+    const sem = ctx.resolver?.resolveSysEx?.(bytes) || null;
+    const lenLabel = Number.isFinite(meta.fullLength) && meta.fullLength > bytes.length ? meta.fullLength : bytes.length;
+    const summary = sem ? `${mfr} (${lenLabel} B) → ${sem.name}: ${sem.formatted}` : `${mfr} (${lenLabel} B)`;
+    return { tsMs, dir, source, ch: null, category: 'sysex', type: 'SYSEX', summary, hex, bytes, semantic: sem };
   }
   if (s >= 0xf8) {
-    const rtNames = { 0xf8: 'Clock', 0xfa: 'Start', 0xfb: 'Continue', 0xfc: 'Stop', 0xfe: 'Active Sensing', 0xff: 'Reset' };
-    return { tsMs, dir, source, ch: null, category: 'clock', type: 'RT', summary: rtNames[s] || `0x${s.toString(16)}`, hex, bytes };
+    return { tsMs, dir, source, ch: null, category: 'clock', type: 'RT', summary: RT_NAMES[s] || `0x${s.toString(16)}`, hex, bytes };
+  }
+  if (s >= 0xf1 && s <= 0xf6) {
+    const d1 = bytes.length > 1 ? (bytes[1] & 0x7f) : 0;
+    const d2 = bytes.length > 2 ? (bytes[2] & 0x7f) : 0;
+    const sysMap = {
+      0xf1: ['MTC', `QF ${d1}`],
+      0xf2: ['SPP', `Beat ${(d2 << 7) | d1}`],
+      0xf3: ['SONG', `Song ${d1 + 1}`],
+      0xf6: ['TUNE', 'Tune Request'],
+    };
+    const [type, summary] = sysMap[s] || ['SYS', `Status 0x${s.toString(16).toUpperCase()}`];
+    return { tsMs, dir, source, ch: null, category: 'sys', type, summary, hex, bytes };
   }
 
   const hi = s & 0xf0;
@@ -71,29 +90,28 @@ export function decodeMidiMessage(rawBytes, meta = {}) {
   const d1 = bytes.length > 1 ? (bytes[1] & 0x7f) : 0;
   const d2 = bytes.length > 2 ? (bytes[2] & 0x7f) : 0;
 
-  if (hi === 0x90 && d2 > 0) {
-    return { tsMs, dir, source, ch, category: 'note', type: 'NOTE ON', summary: `${midiNoteLabel(d1)} (${d1}) vel ${d2}`, hex, bytes };
-  }
-  if (hi === 0x80 || (hi === 0x90 && d2 === 0)) {
-    return { tsMs, dir, source, ch, category: 'note', type: 'NOTE OFF', summary: `${midiNoteLabel(d1)} (${d1})`, hex, bytes };
-  }
-  if (hi === 0xa0) {
-    return { tsMs, dir, source, ch, category: 'expr', type: 'POLY AT', summary: `${midiNoteLabel(d1)} = ${d2}`, hex, bytes };
-  }
+  if (hi === 0x90 && d2 > 0) return { tsMs, dir, source, ch, category: 'note', type: 'NOTE ON', summary: `${midiNoteLabel(d1)} (${d1}) vel ${d2}`, hex, bytes };
+  if (hi === 0x80 || (hi === 0x90 && d2 === 0)) return { tsMs, dir, source, ch, category: 'note', type: 'NOTE OFF', summary: `${midiNoteLabel(d1)} (${d1})`, hex, bytes };
+  if (hi === 0xa0) return { tsMs, dir, source, ch, category: 'expr', type: 'POLY AT', summary: `${midiNoteLabel(d1)} = ${d2}`, hex, bytes };
   if (hi === 0xb0) {
-    const name = CC_NAMES[d1] ? ` ${CC_NAMES[d1]}` : '';
-    return { tsMs, dir, source, ch, category: 'cc', type: 'CC', summary: `CC ${d1}${name} = ${d2}`, hex, bytes };
+    const nrpnEv = ctx.nrpnTracker?.processCc?.(ch, d1, d2) || null;
+    if (nrpnEv) {
+      const sem = nrpnEv.kind === 'NRPN' ? ctx.resolver?.resolveNrpn?.(nrpnEv.param14, nrpnEv.value14, nrpnEv.hasLsb, nrpnEv.value7) : null;
+      const valTxt = nrpnEv.hasLsb ? `${nrpnEv.value14} (14b)` : String(nrpnEv.value7);
+      const base = `${nrpnEv.kind} ${nrpnEv.msb}/${nrpnEv.lsb} (${nrpnEv.param14}) = ${valTxt}`;
+      const detail = sem ? ` → ${sem.name}: ${sem.formatted}` : (nrpnEv.rpnName ? ` (${nrpnEv.rpnName})` : '');
+      return { tsMs, dir, source, ch, category: 'cc', type: nrpnEv.kind, summary: `${base}${detail}`, hex, bytes, semantic: sem };
+    }
+    const sem = ctx.resolver?.resolveCc?.(d1, d2) || null;
+    const ccName = CC_NAMES[d1] ? ` ${CC_NAMES[d1]}` : '';
+    const summary = sem ? `CC ${d1}${ccName} = ${d2} → ${sem.name}: ${sem.formatted}` : `CC ${d1}${ccName} = ${d2}`;
+    return { tsMs, dir, source, ch, category: 'cc', type: 'CC', summary, hex, bytes, semantic: sem };
   }
-  if (hi === 0xc0) {
-    return { tsMs, dir, source, ch, category: 'cc', type: 'PC', summary: `Program ${d1 + 1} (${d1})`, hex, bytes };
-  }
-  if (hi === 0xd0) {
-    return { tsMs, dir, source, ch, category: 'expr', type: 'AFTERTOUCH', summary: `Pressure ${d1} (${Math.round((d1 / 127) * 100)}%)`, hex, bytes };
-  }
+  if (hi === 0xc0) return { tsMs, dir, source, ch, category: 'cc', type: 'PC', summary: `Program ${d1 + 1} (${d1})`, hex, bytes };
+  if (hi === 0xd0) return { tsMs, dir, source, ch, category: 'expr', type: 'AFTERTOUCH', summary: `Pressure ${d1} (${Math.round((d1 / 127) * 100)}%)`, hex, bytes };
   if (hi === 0xe0) {
     const raw14 = ((d2 << 7) | d1) - 8192;
-    const norm = (raw14 / 8192).toFixed(2);
-    return { tsMs, dir, source, ch, category: 'expr', type: 'PITCH BEND', summary: `${raw14 >= 0 ? '+' : ''}${raw14} (${norm})`, hex, bytes };
+    return { tsMs, dir, source, ch, category: 'expr', type: 'PITCH BEND', summary: `${raw14 >= 0 ? '+' : ''}${raw14} (${(raw14 / 8192).toFixed(2)})`, hex, bytes };
   }
   return { tsMs, dir, source, ch: null, category: 'sys', type: 'SYS', summary: `Status 0x${s.toString(16).toUpperCase()}`, hex, bytes };
 }
@@ -112,4 +130,40 @@ export function formatMidiMonitorText(entries, originMs = 0) {
     const ch = e.ch ? `CH${String(e.ch).padStart(2, '0')}` : '----';
     return `${t}\t${e.dir.toUpperCase()}\t${ch}\t${e.type}\t${e.summary}\t[${e.hex}]`;
   }).join('\n');
+}
+
+export function formatMidiMonitorJson(entries, meta = {}) {
+  const originMs = meta.originMs || 0;
+  const list = Array.isArray(entries) ? entries : [];
+  return JSON.stringify({
+    exportedAt: new Date().toISOString(),
+    originMs,
+    count: list.length,
+    events: list.map((e) => ({
+      time: formatTimestamp(e.tsMs, originMs),
+      tsMs: e.tsMs,
+      dir: e.dir,
+      source: e.source || '',
+      ch: e.ch,
+      category: e.category,
+      type: e.type,
+      summary: e.summary,
+      hex: e.hex,
+      ...(e.semantic ? { semantic: e.semantic } : {}),
+    })),
+  }, null, 2);
+}
+
+export function triggerMonitorDownload(filename, content, mimeType = 'text/plain;charset=utf-8') {
+  if (typeof document === 'undefined' || typeof Blob === 'undefined' || typeof URL?.createObjectURL !== 'function') return false;
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  if (!/jsdom/i.test(globalThis.navigator?.userAgent || '')) a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }

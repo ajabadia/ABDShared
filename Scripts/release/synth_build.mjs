@@ -99,16 +99,16 @@ export function runSynthBuild(argv, io = { log: console.log, error: console.erro
   if (!runStep('Security scan', process.execPath, [path.join(SHARED_ROOT, 'Scripts', 'qa', 'security_scan.mjs'), '--root', 'WebUI'], synthRoot, dryMode, io)) return 1;
   if (!runStep('Line limits', py, [path.join(SHARED_ROOT, 'Scripts', 'hygiene', 'audit_line_limits.py'), '--root', '.'], synthRoot, dryMode, io)) return 1;
 
-  if (!opts.skipTests && fs.existsSync(path.join(synthRoot, 'package.json'))) {
-    if (!runStep('Vitest', npx, ['vitest', 'run'], synthRoot, dryMode, io)) return 1;
-  }
-
   if (!opts.skipTests && preset.canRunTests && fs.existsSync(path.join(synthRoot, 'CMakeLists.txt'))) {
     const hDir = path.join(synthRoot, 'build-headless');
     const sharedCodeCmake = path.join(SHARED_ROOT, 'Code').replace(/\\/g, '/');
-    if (!runStep('Headless configure', 'cmake', ['-S', '.', '-B', hDir, `-DABDSHARED_CODE_DIR=${sharedCodeCmake}`], synthRoot, dryMode, io)) return 1;
+    if (!runStep('Headless configure', 'cmake', ['-S', '.', '-B', hDir, `-DCMAKE_BUILD_TYPE=${opts.config}`, `-DABDSHARED_CODE_DIR=${sharedCodeCmake}`], synthRoot, dryMode, io)) return 1;
     if (!runStep('Headless build', 'cmake', ['--build', hDir, '--config', opts.config, '--parallel'], synthRoot, dryMode, io)) return 1;
     if (!runStep('Headless CTest', 'ctest', ['--test-dir', hDir, '-C', opts.config, '--output-on-failure'], synthRoot, dryMode, io)) return 1;
+  }
+
+  if (!opts.skipTests && fs.existsSync(path.join(synthRoot, 'package.json'))) {
+    if (!runStep('Vitest', npx, ['vitest', 'run'], synthRoot, dryMode, io)) return 1;
   }
 
   const wasmBat = path.join(synthRoot, 'wasm', 'build_wasm.bat');
@@ -126,16 +126,25 @@ export function runSynthBuild(argv, io = { log: console.log, error: console.erro
     const nDir = path.join(synthRoot, preset.buildSubdir);
     const title = manifest.brand?.title || path.basename(synthRoot);
     const sharedCodeCmake = path.join(SHARED_ROOT, 'Code').replace(/\\/g, '/');
-    const cfgArgs = ['-S', path.join(synthRoot, 'dry'), '-B', nDir, `-DABDSHARED_CODE_DIR=${sharedCodeCmake}`, '-DABD_AUTO_BUILD_WEBUI=OFF', ...preset.cmakeArgs];
+    const cfgArgs = ['-S', path.join(synthRoot, 'dry'), '-B', nDir, `-DCMAKE_BUILD_TYPE=${opts.config}`, `-DABDSHARED_CODE_DIR=${sharedCodeCmake}`, '-DABD_AUTO_BUILD_WEBUI=OFF', ...preset.cmakeArgs];
     if (!runStep(`Native configure (${opts.target})`, 'cmake', cfgArgs, synthRoot, dryMode, io)) return 1;
-    const tgts = opts.formats === 'all' ? [`${title}_CLAP`, `${title}_VST3`, `${title}_VST2`, `${title}_Standalone`] : opts.formats.split(',').map((f) => `${title}_${f.trim()}`);
+    const defaultFmts = process.platform === 'darwin'
+      ? [`${title}_CLAP`, `${title}_VST3`, `${title}_VST2`, `${title}_AUv2`, `${title}_Standalone`]
+      : [`${title}_CLAP`, `${title}_VST3`, `${title}_VST2`, `${title}_Standalone`];
+    const tgts = opts.formats === 'all' ? defaultFmts : opts.formats.split(',').map((f) => `${title}_${f.trim()}`);
     if (!runStep(`Native build (${opts.target})`, 'cmake', ['--build', nDir, '--config', opts.config, '--target', ...tgts, '--parallel'], synthRoot, dryMode, io)) return 1;
-    const binDir = path.join(nDir, opts.config);
+    const binDir = fs.existsSync(path.join(nDir, opts.config)) ? path.join(nDir, opts.config) : nDir;
     if (!dryMode && fs.existsSync(binDir)) {
-      const exeBin = path.join(binDir, `${title}.exe`);
-      const bins = fs.existsSync(exeBin) ? [exeBin] : fs.readdirSync(binDir).filter((f) => /\.(exe|clap|dll|vst3)$/i.test(f)).slice(0, 1).map((f) => path.join(binDir, f));
-      for (const b of bins) {
-        if (!runStep(`Verify embedded bundle (${path.basename(b)})`, process.execPath, [path.join(SHARED_ROOT, 'Scripts', 'webui', 'verify_embedded_bundle.mjs'), '--binary', b, '--require', 'index.html', '--require', 'assets/'], synthRoot, false, io)) return 1;
+      const candPaths = [
+        path.join(binDir, `${title}.exe`),
+        path.join(binDir, title),
+        path.join(binDir, `${title}.clap`),
+        path.join(binDir, `${title}.app`, 'Contents', 'MacOS', title),
+        path.join(binDir, `${title}.clap`, 'Contents', 'MacOS', title),
+      ];
+      const probeBin = candPaths.find((p) => fs.existsSync(p) && fs.statSync(p).isFile());
+      if (probeBin) {
+        if (!runStep(`Verify embedded bundle (${path.basename(probeBin)})`, process.execPath, [path.join(SHARED_ROOT, 'Scripts', 'webui', 'verify_embedded_bundle.mjs'), '--binary', probeBin, '--require', 'index.html', '--require', 'assets/'], synthRoot, false, io)) return 1;
       }
     }
   }

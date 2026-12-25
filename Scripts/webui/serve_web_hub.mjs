@@ -11,6 +11,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isCliMain } from '../lib/cliUtils.mjs';
 import { handleHubApiRequest, resolveBankFallback, safeResolve } from './web_hub_api.mjs';
+import { resolveRootAssetFallback, resolveSynthSubpath } from './web_hub_assets.mjs';
 import { renderHubIndexHtml } from './web_hub_ui.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -142,22 +143,24 @@ export function createWebHubServer() {
       }
     }
     const m = urlPath.match(/^\/synth\/([^/]+)(\/.*)?$/);
+    const assetCtx = { sharedRoot: SHARED_ROOT, suiteRoot: SUITE_ROOT, products, byRepo };
     if (m && byRepo.has(m[1])) {
       if (!m[2]) return redirect(res, `/synth/${encodeURIComponent(m[1])}/`);
       const prod = byRepo.get(m[1]);
-      const sub = m[2].replace(/^\/+/, '') || 'index.html';
-      const cands = [
-        safeResolve(path.join(prod.repoDir, 'WebUI', 'dist'), sub),
-        safeResolve(path.join(prod.repoDir, 'Source', 'UI', 'WebUI', 'dist'), sub),
-        safeResolve(path.join(prod.repoDir, 'dist', 'webui'), sub),
-        safeResolve(path.join(prod.repoDir, 'WebUI', 'public'), sub),
-        safeResolve(path.join(prod.repoDir, 'Source', 'UI', 'WebUI'), sub),
-        safeResolve(path.join(prod.repoDir, 'dist'), sub),
-        safeResolve(path.join(prod.repoDir, 'public'), sub),
-      ];
-      let hit = cands.find((p) => p && fs.existsSync(p) && fs.statSync(p).isFile());
-      if (!hit && sub.startsWith('banks/')) hit = resolveBankFallback(SUITE_ROOT, prod.repoName, sub.slice(6), products);
+      const hit = resolveSynthSubpath(prod, m[2], assetCtx);
       if (hit) return sendFile(res, hit);
+      if (/\/banks\/(?:[^/]+\/)?index\.json$/i.test(m[2])) {
+        res.writeHead(200, { 'Content-Type': MIME['.json'] });
+        res.end('[]');
+        return;
+      }
+    }
+    const rootFallback = resolveRootAssetFallback(urlPath, req, assetCtx);
+    if (rootFallback?.file) return sendFile(res, rootFallback.file);
+    if (rootFallback?.virtualJson) {
+      res.writeHead(200, { 'Content-Type': MIME['.json'] });
+      res.end(rootFallback.virtualJson);
+      return;
     }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not Found');

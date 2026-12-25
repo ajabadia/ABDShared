@@ -23,6 +23,7 @@ enum ParamFlags : std::uint32_t
     kParamBoolean     = 1u << 2,
     kParamHidden      = 1u << 3,
     kParamReadOnly    = 1u << 4,
+    kParamModulatable = 1u << 5,
 };
 
 /**
@@ -40,6 +41,9 @@ struct ParamDescriptor
     float maxValue { 1.0f };          ///< Maximum plain value
     float defaultValue { 0.0f };      ///< Default plain value
     std::uint32_t flags { kParamAutomatable };
+    const char* unit { "" };          ///< Optional unit ("Hz", "ms", "dB", "%", "st")
+    const char* const* choices { nullptr };
+    std::uint16_t choiceCount { 0 };
 };
 
 /**
@@ -112,6 +116,33 @@ public:
 
     // Optional telemetry / scope hook (called on GUI thread)
     virtual std::string getTelemetryJson() const { return "{}"; }
+
+    // Optional contract-driven DAW value formatting/parsing & native CLAP modulation/MPE
+    [[nodiscard]] virtual bool formatParamValue(
+        std::uint32_t /*index*/, double /*plainValue*/, char* /*outBuf*/, std::uint32_t /*outSize*/) const noexcept
+    {
+        return false;
+    }
+
+    [[nodiscard]] virtual bool parseParamText(
+        std::uint32_t /*index*/, const char* /*text*/, double& /*outPlainValue*/) const noexcept
+    {
+        return false;
+    }
+
+    virtual void setParamModulation(std::uint32_t /*index*/, float /*modAmount*/) noexcept {}
+
+    [[nodiscard]] virtual bool supportsNativeParamModulation() const noexcept { return false; }
+
+    virtual void handleNoteExpression(
+        int /*noteId*/, int /*key*/, int /*channel*/, std::uint32_t /*expressionId*/, double /*value*/) noexcept {}
+
+    // Optional State Envelope v2 hooks (schema version, physical domain tag, aliases & legacy defaults)
+    [[nodiscard]] virtual std::uint32_t getStateSchemaVersion() const noexcept { return 2u; }
+    [[nodiscard]] virtual const char* getStateDomainTag() const noexcept { return "physical"; }
+    [[nodiscard]] virtual std::int32_t resolveParamAliasIndex(std::string_view /*legacyKey*/) const noexcept { return -1; }
+    [[nodiscard]] virtual bool getParamLegacyDefault(std::uint32_t /*index*/, float& /*outVal*/) const noexcept { return false; }
+    virtual void migrateLegacyState(std::uint32_t /*fromVersion*/) noexcept {}
 };
 
 /**

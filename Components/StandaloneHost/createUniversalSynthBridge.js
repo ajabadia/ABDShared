@@ -1,4 +1,5 @@
-import { BaseWasmAudioBridge, createWebViewBridgeClient, detectHostKind } from '../../Utils/index.js';
+import { BaseWasmAudioBridge } from '../../Utils/wasm/BaseWasmAudioBridge.js';
+import { createWebViewBridgeClient, detectHostKind } from '../../Utils/WebViewBridgeClient.js';
 import { createGestureTracker } from '../paramGesture.js';
 
 export function parseBridgePresetList(res) {

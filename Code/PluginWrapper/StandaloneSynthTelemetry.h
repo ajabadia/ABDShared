@@ -1,5 +1,5 @@
 #pragma once
-// StandaloneSynthTelemetry.h — Lock-free RT audio sanitizer, probe mixer, scope ring and JSON telemetry.
+// StandaloneSynthTelemetry.h — Lock-free RT audio sanitizer, probe mixer, scope ring and fast std::to_chars JSON telemetry.
 // Zero JUCE, zero heap allocations on the audio thread.
 
 #include "DiagnosticProbe/DiagnosticSignalProbe.h"
@@ -8,12 +8,11 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <charconv>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-#include <locale>
-#include <sstream>
 #include <string>
 
 namespace abd::plugin
@@ -88,6 +87,13 @@ public:
         activeVoices_.store(0, std::memory_order_relaxed);
     }
 
+    [[nodiscard]] bool isSilentIdle() const noexcept
+    {
+        return activeVoices_.load(std::memory_order_relaxed) == 0
+            && peakL_.load(std::memory_order_relaxed) <= 1.0e-6f
+            && peakR_.load(std::memory_order_relaxed) <= 1.0e-6f;
+    }
+
     [[nodiscard]] std::string buildTelemetryJson(bool bankMounted, std::size_t waveCount, const char* presetName, int presetIndex = -1) const
     {
         std::array<float, kScopeSize> scope {};
@@ -97,23 +103,43 @@ public:
             const float s = scopeRing_[(wp + i) % kScopeSize].load(std::memory_order_relaxed);
             scope[i] = std::isfinite(s) ? s : 0.0f;
         }
-        std::ostringstream os;
-        os.imbue(std::locale::classic());
-        os << "{\"peakL\":" << peakL_.load(std::memory_order_relaxed)
-           << ",\"peakR\":" << peakR_.load(std::memory_order_relaxed)
-           << ",\"activeVoices\":" << activeVoices_.load(std::memory_order_relaxed);
-        if (presetIndex >= 0) os << ",\"presetIndex\":" << presetIndex;
-        os << ",\"bankMounted\":" << (bankMounted ? "true" : "false")
-           << ",\"waveCount\":" << waveCount
-           << ",\"presetName\":\"" << jsonEscape(presetName ? presetName : "") << "\""
-           << ",\"scope\":[";
+        std::string out;
+        out.reserve(1088);
+        auto appendFloat = [&](float v) {
+            char buf[32];
+            const float safe = std::isfinite(v) ? v : 0.0f;
+            const auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), safe, std::chars_format::general, 5);
+            if (ec == std::errc {}) out.append(buf, ptr);
+            else out.push_back('0');
+        };
+        auto appendInt = [&](long long v) {
+            char buf[32];
+            const auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), v);
+            if (ec == std::errc {}) out.append(buf, ptr);
+            else out.push_back('0');
+        };
+
+        out += "{\"peakL\":";
+        appendFloat(peakL_.load(std::memory_order_relaxed));
+        out += ",\"peakR\":";
+        appendFloat(peakR_.load(std::memory_order_relaxed));
+        out += ",\"activeVoices\":";
+        appendInt(activeVoices_.load(std::memory_order_relaxed));
+        if (presetIndex >= 0) { out += ",\"presetIndex\":"; appendInt(presetIndex); }
+        out += ",\"bankMounted\":";
+        out += (bankMounted ? "true" : "false");
+        out += ",\"waveCount\":";
+        appendInt(static_cast<long long>(waveCount));
+        out += ",\"presetName\":\"";
+        out += jsonEscape(presetName ? presetName : "");
+        out += "\",\"scope\":[";
         for (std::size_t i = 0; i < kScopeSize; ++i)
         {
-            if (i > 0) os << ',';
-            os << scope[i];
+            if (i > 0) out.push_back(',');
+            appendFloat(scope[i]);
         }
-        os << "]}";
-        return os.str();
+        out += "]}";
+        return out;
     }
 
 private:

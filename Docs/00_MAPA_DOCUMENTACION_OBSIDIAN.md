@@ -139,7 +139,7 @@ flowchart LR
 - [[LUT_DSP_AND_VOICE_DISPERSION_GUIDE]]
 - [[MIDI_EFFECTS_GUIDE]]
 
-### `factory/` — 12 documentos
+### `factory/` — 13 documentos
 - [[01_ROADMAP_SYNTH_FACTORY]]
 - [[02_CONTRATO_UNICO_Y_MANIFIESTO]]
 - [[03_CATALOGO_LEGO_DSP_Y_RUNTIME]]
@@ -151,6 +151,7 @@ flowchart LR
 - [[09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE]]
 - [[10_CONSOLA_WEB_ADMINISTRATIVA_SUITE]]
 - [[11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE]]
+- [[12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA]]
 - [[factory/README|factory/README]]
 
 ### `integration/` — 23 documentos
@@ -244,11 +245,11 @@ Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_doc
 | `architecture/` | 16 | 105 |
 | `decisions/` | 13 | 47 |
 | `dsp/` | 10 | 26 |
-| `factory/` | 12 | 38 |
+| `factory/` | 13 | 43 |
 | `integration/` | 23 | 117 |
 | `projects/` | 8 | 10 |
 | `specs/` | 6 | 24 |
-| `status/` | 5 | 15 |
+| `status/` | 5 | 17 |
 | `ui-ux/` | 19 | 108 |
 
 **Top 10 hubs (enlaces entrantes):**

@@ -1,4 +1,4 @@
-name: Reusable Synth Factory CI
+name: Reusable Synth Factory CI (0€ Cross-Platform)
 
 on:
   workflow_call:
@@ -14,14 +14,19 @@ on:
         required: false
         type: string
         default: '22'
+      codesign_enabled:
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   certify-synth:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
       - name: Checkout synth repository
         uses: actions/checkout@v4
@@ -34,18 +39,127 @@ jobs:
           repository: ajabadia/ABDShared
           path: ABDShared
 
+      - name: Checkout ABDBankManager
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDBankManager
+          path: ABDBankManager
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config \
+            libasound2-dev libjack-jackd2-dev libfreetype6-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Cache ABDShared SDKs
+        uses: actions/cache@v4
+        with:
+          path: ABDShared/SDKs
+          key: abd-sdks-${{ runner.os }}-${{ hashFiles('ABDShared/Scripts/ci/sdk-pins.json') }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+          run_install: false
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node_version }}
 
-      - name: Install workspace dependencies
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bootstrap SDKs and workspace
         run: |
-          npm --prefix ABDShared ci
-          npm --prefix ${{ inputs.synth_repo }} ci
+          node ABDShared/Scripts/abd-tools.mjs ci:bootstrap --repo ${{ inputs.synth_repo }}
+          pnpm install --no-frozen-lockfile
+
+      - name: Audit suite hygiene on target repo
+        run: node ABDShared/Scripts/abd-tools.mjs suite:audit --scope repo --repo ${{ inputs.synth_repo }} --min-severity medium
 
       - name: Generate offline micro-fixture bank
         run: node ABDShared/Scripts/abd-tools.mjs banks:micro-fixture --out ${{ inputs.synth_repo }}/Tests/fixtures/micro.abdbank
 
       - name: Run Synth Factory unified build and certification
-        run: node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm
+        env:
+          CMAKE_OSX_ARCHITECTURES: ${{ runner.os == 'macOS' && 'x86_64;arm64' || '' }}
+        run: |
+          FORMATS="${{ runner.os == 'macOS' && 'CLAP,VST3,AUv2,Standalone' || 'CLAP,VST3,Standalone' }}"
+          node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm --formats "$FORMATS"
+
+      - name: Verify zero legacy / dynamic CRT DLL dependencies (Windows)
+        if: runner.os == 'Windows'
+        run: node ABDShared/Scripts/abd-tools.mjs binary:deps --product ${{ inputs.synth_repo }}
+
+      - name: Ad-hoc sign macOS bundles (0 EUR free local/CI trust)
+        if: runner.os == 'macOS'
+        run: |
+          find "${{ inputs.synth_repo }}/build-dry" -maxdepth 3 \( -name "*.clap" -o -name "*.vst3" -o -name "*.component" -o -name "*.app" \) -exec codesign --force --deep --sign - {} +
+
+      - name: Optional commercial signing / notarization (disabled by default)
+        if: ${{ inputs.codesign_enabled && env.CODESIGN_ENABLED == 'true' }}
+        run: echo "Commercial codesign hook enabled"
+
+  sanitize-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout synth repository
+        uses: actions/checkout@v4
+        with:
+          path: ${{ inputs.synth_repo }}
+
+      - name: Checkout ABDShared
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: ABDShared
+
+      - name: Checkout ABDBankManager
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDBankManager
+          path: ABDBankManager
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config \
+            libasound2-dev libjack-jackd2-dev libfreetype6-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Cache ABDShared SDKs
+        uses: actions/cache@v4
+        with:
+          path: ABDShared/SDKs
+          key: abd-sdks-${{ runner.os }}-${{ hashFiles('ABDShared/Scripts/ci/sdk-pins.json') }}
+
+      - name: Setup pnpm & Node.js
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - name: Bootstrap SDKs, workspace and WebUI dist
+        run: |
+          node ABDShared/Scripts/abd-tools.mjs ci:bootstrap --repo ${{ inputs.synth_repo }}
+          pnpm install --no-frozen-lockfile
+          npx --prefix ${{ inputs.synth_repo }} vite build
+
+      - name: Build and run C++ tests with ASan + UBSan
+        run: |
+          cmake -B ${{ inputs.synth_repo }}/build-san -S ${{ inputs.synth_repo }}/dry -DCMAKE_BUILD_TYPE=RelWithDebInfo -DABDSHARED_ENABLE_SANITIZERS=ON
+          cmake --build ${{ inputs.synth_repo }}/build-san --parallel
+          ctest --test-dir ${{ inputs.synth_repo }}/build-san --output-on-failure

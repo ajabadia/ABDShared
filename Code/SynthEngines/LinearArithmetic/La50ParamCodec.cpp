@@ -94,17 +94,14 @@ bool accessToneParam(La50ToneParams& t, std::string_view sub, float& val, bool w
     if (sub == "highEqGain")   { if (write) t.highEqGain = static_cast<std::int8_t>(clampInt(val, -12, 12)); else val = static_cast<float>(t.highEqGain); return true; }
     for (const auto& f : kToneU8Fields)
         if (sub == f.name) { auto& r = t.*(f.mem); if (write) r = static_cast<std::uint8_t>(clampInt(val, 0, f.hi)); else val = static_cast<float>(r); if (write && sub == "partialMute") { t.partials[0].enabled = (t.partialMute & 1u) != 0; t.partials[1].enabled = (t.partialMute & 2u) != 0; } return true; }
-    if (sub.rfind("lfo", 0) == 0 && sub.size() >= 6 && sub[3] >= '0' && sub[3] <= '2' && sub[4] == '.')
-    {
-        auto& l = t.lfos[static_cast<std::size_t>(sub[3] - '0')];
-        const auto m = sub.substr(5);
+    if (sub.rfind("lfo", 0) == 0 && sub.size() >= 6 && sub[3] >= '0' && sub[3] <= '2' && sub[4] == '.') {
+        auto& l = t.lfos[static_cast<std::size_t>(sub[3] - '0')]; const auto m = sub.substr(5);
         if (m == "wave")  { if (write) l.waveform = static_cast<std::uint8_t>(clampInt(val, 0, 3)); else val = static_cast<float>(l.waveform); return true; }
         if (m == "rate")  { if (write) l.rate = static_cast<std::uint8_t>(clampInt(val, 0, 100)); else val = static_cast<float>(l.rate); return true; }
         if (m == "delay") { if (write) l.delay = static_cast<std::uint8_t>(clampInt(val, 0, 100)); else val = static_cast<float>(l.delay); return true; }
         if (m == "sync")  { if (write) l.sync = static_cast<std::uint8_t>(clampInt(val, 0, 2)); else val = static_cast<float>(l.sync); return true; }
     }
-    if (sub.rfind("pitchEnv.", 0) == 0)
-    {
+    if (sub.rfind("pitchEnv.", 0) == 0) {
         const auto m = sub.substr(9);
         if (m == "veloMode") { if (write) t.pitchEnv.veloMode = static_cast<std::uint8_t>(clampInt(val, 0, 3)); else val = static_cast<float>(t.pitchEnv.veloMode); return true; }
         if (m == "timeKf")   { if (write) t.pitchEnv.timeKf = static_cast<std::uint8_t>(clampInt(val, 0, 4)); else val = static_cast<float>(t.pitchEnv.timeKf); return true; }
@@ -177,11 +174,9 @@ std::string_view normalizeLa50Key(std::string_view key, char (&buf)[48]) noexcep
 bool setLa50ParamByKey(La50Patch& patch, std::string_view key, float value) noexcept { char buf[48]; return accessPatchParam(patch, normalizeLa50Key(key, buf), value, true); }
 bool getLa50ParamByKey(const La50Patch& patch, std::string_view key, float& outValue) noexcept { char buf[48]; return accessPatchParam(const_cast<La50Patch&>(patch), normalizeLa50Key(key, buf), outValue, false); }
 
-void appendJsonEscaped(std::string& out, const char* text)
-{
+void appendJsonEscaped(std::string& out, const char* text) {
     if (text == nullptr) return;
-    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(text); *p != 0; ++p)
-    {
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(text); *p != 0; ++p) {
         const unsigned char c = *p;
         if (c == '"') out += "\\\""; else if (c == '\\') out += "\\\\"; else if (c == '\b') out += "\\b";
         else if (c == '\f') out += "\\f"; else if (c == '\n') out += "\\n"; else if (c == '\r') out += "\\r";
@@ -191,8 +186,7 @@ void appendJsonEscaped(std::string& out, const char* text)
     }
 }
 
-std::string serializeLa50StateJson(const La50Patch& patch, const char* presetName)
-{
+std::string serializeLa50StateJson(const La50Patch& patch, const char* presetName) {
     auto toHex = [](const std::uint8_t* data, std::size_t n) {
         static constexpr char kHex[] = "0123456789ABCDEF";
         std::string hex(n * 2, '0');
@@ -200,20 +194,16 @@ std::string serializeLa50StateJson(const La50Patch& patch, const char* presetNam
         return hex;
     };
     std::array<std::uint8_t, 448> raw {}; encodeD50Patch448(patch, raw.data());
-    std::string out = "{\"typeId\":\"la50_synth\",\"presetName\":\"";
-    appendJsonEscaped(out, presetName ? presetName : "Fantasia"); out += "\",";
-    char hdr[256]; std::snprintf(hdr, sizeof(hdr),
-        "\"modelProfile\":%d,\"keyMode\":%d,\"upperBalance\":%d,\"outputMode\":%d,"
-        "\"reverbType\":%d,\"reverbBalance\":%d,\"totalVolume\":%d,\"syxHex\":\"",
-        static_cast<int>(patch.profile), static_cast<int>(patch.keyMode),
+    std::string out = "{\"typeId\":\"la50_synth\",\"presetName\":\""; appendJsonEscaped(out, presetName ? presetName : "Fantasia"); out += "\",";
+    char hdr[320]; std::snprintf(hdr, sizeof(hdr),
+        "\"modelProfile\":%d,\"keyMode\":%d,\"keyModeRaw\":%d,\"upperBalance\":%d,\"outputMode\":%d,"
+        "\"reverbType\":%d,\"reverbBalance\":%d,\"totalVolume\":%d,\"chaseSwitch\":%d,\"syxHex\":\"",
+        static_cast<int>(patch.profile), static_cast<int>(patch.keyMode), static_cast<int>(patch.keyModeRaw),
         static_cast<int>(patch.upperBalance), static_cast<int>(patch.outputMode),
         static_cast<int>(patch.reverbType), static_cast<int>(patch.reverbBalance),
-        static_cast<int>(patch.totalVolume));
+        static_cast<int>(patch.totalVolume), patch.chaseSwitch ? 1 : 0);
     out += hdr; out += toHex(raw.data(), 448); out += "\"";
-    if (la50::isLa32Profile(patch.profile)) {
-        std::array<std::uint8_t, 246> mt {}; encodeMt32Timbre246(patch, mt.data());
-        out += ",\"mt32Hex\":\"" + toHex(mt.data(), 246) + "\"";
-    }
+    if (la50::isLa32Profile(patch.profile)) { std::array<std::uint8_t, 246> mt {}; encodeMt32Timbre246(patch, mt.data()); out += ",\"mt32Hex\":\"" + toHex(mt.data(), 246) + "\""; }
     return out + "}";
 }
 
@@ -224,32 +214,47 @@ bool deserializeLa50StateJson(std::string_view jsonText, La50Patch& patch, std::
     if (!parser.parse(root) || !root.isObject()) return false;
 
     const std::string hex = root.getString("syxHex"), mtHex = root.getString("mt32Hex");
-    if (hex.size() == 896 || mtHex.size() == 492)
-    {
-        const std::string& src = (mtHex.size() == 492) ? mtHex : hex;
-        const std::size_t n = src.size() / 2u;
-        std::array<std::uint8_t, 448> raw {}; bool valid = true;
-        for (std::size_t i = 0; i < n; ++i)
-        { const int hi = hexNibble(src[i * 2]), lo = hexNibble(src[i * 2 + 1]); if (hi < 0 || lo < 0) { valid = false; break; } raw[i] = static_cast<std::uint8_t>((hi << 4) | lo); }
-        if (valid && n == 448u) decodeD50Patch448(raw.data(), patch);
-        else if (valid && n == 246u) decodeMt32Timbre246(raw.data(), patch);
+    auto parseHex = [](const std::string& src, std::uint8_t* dst, std::size_t n) -> bool {
+        for (std::size_t i = 0; i < n; ++i) { const int hi = hexNibble(src[i * 2]), lo = hexNibble(src[i * 2 + 1]); if (hi < 0 || lo < 0) return false; dst[i] = static_cast<std::uint8_t>((hi << 4) | lo); }
+        return true;
+    };
+    const bool hasD50 = (hex.size() == 896);
+    if (hasD50) { std::array<std::uint8_t, 448> raw {}; if (parseHex(hex, raw.data(), 448u)) decodeD50Patch448(raw.data(), patch); }
+    if (mtHex.size() == 492) {
+        std::array<std::uint8_t, 246> mt {};
+        if (parseHex(mtHex, mt.data(), 246u)) {
+            if (!hasD50) decodeMt32Timbre246(mt.data(), patch);
+            else {
+                patch.upper.structure = std::min<std::uint8_t>(mt[10], 12); patch.lower.structure = std::min<std::uint8_t>(mt[11], 12);
+                const auto su = kStructureSpecs[patch.upper.structure], sl = kStructureSpecs[patch.lower.structure];
+                patch.upper.partials[0].isPcm = su.p1Pcm; patch.upper.partials[1].isPcm = su.p2Pcm; patch.lower.partials[0].isPcm = sl.p1Pcm; patch.lower.partials[1].isPcm = sl.p2Pcm;
+                patch.upper.pitchEnv.veloMode = std::min<std::uint8_t>(mt[23], 3); patch.lower.pitchEnv.veloMode = std::min<std::uint8_t>(mt[139], 3);
+                for (std::size_t k = 0; k < 4u; ++k) { patch.upper.pitchEnv.tIdx[k] = std::min<std::uint8_t>(mt[25 + k], 100); patch.lower.pitchEnv.tIdx[k] = std::min<std::uint8_t>(mt[141 + k], 100); }
+                if (patch.name[10] == '\0') {
+                    for (std::size_t k = 0; k < 10u; ++k) { const char ch = (mt[k] >= 32 && mt[k] < 127) ? static_cast<char>(mt[k]) : ' '; patch.name[k] = ch; }
+                    std::size_t nl = 10u; while (nl > 0u && patch.name[nl - 1u] == ' ') --nl; patch.name[nl] = '\0';
+                }
+                for (std::size_t i = 0; i < 4u; ++i) {
+                    constexpr std::size_t kOff[4] = { 14u, 72u, 130u, 188u }; const std::uint8_t* s = mt.data() + kOff[i];
+                    auto& pt = (i < 2u) ? patch.upper.partials[i] : patch.lower.partials[i - 2u];
+                    pt.coarse = std::min<std::uint8_t>(s[0], 96); pt.pcmWave = static_cast<std::uint8_t>(((s[4] & 2u) ? 128u : 0u) | (s[5] & 0x7Fu));
+                    pt.tvfKeyfollow = std::min<std::uint8_t>(s[25], 16); pt.mt32PenvDepth = std::min<std::uint8_t>(s[8], 10);
+                    pt.mt32LfoRate = std::min<std::uint8_t>(s[20], 100); pt.mt32LfoDepth = std::min<std::uint8_t>(s[21], 100); pt.mt32LfoModSens = std::min<std::uint8_t>(s[22], 100);
+                    pt.tvaBiasPoint2 = std::min<std::uint8_t>(s[45], 127); pt.tvaBiasLevel2 = std::min<std::uint8_t>(s[46], 12);
+                }
+            }
+        }
     }
-
-    if (const auto* v = root.find("modelProfile"); v && v->isNumber()) setLa50ParamByKey(patch, "modelProfile", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("keyMode"); v && v->isNumber()) setLa50ParamByKey(patch, "keyMode", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("upperBalance"); v && v->isNumber()) setLa50ParamByKey(patch, "upperBalance", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("outputMode"); v && v->isNumber()) setLa50ParamByKey(patch, "outputMode", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("reverbType"); v && v->isNumber()) setLa50ParamByKey(patch, "reverbType", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("reverbBalance"); v && v->isNumber()) setLa50ParamByKey(patch, "reverbBalance", static_cast<float>(v->numVal));
-    if (const auto* v = root.find("totalVolume"); v && v->isNumber()) setLa50ParamByKey(patch, "totalVolume", static_cast<float>(v->numVal));
+    auto applyNum = [&](const char* f, const char* k) { if (const auto* v = root.find(f); v && v->isNumber()) setLa50ParamByKey(patch, k, static_cast<float>(v->numVal)); };
+    applyNum("modelProfile", "modelProfile");
+    if (root.find("keyModeRaw")) applyNum("keyModeRaw", "keyModeRaw"); else if (!hasD50) applyNum("keyMode", "keyMode");
+    for (const char* k : { "upperBalance", "outputMode", "reverbType", "reverbBalance", "totalVolume", "chaseSwitch" }) applyNum(k, k);
     if (const auto* po = root.find("params"); po && po->isObject())
-        for (const auto& [k, v] : po->objVal)
-            if (v.isNumber()) setLa50ParamByKey(patch, k, static_cast<float>(v.numVal));
+        for (const auto& [k, v] : po->objVal) if (v.isNumber()) setLa50ParamByKey(patch, k, static_cast<float>(v.numVal));
     if (const std::string pn = root.getString("patchName"); !pn.empty()) copyAsciiName(pn, patch.name.data(), 18);
     if (const std::string un = root.getString("u.toneName"); !un.empty()) copyAsciiName(un, patch.upper.name.data(), 10);
     if (const std::string ln = root.getString("l.toneName"); !ln.empty()) copyAsciiName(ln, patch.lower.name.data(), 10);
-    const std::string pname = root.getString("presetName");
-    if (!pname.empty()) outPresetName = pname;
+    if (const std::string pname = root.getString("presetName"); !pname.empty()) outPresetName = pname;
     return true;
 }
 

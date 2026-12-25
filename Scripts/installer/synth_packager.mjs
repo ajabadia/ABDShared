@@ -35,7 +35,7 @@ function isIgnoredArtifactName(lower) {
   return /(test|smoke|validation|probe|helper|cmake|compiler|worker|harness)/.test(lower);
 }
 
-function scanBuildArtifacts(repoDir) {
+export function scanBuildArtifacts(repoDir, expectedNameLower = '') {
   const buildRoots = ['build-dry/Release', 'build_dry/Release', 'build/Release', 'build-dry', 'build_dry', 'build'];
   const collectFromDir = (dir, depth, out) => {
     if (depth > 3) return;
@@ -45,13 +45,15 @@ function scanBuildArtifacts(repoDir) {
       const full = path.join(dir, entry.name);
       const lower = entry.name.toLowerCase();
       if (isIgnoredArtifactName(lower)) continue;
-      if (lower.endsWith('.clap') && entry.isFile()) out.push({ format: 'clap', path: full });
+      if (lower.endsWith('.clap')) out.push({ format: 'clap', path: full });
       else if (lower.endsWith('.vst3')) out.push({ format: 'vst3', path: full });
       else if (lower.endsWith('.component') && entry.isDirectory()) out.push({ format: 'au', path: full });
       else if (lower.endsWith('.app') && entry.isDirectory()) out.push({ format: 'standalone', path: full });
       else if (entry.isFile() && ((lower.endsWith('.dll') && (parentName === 'VST2' || lower.endsWith('_vst2.dll'))) || (lower.endsWith('.so') && parentName === 'VST2'))) {
         out.push({ format: 'vst2', path: full });
       } else if (entry.isFile() && lower.endsWith('.exe')) {
+        out.push({ format: 'standalone', path: full });
+      } else if (entry.isFile() && expectedNameLower && lower === expectedNameLower && (fs.statSync(full).mode & 0o111) !== 0) {
         out.push({ format: 'standalone', path: full });
       } else if (entry.isDirectory()) {
         collectFromDir(full, depth + 1, out);
@@ -88,7 +90,7 @@ function createZipFromDir(sourceDir, zipPath) {
       `Compress-Archive -Path '${sourceDir}\\*' -DestinationPath '${zipPath}' -Force`,
     ], { stdio: 'pipe' });
   } else {
-    execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: sourceDir, stdio: 'pipe' });
+    execFileSync('zip', ['-r', '-q', '-y', zipPath, '.'], { cwd: sourceDir, stdio: 'pipe' });
   }
 }
 
@@ -103,7 +105,8 @@ export function packageProduct(product, opts = {}) {
   }
 
   const repoDir = path.join(suiteRoot, product.repo);
-  const artifacts = scanBuildArtifacts(repoDir);
+  const expectedNameLower = (product.repo || product.productId || '').toLowerCase();
+  const artifacts = scanBuildArtifacts(repoDir, expectedNameLower);
   const osKey = currentOsKey();
   const stageDir = path.join(opts.out ? path.resolve(opts.out) : stagingRoot, product.productId, channel, version);
   const payloadDir = path.join(stageDir, 'payload');

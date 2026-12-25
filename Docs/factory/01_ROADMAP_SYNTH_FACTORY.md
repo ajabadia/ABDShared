@@ -1,6 +1,6 @@
-# Hoja de Ruta Maestra — Construcción de `Synth Factory v3` (`F0–F5`)
+# Hoja de Ruta Maestra — Construcción de `Synth Factory v3` (`F0–F6`)
 
-> **Tipo:** Hoja de ruta maestra · **Alcance:** Reestructuración DRY de `ABDShared`, gestión de bancos y fábrica declarativa de sintetizadores · **Estado:** 📋 Activo (`2026-12-22`)
+> **Tipo:** Hoja de ruta maestra · **Alcance:** Reestructuración DRY de `ABDShared`, gestión de bancos, fábrica declarativa de sintetizadores y despliegue en flota · **Estado:** 📋 Activo (`2026-12-25`) — sincronizado con [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md)
 
 Plan ejecutable de extremo a extremo para transformar la suite hacia el estándar definido en [ADR-012](../decisions/ADR-012-2026-arquitectura-declarativa-synth-factory-y-bancos.md) y [Visión General Synth Factory v3](README.md).
 
@@ -88,3 +88,19 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
   - Implementado el motor determinista por reglas (`Scripts/audit/{audit_rules.mjs,suite_audit.mjs,synth_doctor.mjs}`) y desplegado `synth.manifest.json` v1.0.0 en los `20/20` productos de instrumento/host de la flota (`web:hub` descubre `23` productos, `20` con manifiesto v3).
   - La migración progresiva de los sintes clásicos restantes (`parameters_schema.json` locales y `CMakeLists.txt` JUCE raíz) queda gobernada de forma incremental por `abd-tools suite:audit` y `synth:doctor`.
 - **DoD F5:** generador `synth:new`, gate efímero `synth:verify-new`, auditor `suite:audit`/`synth:doctor` y `20/20` manifiestos v3 operativos en verde.
+
+---
+
+## Fase F6 — Plataforma Web Declarativa, `ABDPluginManager` y Despliegue Nivel Oro (`8/20`)
+
+- [x] **F6.1 Higiene total y Zero-JUCE en la flota (`2026-12-25`):**
+  - `synth:doctor --all` en `20/20` (`score=100%`, `juce=0`, `issues=0`) y `suite:audit --scope synths --min-severity medium` con `0` hallazgos.
+  - Consolidados los iconos `512×512` de producto y retirados los restos JUCE raíz y fallbacks heredados.
+- [x] **F6.2 Ecosistema de distribución (`ABDSynthsWeb`, `ABDSynths-releases`, `ABDPluginManager` v1.0.0, `2026-12-25`):**
+  - `ABDSynthsWeb` (`ajabadia.es`): catálogo declarativo `/api/plugins/catalog` leyendo `synth.manifest.json`, contratos `ABDShared` e iconos `512×512` (`23` productos).
+  - `ABDSynths-releases`: portal estático (`catalog_full.json`, `23` páginas, `24` iconos, `21` releases Windows `v0.1.0` + `abdpluginmanager-v1.0.0`).
+  - `ABDPluginManager` (`v1.0.0`): gestor desktop C++20 + CHOC WebView2 tipo TUS para instalar/actualizar/desinstalar `CLAP`/`VST3`/`Standalone` y bancos.
+- [x] **F6.3 Promoción a Nivel Oro de los 6 sintes Roland Silver (`2026-12-25`):**
+  - Migrados `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760` y `ABDRU220` a `SynthFactory.cmake`, `mountStandaloneSynthApp`, `createSynthViteConfig`/`createSynthVitestConfig`, `universalSynthWorklet.js` y `runStandaloneSynthCertification` (`66+` tests `Vitest`, `npm run build` OK y `*_DrySmoke.exe` Release OK).
+  - Flota Nivel Oro actual: **8/20** (`ABDRD50`, `ABDRJV880`, `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760`, `ABDRU220`).
+- **Siguientes hitos transversales:** consultar [`ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md`](../status/ROADMAP_MODERNIZACION_SUITE_ABDSYNTHS.md) para el estado de flota y [`12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md`](12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) para el plan de excelencia Tier-1 (`T1–T6`: adelgazamiento WebUI, *sub-block splitting*, persistencia CDD, Golden Audio y CI multiplataforma a coste 0 €) previo a los últimos despliegues.

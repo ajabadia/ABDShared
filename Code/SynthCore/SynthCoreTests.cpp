@@ -64,6 +64,7 @@ void operator delete(void* ptr, std::size_t) noexcept
 #include "VoiceAllocator.h"
 // Compat-shim coverage: the LutDSP path must keep aliasing the canonical type.
 #include "LutDSP/VoiceAllocator.h"
+#include "MidiMonitorRingBuffer.h"
 #include "ModMatrix.h"
 #include "CddParamTranslator.h"
 #include "S950Calibration.h"
@@ -1298,6 +1299,7 @@ static const char* kUsage =
 // y antes de main(), donde se le llama.
 #include "tests/OscReferenceTests.inc"
 #include "tests/LegoVoiceAssemblerTests.inc"
+#include "tests/MidiMonitorRingBufferTests.inc"
 
 // Ejecuta la funcion de prueba solo si el filtro --only= la acepta.
 #define RUN_TEST(fn)                            \
@@ -1404,6 +1406,7 @@ int main(int argc, char* argv[])
     RUN_TEST(testPatternSequencerEngine);
     RUN_TEST(testGrooveShuffleEngine);
     RUN_TEST(testLegoPolyVoiceAssembler);
+    RUN_TEST(testMidiMonitorRingBuffer);
 
     // Un filtro que no casa con nada no puede salir en verde: cero checks no es
     // una suite que pase, es un nombre mal escrito o una funcion renombrada.

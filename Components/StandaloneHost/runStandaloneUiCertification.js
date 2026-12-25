@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { THEME_FAMILIES } from '../index.js';
+import { THEME_FAMILIES } from '../Theme/themeCatalog.js';
 
 export function runStandaloneUiCertification({
   manifest,

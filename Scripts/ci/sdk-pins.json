@@ -1,0 +1,44 @@
+{
+  "clap": {
+    "repo": "https://github.com/free-audio/clap",
+    "commit": "cd94482ba5941ae410809b6fbaed3bc851044270",
+    "submodules": false,
+    "probe": "CMakeLists.txt"
+  },
+  "clap-wrapper": {
+    "repo": "https://github.com/free-audio/clap-wrapper",
+    "commit": "eb8b1901defd9588fa4a5e66edb0d4c302760ff2",
+    "submodules": false,
+    "probe": "CMakeLists.txt"
+  },
+  "vst3sdk": {
+    "repo": "https://github.com/steinbergmedia/vst3sdk",
+    "commit": "05c4a9763f311a58fe3f34b68a199e5eea92e2b4",
+    "submodules": true,
+    "probe": "CMakeLists.txt"
+  },
+  "libremidi": {
+    "repo": "https://github.com/celtera/libremidi",
+    "commit": "390707b5d18b590509e823386f03fa712ef6ac1b",
+    "submodules": false,
+    "probe": "CMakeLists.txt"
+  },
+  "choc": {
+    "repo": "https://github.com/Tracktion/choc",
+    "commit": "1c3ab9ed0b59a145ad6a2f38e35b601117a657b4",
+    "submodules": false,
+    "probe": "choc/gui/choc_WebView.h"
+  },
+  "miniaudio": {
+    "repo": "https://github.com/mackron/miniaudio",
+    "commit": "877ea4a7c2601c7b0f2a44e83dfac42e6470fea6",
+    "submodules": false,
+    "probe": "miniaudio.h"
+  },
+  "vst2sdk": {
+    "repo": "https://github.com/sysfce2/vst-2.4-sdk",
+    "commit": "45590c1b3266c1758e408dea790a7f7d8711d0b1",
+    "submodules": false,
+    "probe": "vstsdk2.4/pluginterfaces/vst2.x/aeffect.h"
+  }
+}

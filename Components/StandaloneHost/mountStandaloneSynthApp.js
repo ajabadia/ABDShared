@@ -1,10 +1,9 @@
-import {
-  createNoticeService, createStandaloneSynthShell, createThemeManager, ensureWorkspaceGate, getThemeFamily,
-} from '../index.js';
-import { openHardwareMidiModal } from '../BankManager/index.js';
+import { createNoticeService } from '../NoticeService/index.js';
+import { createStandaloneSynthShell } from '../UnitKit/unitStandaloneShell.js';
+import { createDisplayStateBus } from '../LcdDisplay/displayStateBus.js';
+import { createThemeManager } from '../Theme/ThemeManager.js';
+import { getThemeFamily } from '../Theme/themeCatalog.js';
 import { buildCanonicalSynthMenus, createCanonicalSynthHud } from '../SynthNavBar/index.js';
-import { createDisplayStateBus } from '../UnitKit/index.js';
-import { createWorkspaceStorageDriver } from '../../Utils/BanksStorage/index.js';
 import { mountCanonicalTopLcdBar } from './standaloneTopLcdBar.js';
 import { createCanonicalCompareController, createCanonicalPatchHistory, randomizeCanonicalPatch } from './standalonePatchHistory.js';
 import { createCanonicalToolsController, mountCanonicalKeyboard } from './standaloneToolsSuite.js';
@@ -35,6 +34,10 @@ export async function mountStandaloneSynthApp(rootEl, {
   const defaultFamily = manifest?.theme?.defaultFamily || 'd50';
 
   if (bridge.isNative) {
+    const [{ ensureWorkspaceGate }, { createWorkspaceStorageDriver }] = await Promise.all([
+      import('../BankManager/workspaceGateModal.js'),
+      import('../../Utils/BanksStorage/index.js'),
+    ]);
     const gate = await ensureWorkspaceGate({
       synthName, locale, storageDriver: createWorkspaceStorageDriver({}),
       onProvision: () => bridge.rpc?.('bootstrapWorkspace', {}),
@@ -73,10 +76,10 @@ export async function mountStandaloneSynthApp(rootEl, {
     onRouteMode: (m) => { bridge.setRouteMode?.(m); hud.setRouteMode(m); },
     onScanHardware: () => {
       if (!hardwareContract) return;
-      void openHardwareMidiModal({
+      void import('../BankManager/index.js').then(({ openHardwareMidiModal }) => openHardwareMidiModal({
         contracts: [hardwareContract], locale,
         onStatusChange: (st) => { hardwareReady = Boolean(st?.connected); hud.setHardwareStatus({ connected: hardwareReady, portName: st?.deviceName || '' }); setNavMenus(); },
-      });
+      }));
     },
     onToggleTheme: () => applyTheme(activeFamily, polarity === 'dark' ? 'light' : 'dark'),
     onToggleLocale: () => setLocaleAll(locale === 'es' ? 'en' : 'es'),

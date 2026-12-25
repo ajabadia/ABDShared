@@ -4,10 +4,10 @@
  * with calibrated dB->angle mapping and analog ballistics. Strictly < 160 lines.
  */
 
-import fondoUrl from '../../Assets/vumeter/fondo.webp';
-import agujaUrl from '../../Assets/vumeter/aguja.webp';
-import cristalUrl from '../../Assets/vumeter/cristal.webp';
-import carcasaUrl from '../../Assets/vumeter/carcasa.webp';
+const fondoUrl = new URL('../../Assets/vumeter/fondo.webp', import.meta.url).href;
+const agujaUrl = new URL('../../Assets/vumeter/aguja.webp', import.meta.url).href;
+const cristalUrl = new URL('../../Assets/vumeter/cristal.webp', import.meta.url).href;
+const carcasaUrl = new URL('../../Assets/vumeter/carcasa.webp', import.meta.url).href;
 
 // Calibrated against fondo-000.png tick geometry relative to aguja.webp (-42.57 deg rest at -20 VU).
 const VU_CURVE = [

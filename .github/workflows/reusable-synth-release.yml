@@ -1,0 +1,229 @@
+name: Reusable Synth Factory Release (Win / macOS Univ / Linux)
+
+on:
+  workflow_call:
+    inputs:
+      synth_repo:
+        required: true
+        type: string
+      product_id:
+        required: true
+        type: string
+      app_name:
+        required: true
+        type: string
+      version:
+        required: false
+        type: string
+        default: ''
+      channel:
+        required: false
+        type: string
+        default: ''
+      notes:
+        required: false
+        type: string
+        default: ''
+      node_version:
+        required: false
+        type: string
+        default: '22'
+    secrets:
+      ABDSYNTHS_RELEASE_TOKEN:
+        required: false
+
+jobs:
+  resolve-meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      channel: ${{ steps.meta.outputs.channel }}
+    steps:
+      - id: meta
+        shell: bash
+        env:
+          IN_VER: ${{ inputs.version }}
+          IN_CH: ${{ inputs.channel }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          RAW_VER="${IN_VER:-${REF_NAME#v}}"
+          RAW_VER="${RAW_VER#v}"
+          if ! [[ "$RAW_VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid SemVer version '$RAW_VER'. Expected X.Y.Z or X.Y.Z-tag."
+            exit 1
+          fi
+          CH="$IN_CH"
+          if [ -z "$CH" ]; then
+            if [[ "$RAW_VER" == *-alpha* ]]; then CH="alpha"
+            elif [[ "$RAW_VER" == *-beta* || "$RAW_VER" == *-rc* ]]; then CH="beta"
+            else CH="prod"
+            fi
+          fi
+          echo "version=$RAW_VER" >> "$GITHUB_OUTPUT"
+          echo "channel=$CH" >> "$GITHUB_OUTPUT"
+
+  build-packages:
+    needs: resolve-meta
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            os_key: windows
+            formats: CLAP,VST3,Standalone
+          - os: macos-latest
+            os_key: macos
+            formats: CLAP,VST3,AUv2,Standalone
+          - os: ubuntu-latest
+            os_key: linux
+            formats: CLAP,VST3,Standalone
+    steps:
+      - name: Checkout synth repository
+        uses: actions/checkout@v4
+        with:
+          path: ${{ inputs.synth_repo }}
+
+      - name: Checkout ABDShared
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDShared
+          path: ABDShared
+
+      - name: Checkout ABDBankManager
+        uses: actions/checkout@v4
+        with:
+          repository: ajabadia/ABDBankManager
+          path: ABDBankManager
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config zip \
+            libasound2-dev libjack-jackd2-dev libfreetype6-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+
+      - name: Cache ABDShared SDKs
+        uses: actions/cache@v4
+        with:
+          path: ABDShared/SDKs
+          key: abd-sdks-${{ runner.os }}-${{ hashFiles('ABDShared/Scripts/ci/sdk-pins.json') }}
+
+      - name: Setup pnpm & Node.js & Python
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.8.1
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node_version }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bootstrap SDKs and workspace
+        run: |
+          node ABDShared/Scripts/abd-tools.mjs ci:bootstrap --repo ${{ inputs.synth_repo }}
+          pnpm install --no-frozen-lockfile
+
+      - name: Build and verify product
+        env:
+          CMAKE_OSX_ARCHITECTURES: ${{ runner.os == 'macOS' && 'x86_64;arm64' || '' }}
+        run: node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm --formats "${{ matrix.formats }}"
+
+      - name: Verify zero dynamic CRT DLL dependencies (Windows)
+        if: runner.os == 'Windows'
+        run: node ABDShared/Scripts/abd-tools.mjs binary:deps --product ${{ inputs.synth_repo }}
+
+      - name: Ad-hoc sign macOS bundles
+        if: runner.os == 'macOS'
+        run: |
+          find "${{ inputs.synth_repo }}/build-dry" -maxdepth 3 \( -name "*.clap" -o -name "*.vst3" -o -name "*.component" -o -name "*.app" \) -exec codesign --force --deep --sign - {} +
+
+      - name: Package OS bundle ZIP
+        run: |
+          node ABDShared/Scripts/abd-tools.mjs synth:package \
+            --product "${{ inputs.product_id }}" \
+            --version "${{ needs.resolve-meta.outputs.version }}" \
+            --channel "${{ needs.resolve-meta.outputs.channel }}" \
+            --out dist-pkg
+
+      - name: Upload OS package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.os_key }}
+          path: dist-pkg/${{ inputs.product_id }}/${{ needs.resolve-meta.outputs.channel }}/${{ needs.resolve-meta.outputs.version }}/*.zip
+          if-no-files-found: error
+
+  publish-release:
+    needs: [resolve-meta, build-packages]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg-windows
+          path: release-bundles
+
+      - name: Download macOS bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg-macos
+          path: release-bundles
+
+      - name: Download Linux bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: pkg-linux
+          path: release-bundles
+
+      - name: Upload combined all-OS workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.product_id }}-${{ needs.resolve-meta.outputs.version }}-all-os
+          path: release-bundles/*.zip
+
+      - name: Publish to ABDSynths-releases (when ABDSYNTHS_RELEASE_TOKEN is configured)
+        shell: bash
+        env:
+          RELEASE_TOKEN: ${{ secrets.ABDSYNTHS_RELEASE_TOKEN }}
+          PROD_ID: ${{ inputs.product_id }}
+          APP_NAME: ${{ inputs.app_name }}
+          VER: ${{ needs.resolve-meta.outputs.version }}
+          CH: ${{ needs.resolve-meta.outputs.channel }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            {
+              echo "## Paquetes compilados (${PROD_ID} v${VER} [${CH}])"
+              echo "Los ZIPs de **Windows, macOS Universal y Linux** están listos en los artefactos de este workflow."
+              echo ""
+              echo "Para que este workflow publique automáticamente en \`ajabadia/ABDSynths-releases\` y actualice \`ABDPluginManager\`:"
+              echo "1. Crea un PAT con permiso \`repo\` sobre \`ajabadia/ABDSynths-releases\`."
+              echo "2. Guárdalo como Secret \`ABDSYNTHS_RELEASE_TOKEN\` en el repo o en tu cuenta/organización."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git clone "https://x-access-token:${RELEASE_TOKEN}@github.com/ajabadia/ABDSynths-releases.git" releases-repo
+          cd releases-repo
+          git config user.name "abdsynths-bot"
+          git config user.email "bot@abdsynths.local"
+          WIN_ZIP="../release-bundles/${PROD_ID}-${VER}-windows.zip"
+          MAC_ZIP="../release-bundles/${PROD_ID}-${VER}-macos.zip"
+          LIN_ZIP="../release-bundles/${PROD_ID}-${VER}-linux.zip"
+          GH_TOKEN="$RELEASE_TOKEN" node scripts/publish-release.mjs \
+            --product "$PROD_ID" \
+            --app "$APP_NAME" \
+            --version "$VER" \
+            --channel "$CH" \
+            --notes "$NOTES" \
+            --win "$WIN_ZIP" \
+            --mac "$MAC_ZIP" \
+            --linux "$LIN_ZIP"
+          git push origin main

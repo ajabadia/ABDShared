@@ -221,7 +221,7 @@ static void assignMt32TonePitchMod(La50ToneParams& t, const std::uint8_t* s1, co
 }
 
 void decodeMt32Timbre246(const std::uint8_t* m, La50Patch& p) noexcept {
-    p = La50Patch {}; p.profile = LaModelProfile::kMt32D110; p.keyMode = KeyMode::kDual; p.upperBalance = 50; p.totalVolume = 90;
+    p = La50Patch {}; p.profile = LaModelProfile::kMt32D110; p.keyMode = KeyMode::kDual; p.keyModeRaw = 1; p.upperBalance = 50; p.totalVolume = 90;
     for (std::size_t i = 0; i < 10; ++i) { const char ch = (m[i] >= 32 && m[i] < 127) ? static_cast<char>(m[i]) : ' '; p.name[i] = p.upper.name[i] = ch; }
     std::size_t nl = 10; while (nl > 0 && p.name[nl - 1] == ' ') --nl; p.name[nl] = p.upper.name[nl] = '\0';
     p.upper.structure = std::min<std::uint8_t>(m[10], 12); p.lower.structure = std::min<std::uint8_t>(m[11], 12);

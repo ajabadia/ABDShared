@@ -55,6 +55,14 @@ export function generateCppHeader(schema, processed, { namespaceName = 'ABD::Reg
     return `    { ${formatFloat(wMin)}, ${formatFloat(wMax)}, ${formatFloat(zc)}, ${formatFloat(p.min)}, ${formatFloat(p.max)}, ${formatFloat(p.default)}, ${formatFloat(dMin)}, ${formatFloat(dMax)}, ${formatFloat(p0)}, ${formatFloat(p1)}, ${byteOff}, ${bitShift}u, ${bitMask}u, ${curveId}u, ${hasZc ? 'true' : 'false'} }`;
   });
 
+  const clapIdRows = processed.map((p, idx) => `${Number.isInteger(p.clapId) ? p.clapId : idx}u`);
+  const aliasRows = [];
+  processed.forEach((p, idx) => {
+    for (const al of (p.aliases || [])) {
+      aliasRows.push(`    { "${escapeCppString(al)}", ${idx}u }`);
+    }
+  });
+
   return [
     '// AUTO-GENERATED FILE — DO NOT EDIT MANUALLY.',
     `// Source schema: ${synthName}`,
@@ -108,6 +116,26 @@ export function generateCppHeader(schema, processed, { namespaceName = 'ABD::Reg
     'inline constexpr std::array<ParamLawEntry, kParameterCount> kParamLaws {{',
     ...lawRows.map((r, i) => (i + 1 < lawRows.length ? `${r},` : r)),
     '}};',
+    '',
+    'inline constexpr std::array<std::uint32_t, kParameterCount> kStableClapIds {{',
+    `    ${clapIdRows.join(', ')}`,
+    '}};',
+    '',
+    'struct ParamAliasEntry { const char* alias; std::uint32_t targetIndex; };',
+    `inline constexpr std::size_t kParamAliasCount = ${aliasRows.length};`,
+    ...(aliasRows.length > 0
+      ? [
+          'inline constexpr std::array<ParamAliasEntry, kParamAliasCount> kParamAliases {{',
+          ...aliasRows.map((r, i) => (i + 1 < aliasRows.length ? `${r},` : r)),
+          '}};',
+          '[[nodiscard]] inline std::int32_t resolveAliasIndex(std::string_view key) noexcept {',
+          '    for (const auto& a : kParamAliases) { if (a.alias != nullptr && key == a.alias) return static_cast<std::int32_t>(a.targetIndex); }',
+          '    return -1;',
+          '}',
+        ]
+      : [
+          '[[nodiscard]] inline std::int32_t resolveAliasIndex(std::string_view) noexcept { return -1; }',
+        ]),
     '',
     '[[nodiscard]] inline const ParamSpec* findParameterById(std::string_view id) noexcept {',
     '    for (const auto& entry : kParameters) {',

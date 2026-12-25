@@ -8,10 +8,13 @@
 #include <clap/ext/latency.h>
 #include <clap/ext/tail.h>
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <vector>
 
@@ -63,6 +66,12 @@ private:
         std::uint8_t midiSize { 0 };
     };
 
+    struct SysexPacket
+    {
+        std::array<std::uint8_t, 1024> bytes {};
+        std::uint16_t size { 0 };
+    };
+
     struct AudioToGuiEvent
     {
         std::uint32_t index { 0 };
@@ -88,8 +97,8 @@ private:
     // Event processing (audio thread)
     void handleClapEvent(const clap_event_header_t* hdr) noexcept;
     void drainGuiToAudioQueue(const clap_output_events_t* outEvents) noexcept;
+    void drainGuiSysexQueue() noexcept;
     void flushAudioToGuiQueue();
-    // Copies the engine values into the host cache after a patch load.
     void syncParamCacheFromEngine();
 
     // Lookup helpers
@@ -111,16 +120,18 @@ private:
     std::unordered_map<clap_id, std::uint32_t> idToIndex_;
     std::unordered_map<std::string_view, std::uint32_t> keyToIndex_;
     std::vector<float> audioParamCache_;
+    std::vector<float> audioParamMod_;
 
     std::vector<float> scratchL_;
     std::vector<float> scratchR_;
     std::atomic<bool> isActive_ { false };
-    // True while the audio thread is inside process(). The GUI thread reads it
-    // before it touches the engine, because some engines keep their parameters
-    // in plain members (ABDEep, ABDMCX0X, ABDModular, MikroVius DSP).
     std::atomic<bool> isProcessing_ { false };
+    std::atomic<bool> guiVisible_ { false };
+    std::uint32_t telemetryTickDiv_ { 0 };
+    std::string lastTelemetryJson_;
 
     SpscQueue<GuiToAudioEvent, 1024> guiToAudio_;
+    SpscQueue<SysexPacket, 16> guiSysexQueue_;
     SpscQueue<AudioToGuiEvent, 1024> audioToGui_;
 
     std::unique_ptr<ChocWebViewHost> guiHost_;

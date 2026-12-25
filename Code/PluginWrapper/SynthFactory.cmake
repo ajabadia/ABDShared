@@ -79,18 +79,27 @@ function(abd_declare_synth_engine)
 endfunction()
 
 function(abd_declare_synth_plugin_from_manifest)
-    cmake_parse_arguments(PLG "" "TARGET;ROOT_DIR;ENGINE_LIB;VERSION" "EXTRA_LIBS" ${ARGN})
+    cmake_parse_arguments(PLG "" "TARGET;ROOT_DIR;ENGINE_LIB;VERSION;OUTPUT_NAME;WEBUI_DIST_DIR;WEBUI_SOURCE_DIR" "EXTRA_LIBS" ${ARGN})
     abd_read_synth_manifest("${PLG_ROOT_DIR}" _MAN)
     if(NOT PLG_VERSION)
         set(PLG_VERSION "0.1.0")
     endif()
+    if(NOT PLG_OUTPUT_NAME)
+        set(PLG_OUTPUT_NAME "${_MAN_TITLE}")
+    endif()
+    if(NOT PLG_WEBUI_DIST_DIR)
+        set(PLG_WEBUI_DIST_DIR "${PLG_ROOT_DIR}/WebUI/dist")
+    endif()
+    if(NOT PLG_WEBUI_SOURCE_DIR)
+        set(PLG_WEBUI_SOURCE_DIR "${PLG_ROOT_DIR}/WebUI")
+    endif()
 
     abd_add_synth_plugin(
         TARGET ${PLG_TARGET}
-        OUTPUT_NAME "${_MAN_TITLE}"
+        OUTPUT_NAME "${PLG_OUTPUT_NAME}"
         ENGINE_LIB ${PLG_ENGINE_LIB}
-        WEBUI_DIST_DIR "${PLG_ROOT_DIR}/WebUI/dist"
-        WEBUI_SOURCE_DIR "${PLG_ROOT_DIR}/WebUI"
+        WEBUI_DIST_DIR "${PLG_WEBUI_DIST_DIR}"
+        WEBUI_SOURCE_DIR "${PLG_WEBUI_SOURCE_DIR}"
         BUNDLE_IDENTIFIER "${_MAN_BUNDLE_ID}"
         BUNDLE_VERSION "${PLG_VERSION}"
         VST3_TUID "${_MAN_VST3_TUID}"
@@ -145,4 +154,29 @@ function(abd_add_synth_headless_test)
     endif()
     target_link_libraries(${TST_NAME} PRIVATE ${TST_LINK_LIBS})
     add_test(NAME ${TST_NAME} COMMAND ${TST_NAME})
+endfunction()
+
+function(abd_add_synth_tier1_gate)
+    cmake_parse_arguments(GATE "" "TARGET;PLUGIN_TARGET;ENGINE_LIB;GOLDEN_FILE" "" ${ARGN})
+    add_executable(${GATE_TARGET} "${ABDSHARED_CODE_DIR}/Testing/SynthTier1GateMain.cpp")
+    target_include_directories(${GATE_TARGET} PRIVATE
+        "${ABDSHARED_CODE_DIR}"
+        "${ABDSHARED_CODE_DIR}/../SDKs/choc"
+    )
+    target_link_libraries(${GATE_TARGET} PRIVATE
+        ${GATE_ENGINE_LIB}
+        ${GATE_PLUGIN_TARGET}_EmbeddedWebUI
+        ABDShared::PluginWrapper
+        ABDShared::SynthCore
+        ABDShared::Testing
+    )
+    target_compile_features(${GATE_TARGET} PRIVATE cxx_std_20)
+    if(MSVC)
+        target_compile_options(${GATE_TARGET} PRIVATE /W4 /wd4324 /permissive- /Zc:__cplusplus /Zc:inline)
+    endif()
+    if(GATE_GOLDEN_FILE)
+        add_test(NAME ${GATE_TARGET} COMMAND ${GATE_TARGET} --golden "${GATE_GOLDEN_FILE}")
+    else()
+        add_test(NAME ${GATE_TARGET} COMMAND ${GATE_TARGET})
+    endif()
 endfunction()

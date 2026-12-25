@@ -82,7 +82,7 @@ jobs:
           pnpm install --no-frozen-lockfile
 
       - name: Audit suite hygiene on target repo
-        run: node ABDShared/Scripts/abd-tools.mjs suite:audit --scope repo --repo ${{ inputs.synth_repo }} --min-severity medium
+        run: node ABDShared/Scripts/abd-tools.mjs suite:audit --scope repo:${{ inputs.synth_repo }} --min-severity medium --fail-on medium
 
       - name: Generate offline micro-fixture bank
         run: node ABDShared/Scripts/abd-tools.mjs banks:micro-fixture --out ${{ inputs.synth_repo }}/Tests/fixtures/micro.abdbank
@@ -90,9 +90,7 @@ jobs:
       - name: Run Synth Factory unified build and certification
         env:
           CMAKE_OSX_ARCHITECTURES: ${{ runner.os == 'macOS' && 'x86_64;arm64' || '' }}
-        run: |
-          FORMATS="${{ runner.os == 'macOS' && 'CLAP,VST3,AUv2,Standalone' || 'CLAP,VST3,Standalone' }}"
-          node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm --formats "$FORMATS"
+        run: node ABDShared/Scripts/abd-tools.mjs synth:build --repo ${{ inputs.synth_repo }} --skip-wasm --formats "${{ runner.os == 'macOS' && 'CLAP,VST3,AUv2,Standalone' || 'CLAP,VST3,Standalone' }}"
 
       - name: Verify zero legacy / dynamic CRT DLL dependencies (Windows)
         if: runner.os == 'Windows'
@@ -152,11 +150,15 @@ jobs:
         with:
           node-version: ${{ inputs.node_version }}
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Bootstrap SDKs, workspace and WebUI dist
         run: |
           node ABDShared/Scripts/abd-tools.mjs ci:bootstrap --repo ${{ inputs.synth_repo }}
           pnpm install --no-frozen-lockfile
-          npx --prefix ${{ inputs.synth_repo }} vite build
+          pnpm --dir ${{ inputs.synth_repo }} exec vite build
 
       - name: Build and run C++ tests with ASan + UBSan
         run: |

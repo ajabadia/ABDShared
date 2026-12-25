@@ -146,12 +146,7 @@ jobs:
           find "${{ inputs.synth_repo }}/build-dry" -maxdepth 3 \( -name "*.clap" -o -name "*.vst3" -o -name "*.component" -o -name "*.app" \) -exec codesign --force --deep --sign - {} +
 
       - name: Package OS bundle ZIP
-        run: |
-          node ABDShared/Scripts/abd-tools.mjs synth:package \
-            --product "${{ inputs.product_id }}" \
-            --version "${{ needs.resolve-meta.outputs.version }}" \
-            --channel "${{ needs.resolve-meta.outputs.channel }}" \
-            --out dist-pkg
+        run: node ABDShared/Scripts/abd-tools.mjs synth:package --product "${{ inputs.product_id }}" --version "${{ needs.resolve-meta.outputs.version }}" --channel "${{ needs.resolve-meta.outputs.channel }}" --out dist-pkg
 
       - name: Upload OS package artifact
         uses: actions/upload-artifact@v4

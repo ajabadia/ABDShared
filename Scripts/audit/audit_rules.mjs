@@ -129,7 +129,7 @@ export function evaluateRepoRules(repoInfo, files, { domain = 'all', minSeverity
       if (!hasException && lines >= limit && !/\/themes\//i.test(norm)) {
         push('HYG-001', norm, `${lines} líneas (límite < ${limit})`, limit);
       }
-      const emojiRe = /\p{Extended_Pictographic}/u;
+      const emojiRe = /\p{Emoji_Presentation}|(?![\u00A9\u00AE\u2122\u2190-\u21FF\u25A0-\u25FF])\p{Extended_Pictographic}/u;
       if (!/Tests\//i.test(norm) && emojiRe.test(text)) {
         push('UI-002', norm, 'Contiene emoji pictográfico', findLineNumber(text, emojiRe));
       }

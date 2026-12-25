@@ -7,9 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { isCliMain } from '../lib/cliUtils.mjs';
+import { isCliMain, spawnCrossPlatform } from '../lib/cliUtils.mjs';
 import { evaluateRepoRules } from '../audit/audit_rules.mjs';
 import { listFilesFast } from '../audit/suite_audit.mjs';
 import { runSynthNew } from './synth_new.mjs';
@@ -20,7 +19,7 @@ const SUITE_ROOT = path.resolve(SHARED_ROOT, '..');
 
 function runStep(label, cmd, args, cwd, io) {
   io.log(`[synth:verify-new] >> ${label}`);
-  const res = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' && /\.cmd$/i.test(cmd) });
+  const res = spawnCrossPlatform(cmd, args, { cwd, stdio: 'inherit' });
   if (res.status !== 0) {
     io.error(`[synth:verify-new] FALLO en "${label}" (exit=${res.status ?? 1})`);
     return false;

@@ -6,19 +6,12 @@
 export function renderParamSpecJson(ctx) {
   const mk = (id, name, group, min, max, def, role) => ({
     id, name, group, scope: 'global', type: 'continuous',
-    min, max, default: def, hostMin: min, hostMax: max, hostDefault: def,
-    semanticRole: role,
+    min, max, default: def, hostMin: min, hostMax: max, hostDefault: def, semanticRole: role,
   });
   return JSON.stringify({
-    $schema: './parameter_dictionary.schema.json',
-    schemaVersion: '2.0.0',
-    id: ctx.contractId,
-    synth: ctx.title,
-    version: '0.1.0',
-    displayName: `${ctx.title} Parameter Spec`,
-    topology: 'monotimbral',
-    totalParameters: 8,
-    engineId: ctx.engineTypeId,
+    $schema: './parameter_dictionary.schema.json', schemaVersion: '2.0.0', id: ctx.contractId,
+    synth: ctx.title, version: '0.1.0', displayName: `${ctx.title} Parameter Spec`,
+    topology: 'monotimbral', totalParameters: 8, engineId: ctx.engineTypeId,
     parameters: [
       mk('level', 'Master Level', 'Master', 0, 1.5, 0.85, 'MasterVolume'),
       mk('pan', 'Master Pan', 'Master', -1, 1, 0, 'MasterPan'),
@@ -132,16 +125,29 @@ export function createSynthBridge() {
   });
 }
 `;
-  const panelJs = `export function createSynthPanel(rootEl) {
-  const el = document.createElement('section');
-  el.className = '${ctx.productId}-panel abd-kit-surface--framed';
-  rootEl.appendChild(el);
-  return { el, syncFromBridge: () => {}, setLocale: () => {}, destroy: () => el.remove() };
-}
-`;
+  const darkSheet = ['neuron', 's760'].includes(ctx.themeFamily) ? `${ctx.themeFamily}-dark.css` : `${ctx.themeFamily}.css`;
+  const lightSheet = `${ctx.themeFamily}-light.css`;
+  const panelJs = [
+    "import { Knob } from '@abdsynths/shared/components/Controls/Knob.js';",
+    "import { PARAMETERS_SPEC } from '../contracts/registry.gen.js';",
+    'export function createSynthPanel(rootEl, bridge) {',
+    `  const el = document.createElement('section'); el.className = '${ctx.productId}-panel abd-kit-surface--framed';`,
+    '  const knobs = PARAMETERS_SPEC.parameters.map((p) => {',
+    "    const cell = document.createElement('div'); cell.className = 'abd-kit-cell'; el.appendChild(cell);",
+    '    const span = Math.max(1e-6, p.max - p.min);',
+    '    const knob = new Knob(cell, { size: 56, label: p.name, value: (p.default - p.min) / span, format: (n) => (p.min + n * span).toFixed(p.max >= 100 ? 0 : 2), onChange: (n) => bridge?.setParam?.(p.id, p.min + n * span), onDragStart: () => bridge?.beginGesture?.(p.id), onDragEnd: () => bridge?.endGesture?.(p.id) });',
+    '    return { p, span, knob };',
+    '  });',
+    '  rootEl.appendChild(el);',
+    '  const syncFromBridge = () => { const st = bridge?.getState?.() || {}; for (const k of knobs) if (Number.isFinite(st[k.p.id])) k.knob.setValue((st[k.p.id] - k.p.min) / k.span, false); };',
+    '  return { el, syncFromBridge, setLocale: () => {}, destroy: () => { knobs.forEach((k) => k.knob.destroy?.()); el.remove(); } };',
+    '}',
+  ].join('\n');
   const mainJs = `import '@abdsynths/midi-keyb/keyboard.css';
 import { createKeyboard } from '@abdsynths/midi-keyb';
-import '@abdsynths/shared/styles';
+import '@abdsynths/shared/styles/core';
+import '@abdsynths/shared/themes/${darkSheet}';
+import '@abdsynths/shared/themes/${lightSheet}';
 import './styles/${ctx.productId}-standalone.css';
 import { mountStandaloneSynthApp } from '@abdsynths/shared/standalone-host';
 import manifest from '../../synth.manifest.json';

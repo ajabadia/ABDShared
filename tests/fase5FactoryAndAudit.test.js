@@ -23,11 +23,14 @@ describe('Fase F5 Factory Generator & Deterministic Rule Auditor', () => {
       { path: 'Source/Plugin/MockAudio.cpp', content: 'bool renderBlock(){ std::lock_guard<std::mutex> lk(m); return true; }' },
       { path: 'WebUI/src/bad.js', content: 'eval("1+1");' },
       { path: 'WebUI/src/styles/app.css', content: 'body { color: #ff0000; }' },
+      { path: 'WebUI/src/ok_arrows.js', content: 'export const copy = "© 2026 ABDSynths ◀ ▶ ↔";' },
+      { path: 'WebUI/src/bad_emoji.js', content: 'export const icon = "📁";' },
       { path: 'Extra.abdbank', content: '' },
     ];
     const all = evaluateRepoRules(repo, files);
     const ids = all.map((f) => f.ruleId);
-    expect(ids).toEqual(expect.arrayContaining(['MAN-001', 'ARCH-001', 'ARCH-002', 'RT-001', 'SEC-001', 'UI-001', 'PATH-001']));
+    expect(ids).toEqual(expect.arrayContaining(['MAN-001', 'ARCH-001', 'ARCH-002', 'RT-001', 'SEC-001', 'UI-001', 'UI-002', 'PATH-001']));
+    expect(all.filter((f) => f.ruleId === 'UI-002').map((f) => f.file)).toEqual(['WebUI/src/bad_emoji.js']);
     const archHits = all.filter((f) => f.ruleId === 'ARCH-001').map((f) => f.file).sort();
     expect(archHits).toEqual(['CMakeLists.txt', 'Source/Legacy.cpp', 'dry/CMakeLists.txt', 'wasm/CMakeLists.txt']);
     expect(stripCommentsForCode('Source/Clean.cpp', '// juce::Reverb\nint x = 1;')).not.toContain('juce::');

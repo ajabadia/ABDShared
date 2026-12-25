@@ -54,6 +54,11 @@ describe('CI bootstrap & workflow sync', () => {
 
     const code = runSyncSynthWorkflows(['--repo', 'ABDRD50', '--check'], { log() {}, error() {} });
     expect(code).toBe(0);
+
+    const allLogs = [];
+    const allCode = runSyncSynthWorkflows(['--all', '--dry-run'], { log: (m) => allLogs.push(m), error: (m) => allLogs.push(m) });
+    expect(allCode).toBe(0);
+    expect(allLogs.length).toBe(20);
   });
 
   it('scanBuildArtifacts detecta bundles .clap de directorio (macOS) y standalone POSIX ejecutable', () => {

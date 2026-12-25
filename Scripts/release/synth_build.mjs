@@ -7,9 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { isCliMain } from '../lib/cliUtils.mjs';
+import { isCliMain, spawnCrossPlatform } from '../lib/cliUtils.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SHARED_ROOT = path.resolve(HERE, '..', '..');
@@ -50,7 +49,7 @@ function parseArgs(argv) {
 function runStep(label, cmd, args, cwd, dryRun, io) {
   io.log(`[synth:build] >> ${label}: ${cmd} ${args.join(' ')}`);
   if (dryRun) return true;
-  const res = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' && /\.(bat|cmd)$/i.test(cmd) });
+  const res = spawnCrossPlatform(cmd, args, { cwd, stdio: 'inherit' });
   if (res.status !== 0) {
     io.error(`[synth:build] ERROR en "${label}" (exit=${res.status ?? 1})`);
     return false;

@@ -133,7 +133,10 @@ export function runSyncSynthWorkflows(argv = [], io = console) {
 
   let repoDirs = [];
   if (opts.all) {
-    repoDirs = loadSuiteProducts(sharedRoot).map((p) => path.join(suiteRoot, p.repo));
+    repoDirs = loadSuiteProducts(sharedRoot)
+      .filter((p) => p.archetype !== 'suite_tool')
+      .map((p) => path.join(suiteRoot, p.repo))
+      .filter((dir) => fs.existsSync(path.join(dir, 'synth.manifest.json')));
   } else if (opts.repo) {
     const direct = path.resolve(process.cwd(), opts.repo);
     repoDirs = [fs.existsSync(path.join(direct, 'synth.manifest.json')) ? direct : path.join(suiteRoot, opts.repo)];

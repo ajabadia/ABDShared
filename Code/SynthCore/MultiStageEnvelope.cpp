@@ -211,7 +211,6 @@ void MultiStageEnvelope::startStage(int index) noexcept
 {
     target_ = scaledLevel(index);
     const float seconds = rateToSeconds(stages_[static_cast<std::size_t>(index)].rate);
-    const float delta = std::fabs(target_ - current_);
     const int samples = static_cast<int>(seconds * static_cast<float>(sampleRate_));
     remainingSamples_ = std::max(1, samples);
     increment_ = (target_ - current_) / static_cast<float>(remainingSamples_);

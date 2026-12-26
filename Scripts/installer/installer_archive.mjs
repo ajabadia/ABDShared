@@ -1,6 +1,6 @@
 /**
- * @file tus_archive.mjs
- * @brief Utilidades de manifiestos, descompresion ZIP y copia de binarios TUS (< 100 lineas).
+ * @file installer_archive.mjs
+ * @brief Utilidades de manifiestos, descompresion ZIP y copia de binarios del instalador (< 100 lineas).
  */
 
 import { execFileSync } from 'node:child_process';

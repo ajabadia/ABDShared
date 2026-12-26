@@ -99,7 +99,7 @@ Plan ejecutable de extremo a extremo para transformar la suite hacia el estánda
 - [x] **F6.2 Ecosistema de distribución (`ABDSynthsWeb`, `ABDSynths-releases`, `ABDPluginManager` v1.0.0, `2026-12-25`):**
   - `ABDSynthsWeb` (`ajabadia.es`): catálogo declarativo `/api/plugins/catalog` leyendo `synth.manifest.json`, contratos `ABDShared` e iconos `512×512` (`23` productos).
   - `ABDSynths-releases`: portal estático (`catalog_full.json`, `23` páginas, `24` iconos, `21` releases Windows `v0.1.0` + `abdpluginmanager-v1.0.0`).
-  - `ABDPluginManager` (`v1.0.0`): gestor desktop C++20 + CHOC WebView2 tipo TUS para instalar/actualizar/desinstalar `CLAP`/`VST3`/`Standalone` y bancos.
+  - `ABDPluginManager` (`v1.0.0`): gestor desktop autónomo C++20 + CHOC WebView2 para instalar/actualizar/desinstalar `CLAP`/`VST3`/`Standalone` y bancos.
 - [x] **F6.3 Promoción a Nivel Oro de los 6 sintes Roland Silver (`2026-12-25`):**
   - Migrados `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760` y `ABDRU220` a `SynthFactory.cmake`, `mountStandaloneSynthApp`, `createSynthViteConfig`/`createSynthVitestConfig`, `universalSynthWorklet.js` y `runStandaloneSynthCertification` (`66+` tests `Vitest`, `npm run build` OK y `*_DrySmoke.exe` Release OK).
   - Flota Nivel Oro alcanzada tras `T6` (`12/20`): 8 Roland (`ABDRD50`, `ABDRJV880`, `ABDRD110`, `ABDRD70`, `ABDRMC303`, `ABDRMT32`, `ABDRS760`, `ABDRU220`) + 4 ligeros/VA (`ABDPro008`, `ABDEMLTR-I`, `ABDMikroVius`, `ABDMCS48SE`), más 6 Clásicos Certificados y 2 Hosts Zero-JUCE (`20/20`, `18/18` `Tier1Gate`).

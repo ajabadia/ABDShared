@@ -2,21 +2,21 @@ import { escapeHtml } from './admin_md.js';
 
 const $ = (s) => document.querySelector(s);
 
-export function initTusTab({ setToast, appendLog }) {
-  const wrap = $('#tus-table-wrap');
-  const channelSel = $('#tus-channel');
-  const banksChk = $('#tus-with-banks');
+export function initInstallerTab({ setToast, appendLog }) {
+  const wrap = $('#inst-table-wrap');
+  const channelSel = $('#inst-channel');
+  const banksChk = $('#inst-with-banks');
   if (!wrap || !channelSel) return;
 
   async function refreshStatus() {
     const ch = encodeURIComponent(channelSel.value || 'prod');
-    setToast('Cargando estado TUS...');
+    setToast('Cargando estado del instalador...');
     const res = await fetch(`/api/installer/status?channel=${ch}`);
     const data = await res.json();
     const rows = data.rows || [];
     const roots = data.roots || {};
 
-    $('#tus-roots-info').textContent =
+    $('#inst-roots-info').textContent =
       `CLAP: ${roots.clapDir || '-'} | VST3: ${roots.vst3Dir || '-'} | Standalone: ${roots.standaloneDir || '-'}`;
 
     wrap.innerHTML = `<table class="adm-table"><thead><tr>`
@@ -31,19 +31,19 @@ export function initTusTab({ setToast, appendLog }) {
           + `<td>${inst}</td>`
           + `<td>${badge}</td>`
           + `<td>`
-          + `<button class="adm-btn" data-tus-pkg="${escapeHtml(r.productId)}">Empaquetar</button> `
-          + `<button class="adm-btn adm-btn--primary" data-tus-inst="${escapeHtml(r.productId)}">Instalar</button>`
+          + `<button class="adm-btn" data-inst-pkg="${escapeHtml(r.productId)}">Empaquetar</button> `
+          + `<button class="adm-btn adm-btn--primary" data-inst-run="${escapeHtml(r.productId)}">Instalar</button>`
           + `</td></tr>`;
       }).join('')
       + `</tbody></table>`;
 
-    wrap.querySelectorAll('[data-tus-pkg]').forEach((btn) => {
-      btn.onclick = () => runAction('package', btn.dataset.tusPkg);
+    wrap.querySelectorAll('[data-inst-pkg]').forEach((btn) => {
+      btn.onclick = () => runAction('package', btn.dataset.instPkg);
     });
-    wrap.querySelectorAll('[data-tus-inst]').forEach((btn) => {
-      btn.onclick = () => runAction('install', btn.dataset.tusInst);
+    wrap.querySelectorAll('[data-inst-run]').forEach((btn) => {
+      btn.onclick = () => runAction('install', btn.dataset.instRun);
     });
-    setToast(`TUS listo (${rows.length} productos)`);
+    setToast(`Instalador listo (${rows.length} productos)`);
   }
 
   async function runAction(kind, productId = '') {
@@ -52,17 +52,17 @@ export function initTusTab({ setToast, appendLog }) {
       withBanks: banksChk?.checked ? '1' : '0',
     });
     if (productId) q.set('product', productId);
-    setToast(`Ejecutando TUS ${kind}...`);
+    setToast(`Ejecutando instalador (${kind})...`);
     const res = await fetch(`/api/installer/${kind}?${q}`, { method: 'POST' });
     const data = await res.json();
-    appendLog(`[tus:${kind}] ${productId || 'ALL'}\n${JSON.stringify(data.results || data, null, 2)}`);
-    setToast(data.ok ? `TUS ${kind} OK` : `Error en TUS ${kind}`);
+    appendLog(`[installer:${kind}] ${productId || 'ALL'}\n${JSON.stringify(data.results || data, null, 2)}`);
+    setToast(data.ok ? `Instalador ${kind} OK` : `Error en instalador (${kind})`);
     refreshStatus();
   }
 
-  $('#btn-tus-refresh')?.addEventListener('click', refreshStatus);
-  $('#btn-tus-pkg-all')?.addEventListener('click', () => runAction('package', ''));
-  $('#btn-tus-inst-all')?.addEventListener('click', () => runAction('install', ''));
+  $('#btn-inst-refresh')?.addEventListener('click', refreshStatus);
+  $('#btn-inst-pkg-all')?.addEventListener('click', () => runAction('package', ''));
+  $('#btn-inst-all')?.addEventListener('click', () => runAction('install', ''));
   channelSel.addEventListener('change', refreshStatus);
-  document.querySelector('.adm-tab[data-view="tus"]')?.addEventListener('click', refreshStatus);
+  document.querySelector('.adm-tab[data-view="installer"]')?.addEventListener('click', refreshStatus);
 }

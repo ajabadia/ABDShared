@@ -153,3 +153,11 @@ export {
   registerImportedPro008Bank, listImportedPro008Banks, clearImportedPro008Banks,
 } from './Pro008/pro008SysexBankStore.js';
 export { PRO008_UNIFIED_BINDINGS, PRO008_DRAWER_CAPABILITIES } from './Pro008/pro008UnifiedBindings.js';
+export { Sys1mEnginePanel, createSys1mEnginePanel, SYS1M_MANIFEST } from './Sys1m/Sys1mEnginePanel.js';
+export { SYS1M_BLOCK_ROWS, buildSys1mBlocks } from './Sys1m/sys1mBlocks.js';
+export {
+  SYS1M_PARAM_SPECS, SYS1M_PARAM_LOOKUP, SYS1M_FACTORY_PRESETS,
+  sys1mNormToDomain, sys1mDomainToNorm, sys1mWireToDomain, sys1mDomainToWire,
+} from './Sys1m/sys1mParamSpecs.js';
+export { parseSys1mPrm, serializeSys1mPrm, createSys1mBrowserBridge } from './Sys1m/sys1mPrmBankStore.js';
+export { SYS1M_UNIFIED_BINDINGS, SYS1M_DRAWER_CAPABILITIES } from './Sys1m/sys1mUnifiedBindings.js';

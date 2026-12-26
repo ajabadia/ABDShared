@@ -224,6 +224,19 @@
       "parameterSpecId": "roland_s760_parameter_spec"
     },
     {
+      "productId": "abdrsys1m",
+      "repo": "ABDRSYS1M",
+      "archetype": "dedicated_synth",
+      "bundleId": "com.abdsynths.abdrsys1m",
+      "vst3Tuid": "414244535253593153594E5448303031",
+      "auSubtype": "RSY1",
+      "shortBadge": "SYS1",
+      "devPort": 5370,
+      "engineTypeId": "sys1m_synth",
+      "contractId": "roland_system1m",
+      "parameterSpecId": "roland_system1m_parameter_spec"
+    },
+    {
       "productId": "abdru220",
       "repo": "ABDRU220",
       "archetype": "dedicated_synth",

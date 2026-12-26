@@ -763,6 +763,33 @@ if(EXISTS "${ABDPRO008_ROOT_DIR}/Source/Dsp/Pro008Engine.cpp")
 endif()
 
 # ==============================================================================
+# SYSTEM-1m — Roland SYSTEM-1m 4-Voice ACB Semi-Modular Synth (sys1m_synth)
+# ==============================================================================
+add_library(ABDShared_Sys1mSynth STATIC
+    Sys1m/Sys1mVoice.cpp
+    Sys1m/Sys1mEngine.cpp
+    Sys1m/Sys1mSoundEngine.cpp
+    Sys1m/Sys1mSoundEngineParams.cpp
+)
+add_library(ABDShared::Sys1mSynth ALIAS ABDShared_Sys1mSynth)
+add_library(abd_sys1m_synth ALIAS ABDShared_Sys1mSynth)
+
+target_sources(ABDShared_Sys1mSynth PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/Sys1m/Sys1mSoundEngine.h
+)
+target_include_directories(ABDShared_Sys1mSynth PUBLIC
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Sys1m"
+    "${CMAKE_CURRENT_SOURCE_DIR}/.."
+)
+target_compile_features(ABDShared_Sys1mSynth PUBLIC cxx_std_20)
+target_link_libraries(ABDShared_Sys1mSynth PUBLIC
+    ABDShared::SynthEngines
+    ABDShared::SynthCore
+    ABDShared::DspCore
+)
+
+# ==============================================================================
 # Standalone Tests
 # ==============================================================================
 option(ABDSHARED_BUILD_SYNTHENGINES_TESTS "Build SynthEngines standalone tests" OFF)

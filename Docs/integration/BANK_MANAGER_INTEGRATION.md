@@ -82,7 +82,7 @@ En el arranque, `PluginWrapper` emite `hostInfo` con `{ modelId, compatibleModel
 ## 5. Cableado en C++ (`PluginWrapper`)
 
 1. **Servicio de workspace:** `Code/PluginWrapper/BanksWorkspaceService.h` gestiona `suite_config.json`, validación anti path-traversal y despacho RPC `banksFs.*` en `ChocWebViewHost`.
-2. **Sembrado Disk-First (`BanksWorkspaceSeeder`):** en `Code/PluginWrapper/BanksWorkspaceSeeder.h`, cada plugin con bancos de fábrica define `#ifdef <TARGET>_HAS_WORKSPACE_SEEDER` e invoca `ensureModelWorkspace(modelFolder, seeds)` al iniciar. Los archivos semilla se copian a `ABDSynths/<Modelo>/Banks/Factory/` (o `<Marca>/<Modelo>/Banks/Factory/`) solo si faltan, dando prioridad a los datos embebidos en memoria frente a sidecars en disco.
+2. **Sembrado Disk-First (`BanksWorkspaceSeeder`):** en `Code/PluginWrapper/BanksWorkspaceSeeder.h`, cada plugin con bancos de fábrica define `#ifdef <TARGET>_HAS_WORKSPACE_SEEDER` e invoca `ensureModelWorkspace(modelFolder, seeds)` al iniciar pasando `FactoryBankSeed { filename, embeddedData, embeddedSize }` reales (o sidecars presentes en `FactoryBanks/<Modelo>/`). Tanto `mountBankFromFile()` como `IPluginEngine::mountBankMemory()` (WASM) y `UnifiedBankModal` (`getBankPresets(bank)`) deben parsear y montar realmente el banco seleccionado (prohibidos stubs que solo fijan `bankMounted_ = true`). Los archivos semilla se copian a `ABDSynths/<Modelo>/Banks/Factory/` (o `<Marca>/<Modelo>/Banks/Factory/`) solo si faltan, dando prioridad a los datos embebidos en memoria frente a sidecars en disco.
 
 ---
 

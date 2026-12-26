@@ -48,6 +48,8 @@ Cada motor en C++ hereda de `PluginEngineBase` (`Code/PluginWrapper/PluginEngine
 std::string handleCustomBridgeCall(std::string_view method, std::string_view argsJson) override;
 ```
 
+> **Compatibilidad WASM:** `WasmPluginBridge.cpp` (`abd_wasm_*`) soporta estado (`_abd_wasm_get_state_json`, `_abd_wasm_set_state_json`), parámetros y bancos en memoria (`_abd_wasm_mount_bank` -> `mountBankMemory`), pero **no** despacha `handleCustomBridgeCall`. Cualquier acción de UI usada en navegador/PWA (como importar o exportar `.PRM`/`.syx`) debe resolverse en JS vía `bridge.setStateJson(...)` / `bridge.getState()` cuando `!bridge.isNative`.
+
 ### Contrato RPC canónico (`*Json`)
 
 Nombres obligatorios en todo adapter (alineados en `ABDRD50`, `ABDRD110`, `ABDRMT32`, `ABDRMC303`, `ABDRU220`, `ABDRD70`, `ABDRJV880`, `ABDRS760`):

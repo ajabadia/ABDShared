@@ -77,8 +77,8 @@ Cada documento declara en su cabecera **Tipo**, **Alcance** y **Estado**:
 | [07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md](factory/07_BUILD_DEV_SERVER_Y_TESTING_UNIFICADOS.md) | Estándar | ✅ | Hub Web único (`web:hub`), `SynthFactory.cmake`, `wasm:stamp`, CI `0 €` y `Vitest`/`CTest` |
 | [08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md](factory/08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md) | Gobernanza | ✅ | Auditor determinista por reglas (`suite:audit`) y snapshots ZIP locales (`synth:snapshot`) |
 | [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](factory/09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md) | Runbook | ✅ | Checklist operativo para creaciones `synth:new` y certificación `synth:certify` Zero-JUCE |
-| [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](factory/10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Arquitectura | ✅ | Consola web administrativa `http://127.0.0.1:5300/admin/` (docs Obsidian, auditor, snapshots, TUS) |
-| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Arquitectura | ✅ | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador `ABDPluginManager` (TUS) |
+| [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](factory/10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Arquitectura | ✅ | Consola web administrativa `http://127.0.0.1:5300/admin/` (docs Obsidian, auditor, snapshots, instalador) |
+| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Arquitectura | ✅ | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador desktop `ABDPluginManager` |
 | [12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md](factory/12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) | Hoja de ruta | ✅ | Excelencia Tier-1 (`T1–T6`): tree-shaking, `State Envelope v2`, `Tier1Gate`, `binary:deps` |
 
 ### 3.1 `architecture/` — normas, patrones e inventario (16 documentos)

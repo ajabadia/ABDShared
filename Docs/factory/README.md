@@ -14,7 +14,7 @@ Para alcanzar el 100 % de reutilización sin caer en un sistema rígido ni en un
 |---|---|---|---|
 | **1. Contrato Único** | `ABDShared/Contracts/` + `synth.manifest.json` | Identidad, TUID/puerto, parámetros, curvas/LUTs, CC/NRPN/SysEx, bloques UI y `FxRack` | Datos puros verificables por esquema, sin esquemas JSON locales duplicados |
 | **2. *Voice Blueprint* (DSP LEGO)** | `ABDShared/Code/SynthEngines/` (o `Source/Engine/` en incubación) | ~100 líneas C++20 cableando osciladores, filtros, envolventes y dispersión de `DspCore`/`SynthCore`/`LutDSP` | Mantiene velocidad nativa, SIMD, inlining y portabilidad MCU (`float32`, 0 heap) |
-| **3. *Standalone Host Runtime*** | `ABDShared/Code/PluginWrapper/` + `Components/StandaloneHost/` | Adaptador lock-free `AudioPatchMailbox`, `mountStandaloneSynthApp`, `UniversalWasmWorklet`, Vite/Vitest/CMake/CI y tests automáticos | Cero código de infraestructura copiado en repos de sintes; 0 deriva entre hermanos |
+| **3. *Standalone Host Runtime*** | `ABDShared/Code/PluginWrapper/` + `Components/StandaloneHost/` | Adaptador lock-free `PluginEngineBase` + `AudioPatchMailbox`, `mountStandaloneSynthApp`, `Utils/wasm/universalSynthWorklet.js`, Vite/Vitest/CMake/CI y tests automáticos | Cero código de infraestructura copiado en repos de sintes; 0 deriva entre hermanos |
 | **4. Especialidades (`custom/`)** | `<Repo>/Source/Custom/` + `<Repo>/WebUI/src/custom/` | Solo mecánicas únicas del instrumento (joystick 2D, cinta FSK, menús LCD propios) | Aíslan lo excepcional sin ensuciar el estándar de los demás |
 
 ---
@@ -37,8 +37,8 @@ No todos los instrumentos son un sinte de parámetros fijos; la arquitectura rec
 flowchart TD
     PROD["suite_products.json (TUID, puerto, badge)"] --> MAN["synth.manifest.json"]
     SPEC["<modelo>_parameter_spec.json + <modelo>.json"] --> CLI["registry/cli.mjs (C++ + JS)"]
-    MAN --> RT_CPP["StandaloneSynthAdapter<EngineT> (C++20)"]
-    MAN --> RT_WEB["mountStandaloneSynthApp + UniversalWasmWorklet"]
+    MAN --> RT_CPP["PluginEngineBase + AudioPatchMailbox (C++20)"]
+    MAN --> RT_WEB["mountStandaloneSynthApp + universalSynthWorklet.js"]
     CLI --> RT_CPP
     CLI --> RT_WEB
     LEGO["DspCore + SynthCore + LutDSP (Piezas LEGO)"] --> VOICE["Voice Blueprint (~100 L C++)"]
@@ -65,7 +65,7 @@ flowchart TD
 | [08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md](08_AUDITOR_REGLAS_Y_SNAPSHOTS_LOCALES.md) | Motor declarativo de auditoría por reglas (`suite:audit`) y snapshots ZIP locales (`synth:snapshot`) |
 | [09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md](09_CHECKLIST_CREACION_Y_MIGRACION_ZERO_JUCE.md) | Checklist operativo paso a paso para creaciones nuevas (`synth:new`), migraciones Zero-JUCE y gate `synth:certify` |
 | [10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md](10_CONSOLA_WEB_ADMINISTRATIVA_SUITE.md) | Arquitectura implementada de la Consola Web Administrativa (`web:hub /admin/`) para docs, auditor y backups |
-| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador desktop `ABDPluginManager` (TUS) |
+| [11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md](11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md) | Portal `ABDSynthsWeb` (`web:sync`), `ABDSynths-releases` e instalador desktop `ABDPluginManager` |
 | [12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md](12_ROADMAP_EXCELENCIA_TIER1_INFRAESTRUCTURA.md) | Roadmap de excelencia Tier-1 (`T1–T6`: tree-shaking, `State Envelope v2`, `Tier1Gate`, CI `0 €`) |
 | [00_SYNTH_FACTORY.canvas](00_SYNTH_FACTORY.canvas) | Grafo visual Obsidian de dependencias entre ADR-012 y las piezas de la fábrica |
 

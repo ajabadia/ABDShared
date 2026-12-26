@@ -31,7 +31,8 @@ static_assert(std::is_trivially_copyable_v<QueuedMidiPacket>);
 ```
 
 - **UI -> Audio unidireccional (`std::atomic`):** usar flags atómicos (`release`/`acquire`) para `panicRequested_`, `pendingProgramChange_` o `isSyncingPreset_`.
-- **Bloqueos inevitables en control (`engineMutex_`):** RPCs que mutan estado complejo (`mountBankFromFile`, `loadFactoryPreset`, `deserializeStateJson`) adquieren `engineMutex_` en el hilo de mensajes; `renderBlock()` y `processBlockBypassed()` usan exclusivamente `std::unique_lock<std::mutex> lock(engineMutex_, std::try_to_lock)` y omiten/silencian el bloque si el lock no está libre.
+- **Sincronización Control <-> Audio (`AudioPatchMailbox<SnapshotT>`):** el patrón canónico es `AudioPatchMailbox<SnapshotT>` + `LockFreeBankSlot<PoolT>` (`0` mutex en audio), con cola SPSC `audioToControl` para devolver CC/PC entrantes sin escribir arrays compartidos de `std::atomic<float>` desde `renderBlock()`.
+- **Bloqueos inevitables en fachadas legacy (`engineMutex_`):** solo en mantenimiento de adaptadores legacy pre-F4 que aún usen `engineMutex_`, `renderBlock()` y `processBlockBypassed()` deben usar `std::unique_lock<std::mutex> lock(engineMutex_, std::try_to_lock)` y omitir/silenciar el bloque si el lock no está libre.
 - **Publicación de estructuras grandes (RCU):** publicar un puntero `const PresetState*` inmutable vía `std::atomic::store(..., std::memory_order_release)` y leer con `load(std::memory_order_acquire)`. El hilo de audio nunca destruye memoria.
 - **Anti-TOCTOU y ODR:** capturar punteros atómicos una sola vez por bloque; encapsular tipos en namespaces propios (`abd::plugin`, `abd::synth`, `abd::dsp`).
 

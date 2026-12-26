@@ -1,12 +1,12 @@
 /**
  * @file web_hub_installer_api.mjs
- * @brief Endpoints JSON del instalador/empaquetador TUS para /admin/ (< 160 lineas).
+ * @brief Endpoints JSON del instalador/empaquetador para /admin/ (< 160 lineas).
  */
 
 import path from 'node:path';
-import { getSuiteInstallStatus, installOrUpdateProducts } from '../installer/tus_installer.mjs';
+import { getSuiteInstallStatus, installOrUpdateProducts } from '../installer/suite_installer.mjs';
 import { packageProduct } from '../installer/synth_packager.mjs';
-import { loadSuiteProducts } from '../installer/tus_paths.mjs';
+import { loadSuiteProducts } from '../installer/installer_paths.mjs';
 
 const VALID_CHANNELS = new Set(['prod', 'beta', 'alpha']);
 

@@ -53,6 +53,11 @@ export const DEFAULT_ENGINE_METADATA = Object.freeze({
     '/assets/models/abd-pro008.webp',
     'Sintetizador polifónico analógico de 8 voces (VCO A/B, Poly-Mod y filtro CEM3320).'
   ),
+  sys1m_synth: e(
+    'sys1m_synth', 'Roland SYSTEM-1m', 'SYS1', 'system1m', 'analog_va', 'var(--color-cat-0)', I_VA,
+    '/assets/models/roland-system1m.webp',
+    'Sintetizador ACB semi-modular de 4 voces con 12 ondas, patchbay 3.5 mm, filtro ZDF 12/24 dB, Crusher, Delay y Reverb.'
+  ),
   tb303_synth: e(
     'tb303_synth', 'Roland TB-303', '303', 'mc303', 'analog_va', 'var(--color-cat-1)', I_TB,
     '/assets/models/roland-tb303.webp',

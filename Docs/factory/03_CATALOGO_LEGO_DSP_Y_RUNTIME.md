@@ -70,17 +70,18 @@ struct MyVaVoice {
 
 ### 3.1 Capa C++20 (`ABDShared/Code/PluginWrapper/`)
 - **Piezas C++20 reales en `Code/PluginWrapper/` (`PluginEngineBase` + `AudioPatchMailbox`):** el adaptador `<Synth>PluginAdapter` hereda de `abd::plugin::PluginEngineBase` (y su `ISoundEngine` / *Voice Blueprint*) combinando:
-  - `AudioPatchMailbox<PatchT>`: triple-buffer lock-free (`0` mutex en el hilo de audio).
+  - `AudioPatchMailbox<SnapshotT>` + `LockFreeBankSlot<PoolT>`: triple-buffer lock-free (`0` mutex en el hilo de audio). El hilo de control escribe el snapshot bajo `controlMutex_` y publica con `publishFromControl()`; el hilo de audio consume con `tryConsumeForAudio()` y devuelve cambios CC/PC entrantes mediante cola SPSC `audioToControl` (prohibido usar `std::array<std::atomic<float>, N>` escrito simultáneamente desde control y desde `renderBlock()`).
   - `StandaloneSynthCommands.h` (`SynthUiCommand` sobre `SpscQueue`) para notas, pitch bend, mod wheel, sustain y aftertouch desde UI.
-  - `FlatParamStore` atómico + puente `ParameterRegistry.gen.h`.
+  - Automatización y suavizado: `ClapPluginInstance.cpp` realiza *sub-block splitting* por evento de parámetro, y el DSP aplica `LinearSmoother` por muestra sobre parámetros críticos (`cutoff`, `volume`, `pan`) para evitar *zipper noise*.
+  - `FlatParamStore` atómico + puente `ParameterRegistry.gen.h` + `CddParamTranslator.h`.
   - `DiagnosticSignalProbe` (sonda 440 Hz), `MidiFxChain` y router CC/NRPN/SysEx guiado por contrato.
   - `StandaloneSynthTelemetry<128>` (`std::to_chars`), `BanksWorkspaceSeeder` y `StandaloneSynthRpc.h` (`handleCanonicalSynthRpc` con 19 métodos canónicos).
   - Hooks opcionales sobreescribiendo `handleCustomBridgeCall` / `handleRawMidi` para especialidades de un sinte concreto.
 - **CMake declarativo (`Code/PluginWrapper/SynthFactory.cmake`):** `abd_declare_synth_engine(...)` + `abd_declare_synth_plugin_from_manifest(...)` leen `synth.manifest.json` y `Contracts/suite_products.json` para registrar `CLAP`, `VST3`, `AUv2` (macOS) y `Standalone` (`/MT`), mientras `wasm/CMakeLists.txt` usa `abd_add_wasm_plugin(...)` (`WasmWrapper.cmake`).
 
 ### 3.2 Capa WebUI & WASM (`@abdsynths/shared/standalone-host`)
-- **`mountStandaloneSynthApp(rootEl, manifest, customHooks?)`:** monta el ciclo de vida completo (`WorkspaceGateModal`, `ThemeManager`, `StandaloneSynthShell`, `SynthNavBar`, `TopLcdBar`, `NoticeService`, `FileDropRouter`, `HistoryManager` Undo/Redo, `Compare A/B`, `GlobalSettingsModal`, `UnifiedBankModal`, `createBlockDrawer`, `MultiBusFxRack`, `MidiLearn`, `HardwareDiscovery`, `ToolsModals` y `@abdsynths/midi-keyb`), garantizando limpieza determinista en `destroy()`.
-- **`UniversalWasmWorklet` + `UniversalWasmBridge`:** consumen la ABI única `abd_wasm_*` de `WasmPluginBridge.cpp`, eliminando los worklets duplicados por sintetizador.
+- **`mountStandaloneSynthApp(rootEl, { manifest, createBridge, createPanel, ... })`:** monta el ciclo de vida completo (`WorkspaceGateModal`, `ThemeManager`, `StandaloneSynthShell`, `SynthNavBar`, `TopLcdBar`, `NoticeService`, `FileDropRouter`, `HistoryManager` Undo/Redo, `Compare A/B`, `GlobalSettingsModal`, `UnifiedBankModal`, `createBlockDrawer`, `MultiBusFxRack`, `MidiLearn`, `HardwareDiscovery`, `ToolsModals` y `@abdsynths/midi-keyb`), garantizando limpieza determinista en `destroy()`.
+- **`Utils/wasm/universalSynthWorklet.js` + `createUniversalSynthBridge`:** consumen la ABI única `abd_wasm_*` de `WasmPluginBridge.cpp`, eliminando los worklets duplicados por sintetizador.
 - **`createSynthViteConfig` / `createSynthVitestConfig`:** configuración compartida de empaquetado, copias de `dist/assets` y alias del monorepo.
 
 ---

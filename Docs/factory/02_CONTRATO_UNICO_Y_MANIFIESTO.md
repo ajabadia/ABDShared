@@ -59,9 +59,10 @@ En lugar de mantener esquemas JSON locales sincronizados a mano (ya retirados en
 
 El motor DSP habla **exclusivamente en unidades físicas reales** (`Hz`, `ms`, `s`, `dB`, `st`, `cents`), nunca en bytes MIDI (`0..127`) ni normalizados (`0..1`). La traducción vive **centralizada en `ABDShared`**, nunca duplicada por sintetizador:
 
-- **Contrato (`<modelo>_parameter_spec.json`):** declara las leyes matemáticas (`curve`, `curveP0`, `curveP1`, `lutId`, `wireZeroCenter`, `domainMin`/`domainMax`, `hostMin`/`hostMax`).
+- **Contrato (`<modelo>_parameter_spec.json`):** declara las leyes matemáticas (`curve`, `curveP0`, `curveP1`, `lutId`, `wireZeroCenter`, `domainMin`/`domainMax`, `hostMin`/`hostMax`). Prohibido declarar `"curve": "Exp"` en el contrato si el DSP en `*Curves.h` usa tabla de nudos o curva con rodilla: usar `"curve": "Lut"` en `Contracts/lut_tables.json` o `"PiecewiseLinear"`/`"Pow"`. Rangos en dB asimétricos (p. ej. `-19.8..+4.8 dB`) deben mantenerse exactamente iguales entre JSON, C++ y UI.
+- **Perfil hardware (`<modelo>.json`):** declarar `"isSoftsynth": false` cuando el producto emula hardware físico real (aunque sea síntesis pura sin muestras) y `"isSoftsynth": true` solo para instrumentos puramente software.
 - **Generador único (`Scripts/registry/cli.mjs`):** emite en el sinte solo datos puros (`kParameters` + `kParamLaws` en `ParameterRegistry.gen.h`, y `PARAMETERS_SPEC` en `registry.gen.js`).
-- **Traductores únicos centralizados:** `Code/SynthCore/CddParamTranslator.h` (`noexcept`, `0` heap, trivialmente copiable) en C++20 y `Contracts/MidiTranslationEngine.ts` en WebUI/JS evalúan `wireToDomain`, `domainToWire`, `hostToDomain` y `domainToHost` usando `kParamLaws` y `lutRegistry`.
+- **Traductores únicos centralizados:** `Code/SynthCore/CddParamTranslator.h` (`noexcept`, `0` heap, `wireToDomain` / `domainToWire` / `hostToDomain` / `domainToHost` sobre `kParamLaws`) en C++20 y `Contracts/MidiTranslationEngine.ts` en WebUI/JS. Queda prohibido escribir `switch (idx)` manuales por índice mágico o almacenar valores `0..1`/`0..127` dentro del `Patch` DSP (el motor habla exclusivamente en unidades físicas puras).
 
 ---
 
@@ -83,6 +84,7 @@ Archivo ligero en la raíz del repositorio del sintetizador (~40 líneas) que co
 {
   "schemaVersion": "1.0.0",
   "productId": "abdrd50",
+  "archetype": "dedicated_synth",
   "brand": { "title": "ABDRD50", "subtitle": "ROLAND D-50 LINEAR ARITHMETIC" },
   "theme": { "defaultFamily": "d50", "defaultPolarity": "dark" },
   "engine": {
@@ -107,7 +109,7 @@ Archivo ligero en la raíz del repositorio del sintetizador (~40 líneas) que co
   },
   "tools": {
     "arpeggiator": true,
-    "chordModal": true,
+    "chordModal": false,
     "mpcPads": true,
     "pianoRoll": true,
     "midiLearn": true
@@ -118,6 +120,9 @@ Archivo ligero en la raíz del repositorio del sintetizador (~40 líneas) que co
   }
 }
 ```
+
+- **Regla `graduatesFromBaseRompler`:** todo `dedicated_synth` que emula un instrumento graduado desde el rompler base debe marcar `"graduatesFromBaseRompler": true`.
+- **Correspondencia `tools` vs `extraActions`:** `mountStandaloneSynthApp` resuelve automáticamente `arpeggiator` (`openArpeggiator`), `pianoRoll` (`openPianoRoll`), `mpcPads` (`openMpcPads`), `midiLearn` (`openMidiLearn`), `openMidiEffects`, `openMidiMonitor`, `diagnosticProbe` y `audioMidiSettings`. Cualquier herramienta adicional (`importSyx`, `exportSyx`, `openWorkspaceBackup`, `factoryReset`, `openChordMemory`, `perfDeck`, `openScope`, `openRecordWav`) debe cablearse explícitamente en `extraActions`.
 
 ---
 

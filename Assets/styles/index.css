@@ -65,6 +65,8 @@
 @import './themes/jv880-light.css';
 @import './themes/s760-dark.css';
 @import './themes/s760-light.css';
+@import './themes/system1m.css';
+@import './themes/system1m-light.css';
 @import './components/panels.css';
 @import './components/buttons.css';
 @import './components/controls.css';

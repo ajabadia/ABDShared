@@ -1,7 +1,7 @@
 import { mountCanvasViewer } from './admin_canvas.js';
 import { escapeHtml, renderMarkdownHtml } from './admin_md.js';
 import { installIconHoverPreview } from './icon_preview.js';
-import { initTusTab } from './admin_tus.js';
+import { initInstallerTab } from './admin_installer.js';
 
 const $ = (s) => document.querySelector(s);
 const state = { files: [], currentFile: '', lastCanvas: '', auditRows: [], products: [] };
@@ -187,5 +187,5 @@ async function init() {
 }
 
 installIconHoverPreview();
-initTusTab({ setToast, appendLog });
+initInstallerTab({ setToast, appendLog });
 init();

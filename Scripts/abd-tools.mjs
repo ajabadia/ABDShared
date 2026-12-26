@@ -28,7 +28,7 @@ export const TOOLS_CATALOG = Object.freeze([
   { id: 'synth:package', category: 'release', runtime: 'node', scriptRel: 'installer/synth_packager.mjs', defaultArgs: [], summary: 'Empaqueta binarios CLAP/VST3/Standalone en _releases_staging con SHA-256.' },
   { id: 'ci:bootstrap', category: 'release', runtime: 'node', scriptRel: 'ci/bootstrap_ci_workspace.mjs', defaultArgs: [], summary: 'Prepara ABDShared/SDKs y workspace pnpm para runners CI limpios.' },
   { id: 'ci:sync-workflows', category: 'release', runtime: 'node', scriptRel: 'ci/sync_synth_workflows.mjs', defaultArgs: [], summary: 'Genera o verifica .github/workflows/{ci,release}.yml desde synth.manifest.json.' },
-  { id: 'suite:installer', category: 'release', runtime: 'node', scriptRel: 'installer/tus_installer.mjs', defaultArgs: [], summary: 'Instalador/actualizador TUS para plugins y Factory Banks en WORKING FOLDER.' },
+  { id: 'suite:installer', category: 'release', runtime: 'node', scriptRel: 'installer/suite_installer.mjs', defaultArgs: [], summary: 'Instalador/actualizador CLI para plugins y Factory Banks en WORKING FOLDER.' },
   { id: 'qa:security', category: 'qa', runtime: 'node', scriptRel: 'qa/security_scan.mjs', defaultArgs: [], summary: 'Escanea WebUI JS/TS en busca de sinks DOM sin escapar (XSS).' },
   { id: 'qa:reaper-groups', category: 'qa', runtime: 'pwsh', scriptRel: 'qa/reaper-param-groups/run-reaper-param-groups.ps1', defaultArgs: [], summary: 'Verifica agrupación de parámetros VST3 dentro de REAPER.' },
   { id: 'hygiene:lines', category: 'hygiene', runtime: 'python', scriptRel: 'hygiene/audit_line_limits.py', defaultArgs: [], summary: 'Audita límites de líneas (<300 C++, <200 Web).' },

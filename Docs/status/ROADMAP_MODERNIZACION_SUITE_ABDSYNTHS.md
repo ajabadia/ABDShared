@@ -39,7 +39,7 @@
 ### 2.4 Herramientas, Plataforma de Distribución y Archivados
 
 - **Herramientas de suite:** `ABDAudioLab` (`/MT` en `ABDAudioLab_DryApp.exe`), `ABDBankManager` (WebUI standalone Zero-Iframe `/MT` con `MidiMonitorModal`, `NoticeService`, `GlobalSettingsModal`), `ABDNeuModMakr` (PWA Vite/TS).
-- **Plataforma de distribución y operaciones:** `ABDShared` (`web:hub` + `/admin/`), `ABDFactoryBanks` (`light/` + catálogo SHA-256), `ABDSynthsWeb` (`web:sync` declarativo), `ABDSynths-releases` (`index.json` + 23 fichas + `publish-release.mjs`), `ABDPluginManager v1.0.0` (instalador desktop C++20 + CHOC estilo TUS).
+- **Plataforma de distribución y operaciones:** `ABDShared` (`web:hub` + `/admin/`), `ABDFactoryBanks` (`light/` + catálogo SHA-256), `ABDSynthsWeb` (`web:sync` declarativo), `ABDSynths-releases` (`index.json` + 23 fichas + `publish-release.mjs`), `ABDPluginManager v1.0.0` (instalador desktop autónomo C++20 + CHOC).
 - **Archivado:** `ABDOmegaUnified` deprecado mediante `DEPRECATED.md` y trasladado a `_deprecated/ABDOmegaUnified`.
 
 ---

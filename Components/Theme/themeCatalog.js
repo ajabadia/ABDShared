@@ -22,6 +22,7 @@ export const THEME_FAMILIES = Object.freeze([
   { family: 'juno', label: 'Roland Juno-106', darkId: 'juno-dark', lightId: 'juno-light', legacyDarkAlias: 'juno' },
   { family: 'mc303', label: 'Roland MC-303', darkId: 'mc303-dark', lightId: 'mc303-light', legacyDarkAlias: 'mc303' },
   { family: 's760', label: 'Roland S-760 / S-7xx', darkId: 's760-dark', lightId: 's760-light', legacyDarkAlias: 's760' },
+  { family: 'system1m', label: 'Roland SYSTEM-1m AIRA', darkId: 'system1m-dark', lightId: 'system1m-light', legacyDarkAlias: 'system1m' },
   { family: 'mt32', label: 'Roland MT-32 / CM-32L', darkId: 'mt32-dark', lightId: 'mt32-light', legacyDarkAlias: 'mt32' },
   { family: 'u220', label: 'Roland U-220 / U-110 / CM-32P', darkId: 'u220-dark', lightId: 'u220-light', legacyDarkAlias: 'u220' },
 ]);

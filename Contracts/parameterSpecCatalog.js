@@ -74,7 +74,7 @@ const ENGINE_ALIASES = {
   mikrovius_synth: 'access_virus_bc', mikrovius: 'access_virus_bc', virus_b: 'access_virus_bc', virus_c: 'access_virus_bc', access_virus_b: 'access_virus_bc', access_virus_c: 'access_virus_bc',
   mc303_synth: 'roland_mc303', mc303: 'roland_mc303', roland_mc303: 'roland_mc303', abdrmc303: 'roland_mc303',
   pro800_synth: 'behringer_pro800', pro800: 'behringer_pro800', pro008: 'behringer_pro800', abdpro008: 'behringer_pro800',
-  system1m: 'roland_system1m', system1m_synth: 'roland_system1m', abdrsys1m: 'roland_system1m', roland_system1m: 'roland_system1m',
+  system1m: 'roland_system1m', system1m_synth: 'roland_system1m', sys1m_synth: 'roland_system1m', abdrsys1m: 'roland_system1m', roland_system1m: 'roland_system1m',
 };
 
 export function resolveCanonicalSpecId(engineIdOrAlias) {

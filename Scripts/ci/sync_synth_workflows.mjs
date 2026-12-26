@@ -9,7 +9,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isCliMain } from '../lib/cliUtils.mjs';
-import { loadSuiteProducts } from '../installer/tus_paths.mjs';
+import { loadSuiteProducts } from '../installer/installer_paths.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SHARED_ROOT = path.resolve(HERE, '..', '..');

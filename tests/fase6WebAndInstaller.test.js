@@ -4,16 +4,16 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compileSuiteCatalog } from '../Scripts/web/product_catalog_compiler.mjs';
 import { packageProduct } from '../Scripts/installer/synth_packager.mjs';
-import { getSuiteInstallStatus, installOrUpdateProducts } from '../Scripts/installer/tus_installer.mjs';
+import { getSuiteInstallStatus, installOrUpdateProducts } from '../Scripts/installer/suite_installer.mjs';
 import { handleInstallerRoutes } from '../Scripts/webui/web_hub_installer_api.mjs';
 
 const SHARED_ROOT = path.resolve(import.meta.dirname, '..');
 const SUITE_ROOT = path.resolve(SHARED_ROOT, '..');
 
-describe('Fase 6: Web Declarativa, Packager y TUS Installer', () => {
-  it('compila el catalogo declarativo de los 23 productos', () => {
+describe('Fase 6: Web Declarativa, Packager y Suite Installer', () => {
+  it('compila el catalogo declarativo de los 24 productos', () => {
     const catalog = compileSuiteCatalog(SHARED_ROOT);
-    expect(catalog.length).toBe(23);
+    expect(catalog.length).toBe(24);
     const rd50 = catalog.find((p) => p.productId === 'abdrd50');
     expect(rd50).toBeTruthy();
     expect(rd50.icon).toContain('abdrd50_512.png');
@@ -22,7 +22,7 @@ describe('Fase 6: Web Declarativa, Packager y TUS Installer', () => {
   }, 15000);
 
   it('empaqueta e instala en raiz temporal verificando SHA-256', () => {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abd-tus-test-'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abd-inst-test-'));
     try {
       const fakeSuite = path.join(tmp, 'suite');
       const fakeBuild = path.join(fakeSuite, 'ABDRD50', 'build', 'Release');
@@ -83,7 +83,7 @@ describe('Fase 6: Web Declarativa, Packager y TUS Installer', () => {
     }
   }, 15000);
 
-  it('expone /api/installer/status con los 23 productos', () => {
+  it('expone /api/installer/status con los 24 productos', () => {
     let statusCode = 0;
     let body = '';
     const res = {
@@ -95,6 +95,6 @@ describe('Fase 6: Web Declarativa, Packager y TUS Installer', () => {
     expect(handled).toBe(true);
     expect(statusCode).toBe(200);
     const parsed = JSON.parse(body);
-    expect(parsed.rows.length).toBe(23);
+    expect(parsed.rows.length).toBe(24);
   }, 15000);
 });

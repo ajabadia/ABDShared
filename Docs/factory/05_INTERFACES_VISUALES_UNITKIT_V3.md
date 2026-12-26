@@ -8,7 +8,7 @@ Define cómo se construye cualquier frontal WebUI de la suite en `Synth Factory 
 
 ## 1. El Marco Exterior y Utilidades Transversales (*Host Chrome*)
 
-Ningún sintetizador cablea a mano la barra superior, el visor LCD, el gestor de bancos ni los modales de performance o diagnóstico. `mountStandaloneSynthApp(rootEl, manifest)` los instancia **una sola vez** desde `ABDShared` y `synth.manifest.json` activa o configura las capacidades declaradas por el instrumento (`tools`, `fxRack`, `lcd`, `keyboard`, `performanceDeck`).
+Ningún sintetizador cablea a mano la barra superior, el visor LCD, el gestor de bancos ni los modales de performance o diagnóstico. `mountStandaloneSynthApp(rootEl, { manifest, createBridge, createPanel, ... })` los instancia **una sola vez** desde `@abdsynths/shared/standalone-host` y `synth.manifest.json` activa o configura las capacidades declaradas por el instrumento (`tools`, `fxRack`, `lcd`, `keyboard`, `performanceDeck`).
 
 | Utilidad Transversal | Módulo SSOT en `ABDShared` | Función y Activación Declarativa |
 |---|---|---|
@@ -35,6 +35,8 @@ Ningún sintetizador cablea a mano la barra superior, el visor LCD, el gestor de
 Para eliminar divergencias entre instrumentos (etiquetas dispares o atajos distintos como `Ctrl+M` vs `Ctrl+L`), toda barra superior standalone consume `buildCanonicalSynthMenus()` (`Components/SynthNavBar/canonicalSynthMenus.js`) y `createCanonicalSynthHud()` (`Components/SynthNavBar/canonicalSynthHud.js`):
 
 - **5 Menús Invariantes:** `File / Archivo` (`Ctrl+N`, Import/Export `.syx`, `Ctrl+B` Bank Manager, Backup, Factory Reset), `Edit / Edición` (`Ctrl+Z`/`Ctrl+Y` Undo/Redo, `Ctrl+Shift+B` Compare A/B, `Ctrl+Shift+R` Randomize, `Ctrl+M` MIDI Learn, `Ctrl+Q` Panic), `Tools / Herramientas` (submenú Hardware + herramientas activadas por `manifest.tools` + `Ctrl+,` Audio/MIDI Settings), `View / Vista` (`buildStandardViewMenu`) y `Help / Ayuda` (`buildStandardHelpMenu`).
+- **Acciones de serie vs `extraActions`:** `mountStandaloneSynthApp` resuelve internamente `initPatch`, `panic`, `undo`/`redo`, `compare`, `randomize`, `tabFx`/`openFxTopology`, `openUnifiedBankManager`, `openArpeggiator`, `openPianoRoll`, `openMpcPads`, `openMidiEffects`, `openMidiLearn`, `openMidiMonitor`, `diagnosticProbe`, `audioMidiSettings`, `scanHardware`, temas, idioma y teclado. Las acciones específicas o aún opt-in (`importSyx`, `exportSyx`, `openWorkspaceBackup`, `factoryReset`, `openChordMemory`, `perfDeck`, `openScope`, `openRecordWav`) deben cablearse explícitamente en `extraActions`. *(Nota de claves `tools`: `canonicalSynthMenus.js` lee `chordMemory`, `perfDeck` y `sysexInspector`, mientras `synth_manifest.schema.json` define `chordModal`, `performanceDeck` y `liveSysExInspector`.)*
+- **`i18n` de 2 capas:** todo sintetizador real importa `SHARED_ES`, `SHARED_EN` y `deepMergeLocales` / `createSynthI18n` desde `@abdsynths/shared/i18n` (prohibido mantener un diccionario plano de 15 claves fuera del humo efímero de `synth:new`).
 - **HUD Derecho Canónico (`data-nav-priority` 1..9):** `VOICES` (`1`), `MIDI LED` (`2`), `INT / EXT / A+B` (`3`, normalizado a `'int'|'ext'|'both'`), `CompactStereoVu` (`4`), `HW` (`5`), `MIDI` (`5`), `WASM` (`6`), `Undo/Redo` (`7`), `Theme` (`8`) y `Locale` (`9`).
 
 ---

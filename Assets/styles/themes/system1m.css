@@ -1,0 +1,73 @@
+/* Roland SYSTEM-1m AIRA -- Matte Jet-Black Anodized Rack, Emerald Backlit Controls & Patchbay Blue/Red Rings (Dark Theme) */
+[data-theme="system1m"], [data-theme="system1m-dark"], body.skin-system1m, body.skin-system1m-dark, body.theme-system1m {
+  --abd-bg-tint:                  #0c0f13;
+  --abd-bg-blend:                 soft-light;
+  --abd-bg-lighting:              radial-gradient(ellipse 90% 60% at 50% 0%, rgba(0, 230, 118, 0.10) 0%, rgba(0, 0, 0, 0.28) 100%);
+
+  --color-bg-base:                #0c0f13;
+  --color-bg-base-rgb:            12, 15, 19;
+  --color-panel-bg:               rgba(16, 20, 26, 0.90);
+  --color-panel-surface:          rgba(22, 28, 36, 0.94);
+  --color-panel-surface-elevated: rgba(30, 38, 48, 0.96);
+  --color-bg-elev:                #171d25;
+  --color-border:                 #2a3441;
+  --color-scrim-rgb:              0, 0, 0;
+  --navbar-bg:                    rgba(10, 13, 17, 0.96);
+  --navbar-shadow:                0 2px 10px rgba(0, 0, 0, 0.58);
+  --color-panel-border:           rgba(0, 230, 118, 0.22);
+  --color-panel-border-strong:    rgba(0, 230, 118, 0.48);
+  --color-panel-border-dim:       rgba(255, 255, 255, 0.07);
+  --shadow-card:                  0 4px 16px rgba(0, 0, 0, 0.48);
+  --shadow-card-hover:            0 6px 22px rgba(0, 0, 0, 0.65);
+  --shadow-elevation-1:           0 2px 6px rgba(0, 0, 0, 0.52);
+  --shadow-elevation-2:           0 8px 24px rgba(0, 0, 0, 0.68);
+  --shadow-elevation-3:           0 16px 36px rgba(0, 0, 0, 0.84);
+  --shadow-inset-bevel:           inset 0 1px 1px rgba(255, 255, 255, 0.07);
+  --color-led-active:             #00e676;
+  --color-led-glow:               rgba(0, 230, 118, 0.65);
+
+  /* Roland SYSTEM-1m AIRA Backlit Emerald Encoders & Sliders */
+  --color-knob-rim:               #090c10;
+  --color-knob-cap-top:           #2c3540;
+  --color-knob-cap-bottom:        #12161c;
+  --color-knob-tick:              #00e676;
+  --color-knob-body-top:          #1f262f;
+  --color-knob-body-bot:          #0b0e12;
+  --color-knob-center-top:        #262f3a;
+  --color-knob-center-bot:        #141920;
+  --color-knob-pointer:           #00e676;
+  --color-on-accent:              #06140c;
+  --color-ctrl-led:               #00e676;
+
+  /* AIRA Emerald Accent (Info=Blue OUT Jack Ring, Danger=Red IN Jack Ring) */
+  --color-accent:                 #00e676;
+  --color-accent-rgb:             0, 230, 118;
+  --color-accent-hover:           #39ff9e;
+  --color-accent-active:          #00b85c;
+  --color-accent-dim:             rgba(0, 230, 118, 0.16);
+
+  --color-success:                #00e676;
+  --color-success-rgb:            0, 230, 118;
+  --color-warning:                #ffab00;
+  --color-warning-rgb:            255, 171, 0;
+  --color-danger:                 #ff4455;
+  --color-danger-rgb:             255, 68, 85;
+  --color-info:                   #00c3ff;
+  --color-info-rgb:               0, 195, 255;
+
+  /* Crisp White AIRA Silk-Screen Typography */
+  --color-text-main:              #eef4fa;
+  --color-text-main-rgb:          238, 244, 250;
+  --color-text-muted:             #93a3b5;
+  --color-text-dim:               #68788a;
+
+  /* Self-lit AIRA 7-Segment & Green OLED Window */
+  --color-lcd-bg:                 #07100c;
+  --color-lcd-text:               #00ff88;
+  --color-lcd-border:             rgba(0, 230, 118, 0.35);
+
+  --color-scrollbar-thumb:        #2a3441;
+  --color-scrollbar-thumb-hover:  #3b4859;
+  --color-scrollbar-thumb-active: #00e676;
+  --color-scrollbar-track:        #0b0e12;
+}

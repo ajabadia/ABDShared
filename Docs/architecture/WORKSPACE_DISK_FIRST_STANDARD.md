@@ -55,7 +55,7 @@ Para equilibrar portabilidad y tamaño de binarios (`.exe`, `.vst3`, `.clap`, `.
 
 | Tipo de instrumento | Peso de fábrica | Estrategia de semilla (*Seed*) |
 |---|---|---|
-| **VA / FM / SysEx / Ligeros** (p. ej. `ABDPro008`, `ABDJUNiO601`, `ABDCZ101`) | `< 2 MB` | **Embebido en el binario** (`EmbeddedFactoryBanks`). Se vuelca a `Banks/Factory/` si falta en disco. |
+| **VA / FM / SysEx / Ligeros** (p. ej. `ABDPro008`, `ABDJUNiO601`, `ABDCZ101`) | `< 2 MB` | **Embebido en el binario** (`FactoryBankSeed { filename, embeddedData, embeddedSize }` en `BanksWorkspaceSeeder.h`). Se vuelca a `Banks/Factory/` si falta en disco; si el sinte VA no carga bancos de archivo, usar `banks.mode: "presets"` en lugar de stubs no-op. |
 | **Romplers PCM / Samplers pesados** (p. ej. `ABDRMC303` ~75 MB, Akai, E-mu) | `>= 2 MB` | **Paquete adjunto** en `FactoryBanks/<Modelo>/` junto al instalador/distribución (evita cuadruplicar 75 MB en `.exe` + `.vst3` + `.clap` + `.dll`). Opcionalmente puede llevar un banco fallback ligero (`< 50 KB`) embebido como respaldo de emergencia. |
 
 > **Nota sobre distribución:** Cuando un rompler pesado se distribuye con paquete adjunto, el host busca la semilla en orden:

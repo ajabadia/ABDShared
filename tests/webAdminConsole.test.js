@@ -45,11 +45,11 @@ describe('Web Admin Console (/admin/) & Suite TUI', () => {
     expect(badRes.status).toBe(404);
   });
 
-  it('supports scope=synths (20 instruments) and TUI --check', async () => {
+  it('supports scope=synths (21 instruments) and TUI --check', async () => {
     const audRes = await fetch(`${baseUrl}/api/audit?scope=synths&minSeverity=high`);
     expect(audRes.status).toBe(200);
     const audJson = await audRes.json();
-    expect(audJson.reposScanned).toBe(20);
+    expect(audJson.reposScanned).toBe(21);
     expect(audJson.totalFindings).toBe(0);
 
     const logs = [];

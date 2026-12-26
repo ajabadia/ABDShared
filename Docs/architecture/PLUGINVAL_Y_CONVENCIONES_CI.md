@@ -1,8 +1,8 @@
 # `pluginval` a strictness 10 y convenciones de merge del CI
 
-> **Tipo:** Criterio de CI · **Alcance:** Validación `pluginval` (strictness 10) y convenciones de merge CI en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-25`)
+> **Tipo:** Criterio de CI · **Alcance:** Validación `pluginval` (strictness 10) y convenciones de merge CI en `ABDSynths` · **Estado:** ✅ Vigente (`2026-12-26`)
 
-Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en `master`. El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.
+Documento normativo de la suite: fija el criterio de validación de plugins con `pluginval` y las convenciones con las que un cambio de CI entra en la rama principal (`main` en todos los repositorios nuevos; los workflows escuchan `[main, master]` por compatibilidad con históricos). El criterio técnico detallado vive en [`CALIDAD_Y_ESTANDARES_VST3.md`](CALIDAD_Y_ESTANDARES_VST3.md) §10.
 
 La infraestructura CI/Release transversal vive centralizada en `ABDShared/.github/workflows/` (`reusable-synth-ci.yml`, `reusable-synth-release.yml`, `synth-factory-gate.yml`) y se propaga a cada repositorio con `abd-tools ci:sync-workflows`. Ejecuta matriz gratuita (`0 €`) en `windows-latest`, `ubuntu-latest` (incluyendo `sanitize-linux` con ASan+UBSan) y `macos-latest` Universal (`arm64;x86_64`, firma ad-hoc `-`), combinando `ci:bootstrap` (`Scripts/ci/sdk-pins.json`), `suite:audit`, `Tier1Gate` (`CLAP Strictness-10` + `RtAllocationGuard` + `GoldenAudioRegression`), `clap-validator`, `pluginval` (strictness 10), `binary:deps` (`/MT`) y `Vitest`.
 
@@ -25,7 +25,7 @@ pluginval.exe --strictness-level 10 --skip-gui-tests --timeout-ms 120000 --outpu
 
 **Nivel 5 — histórico.** Se aceptó hasta el 2026-11-07. El workflow nació en strictness 5 (`d8a32ba`) y subió a 10 (`2d018df`). No es criterio de aceptación: citarlo como «validado» es un error de estado, no una variante admitida.
 
-**Cuándo se ejecuta.** En cada push a `master`, en cada pull request y a mano (`workflow_dispatch`).
+**Cuándo se ejecuta.** En cada push a `main`/`master`, en cada pull request y a mano (`workflow_dispatch`).
 
 **Antecedente en verde.** El run `42424775480` de GitHub Actions sobre `ABDAxionikVS` terminó en `SUCCESS`, según recoge `CALIDAD_Y_ESTANDARES_VST3.md` §10; su fecha no consta en esa fuente y por eso no se fija aquí.
 
@@ -67,6 +67,19 @@ Los workflows por proyecto ejecutan la compilación `PluginWrapper` (`CLAP` / `V
 | Descargar `pluginval` y validar con los argumentos de §1 | CLI 1.0.4: `--validate` + ruta al `.vst3`, sin subcomando `validate` ni `--junit-xml`. |
 | `Start-Process -Wait -PassThru` y comprobar `ExitCode` | `pluginval.exe` es subsistema GUI: con `&` PowerShell vuelve antes y `$LASTEXITCODE` queda vacío, así que se espera y se lee el código. |
 | Compuerta sobre el informe y subida de `reports/` | Si no hay `.txt` en `reports/` o están vacíos, el job falla; el artefacto se sube siempre (`if: always()`). |
+
+### 2.1 Flujo GitHub Multi-Repositorio, `ci:sync-workflows` y Releases Automáticas
+
+1. **Generación y comprobación de workflows:** todo repositorio de sintetizador debe mantener `.github/workflows/ci.yml` y `.github/workflows/release.yml` sincronizados desde `synth.manifest.json` ejecutando `node Scripts/abd-tools.mjs ci:sync-workflows --repo ABD<Modelo>` (y validar con `--check`). Ambos delegan en `ajabadia/ABDShared/.github/workflows/reusable-synth-ci.yml@main` y `reusable-synth-release.yml@main`.
+2. **Orden estricto de `git push` multi-repositorio:** como los workflows de cada sinte hacen `checkout` de `ajabadia/ABDShared@main` y `ajabadia/ABDBankManager@main`, el orden obligatorio de subida cuando se crea o actualiza un producto es:
+   - **`1º ABDShared`** (contratos, `suite_products.json`, `DspCore`, `.webp`) y **`ABDBankManager`** (si cambió).
+   - **`2º ABDFactoryBanks`** (semillas Factory nuevas).
+   - **`3º ABD<Modelo>`** (código del sinte y `.github/workflows/*.yml`).
+   - **`4º ABDSynths-releases` y `ABDSynthsWeb`** (manifiestos y fichas generados por `abd-tools web:sync`).
+   *(Subir `ABD<Modelo>` antes que `ABDShared` provoca fallo inmediato en GitHub Actions al no encontrar su contrato en `ABDShared`.)*
+3. **Permisos PAT y Secret de Release:**
+   - Para empujar `.github/workflows/*.yml` por HTTPS en GitHub, el *Personal Access Token* del desarrollador necesita scopes **`repo` + `workflow`**.
+   - El secret **`ABDSYNTHS_RELEASE_TOKEN`** (PAT con permiso `repo` sobre `ajabadia/ABDSynths-releases`) permite que al empujar un tag `vX.Y.Z` o lanzar `workflow_dispatch` eligiendo canal (`prod | beta | alpha`), `reusable-synth-release.yml` compile Windows + macOS Universal + Linux, empaquete con `synth:package` y publique automáticamente en `ABDSynths-releases` vía `publish-release.mjs`. Si el secret no está definido, los ZIPs quedan disponibles igualmente como artefactos del workflow.
 
 ---
 
@@ -145,8 +158,8 @@ Los workflows se disparan en `push` a `master` y en `pull_request`, no en cada r
 | `ABDShared` | `Docs/architecture/CALIDAD_Y_ESTANDARES_VST3.md` §10.1 | Criterio técnico vigente (criterio 16) y justificación de cada parámetro. |
 | `ABDShared` | `Docs/architecture/PLUGINVAL_Y_CONVENCIONES_CI.md` | Este documento: criterio registrado y convenciones de merge. |
 | `ABDShared` | `.github/workflows/reusable-synth-ci.yml`, `reusable-synth-release.yml`, `synth-factory-gate.yml` | Workflows reutilizables multi-OS (`0 €`), releases y gate efímero `synth:verify-new`. |
-| `ABDAxionikVS` | `.github/workflows/pluginval.yml` | Validación del VST3 con `pluginval`. |
-| `ABDAxionikVS` | `.github/workflows/ci.yml` | `tsc` + `vitest` + guard del puente. |
+| `ABD<Modelo>` (20 repos) | `.github/workflows/ci.yml`, `.github/workflows/release.yml` | Generados por `abd-tools ci:sync-workflows`; invocan los reutilizables de `ABDShared@main`. |
+| `ABDAxionikVS` | `.github/workflows/pluginval.yml` | Validación específica de VST3 con `pluginval` (además de `ci.yml`/`release.yml`). |
 
 ---
 

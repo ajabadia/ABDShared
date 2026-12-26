@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * @file tus_installer.mjs
- * @brief Instalador/actualizador estilo TUS para CLAP, VST3, Standalone y Factory Banks.
+ * @file suite_installer.mjs
+ * @brief Instalador/actualizador CLI para CLAP, VST3, Standalone y Factory Banks.
  */
 
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { hydrateFactoryBanks, sha256File } from '../banks/hydrate_factory_banks.mjs';
 import { isCliMain } from '../lib/cliUtils.mjs';
-import { extractZip, installFromPayload, pickChannelEntry, readReleaseManifest } from './tus_archive.mjs';
+import { extractZip, installFromPayload, pickChannelEntry, readReleaseManifest } from './installer_archive.mjs';
 import {
   currentOsKey,
   loadSuiteProducts,
@@ -17,7 +17,7 @@ import {
   resolveInstallRoots,
   resolveSuiteRoots,
   writeInstalledState,
-} from './tus_paths.mjs';
+} from './installer_paths.mjs';
 
 function parseArgs(argv) {
   const opts = {

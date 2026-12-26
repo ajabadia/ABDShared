@@ -1,6 +1,6 @@
 # Guía Normativa de Integración de Motores de Síntesis (`ISoundEngine`)
 
-> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-25`)
+> **Tipo:** Procedimiento · **Alcance:** Toda la suite `ABDSynths` (`ABDShared`, `ABDMCX0X` y plugins individuales) · **Estado:** ✅ Vigente (`2026-12-26`)
 
 ---
 
@@ -35,8 +35,10 @@ Núcleo C++20 RT-Safe (ISoundEngine + filtros compartidos en DspCore)
 Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts/`:
 1. **`Contracts/<modelo>_parameter_spec.json`** (`parameter_dictionary.schema.json`, `schemaVersion: "2.0.0"`):
    - Conforme a [`COMMON_DATA_DICTIONARY_AND_INTEGRATION.md`](../specs/COMMON_DATA_DICTIONARY_AND_INTEGRATION.md) (`topology`, `wireTopology`, rango wire/físico, `curve`, `semanticRole`, `shortName`, `automatable`, `automationInterp`), declarando además `"performanceDeck"` (`macros[0..10]`, `xyPad | null`, `stickLayers`) y registrando el contrato + alias en `Contracts/parameterSpecCatalog.js` ([`INTEGRACION_PERFORMANCE_DECK.md`](INTEGRACION_PERFORMANCE_DECK.md) §2.2).
-2. **`Contracts/<modelo>.json`** (`hardware_profile.schema.json`, `schemaVersion: "2.0"`, `"isSoftsynth": true`):
+2. **`Contracts/<modelo>.json`** (`hardware_profile.schema.json`, `schemaVersion: "2.0"`):
+   - Declarar `"isSoftsynth": false` cuando el instrumento emula un hardware físico real (aunque sea síntesis pura) y `"isSoftsynth": true` solo para motores puramente software sin contrapartida física.
    - Hidratado automáticamente por `abd::synth::HardwareProfileHydrator` en runtime y por `McxHardwareBridge` sin tablas CC/NRPN hardcodeadas en C++.
+   - **Frontera `--mode incubate` vs Promoción Dual-Host:** `--mode incubate` (`STANDALONE_SPEC_IDS` en `tests/engineTypeIdContract.test.js`) es un andamio temporal para incubación aislada (`Source/Dsp/`, `WebUI/src/panel/`). Todo sintetizador musical destinado a `ABDMCX0X` **debe** promover su `ISoundEngine` + panel a `ABDShared`, retirarse de `STANDALONE_SPEC_IDS` y declarar `"graduatesFromBaseRompler": true` en `synth.manifest.json` para excluir sus bancos del `structured_rompler` base.
    - **Prohibido tocar `Contracts/fx-effects.json`**.
 
 ### Capa 3 — Puente Aséptico C++ (`ISoundEngine` ↔ Host)
@@ -83,7 +85,7 @@ Todo motor integrado **debe** publicar dos ficheros JSON validados en `Contracts
 5. [ ] `getControlInputDescriptors()` con `SemanticRoleHash` y alias físicos completos en `setParamByKey`/`getParamByKey`.
 6. [ ] `<motor>ParamSpecs.js` con capa `Wire ↔ Normalized ↔ Domain`, `<motor>Types.d.ts` y exports en `Components/SynthEngines/index.js`.
 7. [ ] `<Motor>EnginePanel.js` construido sobre `UnitEngineShell` / `createManifestEnginePanel` (`UnitKit`), paridad `N/N` y reglas UI/tokens ([`UNIT_UI_KIT_AND_SHELL_GUIDE.md`](../ui-ux/UNIT_UI_KIT_AND_SHELL_GUIDE.md), [`STYLES_GUIDE.md`](../ui-ux/STYLES_GUIDE.md)).
-8. [ ] Alta en `Common/unifiedEngineControlSpecs.js`, `McxEngineRegistry`, `McxParamRouter.h`, `McxHardwareInbound.cpp`, `ABDMCX0X/CMakeLists.txt` y `ABDMCX0X/wasm/CMakeLists.txt`.
+8. [ ] Alta en `Common/unifiedEngineControlSpecs.js`, `McxEngineRegistry`, `McxParamRouter.h`, `McxHardwareInbound.cpp`, `ABDMCX0X/CMakeLists.txt` y `ABDMCX0X/wasm/CMakeLists.txt`, retirando el `engineTypeId` de `STANDALONE_SPEC_IDS` y marcando `"graduatesFromBaseRompler": true` en `synth.manifest.json`.
 9. [ ] Carátula `.webp` (512 px de ancho) instalada en `Assets/models/`, ficha `CoverPopup` en `Components/SynthEngines/engineMetadata.js` (`DEFAULT_ENGINE_METADATA`) + `MODEL_COVERS` de `ABDMCX0X/vite.config.ts` (y ficha FX en `multiBusFxRegistry.js` si aporta nuevos efectos al rack; ver [`COVER_POPUP_INTEGRATION.md`](COVER_POPUP_INTEGRATION.md) y [`FX_FACEPLATES_AND_MODAL_INTEGRATION.md`](FX_FACEPLATES_AND_MODAL_INTEGRATION.md)).
 10. [ ] Recompilación completa de `wasm\build_wasm.bat`, `npx vite build` y `build.bat full` (`ABDMCX0X_All`), más Vitest en verde (`Contracts/Contracts.test.js`, `Components/q2-guard-test.test.js`, `tests/unitKitAndShell.test.js`, `tests/performanceMapStore.test.js` y `tests/<motor>EnginePanel.test.js`).
 

@@ -24,7 +24,7 @@ Documenta la infraestructura operativa unificada de desarrollo, compilación, tr
 | `linux-x64` | GCC / Clang + GTK3 / WebKitGTK 4.1 / ALSA | `Standalone`, `CLAP`, `VST3`, ASan/UBSan (`sanitize-linux`) |
 | `macos-universal` | Clang Apple (`arm64;x86_64`, firma *ad-hoc* `-`) | `Standalone (.app)`, `CLAP`, `VST3`, `AUv2 (.component)` |
 | `embedded-float32` | `ABD_EMBEDDED_FLOAT32=1`, `ABD_EMBEDDED_STATIC=1`, `-fno-exceptions -fno-rtti` | Núcleo DSP estático para MCU (`felucca-bsp`) |
-| `wasm:stamp` + `rebuild-all-wasm.ps1` | Emscripten (`emcmake + Ninja`) | Los `14` `.wasm` sellados con hash de `ABDShared` (`wasm_freshness.mjs`) |
+| `wasm:stamp` + `rebuild-all-wasm.ps1` | Emscripten (`emcmake + Ninja`) | Los `18+` `.wasm` detectados por `findWasmBinary` y sellados con hash de `ABDShared` (`wasm_freshness.mjs`); todo sinte nuevo debe añadir su `wasm\build_wasm.bat` en `rebuild-all-wasm.ps1` |
 | `ci:bootstrap` + `ci:sync-workflows` | `Scripts/ci/sdk-pins.json` + `.github/workflows/reusable-synth-ci.yml` | Hidrata SDKs cacheados en CI (`0 €`) y sincroniza `ci.yml`/`release.yml` |
 
 ---

@@ -31,7 +31,7 @@
     <button class="adm-btn adm-tab" type="button" data-view="doctor">Semáforo &amp; Certificación</button>
     <button class="adm-btn adm-tab" type="button" data-view="audit">Auditor Determinista</button>
     <button class="adm-btn adm-tab" type="button" data-view="backups">Backups (_backups\)</button>
-    <button class="adm-btn adm-tab" type="button" data-view="tus">Instalador &amp; Releases (TUS)</button>
+    <button class="adm-btn adm-tab" type="button" data-view="installer">Instalador &amp; Releases</button>
     <span id="adm-toast" class="adm-muted adm-toast"></span>
   </nav>
 
@@ -106,20 +106,20 @@
       <div id="backups-table-wrap" class="adm-table-wrap">Cargando _backups\...</div>
     </section>
 
-    <section id="view-tus" class="adm-view">
+    <section id="view-installer" class="adm-view">
       <div class="adm-row">
-        <select id="tus-channel" aria-label="Canal de release">
+        <select id="inst-channel" aria-label="Canal de release">
           <option value="prod">prod</option>
           <option value="beta">beta</option>
           <option value="alpha">alpha</option>
         </select>
-        <label class="adm-muted"><input id="tus-with-banks" type="checkbox" checked /> Hidratar Factory Banks</label>
-        <button id="btn-tus-refresh" class="adm-btn" type="button">Refrescar TUS</button>
-        <button id="btn-tus-pkg-all" class="adm-btn" type="button">Empaquetar Suite</button>
-        <button id="btn-tus-inst-all" class="adm-btn adm-btn--primary" type="button">Instalar/Actualizar Suite</button>
+        <label class="adm-muted"><input id="inst-with-banks" type="checkbox" checked /> Hidratar Factory Banks</label>
+        <button id="btn-inst-refresh" class="adm-btn" type="button">Refrescar Instalador</button>
+        <button id="btn-inst-pkg-all" class="adm-btn" type="button">Empaquetar Suite</button>
+        <button id="btn-inst-all" class="adm-btn adm-btn--primary" type="button">Instalar/Actualizar Suite</button>
       </div>
-      <div id="tus-roots-info" class="adm-row adm-muted">Pulsa "Refrescar TUS" para inspeccionar rutas e instalados.</div>
-      <div id="tus-table-wrap" class="adm-table-wrap">Cargando estado TUS...</div>
+      <div id="inst-roots-info" class="adm-row adm-muted">Pulsa "Refrescar Instalador" para inspeccionar rutas e instalados.</div>
+      <div id="inst-table-wrap" class="adm-table-wrap">Cargando estado del instalador...</div>
     </section>
   </main>
 

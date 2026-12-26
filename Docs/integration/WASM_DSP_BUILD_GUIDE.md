@@ -42,7 +42,9 @@ abd_add_wasm_plugin(
 )
 ```
 
-`abd_add_wasm_plugin` enlaza automáticamente `Code/PluginWrapper/WasmPluginBridge.cpp` (exportando `_abd_wasm_create`, `_abd_wasm_process`, `_abd_wasm_set_param`, `_abd_wasm_get_state_json`, etc.) con `-s MALLOC=emmalloc`, `-s ALLOW_MEMORY_GROWTH=1`, `-s INITIAL_MEMORY` (32 MB por defecto; `33554432`), `-s FILESYSTEM=0`, `HEAPF32` y `HEAPU8`. La receta no usa `SINGLE_FILE=1`: el `.js` y el `.wasm` se sirven por separado desde el mismo origen.
+`abd_add_wasm_plugin` enlaza automáticamente `Code/PluginWrapper/WasmPluginBridge.cpp` (exportando `_abd_wasm_create`, `_abd_wasm_process`, `_abd_wasm_set_param`, `_abd_wasm_get_state_json`, `_abd_wasm_mount_bank` -> `IPluginEngine::mountBankMemory`, etc.) con `-s MALLOC=emmalloc`, `-s ALLOW_MEMORY_GROWTH=1`, `-s INITIAL_MEMORY` (32 MB por defecto; `33554432`), `-s FILESYSTEM=0`, `HEAPF32` y `HEAPU8`. La receta no usa `SINGLE_FILE=1`: el `.js` y el `.wasm` se sirven por separado desde el mismo origen.
+
+> **Frontera ABI WASM (`handleCustomBridgeCall`):** `WasmPluginBridge.cpp` **no** expone `IPluginEngine::handleCustomBridgeCall`. Todo importador/exportador de formatos propios invocado desde la WebUI (p. ej. `.PRM`, `.syx`) debe implementar su codec en JS/TS sobre `bridge.setStateJson(...)` / `bridge.getState()`, o incluir un fallback JS cuando `!bridge.isNative`. Asimismo, todo sinte nuevo con WASM debe registrar su `wasm\build_wasm.bat` en `<SuiteRoot>/rebuild-all-wasm.ps1`.
 
 ### 2.2 Integración WebUI (`BaseWasmAudioBridge` + `BaseWasmWorkletProcessor`)
 - **`Utils/Wasm/BaseWasmWorkletProcessor.js`:** ejecuta `_abd_wasm_process` en `AudioWorklet` cacheando vistas `HEAPF32.subarray()` en la inicialización (cero GC en `process()`).

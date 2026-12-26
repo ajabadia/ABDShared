@@ -67,9 +67,11 @@ Convertir `<SuiteWorkspaceRoot>` (`WORKING FOLDER`) en un repositorio Git o Git-
 
 | Nivel | Tamaño | Dónde vive | Cómo llega al usuario y al desarrollo |
 |---|---|---|---|
-| **Nivel 1 (Ligeros)** | `< 2 MB` (VA, FM, SysEx, LA-50) | Repositorio único **`ABDFactoryBanks`** | Embebido en el binario durante el build (`EmbeddedFactoryBanks`) o sembrado directo |
+| **Nivel 1 (Ligeros)** | `< 2 MB` (VA, FM, SysEx, LA-50) | Repositorio único **`ABDFactoryBanks`** | Embebido vía `FactoryBankSeed { filename, embeddedData, embeddedSize }` (`BanksWorkspaceSeeder.h`) o hidratado directo |
 | **Nivel 2 (Pesados)** | `>= 2 MB` hasta `100+ GB` (Romplers PCM, Samplers) | Almacén binario externo / Releases indexado por `factory_banks_catalog.json` (`SHA-256`, tamaño, URL) | Instalador en `FactoryBanks/<Modelo>/` o comando `abd-tools banks:hydrate` hacia `WORKING FOLDER` |
 | **Fixtures de CI** | `< 50 KB` | `<RepoSinte>/Tests/fixtures/` (sintéticos) | Generados *clean-room* (tonos de prueba mínimos) para ejecutar `DrySmoke` y `WasmParity` en segundos y 100 % offline |
+
+- **Regla anti-simulación para sintes VA sin muestras:** un sinte VA puro que no carga ondas PCM no debe fabricar archivos `.abdbank` con `formatId: "abd_structured_rompler"` y un WAV mudo falso ni dejar `mountBankFromFile()` como no-op (`bankMounted_ = true` sin leer el archivo). O bien declara `banks.mode: "presets"` (`supportsBankArchives = false`) para operar con presets internos + import/export de parches individuales, o bien implementa un parser real de bancos de parches tanto en `mountBankFromFile()` como en `IPluginEngine::mountBankMemory()` (WASM) y `UnifiedBankModal` (`getBankPresets(bank)`).
 
 ---
 

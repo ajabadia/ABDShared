@@ -1,6 +1,6 @@
 # AutoUpdater y Releases Centralizadas (`ABDSynths-releases`)
 
-> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::AutoUpdater`, `AboutDialog`, `ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-25`)
+> **Tipo:** Guía · **Alcance:** Toda la suite `ABDSynths` (`ABDShared::AutoUpdater`, `AboutDialog`, `ABDSynths-releases`) · **Estado:** ✅ Vigente (`2026-12-26`)
 
 > **Repositorio de releases (público):** `https://github.com/ajabadia/ABDSynths-releases`  
 > **Módulo C++ (sin JUCE):** [`ABDShared/Code/AutoUpdater/`](../../Code/AutoUpdater/AutoUpdater.h)  
@@ -51,6 +51,7 @@ Validada por `manifests/schema.json`:
   "product": "abdmodular",
   "appName": "ABDAXModular",
   "version": "0.1.0",
+  "channel": "prod",
   "prerelease": false,
   "publishedAt": "2026-12-09T14:00:00Z",
   "releaseNotes": "Notas breves de la versión.",
@@ -63,12 +64,16 @@ Validada por `manifests/schema.json`:
   "sha256": {
     "windows": "...",
     "macos": "..."
+  },
+  "channels": {
+    "prod": { "version": "0.1.0", "prerelease": false, "assets": { "windows": "..." } },
+    "beta": { "version": "0.2.0-beta.1", "prerelease": true, "assets": { "windows": "..." } }
   }
 }
 ```
 
 - Si `assets.windows` / `macos` / `linux` está vacío (`""`), tanto C++ (`ABDShared::AutoUpdater`) como JS (`AboutDialog`) hacen fallback automático a `releaseUrl` (la página de la release en GitHub).
-- **Pre-releases (`prerelease: true`)**: si la release está marcada como `prerelease: true`, solo dispara aviso cuando el cliente tiene `allowPrerelease = true`. En caso contrario permanece silenciosa para usuarios del canal estable.
+- **Canales `prod` / `beta` / `alpha` y `prerelease: true`:** `publish-release.mjs` mantiene la tabla `channels.{prod,beta,alpha}` y apunta la raíz del JSON al canal `prod` cuando existe. Así `AutoUpdater` y `AboutDialog` solo avisan de `prerelease: true` si el cliente tiene `allowPrerelease = true`, mientras `ABDPluginManager` y el portal web muestran todos los canales publicados.
 
 ---
 
@@ -79,7 +84,14 @@ Usa un identificador estable en minúsculas (ej. `abdeep`, `abdcz101`, `abdms200
 
 ### Paso 2: Configurar la URL en WebUI JS y/o C++
 
-#### En WebUI JS (`AboutDialog` o `SynthNavBar.aboutDialog`)
+#### En WebUI JS (`mountStandaloneSynthApp` / `AboutDialog`)
+
+En los sintes `Synth Factory v3`, **`mountStandaloneSynthApp` cablea `AboutDialog` automáticamente** construyendo `manifestUrl: https://raw.githubusercontent.com/ajabadia/ABDSynths-releases/main/manifests/${manifest.productId}.json` a partir de `manifest.productId`, `aboutVersion`, `aboutRepo` y `aboutImageSrc`.
+
+> [!IMPORTANT]
+> Mientras no ejecutes `node Scripts/abd-tools.mjs web:sync` en `ABDShared` y subas `manifests/<productId>.json` a `ajabadia/ABDSynths-releases`, el botón *Buscar actualizaciones* del `AboutDialog` devolverá **`HTTP 404`**.
+
+Para usos manuales fuera de `mountStandaloneSynthApp` (`AboutDialog` o `SynthNavBar.aboutDialog`):
 ```javascript
 import { createAboutDialog } from '@abdsynths/shared/components';
 
@@ -183,19 +195,16 @@ Añade `--prerelease` al comando (con `--version 0.2.0-beta.1`). La release qued
 ## 5. Empaquetado de compilados, limitaciones de descarga directa y portal web
 
 ### Empaquetado de binarios por plataforma
-Los ejecutables y bundles compilados (`.exe`, `.vst3`, `.clap`, `.dmg`, `.tar.gz`) **no se suben sueltos al árbol Git**: se empaquetan en un `.zip`/instalador por sistema operativo y se adjuntan a la GitHub Release mediante `publish-release.mjs --win / --mac / --linux`.
+Los ejecutables y bundles compilados (`.exe`, `.vst3`, `.clap`, `.component`, `.dmg`, `.tar.gz`) **no se suben sueltos al árbol Git**: se empaquetan mediante `abd-tools synth:package` en un `.zip` estándar por sistema operativo (`CLAP/`, `VST3/`, `AU/`, `VST2/`, `Standalone/` + `sha256`) y se adjuntan a la GitHub Release con `publish-release.mjs` (o automáticamente desde `.github/workflows/release.yml`).
 
-Ejemplo en Windows (proyecto JUCE-free `dry` con `Standalone .exe`, `VST3 .vst3` y `CLAP .clap`):
 ```powershell
-$pkg = Join-Path $env:TEMP 'abdmodular-0.1.0-pkg'
-mkdir $pkg -Force | Out-Null
-Copy-Item build-dry-ninja\...\ABDModular.exe $pkg\
-Copy-Item build-dry-ninja\...\ABDModular.vst3 $pkg\ -Recurse
-Copy-Item build-dry-ninja\...\ABDModular.clap $pkg\
-Compress-Archive -Path "$pkg\*" -DestinationPath "$env:TEMP\ABDAXModular-0.1.0-win64.zip" -Force
+# 1) Empaquetar build Release del sinte con SHA-256 en _releases_staging/
+cd ABDShared
+node Scripts/abd-tools.mjs synth:package --product abdmodular --version 0.1.0 --channel prod
 
+# 2) Publicar ZIP en ABDSynths-releases y regenerar manifests + GitHub Pages
 cd ..\ABDSynths-releases
-node scripts/publish-release.mjs --product abdmodular --app "ABDAXModular" --version 0.1.0 --win "$env:TEMP\ABDAXModular-0.1.0-win64.zip"
+node scripts/publish-release.mjs --product abdmodular --app "ABDAXModular" --version 0.1.0 --win "..\_releases_staging\abdmodular\prod\0.1.0\abdmodular-0.1.0-windows.zip"
 ```
 
 ### Limitaciones reales de la descarga directa
@@ -228,5 +237,5 @@ Campos opcionales de presentación admitidos en `manifests/<productId>.json` (ig
 
 ## 6. Gestor Desktop (`ABDPluginManager v1.0.0`) y CI Release
 
-- Los usuarios finales disponen de **`ABDPluginManager`** (gestor desktop C++20 + CHOC estilo TUS) que consume el catálogo publicado en `ABDSynths-releases` para instalar, actualizar o desinstalar `CLAP`, `VST3`, `AU` y `Standalone` junto a bancos de `WORKING FOLDER`.
+- Los usuarios finales disponen de **`ABDPluginManager`** (gestor desktop autónomo C++20 + CHOC) que consume el catálogo publicado en `ABDSynths-releases` para instalar, actualizar o desinstalar `CLAP`, `VST3`, `AU` y `Standalone` junto a bancos de `WORKING FOLDER`.
 - Las publicaciones multi-OS se automatizan mediante `abd-tools synth:package` y `.github/workflows/reusable-synth-release.yml` (ver [`11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md`](../factory/11_PORTAL_WEB_RELEASES_E_INSTALADOR_SUITE.md)).

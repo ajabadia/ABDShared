@@ -10,13 +10,35 @@
   "category": "Virtual Analog Semi-Modular Synthesizer",
   "deviceType": "AUTOMATED_SYSEX",
   "architecture": "ACB Virtual Analog Semi-Modular Synthesizer (4-Voice Poly / Mono / Unison, PLUG-OUT)",
+  "modelImage": "models/roland-system1m.webp",
+  "isSoftsynth": false,
   "aliases": [
     "system1m",
     "system-1m",
+    "sys1m_synth",
     "abdrsys1m",
     "roland_system_1m",
     "system_1m"
   ],
+  "realtimeSync": {
+    "txProtocol": "CC",
+    "rxEnabled": true,
+    "addressEncoding": "DIRECT_OFFSET",
+    "paramThrottleMs": 8,
+    "echoSuppressionWindowMs": 80
+  },
+  "hardwareSpecs": {
+    "manufacturer": "Roland",
+    "model": "SYSTEM-1m",
+    "polyphony": 4,
+    "architecture": "ACB Semi-Modular"
+  },
+  "bankManagement": {
+    "bankCapacity": 64,
+    "banksCount": 8,
+    "programsPerBank": 8,
+    "categories": ["Lead", "Bass", "Pad", "Pluck", "FX", "Semi-Modular"]
+  },
   "midiIdentification": {
     "manufacturer": "Roland",
     "manufacturerIdHex": "41",
@@ -145,7 +167,7 @@
         { "id": "portamento", "name": "Portamento", "cc": 5, "min": 0, "max": 127, "defaultValue": 0 },
         { "id": "legato", "name": "Legato", "cc": 116, "min": 0, "max": 127, "defaultValue": 0 },
         { "id": "tempo_sync", "name": "Tempo Sync", "cc": 118, "min": 0, "max": 127, "defaultValue": 0 },
-        { "id": "voice_mode", "name": "Voice Mode (Mono/Uni/Poly)", "cc": 119, "min": 0, "max": 127, "defaultValue": 127 }
+        { "id": "voice_mode", "name": "Voice Mode (Poly/Mono/Uni)", "cc": 119, "min": 0, "max": 127, "defaultValue": 0 }
       ]
     }
   ]

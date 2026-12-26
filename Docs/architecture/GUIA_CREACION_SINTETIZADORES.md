@@ -235,7 +235,8 @@ using PhaseReal = double;
 2. **Thread-safety RT y RPC (`PluginAdapter` + `PluginRpc`):**
    - Prohibido heap o I/O en `handleRawMidi()` / `processMidiEvent()`: encolar Program Change con `std::atomic<int> pendingProgramChange_` y consumir fuera del hilo de audio.
    - Encolar `noteOn`/`noteOff`/`allNotesOff`/`pitchBend`/`modWheel`/`sustainPedal` desde WebUI vía `SpscQueue` (`uiCmdQueue_`) y drenar al inicio de `renderBlock()`.
-   - Proteger RPCs que mutan estado complejo (`mountBankFromFile`, `loadFactoryPreset`, `deserializeStateJson`) con `engineMutex_`, usando `std::unique_lock<std::mutex> lock(engineMutex_, std::try_to_lock)` en `renderBlock()` y `processBlockBypassed()` para no bloquear jamás el hilo RT.
+   - Usar `AudioPatchMailbox<SnapshotT>` + `LockFreeBankSlot<PoolT>` (`0` mutex en el hilo de audio) y cola SPSC `audioToControl` para CC/PC entrantes; queda prohibido escribir un array compartido de `std::atomic<float>` desde `renderBlock()`. En fachadas legacy con `engineMutex_`, usar `std::unique_lock<std::mutex> lock(engineMutex_, std::try_to_lock)` en `renderBlock()` y `processBlockBypassed()`.
+   - En `processBlockBypassed()`, drenar Delay/Reverb internos con entrada `0.0f` hasta extinguir colas (prohibido `clearOnBypass()` destructivo).
    - Aplicar `os.imbue(std::locale::classic())` en todo `std::ostringstream` que serialice JSON numérico.
 3. **UI/UX transversal y Dual-Host (`Standalone` vs `ABDMCX0X`):**
    - **16 Pads (`MpcPadModal` / `MpcPadMatrix`):** pasar `allowedModes` según `drum_map` vs `chromatic`, usar `setPointerCapture` en pads y llamar `stopAllRolls()` en `render()`/`destroy()`.
@@ -245,8 +246,8 @@ using PhaseReal = double;
 4. **Aislamiento de bancos y presets por motor dedicado (Zero-Leakage en `ABDMCX0X`):** bancos `.abdbank`/`.syx` deben declarar exclusivamente su `engineTypeId` en `compatibleEngines`; clases DSP compartidas (`La50SoundEngine`, `StructuredRomplerEngine`) deben bifurcar catálogo y carga de presets por perfil activo.
 5. **Heap-Safety en `McxEngineRegistry` (`ABDMCX0X`):** alojar arrays por parte en `std::vector<Engine>` dimensionados en el constructor (nunca `std::array<Engine, 64>` inline) para no desbordar el stack de 1 MB en Windows.
 6. **Higiene de repositorio, clon limpio y cobertura de `Scripts/` (`2026-12-22`):**
-   - `audit_line_limits.py --strict` en `build.bat`, `ci.yml` y `Tests/suiteCompliance.test.js` debe cubrir `WebUI`, `Tests`, `Source` **y** `Scripts`.
-   - Prohibido usar fallbacks hacia repos hermanos (`../ABDMCX0X/...`) en `dry/CMakeLists.txt` y `vite.config.js`; los sidecars `.abdbank` deben vivir en raíz o en `Tests/fixtures/<Banco>.abdbank`.
-   - Prohibido trackear directorios generados (`build_headless/`, `wasm/build_wasm/`, `build-dry/`) en Git; mantener la versión sincronizada en `package.json`, `CMakeLists.txt`, `dry/CMakeLists.txt`, `getPluginDescriptor()`, `aboutDialog.version`, `CHANGELOG.md` y `HANDOFF.md`.
+   - `audit_line_limits.py --strict` en `build.bat`, `ci.yml` y `Tests/suiteCompliance.test.js` debe cubrir `WebUI`, `Tests`, `Source` **y** `Scripts` (C++ y Python `< 300` L; Web/JS/MJS `< 200` L).
+   - Prohibido usar fallbacks hacia repos hermanos (`../ABDMCX0X/...`) en `dry/CMakeLists.txt` y `vite.config.js` ni escribir `.webp` en repositorios ajenos (usar `abd-tools assets:model-webp` hacia `ABDShared/Assets/models/`). Los sidecars `.abdbank` deben vivir en raíz o en `Tests/fixtures/<Banco>.abdbank`, y los corpus WAV pesados de captura en `<SuiteWorkspaceRoot>/_captures/<Modelo>/`.
+   - Inicializar Git desde el Paso 0 (`git init -b main` + `.gitignore` incluyendo `reports/`, `__pycache__/`, `*.pyc`, `build*/`, `WebUI/dist/`); prohibido trackear directorios generados (`build_headless/`, `wasm/build_wasm/`, `build-dry/`); mantener la versión sincronizada en `package.json`, `CMakeLists.txt`, `dry/CMakeLists.txt`, `getPluginDescriptor()`, `aboutDialog.version`, `CHANGELOG.md` y `HANDOFF.md`.
 
 > **Catálogo de piezas estándar:** antes de crear un módulo nuevo, consultar [`PIEZAS_ESTANDAR_ABDSHARED.md`](../integration/PIEZAS_ESTANDAR_ABDSHARED.md) y [`MODULE_CATALOG.md`](MODULE_CATALOG.md).

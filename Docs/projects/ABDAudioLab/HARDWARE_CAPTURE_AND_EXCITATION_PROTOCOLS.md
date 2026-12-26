@@ -39,3 +39,10 @@ Para caracterización automatizada de hardware digital y plugins (`CLAP`/`VST3`)
 - **Reseteo determinista entre ensayos:** `CC 123` (`AllNotesOff`) -> `CC 121` (`ResetAllControllers`) -> `CC 120` (`AllSoundOff`) -> espera de desvanecimiento (`postSilenceSec`).
 - **Bindings soportados:** CC 7-bit, NRPN 14-bit (`CC 99/98/6/38`), o SysEx directo al *Edit Buffer* con checksum del fabricante.
 - **Pacing UART DIN-5:** en puertos hardware clásicos (`31.25 kbaud`, ~`320 µs/byte`), espaciar mensajes continuos y respetar `settlingTimeMs` del contrato antes de capturar la respuesta acústica.
+
+---
+
+## 5. Almacenamiento de Corpus de Captura y Modularidad de Scripts
+
+- **Corpus WAV y JSON masivos fuera de Git:** las grabaciones de campaña hardware (p. ej. WAV 96 kHz) y volcados JSON extensos de análisis se almacenan fuera del repositorio del sintetizador, bajo `<SuiteWorkspaceRoot>/_captures/<Modelo>/`. Dentro del repositorio del instrumento solo se conservan informes resumidos en `DOCS/` y el fixture determinista mínimo `Tests/fixtures/golden_audio.json` (`< 50 KB`).
+- **Modularidad e higiene de scripts (`Scripts/hw_capture/*.py`):** todo script Python de captura o análisis debe respetar el límite modular (`< 300` líneas por archivo) y excluir `__pycache__/` y `*.pyc` en `.gitignore`.

@@ -57,12 +57,15 @@ Jerarquía canónica en [`WEB_FRONTEND_FRAMEWORK.md`](WEB_FRONTEND_FRAMEWORK.md)
 
 ## 3. Temas Predefinidos (`Assets/styles/themes/`, 20 Familias — 40 Archivos)
 
-La suite cuenta con **20 familias temáticas** (40 archivos `.css` en `Assets/styles/themes/`), cada una con variante oscura y clara aplicables vía `data-theme` en `<html>` y `<body>` (`themeCatalog.js` -> `THEME_FAMILIES`):
+La suite cuenta con **20 familias temáticas** (40 archivos `.css` en `Assets/styles/themes/`), cada una con variante oscura y clara aplicables vía `data-theme` en `<html>` y `<body>` (`Components/Theme/themeCatalog.js` -> `THEME_FAMILIES`):
 
-- **16 parejas estándar (`<modelo>.css` + `<modelo>-light.css`):** `advanced`, `audiolab`, `cz101`, `d110`, `d50`, `deepmind`, `dr5`, `emulator1`, `juno`, `jv880`, `mc303`, `microkorg`, `ms2000`, `mt32`, `pro800`, `u220`.
-- **2 familias con sufijo explícito `-dark.css`:**
+- **17 parejas estándar (`<modelo>.css` + `<modelo>-light.css`):** `advanced`, `audiolab` *(exclusivo de `ABDAudioLab`; prohibido en sintes)*, `cz101`, `d110`, `d50`, `d70`, `deepmind`, `dr5`, `emulator1`, `juno`, `jv880`, `mc303`, `microkorg`, `ms2000`, `mt32`, `pro800`, `u220`.
+- **3 familias con sufijo explícito `-dark.css`:**
   - `neuron-dark.css` + `neuron-light.css`
+  - `s760-dark.css` + `s760-light.css`
   - `virus-snow-dark.css` + `virus-snow.css` (base clara + variante `-dark.css`)
+
+> **Alta de una familia de tema `N+1`:** si un sintetizador nuevo requiere su propia paleta hardware, registrar la familia en `Components/Theme/themeCatalog.js`, crear `<familia>.css` + `<familia>-light.css` en `Assets/styles/themes/`, exportarlas en `package.json` y actualizar `tests/themeSystemContract.test.js`. Prohibido reutilizar `audiolab` en un sintetizador musical.
 
 Cada tema overridea: 4 bg, 3 bordes, accent+hover+active+dim, 3 text, LCD, 3 scrollbar y tokens `--kbd-*`. El principio de separación es **`Skin` cambia FORMA (`registerSkin`), `Theme` cambia COLOR (tokens CSS)**.
 

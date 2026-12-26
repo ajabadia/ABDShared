@@ -15,14 +15,14 @@ Interfaz web administrativa servida en `http://127.0.0.1:5300/admin/` por [serve
    - Estado en vivo de los `20` productos (`score`, `manifest`, `juce=0`, hallazgos por severidad) y filtros por ámbito/severidad con ejecución directa vía `/api/audit` y `/api/doctor`.
 3. **Centro de Snapshots y Certificación (`synth:snapshot` + `synth:certify` + `binary:deps`):**
    - Inventario de backups ZIP en `_backups/`, generación bajo demanda por repo o `--all` y lanzamiento de certificación `Tier1Gate`.
-4. **Panel TUS / Releases (`admin_tus.js` + `icon_preview.js`):**
+4. **Panel de Instalador y Releases (`admin_installer.js` + `icon_preview.js`):**
    - Inspección del catálogo `ABDSynths-releases`, estado de publicación de los 23 productos y vista ampliada de iconos `512×512`.
 
 ---
 
 ## 2. Arquitectura y Guardas de Seguridad Local
 
-- **Backend modular (`< 200` líneas por módulo):** `admin_app.js` + rutas `/api/docs`, `/api/audit`, `/api/doctor`, `/api/snapshot`, `/api/certify`, `/api/tus/*`.
+- **Backend modular (`< 200` líneas por módulo):** `admin_app.js` + rutas `/api/docs`, `/api/audit`, `/api/doctor`, `/api/snapshot`, `/api/certify`, `/api/installer/*`.
 - **Frontend:** construido sobre `UnitKit v3` y los tokens CSS de `Assets/styles/` con soporte Claro/Oscuro (`data-theme`).
 - **Seguridad:** escucha estricta en `127.0.0.1`, validación de rutas canónicas dentro de `ABDShared/Docs/`, ejecución de subprocesos con `shell: false` sobre lista blanca de comandos y cobertura automatizada en `tests/webAdminConsole.test.js`.
 

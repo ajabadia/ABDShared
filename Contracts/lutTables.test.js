@@ -111,6 +111,8 @@ describe('Guarda del CDD: todo curve "Lut" resuelve a una tabla', () => {
     expect(lutParams.map(({ param }) => param.id).sort()).toEqual([
       'lfo1Freq',
       'lfo2Freq',
+      'lfo_rate',
+      'lpf_cutoff',
       't2Lfo1Freq',
       't2Lfo2Freq',
     ]);

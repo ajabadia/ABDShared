@@ -1,6 +1,6 @@
 # ESTÁNDAR DEL KIT DE SINTETIZADORES Y ARQUITECTURA DUAL-HOST (`ABDSynths`)
 
-> **Tipo:** Estándar · **Alcance:** Toda la suite `ABDSynths` (plugins standalone icónicos y hosts multimotor / workstation) · **Estado:** ✅ Vigente (`2026-12-25`)
+> **Tipo:** Estándar · **Alcance:** Toda la suite `ABDSynths` (plugins standalone icónicos y hosts multimotor / workstation) · **Estado:** ✅ Vigente (`2026-12-26`)
 
 ---
 
@@ -44,7 +44,7 @@ La regla es estricta: **los datos, la lógica de parámetros, el DSP, las máqui
    - **Modulación y bancos:** `ModMatrix v2` y `UnifiedBankModal` ([`WORKSPACE_DISK_FIRST_STANDARD.md`](WORKSPACE_DISK_FIRST_STANDARD.md)) operan vía puente inyectado (`bridge`).
 4. **Capa 4 — Adaptadores Finos de Host:** Caso de referencia **`AbyssMind` / `ABDEep`**:
    - Bloques y vista compartida: `Components/SynthEngines/AbyssMind/{abyssMindBlocks,abyssMindSynthView,abyssMindModMatrixView,AbyssMindEnginePanel}.js`.
-   - Host `ABDEep`: `ABDEep/WebUI/js/{abdeep_unitkit,abdeep_abyssmind_host,abdeep_display_host}.js` traduce claves APVTS, aplica `registerUnitOverride` (`fader` + `hw-switch` + `expandMode: 'drawer'`) y conecta `mountUniversalLcd(..., { variant: 'oled' })`.
+   - Host `ABDEep`: `ABDEep/WebUI/js/{abdeep_unitkit,abdeep_abyssmind_host,abdeep_display_host}.js` traduce claves del contrato CDD / `FlatParamStore`, aplica `registerUnitOverride` (`fader` + `hw-switch` + `expandMode: 'drawer'`) y conecta `mountUniversalLcd(..., { variant: 'oled' })`.
 
 ---
 

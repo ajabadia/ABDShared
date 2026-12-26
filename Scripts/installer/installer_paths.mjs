@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * @file tus_paths.mjs
- * @brief Resolucion de rutas de instalacion (CLAP, VST3, Standalone), staging y estado TUS.
+ * @file installer_paths.mjs
+ * @brief Resolucion de rutas de instalacion (CLAP, VST3, Standalone), staging y estado del instalador.
  */
 
 import fs from 'node:fs';

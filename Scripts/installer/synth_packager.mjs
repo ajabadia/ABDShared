@@ -10,7 +10,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { sha256File } from '../banks/hydrate_factory_banks.mjs';
 import { isCliMain } from '../lib/cliUtils.mjs';
-import { currentOsKey, loadSuiteProducts, resolveSuiteRoots } from './tus_paths.mjs';
+import { currentOsKey, loadSuiteProducts, resolveSuiteRoots } from './installer_paths.mjs';
 
 const VALID_CHANNELS = new Set(['prod', 'beta', 'alpha']);
 

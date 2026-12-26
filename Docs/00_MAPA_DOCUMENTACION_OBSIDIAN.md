@@ -240,10 +240,10 @@ Este mapa se mantiene sincronizado con `ABDShared/Scripts/docs/sync_obsidian_doc
 | Carpeta | Documentos | Enlaces entrantes |
 |---|---:|---:|
 | `Docs/` | 2 | 4 |
-| `architecture/` | 16 | 121 |
+| `architecture/` | 16 | 122 |
 | `decisions/` | 13 | 42 |
 | `dsp/` | 10 | 31 |
-| `factory/` | 13 | 83 |
+| `factory/` | 13 | 82 |
 | `integration/` | 23 | 135 |
 | `projects/` | 8 | 17 |
 | `specs/` | 6 | 27 |

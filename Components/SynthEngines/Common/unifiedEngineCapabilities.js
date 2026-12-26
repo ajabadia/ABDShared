@@ -7,6 +7,7 @@ import { MC303_DRAWER_CAPABILITIES } from '../Mc303/mc303UnifiedBindings.js';
 import { TR_DRUM_DRAWER_CAPABILITIES } from './trDrumsUnifiedBindings.js';
 import { EMULATOR1_DRAWER_CAPABILITIES } from '../Emulator1/emulator1UnifiedBindings.js';
 import { PRO008_DRAWER_CAPABILITIES } from '../Pro008/pro008UnifiedBindings.js';
+import { SYS1M_DRAWER_CAPABILITIES } from '../Sys1m/sys1mUnifiedBindings.js';
 
 const FULL_DRAWER_CAPS = Object.freeze({
   cutoffOffset: true, resonanceOffset: true, envAttackOffset: true, envDecayOffset: true,
@@ -24,6 +25,7 @@ export const ENGINE_DRAWER_CAPABILITIES = Object.freeze({
   emax_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, portaMode: false, drive: false },
   emulator1_synth: EMULATOR1_DRAWER_CAPABILITIES,
   pro800_synth: PRO008_DRAWER_CAPABILITIES,
+  sys1m_synth: SYS1M_DRAWER_CAPABILITIES,
   eos_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false, pitchFine: false, portaMode: false, drive: false },
   tb303_synth: { ...FULL_DRAWER_CAPS, envAttackOffset: false, envReleaseOffset: false },
   abyssmind_synth: { ...FULL_DRAWER_CAPS, pitchCoarse: false },

@@ -2,7 +2,10 @@
 
 #include <clap/clap.h>
 
-// VST 2.4 SDK headers
+// VST 2.4 SDK headers (aeffect.h uses __cdecl under __GNUC__)
+#if !defined(_WIN32) && !defined(__cdecl)
+#define __cdecl
+#endif
 #include <pluginterfaces/vst2.x/aeffectx.h>
 
 #include <algorithm>

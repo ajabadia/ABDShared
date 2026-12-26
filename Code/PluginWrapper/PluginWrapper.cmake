@@ -8,6 +8,9 @@ set(ABDSHARED_ROOT_DIR "${_abd_root_dir}" CACHE INTERNAL "ABDShared root directo
 set(ABDSHARED_SDKS_DIR "${_abd_root_dir}/SDKs" CACHE INTERNAL "ABDShared SDKs directory")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 option(ABDSHARED_ENABLE_SANITIZERS "Enable ASan/UBSan in C++ builds" OFF)
+if(APPLE)
+    enable_language(OBJC OBJCXX)
+endif()
 
 # 1. CLAP SDK (vendored)
 if(NOT TARGET clap)

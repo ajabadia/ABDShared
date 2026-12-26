@@ -5,9 +5,9 @@
 #include <SynthCore/MiniJsonParser.h>
 
 #include <clap/clap.h>
-#include <choc/gui/choc_DesktopWindow.h>
 #include <choc/gui/choc_MessageLoop.h>
 #include <choc/gui/choc_WebView.h>
+#include <choc/gui/choc_DesktopWindow.h>
 
 #define MINIAUDIO_IMPLEMENTATION
 #include <miniaudio.h>

@@ -38,6 +38,7 @@ if(NOT COMMAND target_add_vst3_wrapper)
     add_subdirectory("${ABDSHARED_SDKS_DIR}/clap-wrapper" "${CMAKE_BINARY_DIR}/_sdks/clap-wrapper" EXCLUDE_FROM_ALL)
     if(TARGET clap-wrapper-compile-options AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
         target_compile_options(clap-wrapper-compile-options INTERFACE -Wno-error)
+        target_compile_definitions(clap-wrapper-compile-options INTERFACE FMT_CONSTEVAL=)
     endif()
 endif()
 

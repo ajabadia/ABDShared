@@ -34,14 +34,27 @@ export function loadSdkPins(pinsPath = PINS_FILE) {
   return JSON.parse(fs.readFileSync(pinsPath, 'utf8'));
 }
 
-function patchLibremidiMsvc(sdksDir, io = console) {
+export function patchLibremidiMsvc(sdksDir, io = console) {
   const hdr = path.join(sdksDir, 'libremidi', 'include', 'libremidi', 'system_error2.hpp');
-  if (!fs.existsSync(hdr)) return;
-  const src = fs.readFileSync(hdr, 'utf8');
-  const pat = '#if !defined(_MSC_VER) || _MSC_VER < 1950';
-  if (!src.includes(pat)) return;
-  fs.writeFileSync(hdr, src.replaceAll(pat, '#if !defined(_MSC_VER)'), 'utf8');
+  if (!fs.existsSync(hdr)) return false;
+  let src = fs.readFileSync(hdr, 'utf8');
+  const orig = src;
+  const legacyPat = '#if !defined(_MSC_VER) || _MSC_VER < 1950';
+  if (src.includes(legacyPat)) {
+    src = src.replaceAll(legacyPat, '#if !defined(_MSC_VER)');
+  }
+  src = src.replace(
+    /static error_value<> copy_constructor\(const error& e\) noexcept\(\r?\n(\s+std::is_nothrow_copy_constructible<T>::value\r?\n\s+&& std::is_nothrow_move_constructible<T>::value\r?\n\s+\))/,
+    'static error_value<> copy_constructor(const error& e)\n#if !defined(_MSC_VER)\n      noexcept(\n$1\n#endif',
+  );
+  src = src.replace(
+    /static error_value<> move_constructor\(error&& e\) noexcept\(\r?\n(\s+std::is_nothrow_move_constructible<T>::value\r?\n\s+\))/,
+    'static error_value<> move_constructor(error&& e)\n#if !defined(_MSC_VER)\n      noexcept(\n$1\n#endif',
+  );
+  if (src === orig) return false;
+  fs.writeFileSync(hdr, src, 'utf8');
   io.log('[ci:bootstrap] Parche MSVC aplicado en libremidi/system_error2.hpp');
+  return true;
 }
 
 export function ensureSdks({ sharedRoot, pins, dryRun = false, check = false, io = console, execFn = execFileSync }) {

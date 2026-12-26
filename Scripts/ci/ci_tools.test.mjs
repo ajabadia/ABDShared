@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { loadSdkPins, ensurePnpmWorkspace, runBootstrapCiWorkspace } from './bootstrap_ci_workspace.mjs';
+import { loadSdkPins, ensurePnpmWorkspace, patchLibremidiMsvc, runBootstrapCiWorkspace } from './bootstrap_ci_workspace.mjs';
 import { renderSynthCiYml, renderSynthReleaseYml, runSyncSynthWorkflows } from './sync_synth_workflows.mjs';
 import { scanBuildArtifacts } from '../installer/synth_packager.mjs';
 
@@ -76,6 +76,38 @@ describe('CI bootstrap & workflow sync', () => {
       expect(fmts).toContain('clap');
       expect(fmts).toContain('vst3');
       if (process.platform !== 'win32') expect(fmts).toContain('standalone');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('patchLibremidiMsvc envuelve noexcept(...) de copy_constructor y move_constructor de forma idempotente', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abd-libremidi-patch-'));
+    try {
+      const hdrDir = path.join(tmp, 'libremidi', 'include', 'libremidi');
+      fs.mkdirSync(hdrDir, { recursive: true });
+      const hdrPath = path.join(hdrDir, 'system_error2.hpp');
+      const fixture = [
+        '  template <class T>',
+        '  static error_value<> copy_constructor(const error& e) noexcept(',
+        '      std::is_nothrow_copy_constructible<T>::value',
+        '      && std::is_nothrow_move_constructible<T>::value',
+        '      )',
+        '  { return {}; }',
+        '',
+        '  template <class T>',
+        '  static error_value<> move_constructor(error&& e) noexcept(',
+        '      std::is_nothrow_move_constructible<T>::value',
+        '      )',
+        '  { return {}; }',
+      ].join('\r\n');
+      fs.writeFileSync(hdrPath, fixture, 'utf8');
+
+      expect(patchLibremidiMsvc(tmp, { log() {} })).toBe(true);
+      const patched = fs.readFileSync(hdrPath, 'utf8');
+      expect(patched).toContain('#if !defined(_MSC_VER)\n      noexcept(');
+      expect(patched.match(/#if !defined\(_MSC_VER\)/g)?.length).toBe(2);
+      expect(patchLibremidiMsvc(tmp, { log() {} })).toBe(false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

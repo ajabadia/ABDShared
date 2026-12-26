@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { createUniversalSynthWorkletProcessorClass, decodeUtf8, encodeUtf8 } from '../Utils/wasm/universalSynthWorklet.js';
+import { createUniversalSynthWorkletProcessorClass, decodeUtf8, encodeUtf8 } from '../Utils/Wasm/universalSynthWorklet.js';
 import {
   createCanonicalCompareController,
   createCanonicalPatchHistory,

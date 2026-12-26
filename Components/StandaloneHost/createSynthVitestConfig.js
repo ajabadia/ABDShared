@@ -28,7 +28,7 @@ export function createSynthVitestConfig({
         '@abdsynths/bank-manager-workspace': path.join(bankManagerWorkspaceRoot, 'index.js'),
         '@abdsynths/shared/standalone-host/certification': path.join(SHARED_ROOT, 'Components', 'StandaloneHost', 'runStandaloneSynthCertification.js'),
         '@abdsynths/shared/standalone-host': path.join(SHARED_ROOT, 'Components', 'StandaloneHost', 'index.js'),
-        '@abdsynths/shared/wasm/universal-worklet': path.join(SHARED_ROOT, 'Utils', 'wasm', 'universalSynthWorklet.js'),
+        '@abdsynths/shared/wasm/universal-worklet': path.join(SHARED_ROOT, 'Utils', 'Wasm', 'universalSynthWorklet.js'),
         ...(fs.existsSync(midiKeybDir)
           ? {
             '@abdsynths/midi-keyb/keyboard.css': path.join(fs.realpathSync(midiKeybDir), 'src', 'keyboard.css'),

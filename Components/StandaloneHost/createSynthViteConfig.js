@@ -37,7 +37,7 @@ export function createSynthViteConfig({
   const sharedAssetsDir = path.join(sharedAssetsRoot, 'assets');
   const bankManagerWorkspaceRoot = path.join(suiteRoot, 'ABDBankManager', 'packages', 'workspace', 'src');
   const distDir = path.join(rootDir, 'WebUI', 'dist');
-  const universalWorklet = path.join(SHARED_ROOT, 'Utils', 'wasm', 'universalSynthWorklet.js');
+  const universalWorklet = path.join(SHARED_ROOT, 'Utils', 'Wasm', 'universalSynthWorklet.js');
 
   const isInside = (fp, base) => fp === base || fp.startsWith(base + path.sep);
   const staticAssetPlugin = {

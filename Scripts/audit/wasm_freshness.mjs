@@ -53,12 +53,23 @@ export function computeFilesSha256(filePaths, baseRoot = SUITE_ROOT) {
   return h.digest('hex');
 }
 
-function findWasmBinary(repoRoot) {
-  for (const rel of ['WebUI/src/wasm', 'WebUI/public/wasm']) {
+export function findWasmBinary(repoRoot) {
+  for (const rel of ['WebUI/src/wasm', 'WebUI/public/wasm', 'WebUI/public/worklet']) {
     const dir = path.join(repoRoot, rel);
     if (!fs.existsSync(dir)) continue;
     const hit = fs.readdirSync(dir).find((f) => f.endsWith('.wasm'));
     if (hit) return path.join(dir, hit);
+  }
+  const legacyDir = path.join(repoRoot, 'WebUI/wasm');
+  if (fs.existsSync(legacyDir)) {
+    const files = fs.readdirSync(legacyDir);
+    const wasmHit = files.find((f) => f.endsWith('.wasm')) || files.find((f) => f.endsWith('_dsp.js'));
+    if (wasmHit) return path.join(legacyDir, wasmHit);
+  }
+  const junoDir = path.join(repoRoot, 'Source/UI/WebUI/wasm');
+  if (fs.existsSync(junoDir)) {
+    const hit = fs.readdirSync(junoDir).find((f) => f.endsWith('.wasm'));
+    if (hit) return path.join(junoDir, hit);
   }
   return null;
 }

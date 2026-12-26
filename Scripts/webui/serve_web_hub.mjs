@@ -11,6 +11,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isCliMain } from '../lib/cliUtils.mjs';
 import { handleHubApiRequest, resolveBankFallback, safeResolve } from './web_hub_api.mjs';
+import { findWasmBinary } from '../audit/wasm_freshness.mjs';
 import { resolveRootAssetFallback, resolveSynthSubpath } from './web_hub_assets.mjs';
 import { renderHubIndexHtml } from './web_hub_ui.mjs';
 
@@ -75,8 +76,7 @@ export function discoverHubProducts() {
       || fs.existsSync(path.join(repoDir, 'Source', 'UI', 'WebUI', 'dist', 'index.html'))
       || fs.existsSync(path.join(repoDir, 'dist', 'webui', 'index.html'))
       || fs.existsSync(path.join(repoDir, 'dist', 'index.html'));
-    const wasmDir = path.join(repoDir, 'WebUI', 'src', 'wasm');
-    const hasWasm = fs.existsSync(wasmDir) && fs.readdirSync(wasmDir).some((f) => f.endsWith('.wasm'));
+    const hasWasm = Boolean(findWasmBinary(repoDir));
     const displayName = man?.brand?.title || p.displayName || repoName;
     const subtitle = man?.brand?.subtitle || '';
     const { iconStatus, iconRel, iconAbs } = resolveStandaloneIcon(repoDir, p.productId);

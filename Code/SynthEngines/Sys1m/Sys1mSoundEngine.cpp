@@ -71,7 +71,7 @@ int Sys1mSoundEngine::getFactoryPresetCategory(int index) const noexcept
     const auto& list = abd::sys1m::dsp::getSys1mFactoryPresets();
     if (index < 0 || index >= static_cast<int>(list.size()))
         return 0;
-    return list[static_cast<std::size_t>(index)].category;
+    return list[static_cast<std::size_t>(index)].categoryId;
 }
 
 bool Sys1mSoundEngine::loadFactoryPreset(int index) noexcept

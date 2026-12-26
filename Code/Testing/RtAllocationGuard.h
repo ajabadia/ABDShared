@@ -83,6 +83,17 @@ private:
 /**
  * @brief Installs global operator new/delete overrides once per test/benchmark binary.
  */
+#if defined(__SANITIZE_ADDRESS__)
+#define ABD_ASAN_ACTIVE 1
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define ABD_ASAN_ACTIVE 1
+#endif
+#endif
+
+#ifdef ABD_ASAN_ACTIVE
+#define ABD_INSTALL_GLOBAL_RT_NEW_HOOKS()
+#else
 #define ABD_INSTALL_GLOBAL_RT_NEW_HOOKS()                                                      \
     void* operator new(std::size_t size)                                                       \
     {                                                                                          \
@@ -140,3 +151,4 @@ private:
     void operator delete[](void* p, std::align_val_t) noexcept { abd::testing::detail::alignedFreeFallback(p); } \
     void operator delete(void* p, std::size_t, std::align_val_t) noexcept { abd::testing::detail::alignedFreeFallback(p); } \
     void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { abd::testing::detail::alignedFreeFallback(p); }
+#endif

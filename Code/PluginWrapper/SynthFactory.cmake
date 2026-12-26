@@ -62,6 +62,7 @@ endfunction()
 function(abd_declare_synth_engine)
     cmake_parse_arguments(ENG "" "TARGET;ROOT_DIR" "SOURCES;LINK_LIBS;COMPILE_DEFS" ${ARGN})
     add_library(${ENG_TARGET} STATIC ${ENG_SOURCES})
+    set_target_properties(${ENG_TARGET} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     target_include_directories(${ENG_TARGET} PUBLIC
         "${ENG_ROOT_DIR}/Source"
         "${ABDSHARED_CODE_DIR}"
